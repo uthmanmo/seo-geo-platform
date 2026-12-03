@@ -1,0 +1,24 @@
+.trial-hero {
+  background: var(--bg);
+  color: var(--ink);
+  display: grid;
+  gap: 1rem;
+  padding-block: 3rem;
+  padding-inline: 1.5rem;
+}
+
+.trial-goals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  list-style: none;
+  margin: 0;
+  padding-inline: 0;
+}
+
+.trial-body {
+  display: grid;
+  gap: 1.5rem;
+  padding-block: 2rem;
+  padding-inline: 1.5rem;
+}
