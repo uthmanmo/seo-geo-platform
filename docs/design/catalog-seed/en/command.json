@@ -1,0 +1,9 @@
+{
+  "group": {
+    "actions": "Actions",
+    "navigate": "Go to",
+    "settings": "Settings"
+  },
+  "noResults": "No results for \"{query}\".",
+  "placeholder": "Type a command or search…"
+}

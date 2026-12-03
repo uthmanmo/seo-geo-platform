@@ -1,0 +1,34 @@
+{
+  "add": "Add site",
+  "addDialog": {
+    "market": "Main market",
+    "name": "Display name (optional)",
+    "title": "Add a site",
+    "url": "Website address"
+  },
+  "added": "{site} added.",
+  "archive": {
+    "confirm": "Archive {site}? You can restore it from Settings.",
+    "undo": "Site archived. Undo"
+  },
+  "column": {
+    "added": "Added",
+    "market": "Market",
+    "site": "Site",
+    "status": "Status"
+  },
+  "duplicate": "This site is already in your workspace.",
+  "empty": {
+    "body": "Add a website and we'll start watching how it shows up in Google and AI answers.",
+    "title": "No sites yet"
+  },
+  "limit": "Your plan includes {count, plural, one {# site} other {# sites}}.",
+  "noResults": "No sites match \"{query}\".",
+  "restored": "{site} restored.",
+  "search": "Search sites",
+  "status": {
+    "pending": "Ready for first audit (coming soon)"
+  },
+  "title": "Sites",
+  "viewerHint": "Ask an admin to add sites."
+}

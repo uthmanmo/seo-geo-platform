@@ -1,0 +1,128 @@
+{
+  "appearance": {
+    "density": "كثافة الجداول",
+    "motion": "الحركة",
+    "theme": "السمة",
+    "title": "المظهر"
+  },
+  "appearance.motion.system": "حسب النظام",
+  "archived": {
+    "empty": "لا توجد عناصر مؤرشفة.",
+    "title": "العناصر المؤرشفة"
+  },
+  "density": {
+    "comfortable": "مريح",
+    "compact": "مضغوط"
+  },
+  "language": {
+    "calendar": "التقويم",
+    "dateFormat": "تنسيق التاريخ",
+    "interface": "لغة الواجهة",
+    "numerals": "الأرقام",
+    "preview": "معاينة",
+    "timeZone": "المنطقة الزمنية",
+    "title": "اللغة والمنطقة",
+    "weekStart": "يبدأ الأسبوع يوم"
+  },
+  "language.calendar.gregorian": "ميلادي",
+  "language.calendar.hijri": "هجري (أم القرى)",
+  "language.numerals.arabic": "هندية-عربية (٠١٢٣)",
+  "language.numerals.latin": "غربية (0123)",
+  "language.weekStart.monday": "الاثنين",
+  "language.weekStart.saturday": "السبت",
+  "language.weekStart.sunday": "الأحد",
+  "mfa": {
+    "confirmCode": "أدخل الرمز المكوّن من 6 أرقام من التطبيق لإكمال الإعداد.",
+    "disable": "إيقاف",
+    "enable": "تفعيل التحقق بخطوتين",
+    "enabled": "تم تفعيل التحقق بخطوتين.",
+    "manualKey": "لا يمكنك المسح؟ أدخل هذا المفتاح:",
+    "recovery": "احفظ رموز الاسترداد في مكان آمن. كل رمز يعمل مرة واحدة.",
+    "required": "مطلوب لدورك",
+    "scanQr": "امسح رمز QR بتطبيق المصادقة.",
+    "status": {
+      "off": "غير مفعّل",
+      "on": "مفعّل"
+    },
+    "title": "التحقق بخطوتين"
+  },
+  "mfa.disable.blocked": "يتطلب دورك التحقق بخطوتين، لذا لا يمكن إيقافه.",
+  "mfa.recovery.download": "تنزيل الرموز",
+  "mfa.recovery.regenerate": "إنشاء رموز استرداد جديدة",
+  "mfa.recovery.regenerate.confirm": "ستتوقف الرموز القديمة عن العمل.",
+  "motion": {
+    "reduce": "تقليل الحركة"
+  },
+  "notifications": {
+    "productNews": "أخبار المنتج والنصائح",
+    "securityLocked": "رسائل الأمان مفعّلة دائماً لحماية حسابك.",
+    "title": "الإشعارات",
+    "weeklyDigest": "الملخص الأسبوعي"
+  },
+  "passkeys": {
+    "add": "إضافة مفتاح مرور",
+    "added": "تمت إضافة مفتاح المرور.",
+    "empty": "لا توجد مفاتيح مرور بعد. تتيح لك تسجيل الدخول ببصمتك أو وجهك أو رمز جهازك.",
+    "lastUsed": "آخر استخدام {date}",
+    "name": "اسم مفتاح المرور",
+    "remove": "إزالة",
+    "title": "مفاتيح المرور"
+  },
+  "password": {
+    "change": "تغيير كلمة المرور",
+    "changed": "تم تغيير كلمة المرور.",
+    "current": "كلمة المرور الحالية",
+    "new": "كلمة المرور الجديدة",
+    "title": "كلمة المرور"
+  },
+  "privacy": {
+    "cookies": "تفضيلات ملفات تعريف الارتباط",
+    "delete": "حذف حسابي",
+    "export": "تنزيل بياناتي",
+    "title": "الخصوصية والبيانات"
+  },
+  "privacy.delete.body": "سيتم حذف بياناتك الشخصية بعد {days} يوماً. يجب نقل ملكية مساحات العمل التي تملكها أو أرشفتها أولاً.",
+  "privacy.delete.ownsWorkspaces": "{count, plural, one {ما زلت تملك مساحة عمل واحدة} two {ما زلت تملك مساحتي عمل} few {ما زلت تملك # مساحات عمل} many {ما زلت تملك # مساحة عمل} other {ما زلت تملك # مساحة عمل}}. انقل الملكية أو أرشف أولاً.",
+  "privacy.delete.requested": "تم طلب حذف الحساب، وأرسلنا تأكيداً إلى بريدك.",
+  "privacy.export.started": "نجهّز ملفك، وسنرسل لك رسالة عند جاهزيته.",
+  "profile": {
+    "avatar": "الصورة الشخصية",
+    "email": "البريد الإلكتروني",
+    "emailChange": "سنرسل رابطاً إلى {email} لتأكيد التغيير.",
+    "name": "الاسم",
+    "save": "حفظ التغييرات",
+    "saved": "تم الحفظ",
+    "timeZone": "المنطقة الزمنية",
+    "title": "الملف الشخصي"
+  },
+  "profile.avatar.change": "تغيير الصورة",
+  "profile.avatar.tooLarge": "الصورة كبيرة جداً. استخدم صورة أصغر من {size}.",
+  "sessions": {
+    "current": "هذا الجهاز",
+    "lastActive": "نشط {relativeTime}",
+    "location": "بالقرب من {place}",
+    "locationNote": "الموقع تقريبي، بناءً على عنوان الشبكة.",
+    "revoke": "تسجيل الخروج",
+    "revokeAll": "الخروج من كل الجلسات الأخرى",
+    "revoked": "تم إنهاء الجلسة.",
+    "title": "الجلسات النشطة"
+  },
+  "sessions.revokeAll.confirm": "ستبقى متصلاً هنا، وسيُسجَّل الخروج من كل الأجهزة الأخرى.",
+  "theme": {
+    "dark": "داكن",
+    "light": "فاتح",
+    "system": "حسب النظام"
+  },
+  "unsaved": "لديك تغييرات غير محفوظة.",
+  "workspace": {
+    "archive": "أرشفة مساحة العمل",
+    "name": "اسم مساحة العمل",
+    "reportLanguage": "لغة التقارير الافتراضية",
+    "slug": "رابط مساحة العمل",
+    "title": "مساحة العمل",
+    "transfer": "نقل الملكية"
+  },
+  "workspace.archive.confirm": "اكتب {name} للتأكيد",
+  "workspace.slug.taken": "هذا العنوان مستخدم. جرّب عنواناً آخر.",
+  "workspace.transfer.confirm": "سيصبح {name} المالك، وستصبح أنت مسؤولاً."
+}

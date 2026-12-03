@@ -1,6 +1,6 @@
 # Project state
 
-Status: T0.11.2 (command palette) is the current task on `cursor/t0-11-2-command-palette-8610`, stacked on T0.11.1. T0.3–T0.8 stay blocked. CI is green through the app frame (PR #14).
+Status: The stack is merged through the previous pull request. This branch is `cursor/t0-11-2-command-palette-8610` (PR #15), updated onto main. T0.3–T0.8 stay blocked.
 
 ## Done
 

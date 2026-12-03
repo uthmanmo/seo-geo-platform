@@ -1,0 +1,12 @@
+{
+  "notAvailable": "This page isn't available in {language} yet. Showing the closest section.",
+  "saved": "Language updated.",
+  "suggest": {
+    "dismiss": "Stay in {current}",
+    "switch": "Switch",
+    "title": "This page is available in {language}."
+  },
+  "switcher": {
+    "label": "Language"
+  }
+}

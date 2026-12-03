@@ -1,0 +1,37 @@
+{
+  "allSet": null,
+  "checklist": {
+    "account": null,
+    "invite": null,
+    "mfa": null,
+    "preferences": null,
+    "progress": null,
+    "site": null,
+    "title": null,
+    "verify": null,
+    "workspace": null
+  },
+  "error": {
+    "card": null
+  },
+  "greeting": {
+    "evening": null,
+    "morning": null
+  },
+  "nba": {
+    "addSite": null,
+    "invite": null,
+    "mfa": null,
+    "title": null
+  },
+  "roadmap": {
+    "title": null
+  },
+  "sky": {
+    "title": null
+  },
+  "team": {
+    "count": null,
+    "title": null
+  }
+}

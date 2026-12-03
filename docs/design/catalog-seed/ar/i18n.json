@@ -1,0 +1,12 @@
+{
+  "notAvailable": "هذه الصفحة غير متاحة بعد باللغة {language}. نعرض لك أقرب قسم.",
+  "saved": "تم تحديث اللغة.",
+  "suggest": {
+    "dismiss": "البقاء على {current}",
+    "switch": "تبديل",
+    "title": "هذه الصفحة متاحة باللغة {language}."
+  },
+  "switcher": {
+    "label": "اللغة"
+  }
+}
