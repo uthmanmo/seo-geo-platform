@@ -1,0 +1,11 @@
+{
+  "list": {
+    "and": "{items}"
+  },
+  "ordinal": {
+    "rank": "{position, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}"
+  },
+  "relative": {
+    "justNow": "just now"
+  }
+}

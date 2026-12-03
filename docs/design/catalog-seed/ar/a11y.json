@@ -1,0 +1,14 @@
+{
+  "closeDialog": "إغلاق النافذة",
+  "countdown": {
+    "done": "يمكنك إعادة الإرسال الآن",
+    "started": "يمكنك إعادة الإرسال بعد {seconds} ثانية"
+  },
+  "openMenu": "فتح القائمة",
+  "page": "الصفحة {current} من {total}",
+  "passwordRules": "متطلبات كلمة المرور",
+  "required": "مطلوب",
+  "sortAscending": "مرتب تصاعدياً",
+  "sortDescending": "مرتب تنازلياً",
+  "step": "الخطوة {current} من {total}: {name}"
+}

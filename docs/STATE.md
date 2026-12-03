@@ -1,6 +1,6 @@
 # Project state
 
-Status: T0.11.5 (workspace screens) is the current task on `cursor/t0-11-5-workspace-screens-8610`, stacked on T0.11.4. T0.3–T0.8 stay blocked. The P0 UI set through T0.11.4 is open as stacked PRs #8–#17. CI is green through the system pages (PR #16). Auth screens (PR #17) are waiting on CI.
+Status: The stack is merged through the previous pull request. This branch is `cursor/t0-11-5-workspace-screens-8610` (PR #18), updated onto main. T0.3–T0.8 stay blocked.
 
 ## Done
 

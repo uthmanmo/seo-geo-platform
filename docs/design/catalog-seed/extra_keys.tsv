@@ -1,0 +1,377 @@
+# key	en	ar   (tab-separated; added 2026-12-03 to complete P0 coverage)
+auth.mfa.title	Enter your 6-digit code	أدخل الرمز المكوّن من 6 أرقام
+auth.mfa.subtitle	Open your authenticator app to get the code.	افتح تطبيق المصادقة للحصول على الرمز.
+auth.mfa.error	That code didn't work. Codes refresh every 30 seconds.	لم يعمل الرمز. تتجدد الرموز كل 30 ثانية.
+auth.mfa.useRecovery	Use a recovery code instead	استخدم رمز استرداد بدلاً من ذلك
+auth.mfa.usePasskey	Use a passkey instead	استخدم مفتاح المرور بدلاً من ذلك
+auth.mfa.recovery.label	Recovery code	رمز الاسترداد
+auth.mfa.recovery.error	That recovery code isn't valid or was already used.	رمز الاسترداد غير صالح أو سبق استخدامه.
+auth.mfa.recovery.remaining	{count, plural, one {You have # recovery code left.} other {You have # recovery codes left.}}	{count, plural, zero {لم يتبقَّ لديك أي رمز استرداد.} one {تبقّى لديك رمز استرداد واحد.} two {تبقّى لديك رمزا استرداد.} few {تبقّت لديك # رموز استرداد.} many {تبقّى لديك # رمزاً للاسترداد.} other {تبقّى لديك # رمز استرداد.}}
+auth.mfa.trustDevice	Don't ask again on this device for {days} days	لا تطلب الرمز على هذا الجهاز لمدة {days} يوماً
+auth.mfa.submit	Verify	تحقّق
+auth.passkey.signIn	Sign in with a passkey	تسجيل الدخول بمفتاح المرور
+auth.passkey.prompt	Follow the prompt on your device to continue.	اتبع التعليمات على جهازك للمتابعة.
+auth.passkey.error.cancelled	The passkey request was cancelled. You can try again.	أُلغي طلب مفتاح المرور. يمكنك المحاولة مجدداً.
+auth.passkey.error.unsupported	This browser doesn't support passkeys. Use your authenticator code instead.	هذا المتصفح لا يدعم مفاتيح المرور. استخدم رمز تطبيق المصادقة.
+auth.login.withEmail	Log in with email	تسجيل الدخول بالبريد
+auth.login.rateLimited	Too many attempts. Try again in {seconds} seconds.	محاولات كثيرة. حاول بعد {seconds} ثانية.
+auth.signup.paused	Sign-ups are paused for maintenance. Please check back soon.	التسجيل متوقف مؤقتاً للصيانة. عُد بعد قليل.
+auth.signup.marketingOptIn	Send me product news and tips (optional)	أرسلوا لي أخبار المنتج والنصائح (اختياري)
+auth.password.strength.weak	Weak	ضعيفة
+auth.password.strength.fair	Fair	مقبولة
+auth.password.strength.good	Good	جيدة
+auth.password.strength.strong	Strong	قوية
+auth.password.breached	This password appeared in a known data leak. Please choose another.	ظهرت كلمة المرور هذه في تسريب بيانات معروف. اختر كلمة أخرى.
+auth.verify.used	This email is already verified.	هذا البريد مؤكَّد بالفعل.
+auth.verify.invalid	This link isn't valid. Request a new one.	هذا الرابط غير صالح. اطلب رابطاً جديداً.
+auth.verify.changeEmail	Wrong email? Change it	البريد غير صحيح؟ غيّره
+auth.verify.openGmail	Open Gmail	افتح Gmail
+auth.verify.openOutlook	Open Outlook	افتح Outlook
+auth.logout.done	You've been logged out.	تم تسجيل خروجك.
+auth.session.expiredRedirect	Please log in again to continue.	سجّل الدخول مجدداً للمتابعة.
+auth.reauth.title	Confirm it's you	أكّد هويتك
+auth.reauth.body	For your security, enter your password again to continue.	حفاظاً على أمانك، أدخل كلمة المرور مجدداً للمتابعة.
+onboarding.step.account	Account	الحساب
+onboarding.step.security	Security	الأمان
+onboarding.step.workspace	Workspace	مساحة العمل
+onboarding.step.site	Your site	موقعك
+onboarding.step.done	Done	تم
+onboarding.progress	Step {current} of {total}	الخطوة {current} من {total}
+onboarding.security.title	Protect your account	احمِ حسابك
+onboarding.security.body	Owners and admins use two-step verification. It takes about a minute.	يستخدم المالكون والمسؤولون التحقق بخطوتين، ويستغرق إعداده دقيقة تقريباً.
+onboarding.security.passkey	Set up a passkey (recommended)	إعداد مفتاح مرور (موصى به)
+onboarding.security.totp	Use an authenticator app	استخدام تطبيق مصادقة
+onboarding.security.later	Remind me later	ذكّرني لاحقاً
+onboarding.security.laterNote	Until you finish, invites, roles and keys stay locked.	حتى تُكمل الإعداد، تبقى الدعوات والأدوار والمفاتيح مقفلة.
+onboarding.site.urlLabel	Website address	عنوان الموقع
+onboarding.site.add	Add site	إضافة الموقع
+settings.mfa.title	Two-step verification	التحقق بخطوتين
+settings.mfa.status.on	On	مفعّل
+settings.mfa.status.off	Off	غير مفعّل
+settings.mfa.required	Required for your role	مطلوب لدورك
+settings.mfa.scanQr	Scan this QR code with your authenticator app.	امسح رمز QR بتطبيق المصادقة.
+settings.mfa.manualKey	Can't scan? Enter this key instead:	لا يمكنك المسح؟ أدخل هذا المفتاح:
+settings.mfa.confirmCode	Enter the 6-digit code from the app to finish.	أدخل الرمز المكوّن من 6 أرقام من التطبيق لإكمال الإعداد.
+settings.mfa.enabled	Two-step verification is on.	تم تفعيل التحقق بخطوتين.
+settings.mfa.disable	Turn off	إيقاف
+settings.mfa.disable.blocked	Your role requires two-step verification, so it can't be turned off.	يتطلب دورك التحقق بخطوتين، لذا لا يمكن إيقافه.
+settings.mfa.recovery.download	Download codes	تنزيل الرموز
+settings.mfa.recovery.regenerate	Create new recovery codes	إنشاء رموز استرداد جديدة
+settings.mfa.recovery.regenerate.confirm	Your old codes will stop working.	ستتوقف الرموز القديمة عن العمل.
+settings.passkeys.title	Passkeys	مفاتيح المرور
+settings.passkeys.add	Add a passkey	إضافة مفتاح مرور
+settings.passkeys.empty	No passkeys yet. Passkeys let you sign in with your fingerprint, face or device PIN.	لا توجد مفاتيح مرور بعد. تتيح لك تسجيل الدخول ببصمتك أو وجهك أو رمز جهازك.
+settings.passkeys.name	Passkey name	اسم مفتاح المرور
+settings.passkeys.lastUsed	Last used {date}	آخر استخدام {date}
+settings.passkeys.remove	Remove	إزالة
+settings.passkeys.added	Passkey added.	تمت إضافة مفتاح المرور.
+security.gate.title	Two-step verification needed	مطلوب التحقق بخطوتين
+security.gate.body	To {action}, turn on two-step verification first.	لكي {action}، فعّل التحقق بخطوتين أولاً.
+security.gate.cta	Turn it on	تفعيل الآن
+security.banner.mfaPending	Finish setting up two-step verification to unlock all owner tools.	أكمل إعداد التحقق بخطوتين لفتح جميع أدوات المالك.
+settings.profile.name	Name	الاسم
+settings.profile.email	Email	البريد الإلكتروني
+settings.profile.avatar	Profile photo	الصورة الشخصية
+settings.profile.avatar.change	Change photo	تغيير الصورة
+settings.profile.avatar.tooLarge	This image is too large. Use one under {size}.	الصورة كبيرة جداً. استخدم صورة أصغر من {size}.
+settings.profile.timeZone	Time zone	المنطقة الزمنية
+settings.password.title	Password	كلمة المرور
+settings.password.change	Change password	تغيير كلمة المرور
+settings.password.current	Current password	كلمة المرور الحالية
+settings.password.new	New password	كلمة المرور الجديدة
+settings.password.changed	Password changed.	تم تغيير كلمة المرور.
+settings.sessions.lastActive	Active {relativeTime}	نشط {relativeTime}
+settings.sessions.location	Near {place}	بالقرب من {place}
+settings.sessions.locationNote	Location is approximate, based on network address.	الموقع تقريبي، بناءً على عنوان الشبكة.
+settings.sessions.revoked	Session signed out.	تم إنهاء الجلسة.
+settings.language.dateFormat	Date format	تنسيق التاريخ
+settings.language.calendar	Calendar	التقويم
+settings.language.calendar.gregorian	Gregorian	ميلادي
+settings.language.calendar.hijri	Hijri (Umm al-Qura)	هجري (أم القرى)
+settings.language.preview	Preview	معاينة
+settings.language.timeZone	Time zone	المنطقة الزمنية
+settings.language.weekStart.saturday	Saturday	السبت
+settings.language.weekStart.sunday	Sunday	الأحد
+settings.language.weekStart.monday	Monday	الاثنين
+settings.appearance.title	Appearance	المظهر
+settings.appearance.theme	Theme	السمة
+settings.appearance.motion	Motion	الحركة
+settings.appearance.motion.system	Follow system	حسب النظام
+settings.appearance.density	Table density	كثافة الجداول
+settings.workspace.title	Workspace	مساحة العمل
+settings.workspace.name	Workspace name	اسم مساحة العمل
+settings.workspace.slug	Workspace URL	رابط مساحة العمل
+settings.workspace.slug.taken	This address is taken. Try another.	هذا العنوان مستخدم. جرّب عنواناً آخر.
+settings.workspace.reportLanguage	Default report language	لغة التقارير الافتراضية
+settings.workspace.archive	Archive workspace	أرشفة مساحة العمل
+settings.workspace.archive.confirm	Type {name} to confirm	اكتب {name} للتأكيد
+settings.workspace.transfer	Transfer ownership	نقل الملكية
+settings.workspace.transfer.confirm	{name} will become the owner. You'll become an admin.	سيصبح {name} المالك، وستصبح أنت مسؤولاً.
+settings.privacy.title	Privacy and data	الخصوصية والبيانات
+settings.privacy.export	Download my data	تنزيل بياناتي
+settings.privacy.export.started	We're preparing your file. We'll email you when it's ready.	نجهّز ملفك، وسنرسل لك رسالة عند جاهزيته.
+settings.privacy.delete	Delete my account	حذف حسابي
+settings.privacy.delete.body	This removes your personal data after {days} days. Workspaces you own must be transferred or archived first.	سيتم حذف بياناتك الشخصية بعد {days} يوماً. يجب نقل ملكية مساحات العمل التي تملكها أو أرشفتها أولاً.
+settings.privacy.delete.ownsWorkspaces	You still own {count, plural, one {# workspace} other {# workspaces}}. Transfer or archive first.	{count, plural, one {ما زلت تملك مساحة عمل واحدة} two {ما زلت تملك مساحتي عمل} few {ما زلت تملك # مساحات عمل} many {ما زلت تملك # مساحة عمل} other {ما زلت تملك # مساحة عمل}}. انقل الملكية أو أرشف أولاً.
+settings.privacy.delete.requested	Account deletion requested. We sent a confirmation to your email.	تم طلب حذف الحساب، وأرسلنا تأكيداً إلى بريدك.
+settings.privacy.cookies	Cookie preferences	تفضيلات ملفات تعريف الارتباط
+settings.notifications.title	Notifications	الإشعارات
+settings.notifications.securityLocked	Security emails are always on to protect your account.	رسائل الأمان مفعّلة دائماً لحماية حسابك.
+settings.notifications.productNews	Product news and tips	أخبار المنتج والنصائح
+settings.notifications.weeklyDigest	Weekly summary	الملخص الأسبوعي
+settings.archived.title	Archived items	العناصر المؤرشفة
+settings.archived.empty	Nothing archived.	لا توجد عناصر مؤرشفة.
+settings.unsaved	You have unsaved changes.	لديك تغييرات غير محفوظة.
+members.status.active	Active	نشط
+members.status.invited	Invited · expires {date}	مدعو · تنتهي {date}
+members.resend	Resend invite	إعادة إرسال الدعوة
+members.revoke	Cancel invite	إلغاء الدعوة
+members.remove	Remove from workspace	إزالة من مساحة العمل
+members.role.changed	{name} is now {role}.	أصبح {name} الآن بدور {role}.
+members.invite.role	Role	الدور
+members.invite.message	Personal message (optional)	رسالة شخصية (اختيارية)
+members.invite.invalidEmail	{email} doesn't look like a valid email.	{email} لا يبدو بريداً صحيحاً.
+members.invite.alreadyMember	{email} is already a member.	{email} عضو بالفعل.
+members.empty	It's just you for now. Invite your team to work together.	أنت وحدك الآن. ادعُ فريقك للعمل معاً.
+roles.owner.description	Full control, including billing and deleting the workspace.	تحكّم كامل، بما في ذلك الفوترة وأرشفة مساحة العمل.
+roles.admin.description	Manages members, sites and settings.	يدير الأعضاء والمواقع والإعدادات.
+roles.editor.description	Works on sites, reports and tasks.	يعمل على المواقع والتقارير والمهام.
+roles.viewer.description	Can view, but not change anything.	يمكنه المشاهدة دون إجراء تغييرات.
+sites.addDialog.title	Add a site	إضافة موقع
+sites.addDialog.url	Website address	عنوان الموقع
+sites.addDialog.name	Display name (optional)	الاسم المعروض (اختياري)
+sites.addDialog.market	Main market	السوق الرئيسي
+sites.added	{site} added.	تمت إضافة {site}.
+sites.duplicate	This site is already in your workspace.	هذا الموقع موجود بالفعل في مساحة عملك.
+sites.restored	{site} restored.	تمت استعادة {site}.
+sites.column.site	Site	الموقع
+sites.column.market	Market	السوق
+sites.column.added	Added	تاريخ الإضافة
+sites.column.status	Status	الحالة
+sites.viewerHint	Ask an admin to add sites.	اطلب من المسؤول إضافة المواقع.
+sites.search	Search sites	ابحث في المواقع
+sites.noResults	No sites match "{query}".	لا توجد مواقع تطابق «{query}».
+today.nba.title	Next best action	الخطوة التالية الأفضل
+today.nba.invite	Invite a teammate to share the work.	ادعُ زميلاً لمشاركة العمل.
+today.nba.mfa	Turn on two-step verification to protect your workspace.	فعّل التحقق بخطوتين لحماية مساحة عملك.
+today.checklist.account	Create account	إنشاء الحساب
+today.checklist.verify	Verify email	تأكيد البريد
+today.checklist.workspace	Create workspace	إنشاء مساحة العمل
+today.checklist.site	Add a site	إضافة موقع
+today.checklist.invite	Invite a teammate	دعوة زميل
+today.checklist.mfa	Turn on two-step verification	تفعيل التحقق بخطوتين
+today.checklist.preferences	Choose language and theme	اختيار اللغة والسمة
+today.team.title	Team	الفريق
+today.team.count	{count, plural, one {# member} other {# members}}	{count, plural, one {عضو واحد} two {عضوان} few {# أعضاء} many {# عضواً} other {# عضو}}
+today.error.card	This card couldn't load.	تعذّر تحميل هذه البطاقة.
+credits.activity.empty	No activity yet.	لا يوجد سجل بعد.
+credits.activity.date	Date	التاريخ
+credits.activity.description	Description	الوصف
+credits.activity.change	Change	التغيير
+credits.activity.added	Added	مُضاف
+credits.activity.used	Used	مُستهلك
+credits.zero	You're out of credits. Actions that use credits are paused.	نفد رصيدك، وتوقفت الإجراءات التي تستهلك الرصيد.
+credits.notEnough	Not enough credits for this action.	الرصيد غير كافٍ لهذا الإجراء.
+credits.meter.usedThisMonth	Used this month: {count}	المستهلك هذا الشهر: {count}
+credits.meter.view	View activity	عرض السجل
+admin.jobs.title	Jobs	المهام الخلفية
+admin.jobs.retry	Retry	إعادة المحاولة
+admin.jobs.cancel	Cancel job	إلغاء المهمة
+admin.jobs.reason	Reason (saved to audit log)	السبب (يُحفظ في سجل التدقيق)
+admin.jobs.empty	No jobs match these filters.	لا توجد مهام تطابق هذه المرشحات.
+admin.jobs.autoRefresh	Auto-refresh	تحديث تلقائي
+admin.jobs.status.queued	Queued	في الانتظار
+admin.jobs.status.running	Running	قيد التشغيل
+admin.jobs.status.succeeded	Succeeded	نجحت
+admin.jobs.status.failed	Failed	فشلت
+admin.jobs.status.dead	Stopped after retries	توقفت بعد المحاولات
+admin.users.title	Users	المستخدمون
+admin.users.lock	Lock account	قفل الحساب
+admin.users.unlock	Unlock account	فتح الحساب
+admin.workspaces.title	Workspaces	مساحات العمل
+admin.flags.title	Feature flags	مفاتيح الميزات
+admin.audit.title	Audit log	سجل التدقيق
+admin.reasonRequired	Please give a reason.	يُرجى ذكر السبب.
+system.404.title	Page not found	الصفحة غير موجودة
+system.404.body	This page may have moved, or the link is wrong.	ربما نُقلت الصفحة أو أن الرابط غير صحيح.
+system.500.title	Something went wrong on our side	حدث خطأ من جهتنا
+system.500.body	It's not you. We've been notified. Reference: {id}	المشكلة ليست منك، وقد أُبلغنا بها. المرجع: {id}
+system.offline.title	You're offline	أنت غير متصل
+system.offline.body	We'll reconnect automatically.	سنعيد الاتصال تلقائياً.
+system.429.title	Slow down a little	تمهّل قليلاً
+system.429.body	Too many requests in a short time. Try again in {seconds} seconds.	طلبات كثيرة في وقت قصير. حاول بعد {seconds} ثانية.
+system.403.title	You don't have access	ليست لديك صلاحية
+system.403.body	Ask a workspace admin to give you access.	اطلب من مسؤول مساحة العمل منحك الصلاحية.
+system.maintenance.title	We'll be right back	سنعود قريباً
+system.maintenance.body	Scheduled maintenance. Check the status page for updates.	صيانة مجدولة. تابع صفحة الحالة للاطلاع على المستجدات.
+system.planLimit.title	This needs a different plan	تتطلب هذه الميزة خطة أخرى
+system.planLimit.body	Your current plan doesn't include this. Compare plans to see what fits.	خطتك الحالية لا تتضمن هذه الميزة. قارن الخطط لتختار المناسب.
+system.goHome	Go to home page	الذهاب إلى الصفحة الرئيسية
+system.goToday	Go to Today	الذهاب إلى «اليوم»
+system.statusPage	Status page	صفحة الحالة
+system.seePlans	See plans	عرض الخطط
+system.goBack	Go back	رجوع
+errors.auth.invalid	Email or password is incorrect.	البريد أو كلمة المرور غير صحيحة.
+errors.auth.locked	Too many attempts. Try again in {minutes} minutes or reset your password.	محاولات كثيرة. حاول بعد {minutes} دقيقة أو أعد تعيين كلمة المرور.
+errors.auth.tokenExpired	This link has expired.	انتهت صلاحية هذا الرابط.
+errors.auth.mfaRequired	Two-step verification is required.	التحقق بخطوتين مطلوب.
+errors.conflict	This was changed by someone else. Refresh to see the latest version.	عدّل شخص آخر هذا العنصر. حدّث الصفحة لرؤية أحدث نسخة.
+errors.payloadTooLarge	This file is too large.	الملف كبير جداً.
+errors.unsupportedFile	This file type isn't supported.	نوع الملف غير مدعوم.
+errors.serviceUnavailable	This service is temporarily unavailable. Try again shortly.	الخدمة غير متاحة مؤقتاً. حاول بعد قليل.
+errors.validation.pattern	This doesn't match the expected format.	لا يطابق هذا التنسيق المطلوب.
+errors.validation.number	Enter a number.	أدخل رقماً.
+errors.validation.min	Enter {min} or more.	أدخل {min} أو أكثر.
+errors.validation.max	Enter {max} or less.	أدخل {max} أو أقل.
+errors.validation.passwordsMatch	Passwords don't match.	كلمتا المرور غير متطابقتين.
+errors.validation.domainPrivate	This address points to a private network and can't be added.	هذا العنوان يشير إلى شبكة خاصة ولا يمكن إضافته.
+errors.form.summary	{count, plural, one {Please fix # field below.} other {Please fix # fields below.}}	{count, plural, one {يُرجى تصحيح حقل واحد أدناه.} two {يُرجى تصحيح حقلين أدناه.} few {يُرجى تصحيح # حقول أدناه.} many {يُرجى تصحيح # حقلاً أدناه.} other {يُرجى تصحيح # حقل أدناه.}}
+toast.saved	Changes saved.	تم حفظ التغييرات.
+toast.copied	Copied to clipboard.	تم النسخ.
+toast.undo	Undo	تراجع
+toast.error	That didn't work. Please try again.	لم ينجح ذلك. حاول مجدداً.
+toast.languageChanged	Language changed to {language}.	تم تغيير اللغة إلى {language}.
+notifications.title	Notifications	الإشعارات
+notifications.empty	You're all caught up.	لا جديد لديك.
+notifications.markAllRead	Mark all as read	تعليم الكل كمقروء
+notifications.inviteAccepted	{name} joined {workspace}.	انضم {name} إلى {workspace}.
+notifications.memberRemoved	{name} was removed from {workspace}.	أُزيل {name} من {workspace}.
+notifications.roleChanged	Your role in {workspace} is now {role}.	أصبح دورك في {workspace}: {role}.
+notifications.newSignIn	New sign-in from {device}.	تسجيل دخول جديد من {device}.
+notifications.creditsLow	Credits are running low in {workspace}.	الرصيد يقترب من النفاد في {workspace}.
+notifications.maintenance	Maintenance scheduled for {date}.	صيانة مجدولة في {date}.
+consent.banner.body	We use essential cookies to run Rasad. With your OK, we'll also use analytics cookies to improve it.	نستخدم ملفات تعريف الارتباط الأساسية لتشغيل رصد، ومع موافقتك نستخدم ملفات التحليلات لتحسينه.
+consent.accept	Accept analytics	قبول التحليلات
+consent.essentialOnly	Essential only	الأساسية فقط
+consent.settings	Settings	الإعدادات
+consent.saved	Your cookie choice is saved.	تم حفظ اختيارك.
+help.title	Help	المساعدة
+help.search	Search help articles	ابحث في مقالات المساعدة
+help.contact	Contact support	تواصل مع الدعم
+help.shortcuts	Keyboard shortcuts	اختصارات لوحة المفاتيح
+help.whatsComing	What's coming	ما القادم
+help.changelog	What's new	ما الجديد
+help.feedback	Send feedback	أرسل ملاحظاتك
+help.feedback.sent	Thanks. We read every message.	شكراً لك، نقرأ كل رسالة.
+command.placeholder	Type a command or search…	اكتب أمراً أو ابحث…
+command.noResults	No results for "{query}".	لا نتائج لـ«{query}».
+command.group.navigate	Go to	انتقال إلى
+command.group.actions	Actions	إجراءات
+command.group.settings	Settings	إعدادات
+email.common.footer.reason	You're receiving this because you have a Rasad account.	تصلك هذه الرسالة لأن لديك حساباً في رصد.
+email.common.footer.manage	Manage email preferences	إدارة تفضيلات البريد
+email.common.footer.unsubscribe	Unsubscribe	إلغاء الاشتراك
+email.common.linkFallback	If the button doesn't work, copy this link into your browser:	إن لم يعمل الزر، انسخ هذا الرابط في متصفحك:
+email.common.greeting	Hi {name},	مرحباً {name}،
+email.common.signoff	— The Rasad team	— فريق رصد
+email.verify.subject	Confirm your email for Rasad	أكّد بريدك الإلكتروني في رصد
+email.verify.preheader	One click and you're in.	نقرة واحدة وتبدأ.
+email.verify.body	Please confirm this is your email so we can keep your account secure.	يُرجى تأكيد بريدك حتى نحافظ على أمان حسابك.
+email.verify.button	Confirm email	تأكيد البريد
+email.verify.footnote	This link expires in {hours} hours. If you didn't sign up, you can ignore this email.	تنتهي صلاحية الرابط خلال {hours} ساعة. إن لم تكن أنت من سجّل، تجاهل هذه الرسالة.
+email.reset.subject	Reset your Rasad password	إعادة تعيين كلمة مرور رصد
+email.reset.body	We got a request to reset your password. If it was you, use the button below.	وصلنا طلب لإعادة تعيين كلمة المرور. إن كنت أنت، استخدم الزر أدناه.
+email.reset.button	Choose a new password	اختيار كلمة مرور جديدة
+email.reset.footnote	The link expires in {minutes} minutes. Didn't ask for this? Your password hasn't changed.	تنتهي صلاحية الرابط خلال {minutes} دقيقة. لم تطلب ذلك؟ كلمة مرورك لم تتغير.
+email.signupExisting.subject	Someone tried to create an account with your email	حاول شخص إنشاء حساب ببريدك
+email.signupExisting.body	You already have an account. Log in or reset your password.	لديك حساب بالفعل. سجّل الدخول أو أعد تعيين كلمة المرور.
+email.invite.subject	{inviter} invited you to {workspace} on Rasad	دعاك {inviter} إلى {workspace} على رصد
+email.invite.body	{inviter} ({inviterEmail}) wants you to join {workspace} as {role}.	يدعوك {inviter} ({inviterEmail}) للانضمام إلى {workspace} بدور {role}.
+email.invite.button	Accept invitation	قبول الدعوة
+email.invite.footnote	This invitation expires on {date}. Not expecting it? You can ignore it.	تنتهي الدعوة في {date}. لم تكن تتوقعها؟ يمكنك تجاهلها.
+email.lockout.subject	We paused sign-ins to your account	أوقفنا تسجيل الدخول إلى حسابك مؤقتاً
+email.lockout.body	We saw several failed sign-in attempts on {date} from around {approxLocation}. For your safety, sign-ins are paused for {minutes} minutes.	لاحظنا عدة محاولات دخول فاشلة في {date} من منطقة قريبة من {approxLocation}. حفاظاً على أمانك، أوقفنا الدخول مدة {minutes} دقيقة.
+email.lockout.button	Reset password	إعادة تعيين كلمة المرور
+email.newSignIn.subject	New sign-in to your Rasad account	تسجيل دخول جديد إلى حسابك في رصد
+email.newSignIn.body	Your account was signed in on {device} near {approxLocation} at {time}. If this wasn't you, reset your password now.	سُجّل الدخول إلى حسابك من {device} بالقرب من {approxLocation} في {time}. إن لم تكن أنت، أعد تعيين كلمة المرور الآن.
+email.passwordChanged.subject	Your Rasad password was changed	تم تغيير كلمة مرور حسابك في رصد
+email.passwordChanged.body	Your password was changed on {date}. If you didn't do this, contact support right away.	تم تغيير كلمة المرور في {date}. إن لم تكن أنت، تواصل مع الدعم فوراً.
+email.emailChanged.subject	Your Rasad email address is changing	بريدك في رصد قيد التغيير
+email.emailChanged.body	We received a request to change your account email to {newEmail}.	وصلنا طلب لتغيير بريد حسابك إلى {newEmail}.
+email.mfaChanged.subject	Two-step verification was {state} on your account	تم {state} التحقق بخطوتين في حسابك
+email.mfaChanged.body	This change was made on {date}. If it wasn't you, reset your password and contact support.	تم هذا التغيير في {date}. إن لم تكن أنت، أعد تعيين كلمة المرور وتواصل مع الدعم.
+email.passkeyAdded.subject	A new passkey was added to your account	أُضيف مفتاح مرور جديد إلى حسابك
+email.dataExport.subject	Your Rasad data is ready to download	بياناتك في رصد جاهزة للتنزيل
+email.dataExport.body	Your file is ready. The link works for {hours} hours.	ملفك جاهز، ويعمل الرابط مدة {hours} ساعة.
+email.accountDeletion.subject	We received your account deletion request	وصلنا طلب حذف حسابك
+email.accountDeletion.body	Your personal data will be deleted on {date}. Changed your mind? Log in before then to cancel.	سيتم حذف بياناتك الشخصية في {date}. غيّرت رأيك؟ سجّل الدخول قبل ذلك للإلغاء.
+email.digest.subject	Your week in search: {siteName}	أسبوعك في البحث: {siteName}
+email.digest.glance	This week at a glance	نظرة سريعة على أسبوعك
+email.digest.nba	One thing to do next	خطوة واحدة تالية
+email.digest.quiet	Quiet week — no big changes. That's often good news.	أسبوع هادئ بلا تغييرات كبيرة، وهذا غالباً خبر جيد.
+email.digest.noData	No data this week because {reason}.	لا توجد بيانات هذا الأسبوع بسبب {reason}.
+a11y.closeDialog	Close dialog	إغلاق النافذة
+a11y.openMenu	Open menu	فتح القائمة
+a11y.required	required	مطلوب
+a11y.sortAscending	Sorted ascending	مرتب تصاعدياً
+a11y.sortDescending	Sorted descending	مرتب تنازلياً
+a11y.page	Page {current} of {total}	الصفحة {current} من {total}
+a11y.step	Step {current} of {total}: {name}	الخطوة {current} من {total}: {name}
+a11y.passwordRules	Password requirements	متطلبات كلمة المرور
+a11y.countdown.started	You can resend in {seconds} seconds	يمكنك إعادة الإرسال بعد {seconds} ثانية
+a11y.countdown.done	You can resend now	يمكنك إعادة الإرسال الآن
+format.ordinal.rank	{position, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}	المرتبة {position}
+format.relative.justNow	just now	الآن
+format.list.and	{items}	{items}
+common.edit	Edit	تعديل
+common.done	Done	تم
+common.next	Next	التالي
+common.previous	Previous	السابق
+common.confirm	Confirm	تأكيد
+common.yes	Yes	نعم
+common.no	No	لا
+common.on	On	مفعّل
+common.off	Off	متوقف
+common.new	New	جديد
+common.beta	Beta	تجريبي
+common.free	Free	مجاني
+common.notAvailable	Not available	غير متاح
+common.lastUpdated	Last updated {date}	آخر تحديث {date}
+common.asOf	As of {date}	حتى {date}
+common.source	Source: {source}	المصدر: {source}
+common.estimate	Estimate	تقديري
+trial.lp.title	See how Google and AI see your business.	اعرف كيف يراك جوجل والذكاء الاصطناعي.
+trial.lp.subtitle	Audit your site, check your AI readiness and track your visibility — free for {days} days.	افحص موقعك، وتحقّق من جاهزيته للذكاء الاصطناعي، وتابع ظهورك، مجاناً لمدة {days} يوماً.
+trial.lp.cta	Start your free trial	ابدأ تجربتك المجانية
+trial.lp.noCard	No card needed	دون بطاقة
+trial.lp.cancelAnytime	Cancel anytime	ألغِ متى شئت
+trial.lp.bilingual	Arabic and English	بالعربية والإنجليزية
+trial.lp.goal.title	What do you want to see first?	ماذا تريد أن ترى أولاً؟
+trial.lp.goal.google	Google rankings	ترتيبك في جوجل
+trial.lp.goal.maps	Maps	الخرائط
+trial.lp.goal.ai	AI answers	إجابات الذكاء الاصطناعي
+trial.lp.goal.health	Site health	صحة الموقع
+trial.lp.honesty	We show how we measure. AI answers vary, so we run them more than once.	نوضّح طريقة القياس. إجابات الذكاء الاصطناعي تتغيّر، لذلك نعيد التشغيل أكثر من مرة.
+trial.lp.finalCta	Ready to be found? Start free.	مستعد لتكون في الواجهة؟ ابدأ مجاناً.
+trial.banner.daysLeft	Free trial: {days, plural, one {# day left} other {# days left}}	التجربة المجانية: {days, plural, zero {انتهت اليوم} one {بقي يوم واحد} two {بقي يومان} few {بقيت # أيام} many {بقي # يوماً} other {بقي # يوم}}
+trial.banner.seePlans	See plans	عرض الخطط
+trial.limit.reached	You've reached the trial limit for this feature.	وصلت إلى حد التجربة لهذه الميزة.
+trial.upgrade.prompt	Like what you see? Keep it going after your trial.	أعجبك ما رأيت؟ استمر بعد انتهاء التجربة.
+trial.upgrade.notNow	Not now	ليس الآن
+trial.ended.title	Your trial has ended	انتهت تجربتك
+trial.ended.body	Your data is safe. You can view and export it, or choose a plan to keep going.	بياناتك محفوظة، ويمكنك عرضها وتصديرها، أو اختيار خطة للمتابعة.
+trial.ended.choosePlan	Choose a plan	اختر خطة
+trial.ended.talk	Talk to us	تواصل معنا
+trial.meter.label	Trial credits	رصيد التجربة
+email.trialWelcome.subject	Your free trial has started	بدأت تجربتك المجانية
+email.trialMidpoint.subject	Halfway through your trial: here's what we found	منتصف التجربة: إليك ما وجدناه
+email.trialEndingSoon.subject	Your trial ends in {days, plural, one {# day} other {# days}}	{days, plural, one {تنتهي تجربتك خلال يوم واحد} two {تنتهي تجربتك خلال يومين} few {تنتهي تجربتك خلال # أيام} many {تنتهي تجربتك خلال # يوماً} other {تنتهي تجربتك خلال # يوم}}
+email.trialEnded.subject	Your trial has ended. Your data is safe	انتهت تجربتك، وبياناتك محفوظة
+email.trialWinback.subject	Ready to pick up where you left off?	مستعد لتكمل من حيث توقفت؟
+empty.sites	Your sky is empty. Add a site to start observing.	سماؤك خالية. أضِف موقعاً لنبدأ الرصد.
+empty.aiMentions	No AI answers mention you yet. Here's how to change that.	لم تذكرك إجابات الذكاء الاصطناعي بعد. إليك كيف تغيّر ذلك.
+empty.issues	Clear skies. No issues found in this crawl.	سماء صافية. لم نجد مشكلات في هذا الفحص.
+empty.notifications	All quiet in the observatory.	كل شيء هادئ في المرصد.
+empty.search	Nothing in view for "{query}".	لا شيء في مجال الرؤية لـ«{query}».
+empty.offline	Clouds over the observatory. We'll reconnect automatically.	غيوم فوق المرصد. سنعيد الاتصال تلقائياً.
+marketing.illustrationLabel	Illustration	توضيح
+today.sky.title	Tonight's sky	سماء الليلة
+site.observationLog	Observation log	سجل الرصد
+i18n.suggest.title	This page is available in {language}.	هذه الصفحة متاحة باللغة {language}.
+i18n.suggest.switch	Switch	تبديل
+i18n.suggest.dismiss	Stay in {current}	البقاء على {current}
+i18n.notAvailable	This page isn't available in {language} yet. Showing the closest section.	هذه الصفحة غير متاحة بعد باللغة {language}. نعرض لك أقرب قسم.
+i18n.saved	Language updated.	تم تحديث اللغة.
+i18n.switcher.label	Language	اللغة
+pricing.currency.label	Currency	العملة
+pricing.currency.note	The final amount in your currency is shown at checkout.	يظهر المبلغ النهائي بعملتك عند الدفع.
