@@ -13,6 +13,7 @@
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
     "typecheck": "turbo run typecheck",
+    "secret-scan": "node scripts/secret-scan.mjs --staged",
     "prepare": "husky"
   },
   "lint-staged": {

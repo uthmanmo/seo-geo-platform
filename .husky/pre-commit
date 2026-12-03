@@ -1,2 +1,3 @@
 #!/bin/sh
+node scripts/secret-scan.mjs --staged || exit 1
 pnpm exec lint-staged

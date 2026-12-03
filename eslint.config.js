@@ -15,5 +15,26 @@ export default tseslint.config(
       },
     },
   },
+  {
+    files: ["**/*.js", "**/*.mjs"],
+    languageOptions: { globals: { process: "readonly", console: "readonly" } },
+  },
+  {
+    // Layering: packages must never import from apps.
+    files: ["packages/**/*.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: ["@seo-geo/web", "@seo-geo/web/*", "**/apps/**", "apps/**"],
+              message: "Layering violation: packages/* must never import from apps/*.",
+            },
+          ],
+        },
+      ],
+    },
+  },
   prettier,
 );

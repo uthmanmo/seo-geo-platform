@@ -14,6 +14,7 @@ pnpm install --frozen-lockfile
 pnpm lint        # eslint + prettier --check
 pnpm typecheck   # tsc in every workspace via turbo
 pnpm format      # prettier --write
+pnpm secret-scan # scan the staged diff for secrets (also runs in pre-commit and CI)
 ```
 
 Set `TURBO_TELEMETRY_DISABLED=1` to turn off Turborepo telemetry.
