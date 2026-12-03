@@ -5,7 +5,8 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./normalize": "./src/arabic/normalize.ts"
+    "./normalize": "./src/arabic/normalize.ts",
+    "./system-copy": "./src/system-copy.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",
