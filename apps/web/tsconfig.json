@@ -7,5 +7,15 @@
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "types": ["node", "react", "react-dom"]
   },
-  "include": ["next-env.d.ts", "css.d.ts", "app", "components", "lib", "src", "next.config.ts"]
+  "include": [
+    "next-env.d.ts",
+    "css.d.ts",
+    "app",
+    "components",
+    "lib",
+    "src",
+    "next.config.ts",
+    "vitest.config.ts",
+    "vitest.setup.ts"
+  ]
 }
