@@ -1,6 +1,6 @@
 # Project state
 
-Status: T0.10.5 (core components) is the current task on `cursor/t0-10-5-components-8610`, stacked on T0.10.4. T0.3–T0.8 stay blocked. CI is green on PRs #5 through #8 and #10.
+Status: T0.10.6 (motion) is the current task on `cursor/t0-10-6-motion-8610`, stacked on T0.10.5. T0.3–T0.8 stay blocked. CI is green through the component kit (PR #12).
 
 ## Done
 
@@ -61,4 +61,4 @@ ADR-004 and ADR-005 stay proposed. T0.3 is blocked. Othman should confirm the tw
 
 ## Next step
 
-After T0.10.5 is green, T0.10.6 motion, then the app shell screens T0.11.1–T0.11.5. Do not start T0.3–T0.8. Arabic catalog copy still needs native-speaker review. `normalizeArabic` is for matching only.
+After T0.10.6 is green, the app shell screens T0.11.1–T0.11.5 against mocked contracts. Do not start T0.3–T0.8. Arabic catalog copy still needs native-speaker review. `normalizeArabic` is for matching only. Motion uses CSS and canvas; the Motion package is not bundled.

@@ -1,0 +1,41 @@
+.ui-shimmer {
+  background: linear-gradient(90deg, var(--surface-2), var(--surface-1), var(--surface-2));
+  background-size: 200% 100%;
+  animation-name: ui-shimmer;
+  animation-duration: var(--duration-hero);
+  animation-timing-function: var(--ease-linear);
+  animation-iteration-count: infinite;
+}
+
+@keyframes ui-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+.ui-toast-enter {
+  animation-name: ui-toast-enter;
+  animation-duration: var(--duration-base);
+  animation-timing-function: var(--ease-enter);
+}
+
+@keyframes ui-toast-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-shimmer,
+  .ui-toast-enter {
+    animation: none;
+  }
+}
