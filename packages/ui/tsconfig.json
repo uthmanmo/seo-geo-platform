@@ -13,6 +13,7 @@
     "src",
     "components",
     "motion",
+    "patterns",
     "css.d.ts",
     "vitest.setup.ts",
     "vitest.config.ts"
