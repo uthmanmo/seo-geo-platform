@@ -4,6 +4,7 @@ import { visibleNav, type NavItem } from "@seo-geo/core/flags";
 import { AppFrame } from "../../../../../packages/ui/patterns/app-frame";
 import { CommandPaletteHost } from "../../../components/command-palette-host";
 import { TrialBannerHost } from "../../../components/trial-banner-host";
+import { LocaleSwitcher } from "../../../components/locale-switcher";
 import { resolveLocale } from "../../../lib/locale";
 import { fillTrialDays } from "../../../lib/trial-banner";
 import { notFound } from "next/navigation";
@@ -63,6 +64,7 @@ export default async function AppLayout({
           collapse: translate(lang, "nav.collapseSidebar"),
           expand: translate(lang, "nav.expandSidebar"),
         }}
+        switcher={<LocaleSwitcher locale={lang} label={translate(lang, "i18n.switcher.label")} />}
       >
         {children}
       </AppFrame>

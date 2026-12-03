@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./negotiate": "./src/negotiate.ts",
     "./normalize": "./src/arabic/normalize.ts",
     "./system-copy": "./src/system-copy.ts",
     "./auth-copy": "./src/auth-copy.ts"
