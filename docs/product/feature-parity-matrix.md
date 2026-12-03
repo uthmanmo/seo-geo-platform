@@ -1,0 +1,123 @@
+# Feature Parity Matrix — Rasad vs Rankdar vs Semrush (+ GEO beyond both)
+Draft 2026-12-03. Sources: Rankdar = rankdar.com homepage study only (features inside the product **unverified**). Semrush = public KB pages "Semrush Toolkits" (semrush.com/kb/244), "Subscriptions" (kb/1011), "SEO Toolkit" (kb/806), "AI Visibility Toolkit" (kb/1493), "Traffic & Market" (kb/1121) and semrush.com/features, read 2026-12-03 — names and scope **TO VERIFY** before any public comparison claim. Semrush's toolkit list at that date: SEO, AI Visibility, Traffic & Market, Local, Content, Social, Advertising, AI PR, plus data products (API).
+Legend — Rankdar/Semrush: ✓ = advertised publicly, ? = unclear, — = not seen. Cost model: **Free** (included, own compute), **Credits** (metered; credit values defined by price catalog + ADR-005, not here), **BYOK** (user's own provider key; we pass cost through without markup — TO DECIDE), **Provider TBD** (needs a paid data provider; TO VERIFY options + ToS).
+Phases: P1 audit + GEO readiness · P2 Search Console + rankings basics · P3 GEO visibility (BYOK) · P4 content + reports + tasks + agents · P5 keyword/competitor/local data · P6 backlinks + local listings · P7 agency/white-label/API/ads/traffic estimates. (Align with docs/00-master.md; Blueprint wins on conflict.)
+
+## A. Technical & on-page
+
+| Feature | Rankdar | Semrush | Our plan | Data source | Notes |
+|---|---|---|---|---|---|
+| Site audit (crawl, issues by severity) | ✓ | ✓ Site Audit | P1, Credits (per pages crawled) | own crawler | Arabic-specific checks (lang/dir attrs, mixed-script slugs, hreflang ar) |
+| Page-level audit / On-page checker | ? | ✓ On Page SEO Checker | P1 Free per page, P4 recommendations | own crawler + GSC | ideas tied to target queries/prompts |
+| Core Web Vitals | ? | ✓ (in audit) | P1 | CrUX API / PSI API (free, quota TO VERIFY) + GSC | field vs lab clearly labelled |
+| Sitemap generator/validator | ✓ | ✓ (audit) | P1 Free | own | — |
+| Schema builder & validator | ✓ | ? | P1 Free tool + in-app | own | JSON-LD AR fields |
+| Robots.txt / AI-bot access tester | ? | ✓ AI Search Health in Site Audit | P1 Free | own | per-bot rules (GPTBot, ClaudeBot, PerplexityBot, Google-Extended… names TO VERIFY) |
+| Log-file analysis | — | ✓ (Log File Analyzer, TO VERIFY current) | P5+ TO DECIDE | user upload | sees real AI-bot hits |
+| Internal linking analysis | ? | ✓ (audit) | P1 | own crawler | — |
+| Monitoring + alerts on changes | ? | ✓ | P1 scheduled audits | own | diff since last crawl |
+
+## B. GEO / AI visibility
+
+| Feature | Rankdar | Semrush | Our plan | Data source | Notes |
+|---|---|---|---|---|---|
+| AI visibility score / overview | ✓ (AI Overviews, ChatGPT, Gemini, Perplexity) | ✓ Visibility Overview | P3, BYOK + Credits | BYOK LLM APIs; AI Overviews via SERP provider TBD | API answers ≠ consumer app answers — disclosed in Methodology |
+| Prompt tracking | ? | ✓ Prompt Tracking | P3 | BYOK | scheduled runs, multi-run |
+| Prompt research (volume) | ? | ✓ Prompt Research | P5 TO DECIDE | no reliable free source — TO VERIFY | never invent "prompt volume"; offer prompt suggestions from GSC queries instead |
+| Brand performance: share of voice, sentiment, narratives | ? | ✓ Brand Performance | P3 | BYOK + own classifier | sentiment method + error rates disclosed |
+| Competitor AI positioning | ? | ✓ Competitor Research | P3 | BYOK | — |
+| Citation/source tracking | ? | ✓ (citations in backlinks) | P3 | answer citations where engine returns them | citation gap → content brief |
+| AI search site audit | ? | ✓ | P1 (GEO readiness) | own | — |
+| **Beyond both:** multi-run variance (N runs, mention rate with interval) | — | ? | P3 | BYOK | core honesty feature |
+| **Beyond:** Arabic dialect prompt sets (Gulf, Egyptian, Levantine, Maghrebi, MSA) | ? | — | P3 | BYOK | native-written templates |
+| **Beyond:** entity & knowledge checks (Organization schema, sameAs, Wikidata presence TO VERIFY approach) | — | ? | P1/P3 | own + public data | — |
+| **Beyond:** llms.txt check/generator | ? | ? | P1 Free | own | proposal status TO VERIFY; presented as optional |
+| **Beyond:** AI crawler access matrix + real bot hits (logs) | — | partial | P1 + P5 | own | — |
+| **Beyond:** chunkability/answerability scoring of pages | — | — | P4 | own heuristics + BYOK | labelled heuristic |
+| **Beyond:** answer diff between runs/time | — | ? | P3 | own storage | — |
+| **Beyond:** open methodology page | — | — | P1 | — | trust differentiator |
+
+## C. Keywords
+
+| Feature | Rankdar | Semrush | Our plan | Data source | Notes |
+|---|---|---|---|---|---|
+| Keyword overview (volume, KD, CPC, intent) | ✓ | ✓ Keyword Overview | P5, Credits | Provider TBD (e.g. DataForSEO-type APIs TO VERIFY) or BYOK | Google Ads Keyword Planner access via user account TO VERIFY ToS |
+| Keyword ideas (Magic Tool-like) | ✓ | ✓ Keyword Magic Tool | P5 | Provider TBD + GSC | — |
+| Arabic spelling variants | ✓ | — | P1 Free (rules) / P5 with volumes | own rules | differentiator shared with Rankdar |
+| Keyword strategy/clusters/manager | ? | ✓ Keyword Strategy Builder / Manager | P5 | own clustering (embeddings via BYOK or local model) | — |
+| Keyword gap | ✓ | ✓ Keyword Gap | P5 | Provider TBD | — |
+| Organic traffic insights (GSC/GA) | ? | ✓ Organic Traffic Insights | P2 Free | GSC (+GA4 TO VERIFY) | first-party data = no provider cost |
+
+## D. Rankings & local
+
+| Feature | Rankdar | Semrush | Our plan | Data source | Notes |
+|---|---|---|---|---|---|
+| Daily rank tracking by country/city/device | ✓ | ✓ Position Tracking | P2 (GSC avg position Free) / P5 true daily SERP, Credits | SERP provider TBD or BYOK | clearly separate GSC average vs SERP snapshot |
+| SERP features tracking | ? | ✓ | P5 | SERP provider | — |
+| Maps grid rank tracker | ✓ | ✓ Map Rank Tracker | P5, Credits per grid point | SERP/Maps provider TBD; Google Maps ToS TO VERIFY | heatmap + table fallback |
+| Listing management (directories) | ? | ✓ Listing Management | P6+ TO DECIDE | partner APIs TO VERIFY | likely partner, not build |
+| GBP management, posts, reviews | ? | ✓ (GBP AI agent) | P6, drafts only | Google Business Profile API (access approval TO VERIFY) | never auto-publish v1 |
+| Review generation/response | ? | ✓ | P6 drafts | GBP API | — |
+
+## E. Competitors, traffic & market
+
+| Feature | Rankdar | Semrush | Our plan | Data source | Notes |
+|---|---|---|---|---|---|
+| Domain overview / compare domains | ✓ | ✓ | P5 | Provider TBD | — |
+| Organic rankings / top pages of any domain | ✓ | ✓ | P5 | Provider TBD | — |
+| Traffic analytics / estimates | ? | ✓ Traffic & Market | P7+ TO DECIDE | Provider TBD — expensive; may not ship | always "estimate" |
+| Market overview / audience | — | ✓ | P7+ TO DECIDE | Provider TBD | — |
+| Competitor monitoring (new content/changes) | ? | ✓ Competitor Monitoring | P5 | own crawler on competitor sitemaps (robots respected) | — |
+
+## F. Backlinks
+
+| Feature | Rankdar | Semrush | Our plan | Data source | Notes |
+|---|---|---|---|---|---|
+| Backlink analytics | ✓ | ✓ Backlinks | P6, Credits/BYOK | Provider TBD (link index required) | GSC links report for own site Free (P2) |
+| Backlink audit (toxic signals) | ? | ✓ Backlink Audit | P6 | Provider + own heuristics | labelled heuristic; disavow guidance cautious |
+| Backlink gap | ✓ | ✓ Backlink Gap | P6 | Provider | — |
+| Outreach / link building CRM | ? | ✓ (Link Building tool, TO VERIFY current) | P6 lite | own; user sends from own mailbox | anti-spam AUP |
+
+## G. Content & social
+
+| Feature | Rankdar | Semrush | Our plan | Data source | Notes |
+|---|---|---|---|---|---|
+| Topic research / topic finder | ✓ | ✓ Topic Research / Topic Finder | P4 | GSC + SERP provider + BYOK LLM | — |
+| SEO brief generator | ✓ | ✓ SEO Brief Generator | P4 Credits/BYOK | BYOK LLM + SERP | briefs cite sources |
+| AI article generator | ✓ | ✓ AI Article Generator | P4 BYOK | BYOK LLM | human-in-the-loop, AI disclosure |
+| Writing assistant / content optimizer | ✓ | ✓ SEO Writing Assistant / Content Optimizer | P4 | own + BYOK | Arabic readability |
+| Content audit | ? | ✓ (Content Audit, TO VERIFY current) | P4 | GSC + crawler | — |
+| Content plans/calendar | ✓ | ? | P4 Free | own | — |
+| Content repurposing / social posts | ✓ | ✓ Content Repurposing / Social Toolkit | P4 drafts | BYOK | no auto-posting v1 |
+| Social scheduling & analytics | ? | ✓ Social Toolkit | P7+ TO DECIDE | platform APIs TO VERIFY | out of core scope |
+| Digital PR / AI PR | — | ✓ AI PR Toolkit | P7+ TO DECIDE | — | — |
+
+## H. Ads
+
+| Feature | Rankdar | Semrush | Our plan | Data source | Notes |
+|---|---|---|---|---|---|
+| Advertising research (competitor PPC) | ? | ✓ Advertising Toolkit | P7+ TO DECIDE | Provider TBD | — |
+| PLA / shopping research | — | ✓ (TO VERIFY current) | P7+ TO DECIDE | Provider TBD | — |
+| Google Ads AI agent | ✓ | ? | P7 TO DECIDE | Google Ads API (developer token approval TO VERIFY) | read-only suggestions first |
+
+## I. Reporting, workflow, agency, platform
+
+| Feature | Rankdar | Semrush | Our plan | Data source | Notes |
+|---|---|---|---|---|---|
+| PDF client reports | ✓ | ✓ My Reports / reports builder | P4 | own | RTL-correct PDF |
+| Scheduled reports | ? | ✓ | P4 | own | — |
+| Projects per site | ? | ✓ Projects | P0 (sites) | own | — |
+| Tasks / to-dos from issues | ? | ? | P4 | own | — |
+| AI agents (SEO agent, assistant) | ✓ (SEO Agent, Compass, Ads agent) | ✓ (AI features, TO VERIFY names) | P4 | BYOK LLM + our tools via MCP-style service layer | confirm-before-act |
+| White-label, client portal | ✓ | ✓ (Agency features, TO VERIFY) | P7 | own | custom domain for reports |
+| Team roles | ? | ✓ | P0 | own | Owner/Admin/Editor/Viewer |
+| Public API | ? | ✓ API (separate) | P7 (internal earlier) | own | same service layer as MCP |
+| MCP server for AI clients | ✓ (Claude/ChatGPT) | ? TO VERIFY | P3 read-only, P4 write tools | own | see mcp-and-ai-integrations.md |
+| WordPress plugin | ✓ | ? | P4 | own | verify site, push schema/meta drafts |
+| Chrome extension | ✓ | ✓ SEOquake etc. | P5 | own | on-page + SERP overlay |
+| PWA + push notifications | ✓ | — | P1 | own | web push (iOS support constraints TO VERIFY) |
+| Local payments (mada, Apple Pay, STC Pay…) | ✓ (stated) | ? | when billing ships | payment provider TBD (TO VERIFY) | see global-market-and-i18n.md |
+| Credits pricing + free tier | ✓ | subscriptions + limits | P0 display; billing later | price catalog + ADR-005 | no prices in docs |
+| Free tools (Search Radar, Google updates, AI readiness) | ✓ | ✓ (free limited queries, Sensor) | P1/P5 | own | lead magnets |
+| Academy / education | ? | ✓ Academy | P1 content | own | — |
+| Multi-language UI | AR (+EN?) | many (TO VERIFY list) | AR default, EN, more later | — | — |

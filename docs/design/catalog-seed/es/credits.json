@@ -1,0 +1,22 @@
+{
+  "activity": null,
+  "activity.added": null,
+  "activity.change": null,
+  "activity.date": null,
+  "activity.description": null,
+  "activity.empty": null,
+  "activity.used": null,
+  "balance": null,
+  "costPreview": null,
+  "error": null,
+  "low": null,
+  "meter": {
+    "usedThisMonth": null,
+    "view": null
+  },
+  "notEnough": null,
+  "title": null,
+  "unit": null,
+  "whatTheyBuy": null,
+  "zero": null
+}

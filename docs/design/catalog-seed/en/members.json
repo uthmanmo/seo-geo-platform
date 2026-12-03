@@ -1,0 +1,23 @@
+{
+  "empty": "It's just you for now. Invite your team to work together.",
+  "invite": "Invite members",
+  "invite.alreadyMember": "{email} is already a member.",
+  "invite.emails": "Email addresses",
+  "invite.invalidEmail": "{email} doesn't look like a valid email.",
+  "invite.message": "Personal message (optional)",
+  "invite.role": "Role",
+  "invite.sent": "{count, plural, one {Invite sent} other {# invites sent}}",
+  "lastOwner": "A workspace needs at least one owner.",
+  "remove": "Remove from workspace",
+  "remove.confirm": "Remove {name} from {workspace}? They'll lose access right away.",
+  "resend": "Resend invite",
+  "revoke": "Cancel invite",
+  "role": {
+    "changed": "{name} is now {role}."
+  },
+  "status": {
+    "active": "Active",
+    "invited": "Invited · expires {date}"
+  },
+  "title": "Members"
+}

@@ -1,0 +1,35 @@
+{
+  "auth": {
+    "invalid": null,
+    "locked": null,
+    "mfaRequired": null,
+    "tokenExpired": null
+  },
+  "conflict": null,
+  "forbidden": null,
+  "form": {
+    "summary": null
+  },
+  "network": null,
+  "notFound": null,
+  "payloadTooLarge": null,
+  "rateLimited": null,
+  "serviceUnavailable": null,
+  "sessionExpired": null,
+  "unknown": null,
+  "unsavedChanges": null,
+  "unsupportedFile": null,
+  "validation": {
+    "domainPrivate": null,
+    "email": null,
+    "max": null,
+    "min": null,
+    "number": null,
+    "passwordsMatch": null,
+    "pattern": null,
+    "required": null,
+    "tooLong": null,
+    "tooShort": null,
+    "url": null
+  }
+}

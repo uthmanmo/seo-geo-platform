@@ -1,6 +1,6 @@
 # Project state
 
-Status: T0.10.6 (motion) is the current task on `cursor/t0-10-6-motion-8610`, stacked on T0.10.5. T0.3–T0.8 stay blocked. CI is green through the component kit (PR #12).
+Status: The stack is merged through the previous pull request. This branch is `cursor/t0-10-6-motion-8610` (PR #13), updated onto main. T0.3–T0.8 stay blocked.
 
 ## Done
 
