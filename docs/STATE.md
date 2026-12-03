@@ -1,6 +1,6 @@
 # Project state
 
-Status: T-DOCS through T0.11.5 are merged on `main` (PR #18, `e1c664b`). Owner defaults from 2026-12-03 are on `cursor/owner-decisions-8610` (PR #19). T0.3–T0.8 stay blocked. Dependabot is left alone.
+Status: T-DOCS through the owner defaults (PR #19, `36a1677`) are merged and `main` CI is green. T0.I1 is PR #22. T0.I2 locale switcher is the current task on `cursor/t0-i2-locale-switcher-8610`, based on `main`. T0.3–T0.8 stay blocked.
 
 ## Done
 
@@ -14,7 +14,7 @@ Status: T-DOCS through T0.11.5 are merged on `main` (PR #18, `e1c664b`). Owner d
 
 ## Current task
 
-Record and apply Othman's five defaults: dark danger `#FF6B7D` and warning `#E8B15A`, locale order (saved preference, then URL, then Accept-Language, geo as a tie-break only), Arabic catalog still flagged for native review, CSS/canvas motion for P0, password minimum 12 still provisional (TO VERIFY).
+T0.I2: language switcher in the locale header and the app top bar. It keeps the path, query, and hash, sets `NEXT_LOCALE`, and calls `PATCH /api/me` only when the viewer is signed in. Native names come from `Intl.DisplayNames`. There are no flags.
 
 ## How to run
 
@@ -66,6 +66,7 @@ Copy `.env.example` to `.env` for local values (git-ignored). Dev emails are wri
 - Tailwind and stylelint are not installed. Logical CSS is enforced by `scripts/logical-css.mjs`.
 - `?staff=1` on admin jobs is a screen fixture, not an authorization check.
 - Signup and login handlers are mocks. They must not be mounted as the production auth API.
+- Switch time under 300 ms p75 on 4G is TO VERIFY. This task only checks that hover prefetches the other locale.
 
 ## Pending approvals
 
@@ -73,4 +74,4 @@ ADR-004 and ADR-005 stay proposed. T0.3–T0.8 stay blocked. Password minimum 12
 
 ## Next step
 
-After PR #19 is green and merged, continue with tasks that do not depend on the ledger, ADR-004, ADR-005, or T0.3–T0.8. Credits stay display-only.
+After T0.I2 is green, the next unblocked UI is the trial landing or the dashboard shell, both against mocks. Do not start T0.3–T0.8. Credits stay display-only. Arabic catalog copy still needs native-speaker review.
