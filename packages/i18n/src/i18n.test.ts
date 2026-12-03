@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { formatNumber } from "./format";
-import { catalogProblems, flattenMessages } from "./messages";
+import { ARABIC_NEEDS_NATIVE_REVIEW, catalogProblems, flattenMessages } from "./messages";
 import { negotiateLocale } from "./negotiate";
 import { arabicPluralCategory, formatPlural } from "./plurals";
 import { pseudoLocalize } from "./pseudo";
@@ -10,6 +10,10 @@ const ARABIC =
   "{n, plural, zero {لا عناصر} one {عنصر واحد} two {عنصران} few {# عناصر} many {# عنصراً} other {# عنصر}}";
 
 describe("catalog", () => {
+  it("keeps Arabic flagged for native-speaker review", () => {
+    expect(ARABIC_NEEDS_NATIVE_REVIEW).toBe(true);
+  });
+
   it("has 541 keys in Arabic and English with the same placeholders", () => {
     expect(catalogProblems("ar", "en")).toEqual([]);
     const strings = [...flattenMessages("en").values()].filter(
@@ -20,16 +24,22 @@ describe("catalog", () => {
 });
 
 describe("negotiateLocale", () => {
-  it("follows user, then URL, then cookie, then Accept-Language", () => {
-    expect(negotiateLocale({ user: "en", url: "ar", cookie: "ar", acceptLanguage: "ar" })).toBe(
+  it("follows saved preference, then URL, then Accept-Language, with geo only as a tie-break", () => {
+    expect(negotiateLocale({ user: "en", cookie: "ar", url: "ar", acceptLanguage: "ar" })).toBe(
       "en",
     );
-    expect(negotiateLocale({ url: "en", cookie: "ar", acceptLanguage: "ar" })).toBe("en");
+    expect(negotiateLocale({ cookie: "ar", url: "en", acceptLanguage: "en" })).toBe("ar");
+    expect(negotiateLocale({ url: "en", acceptLanguage: "ar" })).toBe("en");
     expect(negotiateLocale({ cookie: "ar", acceptLanguage: "en" })).toBe("ar");
     expect(negotiateLocale({ acceptLanguage: "en-US,en;q=0.9" })).toBe("en");
     expect(negotiateLocale({ acceptLanguage: "ar,en;q=0.8" })).toBe("ar");
     expect(negotiateLocale({})).toBe("ar");
     expect(negotiateLocale({ acceptLanguage: "fr-FR,de;q=0.5" })).toBe("en");
+    expect(negotiateLocale({ acceptLanguage: "en;q=0.8, ar;q=0.8", geo: "ar" })).toBe("ar");
+    expect(negotiateLocale({ acceptLanguage: "en;q=0.8, ar;q=0.8", geo: "en" })).toBe("en");
+    expect(negotiateLocale({ acceptLanguage: "en;q=0.9, ar;q=0.8", geo: "ar" })).toBe("en");
+    expect(negotiateLocale({ acceptLanguage: "fr-FR", geo: "ar" })).toBe("en");
+    expect(negotiateLocale({ geo: "en" })).toBe("ar");
   });
 });
 

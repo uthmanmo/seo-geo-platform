@@ -44,6 +44,10 @@ describe("design tokens", () => {
     expect(tokens.themes.signal.action).toBe("ink");
     expect(themeColor("light", "action-bg")).toBe(themeColor("light", "ink"));
     expect(tokens.themes.signal.warmAccent).toBe("accent-warm");
+    expect(themeColor("dark", "danger")).toBe("#FF6B7D");
+    expect(themeColor("dark", "warning-text")).toBe("#E8B15A");
+    expect(themeColor("light", "danger")).toBe("#B42335");
+    expect(themeColor("light", "warning-text")).toBe("#8A5A00");
   });
 
   it("passes WCAG AA for the required text and focus pairs", () => {

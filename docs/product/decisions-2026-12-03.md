@@ -13,3 +13,15 @@ Status: decisions taken by Grok Bot on Othman's instruction; ADRs remain **PROPO
 | 4 | First GEO engines | **Wave 1: Google Gemini (with Google Search grounding) → OpenAI/ChatGPT (web search) → Perplexity (Sonar).** Wave 2: Google AI Overviews/AI Mode via SERP provider, Microsoft Copilot (access route TO VERIFY), Anthropic Claude (web search). Wave 3: DeepSeek, xAI Grok, Mistral Le Chat, Meta AI (API availability TO VERIFY) | criteria: answer quality + reach (largest audiences, TO VERIFY) + **free today** (Gemini has a free API tier — TO VERIFY terms) + citations returned; detail in mcp-and-ai-integrations.md §6 |
 | 5 | Name | **Rasad / رصد confirmed** as product name. Action item (TO VERIFY, Othman approves): trademark search (SAIP in KSA, WIPO Global Brand Database, USPTO/EUIPO), domain availability check (e.g. via the GoDaddy connector's availability tool — read-only; **no purchase**) | name is final for docs/UI; legal clearance before public launch |
 | 6 | Global user copy | New `global-user-copy-system.md` + full seed catalog (`catalog-seed/`, 541 keys AR/EN, 8 placeholder locales) | Othman: "user-facing texts must be global" |
+
+## Owner defaults applied (Othman, 2026-12-03, merge authorization)
+
+These rows are the owner's explicit defaults. They extend this log. The addendum still wins where an older row conflicts.
+
+| # | Topic | Decision | One-line rationale |
+|---|---|---|---|
+| O1 | Dark text | Dark `danger` text is **#FF6B7D**. Dark `warning-text` is **#E8B15A**. Light brand hexes stay #B42335 and #8A5A00. | The light hexes fail WCAG AA on night backgrounds. |
+| O2 | Locale order | Saved preference (signed-in `user.locale`, then `NEXT_LOCALE` cookie), then URL, then Accept-Language. Geo is a tie-break only and never forces a language. | Matches the 2026-12-03 addendum and GLB §9.2. |
+| O3 | Arabic copy | The Arabic catalog **stays flagged for native-speaker review**. Review does not block P0. | Seed copy is not final until a native speaker signs it. |
+| O4 | Motion | **CSS and canvas are accepted for P0.** The Motion package is deferred. | P0 ships without a new animation dependency. |
+| O5 | Password length | Minimum **12** stays provisional and **TO VERIFY**. | p0-spec states 12; the final security rule is not closed. |
