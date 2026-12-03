@@ -1,0 +1,38 @@
+{
+  "403": {
+    "body": null,
+    "title": null
+  },
+  "404": {
+    "body": null,
+    "title": null
+  },
+  "429": {
+    "body": null,
+    "title": null
+  },
+  "500": {
+    "body": null,
+    "title": null
+  },
+  "backOnline": null,
+  "goBack": null,
+  "goHome": null,
+  "goToday": null,
+  "maintenance": {
+    "banner": null,
+    "body": null,
+    "title": null
+  },
+  "offline": {
+    "banner": null,
+    "body": null,
+    "title": null
+  },
+  "planLimit": {
+    "body": null,
+    "title": null
+  },
+  "seePlans": null,
+  "statusPage": null
+}

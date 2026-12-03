@@ -1,6 +1,6 @@
 # Project state
 
-Status: T0.11.1 (app frame) is the current task on `cursor/t0-11-1-app-frame-8610`, stacked on T0.10.6. T0.3–T0.8 stay blocked. CI is green through the motion system (PR #13).
+Status: The stack is merged through the previous pull request. This branch is `cursor/t0-11-1-app-frame-8610` (PR #14), updated onto main. T0.3–T0.8 stay blocked.
 
 ## Done
 

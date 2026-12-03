@@ -1,0 +1,40 @@
+{
+  "audience": {
+    "clients": "My clients (agency or freelancer)",
+    "label": "Who is it for?",
+    "own": "My own business"
+  },
+  "done": {
+    "cta": "Go to Today",
+    "title": "Your workspace is ready"
+  },
+  "market": {
+    "label": "Main market"
+  },
+  "progress": "Step {current} of {total}",
+  "security": {
+    "body": "Owners and admins use two-step verification. It takes about a minute.",
+    "later": "Remind me later",
+    "laterNote": "Until you finish, invites, roles and keys stay locked.",
+    "passkey": "Set up a passkey (recommended)",
+    "title": "Protect your account",
+    "totp": "Use an authenticator app"
+  },
+  "site": {
+    "add": "Add site",
+    "skip": "Skip for now",
+    "title": "Add your website",
+    "urlLabel": "Website address"
+  },
+  "step": {
+    "account": "Account",
+    "done": "Done",
+    "security": "Security",
+    "site": "Your site",
+    "workspace": "Workspace"
+  },
+  "workspace": {
+    "hint": "Usually your company or agency name. You can change it later.",
+    "title": "Name your workspace"
+  }
+}
