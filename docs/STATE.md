@@ -12,6 +12,8 @@ Status: T1.D1 data tools CI is green (PR #25). T1.D9 Super-Admin shell is the cu
 
 Status: T1.D9 Super-Admin shell CI is green (PR #26). T1.T5 trial banner is the current task on `cursor/t1-t5-trial-banner-8610`, based on `main`. T0.3–T0.8 stay blocked.
 
+Status: T1.T5 trial banner CI is green (PR #27). T1.I5 locale suggestion is the current task on `cursor/t1-i5-locale-suggest-8610`, based on `main`. T0.3–T0.8 stay blocked.
+
 ## Done
 
 - Setup: AGENTS.md, docs/00-master.md, docs/p0-spec.md, docs/STATE.md.
@@ -35,6 +37,8 @@ T1.D1: filter bar, bulk bar, and audit trail for the sites screen. Filters live 
 T1.D9: Super-Admin shell for users, workspaces, flags, jobs, and the audit title. `?staff=1` is required or the route is not found. A lock action stays disabled until a reason is entered. This is not staff SSO, a separate subdomain, or a two-person approval service.
 
 T1.T5: the app shell can show a dismissible trial banner, but only when `getTrialState()` returns data. It returns null today, so the banner is hidden. The banner does not add or subtract the values it receives. "See plans" links to the free-trial page because a plans page is not built.
+
+T1.I5: when `NEXT_LOCALE` differs from the page prefix, a suggestion banner offers Switch or Stay. Stay hides it for the session and does not change the saved preference. Switch rewrites only the locale prefix. The page itself is not redirected.
 
 ## How to run
 
@@ -110,3 +114,5 @@ Do not start T0.3–T0.8. Credits stay display-only. Arabic catalog copy still n
 
 - TO DO: wire the trial banner to real trial data. `apps/web/lib/trial-state.ts` `getTrialState()` returns null, so the banner is hidden for every user. The hard-coded demo values (7 days, 12 credits) were removed from the layout. Task number: T0.11 (dashboard with credits balance) is the first task that can supply real data, and it needs T0.6 (workspaces) and T0.7 (ledger). This assignment is my inference. TO CONFIRM by Othman.
 - OPEN: the web tests log `IntlError: FORMATTING_ERROR` for two strings called without their variables: `trial.banner.daysLeft` ("days") before `fillTrialDays`, and the command palette empty label ("query"). Tests pass. Not fixed here, separate PR.
+
+Do not start T0.3–T0.8. Credits stay display-only. Arabic catalog copy still needs native-speaker review.
