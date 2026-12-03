@@ -1,0 +1,32 @@
+{
+  "audit": {
+    "title": null
+  },
+  "flags": {
+    "title": null
+  },
+  "jobs": {
+    "autoRefresh": null,
+    "cancel": null,
+    "empty": null,
+    "reason": null,
+    "retry": null,
+    "status": {
+      "dead": null,
+      "failed": null,
+      "queued": null,
+      "running": null,
+      "succeeded": null
+    },
+    "title": null
+  },
+  "reasonRequired": null,
+  "users": {
+    "lock": null,
+    "title": null,
+    "unlock": null
+  },
+  "workspaces": {
+    "title": null
+  }
+}

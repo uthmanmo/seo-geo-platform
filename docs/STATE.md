@@ -1,6 +1,6 @@
 # Project state
 
-Status: T0.11.3 (system pages) is the current task on `cursor/t0-11-3-system-pages-8610`, stacked on T0.11.2. T0.3–T0.8 stay blocked. CI is green through the command palette (PR #15).
+Status: The stack is merged through the previous pull request. This branch is `cursor/t0-11-3-system-pages-8610` (PR #16), updated onto main. T0.3–T0.8 stay blocked.
 
 ## Done
 

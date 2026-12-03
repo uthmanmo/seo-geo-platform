@@ -1,0 +1,23 @@
+{
+  "empty": "أنت وحدك الآن. ادعُ فريقك للعمل معاً.",
+  "invite": "دعوة أعضاء",
+  "invite.alreadyMember": "{email} عضو بالفعل.",
+  "invite.emails": "عناوين البريد",
+  "invite.invalidEmail": "{email} لا يبدو بريداً صحيحاً.",
+  "invite.message": "رسالة شخصية (اختيارية)",
+  "invite.role": "الدور",
+  "invite.sent": "{count, plural, one {أُرسلت دعوة} two {أُرسلت دعوتان} few {أُرسلت # دعوات} many {أُرسلت # دعوة} other {أُرسلت # دعوة}}",
+  "lastOwner": "يجب أن يكون لمساحة العمل مالك واحد على الأقل.",
+  "remove": "إزالة من مساحة العمل",
+  "remove.confirm": "إزالة {name} من {workspace}؟ سيفقد الوصول فوراً.",
+  "resend": "إعادة إرسال الدعوة",
+  "revoke": "إلغاء الدعوة",
+  "role": {
+    "changed": "أصبح {name} الآن بدور {role}."
+  },
+  "status": {
+    "active": "نشط",
+    "invited": "مدعو · تنتهي {date}"
+  },
+  "title": "الأعضاء"
+}

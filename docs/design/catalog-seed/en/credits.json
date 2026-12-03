@@ -1,0 +1,22 @@
+{
+  "activity": "Activity",
+  "activity.added": "Added",
+  "activity.change": "Change",
+  "activity.date": "Date",
+  "activity.description": "Description",
+  "activity.empty": "No activity yet.",
+  "activity.used": "Used",
+  "balance": "Balance",
+  "costPreview": "Uses {count, plural, one {# credit} other {# credits}}",
+  "error": "We couldn't load your credits right now. Your balance is safe.",
+  "low": "You're running low on credits.",
+  "meter": {
+    "usedThisMonth": "Used this month: {count}",
+    "view": "View activity"
+  },
+  "notEnough": "Not enough credits for this action.",
+  "title": "Credits",
+  "unit": "{count, plural, one {# credit} other {# credits}}",
+  "whatTheyBuy": "What credits buy",
+  "zero": "You're out of credits. Actions that use credits are paused."
+}

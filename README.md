@@ -18,6 +18,7 @@ pnpm test        # unit tests (vitest) in every workspace
 pnpm secret-scan # scan the staged diff for secrets (also runs in pre-commit and CI)
 pnpm prepush     # run before every push: secret scan of the staged diff and full history
 pnpm db:dev      # embedded PostgreSQL 18 for local development (127.0.0.1:54320, data in ./tmp/pgdata)
+pnpm email:preview  # write Arabic and English email samples to ./tmp/mail via FileEmailProvider
 ```
 
 Set `TURBO_TELEMETRY_DISABLED=1` to turn off Turborepo telemetry.
@@ -33,7 +34,7 @@ Set `TURBO_TELEMETRY_DISABLED=1` to turn off Turborepo telemetry.
 1. `cp .env.example .env` (development placeholders only).
 2. `pnpm db:dev` starts PostgreSQL and prints `DATABASE_URL=...` (stop with Ctrl-C).
 3. `pnpm --filter @seo-geo/core check-env` validates `.env`; the app refuses to boot on a missing or malformed value.
-4. Emails are written to `./tmp/mail/*.html` by `FileEmailProvider` instead of being sent.
+4. Emails are written to `./tmp/mail/*.html` by `FileEmailProvider` instead of being sent. `pnpm email:preview` writes one HTML file and one text file per sample template (Arabic and English). Arabic copy still needs native-speaker review. SPF, DKIM, and DMARC are documented in `docs/runbooks/email-authentication.md` and are not configured.
 
 The embedded database is for development speed. CI uses a `postgres:18.7` service container and is the authority for RLS and database behavior (see `docs/adr/ADR-002-embedded-postgres-capabilities.md`).
 

@@ -1,0 +1,23 @@
+{
+  "empty": null,
+  "invite": null,
+  "invite.alreadyMember": null,
+  "invite.emails": null,
+  "invite.invalidEmail": null,
+  "invite.message": null,
+  "invite.role": null,
+  "invite.sent": null,
+  "lastOwner": null,
+  "remove": null,
+  "remove.confirm": null,
+  "resend": null,
+  "revoke": null,
+  "role": {
+    "changed": null
+  },
+  "status": {
+    "active": null,
+    "invited": null
+  },
+  "title": null
+}
