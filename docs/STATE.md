@@ -1,6 +1,6 @@
 # Project state
 
-Status: T0.11.1 (app frame) is the current task on `cursor/t0-11-1-app-frame-8610`, stacked on T0.10.6. T0.3–T0.8 stay blocked. CI is green through the motion system (PR #13).
+Status: T0.11.2 (command palette) is the current task on `cursor/t0-11-2-command-palette-8610`, stacked on T0.11.1. T0.3–T0.8 stay blocked. CI is green through the app frame (PR #14).
 
 ## Done
 
@@ -61,4 +61,4 @@ ADR-004 and ADR-005 stay proposed. T0.3 is blocked. Othman should confirm the tw
 
 ## Next step
 
-After T0.11.1 is green, T0.11.2 command palette, then system pages and the mocked auth and workspace screens. Do not start T0.3–T0.8. Arabic catalog copy still needs native-speaker review. `normalizeArabic` is for matching only. Motion uses CSS and canvas.
+After T0.11.2 is green, T0.11.3 system pages, then the mocked auth and workspace screens. Do not start T0.3–T0.8. Arabic catalog copy still needs native-speaker review. `normalizeArabic` is for matching only, including command search. Motion uses CSS and canvas.
