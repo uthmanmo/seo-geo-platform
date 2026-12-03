@@ -1,12 +1,15 @@
 # Project state
 
-Status: T0.1 and T0.2 are merged on `main` (`a5106a2`). T0.10.2 (typography and RTL foundation) is the current task on `cursor/t0-10-2-rtl-foundation-8610`, stacked on T0.10.1 because the app stylesheet consumes those tokens. T-DOCS is PR #5, T0.9 is PR #6, T0.10.1 is PR #7. T0.3–T0.8 stay blocked.
+Status: T-DOCS (#5), T0.9 (#6), and T0.10.1 (#7, `43effba`) are merged. T0.10.2 (typography and RTL foundation) is the current task on `cursor/t0-10-2-rtl-foundation-8610`, updated onto `main`. T0.3–T0.8 stay blocked.
 
 ## Done
 
 - Setup: AGENTS.md, docs/00-master.md, docs/p0-spec.md, docs/STATE.md.
 - T0.1: monorepo, strict TypeScript, ESLint, Prettier, husky, secret scan, layering lint rule, minimal CI, ADR-001. Merged PR #1 (`60b2976`).
 - T0.2: env validation (Zod), `.env.example`, `FileEmailProvider`, embedded Postgres via `pnpm db:dev`, CI PostgreSQL 18.7 service container, ADR-002. Merged PR #2 (`a5106a2`).
+- T-DOCS: documentation set under `docs/`. Merged PR #5 (`1451047`).
+- T0.9: email templates and ADR-006. Merged PR #6 (`98f67d6`).
+- T0.10.1: design tokens and the contrast gate. Merged PR #7 (`43effba`).
 
 ## Current task
 

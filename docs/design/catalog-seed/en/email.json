@@ -1,0 +1,89 @@
+{
+  "accountDeletion": {
+    "body": "Your personal data will be deleted on {date}. Changed your mind? Log in before then to cancel.",
+    "subject": "We received your account deletion request"
+  },
+  "common": {
+    "footer": {
+      "manage": "Manage email preferences",
+      "reason": "You're receiving this because you have a Rasad account.",
+      "unsubscribe": "Unsubscribe"
+    },
+    "greeting": "Hi {name},",
+    "linkFallback": "If the button doesn't work, copy this link into your browser:",
+    "signoff": "— The Rasad team"
+  },
+  "dataExport": {
+    "body": "Your file is ready. The link works for {hours} hours.",
+    "subject": "Your Rasad data is ready to download"
+  },
+  "digest": {
+    "glance": "This week at a glance",
+    "nba": "One thing to do next",
+    "noData": "No data this week because {reason}.",
+    "quiet": "Quiet week — no big changes. That's often good news.",
+    "subject": "Your week in search: {siteName}"
+  },
+  "emailChanged": {
+    "body": "We received a request to change your account email to {newEmail}.",
+    "subject": "Your Rasad email address is changing"
+  },
+  "invite": {
+    "body": "{inviter} ({inviterEmail}) wants you to join {workspace} as {role}.",
+    "button": "Accept invitation",
+    "footnote": "This invitation expires on {date}. Not expecting it? You can ignore it.",
+    "subject": "{inviter} invited you to {workspace} on Rasad"
+  },
+  "lockout": {
+    "body": "We saw several failed sign-in attempts on {date} from around {approxLocation}. For your safety, sign-ins are paused for {minutes} minutes.",
+    "button": "Reset password",
+    "subject": "We paused sign-ins to your account"
+  },
+  "mfaChanged": {
+    "body": "This change was made on {date}. If it wasn't you, reset your password and contact support.",
+    "subject": "Two-step verification was {state} on your account"
+  },
+  "newSignIn": {
+    "body": "Your account was signed in on {device} near {approxLocation} at {time}. If this wasn't you, reset your password now.",
+    "subject": "New sign-in to your Rasad account"
+  },
+  "passkeyAdded": {
+    "subject": "A new passkey was added to your account"
+  },
+  "passwordChanged": {
+    "body": "Your password was changed on {date}. If you didn't do this, contact support right away.",
+    "subject": "Your Rasad password was changed"
+  },
+  "reset": {
+    "body": "We got a request to reset your password. If it was you, use the button below.",
+    "button": "Choose a new password",
+    "footnote": "The link expires in {minutes} minutes. Didn't ask for this? Your password hasn't changed.",
+    "subject": "Reset your Rasad password"
+  },
+  "signupExisting": {
+    "body": "You already have an account. Log in or reset your password.",
+    "subject": "Someone tried to create an account with your email"
+  },
+  "trialEnded": {
+    "subject": "Your trial has ended. Your data is safe"
+  },
+  "trialEndingSoon": {
+    "subject": "Your trial ends in {days, plural, one {# day} other {# days}}"
+  },
+  "trialMidpoint": {
+    "subject": "Halfway through your trial: here's what we found"
+  },
+  "trialWelcome": {
+    "subject": "Your free trial has started"
+  },
+  "trialWinback": {
+    "subject": "Ready to pick up where you left off?"
+  },
+  "verify": {
+    "body": "Please confirm this is your email so we can keep your account secure.",
+    "button": "Confirm email",
+    "footnote": "This link expires in {hours} hours. If you didn't sign up, you can ignore this email.",
+    "preheader": "One click and you're in.",
+    "subject": "Confirm your email for Rasad"
+  }
+}

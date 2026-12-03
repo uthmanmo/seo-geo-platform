@@ -1,0 +1,40 @@
+{
+  "audience": {
+    "clients": null,
+    "label": null,
+    "own": null
+  },
+  "done": {
+    "cta": null,
+    "title": null
+  },
+  "market": {
+    "label": null
+  },
+  "progress": null,
+  "security": {
+    "body": null,
+    "later": null,
+    "laterNote": null,
+    "passkey": null,
+    "title": null,
+    "totp": null
+  },
+  "site": {
+    "add": null,
+    "skip": null,
+    "title": null,
+    "urlLabel": null
+  },
+  "step": {
+    "account": null,
+    "done": null,
+    "security": null,
+    "site": null,
+    "workspace": null
+  },
+  "workspace": {
+    "hint": null,
+    "title": null
+  }
+}
