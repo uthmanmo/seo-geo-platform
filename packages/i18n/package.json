@@ -12,6 +12,6 @@
     "catalog-check": "tsx src/catalog-cli.ts"
   },
   "dependencies": {
-    "next-intl": "4.15.1"
+    "next-intl": "4.16.2"
   }
 }
