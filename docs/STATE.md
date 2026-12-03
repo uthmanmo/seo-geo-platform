@@ -1,6 +1,6 @@
 # Project state
 
-Status: T0.11.4 (auth screens against mocks) is the current task on `cursor/t0-11-4-auth-screens-8610`, stacked on T0.11.3. T0.3–T0.8 stay blocked. CI is green through the system pages (PR #16).
+Status: The stack is merged through the previous pull request. This branch is `cursor/t0-11-4-auth-screens-8610` (PR #17), updated onto main. T0.3–T0.8 stay blocked.
 
 ## Done
 

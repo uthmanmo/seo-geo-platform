@@ -1,0 +1,32 @@
+{
+  "audit": {
+    "title": "Audit log"
+  },
+  "flags": {
+    "title": "Feature flags"
+  },
+  "jobs": {
+    "autoRefresh": "Auto-refresh",
+    "cancel": "Cancel job",
+    "empty": "No jobs match these filters.",
+    "reason": "Reason (saved to audit log)",
+    "retry": "Retry",
+    "status": {
+      "dead": "Stopped after retries",
+      "failed": "Failed",
+      "queued": "Queued",
+      "running": "Running",
+      "succeeded": "Succeeded"
+    },
+    "title": "Jobs"
+  },
+  "reasonRequired": "Please give a reason.",
+  "users": {
+    "lock": "Lock account",
+    "title": "Users",
+    "unlock": "Unlock account"
+  },
+  "workspaces": {
+    "title": "Workspaces"
+  }
+}
