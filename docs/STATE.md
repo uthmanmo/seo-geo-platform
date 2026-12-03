@@ -1,6 +1,6 @@
 # Project state
 
-Status: T0.10.4 (Arabic matching normalization) is the current task on `cursor/t0-10-4-arabic-normalize-8610`, stacked on T0.10.3. T0.3–T0.8 stay blocked. CI is green on PRs #5, #6, #7, #8, and #10.
+Status: The stack is merged through the previous pull request. This branch is `cursor/t0-10-4-arabic-normalize-8610` (PR #11), updated onto main. T0.3–T0.8 stay blocked.
 
 ## Done
 

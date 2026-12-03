@@ -1,0 +1,10 @@
+{
+  "banner": {
+    "mfaPending": "Finish setting up two-step verification to unlock all owner tools."
+  },
+  "gate": {
+    "body": "To {action}, turn on two-step verification first.",
+    "cta": "Turn it on",
+    "title": "Two-step verification needed"
+  }
+}

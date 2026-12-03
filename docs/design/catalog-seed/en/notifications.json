@@ -1,0 +1,11 @@
+{
+  "creditsLow": "Credits are running low in {workspace}.",
+  "empty": "You're all caught up.",
+  "inviteAccepted": "{name} joined {workspace}.",
+  "maintenance": "Maintenance scheduled for {date}.",
+  "markAllRead": "Mark all as read",
+  "memberRemoved": "{name} was removed from {workspace}.",
+  "newSignIn": "New sign-in from {device}.",
+  "roleChanged": "Your role in {workspace} is now {role}.",
+  "title": "Notifications"
+}

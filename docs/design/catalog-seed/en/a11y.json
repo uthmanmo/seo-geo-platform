@@ -1,0 +1,14 @@
+{
+  "closeDialog": "Close dialog",
+  "countdown": {
+    "done": "You can resend now",
+    "started": "You can resend in {seconds} seconds"
+  },
+  "openMenu": "Open menu",
+  "page": "Page {current} of {total}",
+  "passwordRules": "Password requirements",
+  "required": "required",
+  "sortAscending": "Sorted ascending",
+  "sortDescending": "Sorted descending",
+  "step": "Step {current} of {total}: {name}"
+}
