@@ -14,7 +14,11 @@
     "format": "prettier --write .",
     "typecheck": "turbo run typecheck",
     "secret-scan": "node scripts/secret-scan.mjs --staged",
-    "prepare": "husky"
+    "prepare": "husky",
+    "test": "turbo run test",
+    "secret-scan:history": "node scripts/secret-scan.mjs --all",
+    "prepush": "node scripts/secret-scan.mjs --staged && node scripts/secret-scan.mjs --all",
+    "db:dev": "pnpm --filter @seo-geo/db db:dev"
   },
   "lint-staged": {
     "*.{ts,tsx,js,mjs,cjs}": [
@@ -28,13 +32,16 @@
   "devDependencies": {
     "@eslint/js": "10.0.1",
     "@types/node": "22.20.5",
+    "@types/pg": "8.23.1",
     "eslint": "10.15.0",
     "eslint-config-prettier": "10.1.8",
     "husky": "9.1.7",
     "lint-staged": "17.6.1",
     "prettier": "3.10.1",
+    "tsx": "4.23.15",
     "turbo": "2.11.13",
     "typescript": "6.0.3",
-    "typescript-eslint": "8.73.0"
+    "typescript-eslint": "8.73.0",
+    "vitest": "5.1.1"
   }
 }
