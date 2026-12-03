@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { translate, type Locale } from "@seo-geo/i18n";
 import { visibleNav, type NavItem } from "@seo-geo/core/flags";
 import { AppFrame } from "../../../../../packages/ui/patterns/app-frame";
+import { CommandPaletteHost } from "../../../components/command-palette-host";
 import { resolveLocale } from "../../../lib/locale";
 import { notFound } from "next/navigation";
 
@@ -35,16 +36,27 @@ export default async function AppLayout({
     label: translate(lang, LABEL_KEY[item.href as keyof typeof LABEL_KEY]),
   }));
   return (
-    <AppFrame
-      items={items}
-      labels={{
-        skip: translate(lang, "nav.skipToContent"),
-        collapse: translate(lang, "nav.collapseSidebar"),
-        expand: translate(lang, "nav.expandSidebar"),
-      }}
-    >
-      {children}
-    </AppFrame>
+    <>
+      <CommandPaletteHost
+        granted={["sites.write"]}
+        labels={{
+          placeholder: translate(lang, "command.placeholder"),
+          empty: translate(lang, "command.noResults"),
+          shortcutsTitle: translate(lang, "nav.commandPalette"),
+          open: translate(lang, "nav.commandPalette"),
+        }}
+      />
+      <AppFrame
+        items={items}
+        labels={{
+          skip: translate(lang, "nav.skipToContent"),
+          collapse: translate(lang, "nav.collapseSidebar"),
+          expand: translate(lang, "nav.expandSidebar"),
+        }}
+      >
+        {children}
+      </AppFrame>
+    </>
   );
 }
 

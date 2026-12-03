@@ -1,6 +1,6 @@
 # Project state
 
-Status: The stack is merged through the previous pull request. This branch is `cursor/t0-11-1-app-frame-8610` (PR #14), updated onto main. T0.3–T0.8 stay blocked.
+Status: The stack is merged through the previous pull request. This branch is `cursor/t0-11-2-command-palette-8610` (PR #15), updated onto main. T0.3–T0.8 stay blocked.
 
 ## Done
 
@@ -61,4 +61,4 @@ ADR-004 and ADR-005 stay proposed. T0.3 is blocked. Othman should confirm the tw
 
 ## Next step
 
-After T0.11.1 is green, T0.11.2 command palette, then system pages and the mocked auth and workspace screens. Do not start T0.3–T0.8. Arabic catalog copy still needs native-speaker review. `normalizeArabic` is for matching only. Motion uses CSS and canvas.
+After T0.11.2 is green, T0.11.3 system pages, then the mocked auth and workspace screens. Do not start T0.3–T0.8. Arabic catalog copy still needs native-speaker review. `normalizeArabic` is for matching only, including command search. Motion uses CSS and canvas.
