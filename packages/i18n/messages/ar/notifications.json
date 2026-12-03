@@ -1,0 +1,11 @@
+{
+  "creditsLow": "الرصيد يقترب من النفاد في {workspace}.",
+  "empty": "لا جديد لديك.",
+  "inviteAccepted": "انضم {name} إلى {workspace}.",
+  "maintenance": "صيانة مجدولة في {date}.",
+  "markAllRead": "تعليم الكل كمقروء",
+  "memberRemoved": "أُزيل {name} من {workspace}.",
+  "newSignIn": "تسجيل دخول جديد من {device}.",
+  "roleChanged": "أصبح دورك في {workspace}: {role}.",
+  "title": "الإشعارات"
+}

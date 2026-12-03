@@ -2,9 +2,9 @@
 export function BilingualLockup() {
   return (
     <span className="lockup">
-      <bdi>رصد</bdi>
+      <bdi>رصد</bdi> {/* jsx-literal:allow brand lockup */}
       <span lang="en" dir="ltr">
-        Rasad
+        Rasad {/* jsx-literal:allow brand lockup */}
       </span>
     </span>
   );

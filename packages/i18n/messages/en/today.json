@@ -1,0 +1,37 @@
+{
+  "allSet": "You're all set. We'll show your first insights here.",
+  "checklist": {
+    "account": "Create account",
+    "invite": "Invite a teammate",
+    "mfa": "Turn on two-step verification",
+    "preferences": "Choose language and theme",
+    "progress": "{done} of {total} done",
+    "site": "Add a site",
+    "title": "Get set up",
+    "verify": "Verify email",
+    "workspace": "Create workspace"
+  },
+  "error": {
+    "card": "This card couldn't load."
+  },
+  "greeting": {
+    "evening": "Good evening, {name}",
+    "morning": "Good morning, {name}"
+  },
+  "nba": {
+    "addSite": "Add your first site so we can start watching it.",
+    "invite": "Invite a teammate to share the work.",
+    "mfa": "Turn on two-step verification to protect your workspace.",
+    "title": "Next best action"
+  },
+  "roadmap": {
+    "title": "What's coming"
+  },
+  "sky": {
+    "title": "Tonight's sky"
+  },
+  "team": {
+    "count": "{count, plural, one {# member} other {# members}}",
+    "title": "Team"
+  }
+}

@@ -9,7 +9,9 @@
     "build": "next build"
   },
   "dependencies": {
+    "@seo-geo/i18n": "workspace:*",
     "next": "16.4.6",
+    "next-intl": "4.15.1",
     "react": "19.2.9",
     "react-dom": "19.2.9"
   },

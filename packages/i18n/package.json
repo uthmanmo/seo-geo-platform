@@ -1,0 +1,17 @@
+{
+  "name": "@seo-geo/i18n",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "catalog-check": "tsx src/catalog-cli.ts"
+  },
+  "dependencies": {
+    "next-intl": "4.15.1"
+  }
+}

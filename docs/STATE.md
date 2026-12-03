@@ -1,6 +1,6 @@
 # Project state
 
-Status: T0.1 and T0.2 are merged on `main` (`a5106a2`). T0.10.2 (typography and RTL foundation) is the current task on `cursor/t0-10-2-rtl-foundation-8610`, stacked on T0.10.1 because the app stylesheet consumes those tokens. T-DOCS is PR #5, T0.9 is PR #6, T0.10.1 is PR #7. T0.3–T0.8 stay blocked.
+Status: T0.10.3 (i18n catalogs and next-intl) is the current task on `cursor/t0-10-3-i18n-8610`, stacked on T0.10.2 because the locale layout consumes the catalog. T0.3–T0.8 stay blocked.
 
 ## Done
 
@@ -61,4 +61,4 @@ ADR-004 and ADR-005 stay proposed. T0.3 is blocked. Othman should confirm the tw
 
 ## Next step
 
-After T0.10.2 is green, T0.10.3 i18n catalogs and next-intl, stacked on this branch because the locale layout is here. Do not start T0.3–T0.8.
+After T0.10.3 is green, T0.10.4 Arabic normalization, then the component batch. Do not start T0.3–T0.8. Arabic catalog copy still needs native-speaker review.
