@@ -1,28 +1,6 @@
 # Project state
 
-Status: T-DOCS through T0.11.5 and the owner defaults (PR #19, `36a1677`) are merged. `main` CI is green. T0.I1 locale middleware is the current task. T0.3–T0.8 stay blocked. Dependabot is left alone.
-
-Status: T-DOCS through the owner defaults (PR #19, `36a1677`) are merged and `main` CI is green. T0.I1 is PR #22. T0.I2 locale switcher is the current task on `cursor/t0-i2-locale-switcher-8610`, based on `main`. T0.3–T0.8 stay blocked.
-
-Status: T-DOCS through the owner defaults are merged. T0.I1 is PR #22 and T0.I2 is PR #23, both CI-green and based on `main`. T1.T3 free-trial landing is the current task on `cursor/t1-t3-free-trial-8610`. T0.3–T0.8 stay blocked.
-
-Status: T-DOCS through T1.T3 are open or merged. T1.T3 free-trial CI is green (PR #24). T1.D1 data tools are the current task on `cursor/t1-d1-data-tools-8610`, based on `main`. T0.3–T0.8 stay blocked.
-
-Status: T1.D1 data tools CI is green (PR #25). T1.D9 Super-Admin shell is the current task on `cursor/t1-d9-admin-shell-8610`, based on `main`. T0.3–T0.8 stay blocked.
-
-Status: T1.D9 Super-Admin shell CI is green (PR #26). T1.T5 trial banner is the current task on `cursor/t1-t5-trial-banner-8610`, based on `main`. T0.3–T0.8 stay blocked.
-
-Status: T1.T5 trial banner CI is green (PR #27). T1.I5 locale suggestion is the current task on `cursor/t1-i5-locale-suggest-8610`, based on `main`. T0.3–T0.8 stay blocked.
-
-Status: T1.I5 locale suggestion CI is green (PR #28). T1.T4 trial signup query is the current task on `cursor/t1-t4-trial-signup-8610`, based on `main`. T0.3–T0.8 stay blocked.
-
-Status: T1.T4 trial signup CI is green (PR #29). The marketing home is the current task on `cursor/t1-m1-marketing-home-8610`, based on `main`. T0.3–T0.8 stay blocked.
-
-Status: The marketing home CI is green (PR #30). T1.T2 trial config is the current task on `cursor/t1-t2-trial-config-8610`, based on `main`. T0.3–T0.8 stay blocked.
-
-Status: T1.T2 trial config CI is green (PR #31). T1.T6 trial emails are the current task on `cursor/t1-t6-trial-emails-8610`, based on `main`. T0.3–T0.8 stay blocked.
-
-Status: T1.T6 trial emails CI is green (PR #32). T1.T8 trial funnel events are the current task on `cursor/t1-t8-trial-events-8610`, based on `main`. T0.3–T0.8 stay blocked.
+Status: T1.T6 trial emails CI is green (PR #32). T1.T8 trial funnel events are merged (PR #33). All of PR #22 to #33 are merged. `main` is `95926b17a7563da887f2cb3b2cc6e317acb19cb6`. T0.3–T0.8 stay blocked.
 
 ## Done
 
