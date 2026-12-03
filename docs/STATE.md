@@ -22,6 +22,8 @@ Status: The marketing home CI is green (PR #30). T1.T2 trial config is the curre
 
 Status: T1.T2 trial config CI is green (PR #31). T1.T6 trial emails are the current task on `cursor/t1-t6-trial-emails-8610`, based on `main`. T0.3–T0.8 stay blocked.
 
+Status: T1.T6 trial emails CI is green (PR #32). T1.T8 trial funnel events are the current task on `cursor/t1-t8-trial-events-8610`, based on `main`. T0.3–T0.8 stay blocked.
+
 ## Done
 
 - Setup: AGENTS.md, docs/00-master.md, docs/p0-spec.md, docs/STATE.md.
@@ -55,6 +57,8 @@ Marketing home: the locale root uses the night scene, the catalog sentence for h
 T1.T2: `packages/config/trial.ts` reads proposed limits from `trial.defaults.json` and optional env overrides. The module source has no numeric literals. `includedCredits` stays `derived`. `trialCreditLabel` returns the API string. Length of 7 days is the decided default in the JSON file. The other limits are still proposed.
 
 T1.T6: welcome, midpoint, ending-soon, ended, and win-back emails. Bodies use the catalog subject plus the shared greeting. There is no invented insight. Ending-soon prints the day count it is given. Win-back requires marketing opt-in and an unsubscribe link. Arabic catalog copy still needs native-speaker review.
+
+T1.T8: a parser for the trial funnel event names. Properties must be scalars on the allowlist. Email, IP, name, and other personal fields are rejected. Nothing is sent to an analytics vendor.
 
 ## How to run
 
@@ -140,3 +144,5 @@ Do not start T0.3–T0.8. Credits stay display-only. Arabic catalog copy still n
 Do not start T0.3–T0.8. Do not derive a credit balance from these limits. Credits stay display-only. Arabic catalog copy still needs native-speaker review. Limits other than the 7-day length are still proposed.
 
 Do not start T0.3–T0.8. Do not invent trial insights or credit balances in email. Arabic catalog copy still needs native-speaker review.
+
+Do not start T0.3–T0.8. Do not send these events to a vendor from this task. Credits stay display-only. Arabic catalog copy still needs native-speaker review.

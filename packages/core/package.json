@@ -7,7 +7,8 @@
     ".": "./src/index.ts",
     "./flags": "./src/flags.ts",
     "./errors": "./src/errors.ts",
-    "./contracts/auth": "./src/contracts/auth.ts"
+    "./contracts/auth": "./src/contracts/auth.ts",
+    "./trial-events": "./src/trial-events.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",
