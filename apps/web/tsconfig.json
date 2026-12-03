@@ -13,6 +13,7 @@
     "app",
     "components",
     "lib",
+    "mocks",
     "src",
     "next.config.ts",
     "vitest.config.ts",
