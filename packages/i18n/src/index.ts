@@ -17,3 +17,4 @@ export {
 export { formatNumber, type NumberingSystem } from "./format";
 export { pseudoLocalize } from "./pseudo";
 export { translate } from "./translate";
+export { normalizeArabic, type NormalizeOptions } from "./arabic/normalize";
