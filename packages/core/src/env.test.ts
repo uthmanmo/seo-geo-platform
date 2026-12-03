@@ -97,3 +97,49 @@ describe("parseEnv", () => {
     }
   });
 });
+
+describe("all-zero placeholder encryption key", () => {
+  const zero = Buffer.alloc(32).toString("base64");
+  const issuesOf = (source: Record<string, string>): string[] => {
+    try {
+      parseEnv(source);
+    } catch (e) {
+      return (e as EnvValidationError).issues.map((i) => i.path);
+    }
+    return [];
+  };
+
+  it("is still accepted outside production (the .env.example placeholder works in development and test)", () => {
+    expect(() => parseEnv({ ...valid, ENCRYPTION_KEY_CURRENT: zero })).not.toThrow();
+    expect(() =>
+      parseEnv({ ...valid, NODE_ENV: "test", ENCRYPTION_KEY_CURRENT: zero }),
+    ).not.toThrow();
+  });
+
+  it("is rejected as the current key in production, with the variable name and no value in the message", () => {
+    const paths = issuesOf({ ...valid, NODE_ENV: "production", ENCRYPTION_KEY_CURRENT: zero });
+    expect(paths).toContain("ENCRYPTION_KEY_CURRENT");
+    try {
+      parseEnv({ ...valid, NODE_ENV: "production", ENCRYPTION_KEY_CURRENT: zero });
+    } catch (e) {
+      expect((e as Error).message).not.toContain(zero);
+    }
+  });
+
+  it("is rejected as the previous key in production", () => {
+    const paths = issuesOf({ ...valid, NODE_ENV: "production", ENCRYPTION_KEY_PREVIOUS: zero });
+    expect(paths).toContain("ENCRYPTION_KEY_PREVIOUS");
+    expect(paths).not.toContain("ENCRYPTION_KEY_CURRENT");
+  });
+
+  it("does not flag a non-zero key (a key with a single non-zero byte is not the placeholder)", () => {
+    const almost = Buffer.alloc(32);
+    almost[31] = 1;
+    const paths = issuesOf({
+      ...valid,
+      NODE_ENV: "production",
+      ENCRYPTION_KEY_CURRENT: almost.toString("base64"),
+    });
+    expect(paths).not.toContain("ENCRYPTION_KEY_CURRENT");
+  });
+});
