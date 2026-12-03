@@ -67,7 +67,33 @@ The same checks (`checkCapabilities` in `packages/db/src/capabilities.ts`) run a
 
 ## CI container results
 
-PENDING: filled in from the CI run of the pull request (step "Postgres service smoke test", verbose reporter). Not yet available because no CI run has started for the branch (see report).
+Source: CI run https://github.com/uthmanmo/seo-geo-platform/actions/runs/47071181399 (commit f123c0e), step "Postgres service smoke test", job log lines shown with the verbose reporter. The smoke test executed (not skipped): the guard test and the capability test both show a check mark, and the capability test ran for 348 ms.
+
+```
+CI CONTAINER VERSION: PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+```
+
+Side by side (both from the same `checkCapabilities` code and the same initdb flags):
+
+| Check                                                          | Embedded 18.6                                                                | CI container 18.7            |
+| -------------------------------------------------------------- | ---------------------------------------------------------------------------- | ---------------------------- |
+| versionNum                                                     | 180006                                                                       | 180007                       |
+| Build                                                          | gcc 7.5.0, Ubuntu 18.04                                                      | gcc 14.2.0, Debian 13 (pgdg) |
+| Encoding / ICU locale                                          | UTF8 / ar                                                                    | UTF8 / ar                    |
+| ICU collations available                                       | 724                                                                          | 871 (newer ICU library)      |
+| Extensions (citext, pg_trgm, pgcrypto, uuid-ossp)              | 1.8, 1.6, 1.4, 1.1                                                           | 1.8, 1.6, 1.4, 1.1           |
+| gen_random_uuid, citext case-insensitive                       | works, true                                                                  | works, true                  |
+| RLS, FORCE RLS, non-superuser non-owner role                   | all as expected                                                              | identical                    |
+| Cross-user insert blocked, update count, owner without context | true, 0, 0                                                                   | true, 0, 0                   |
+| set_config after commit                                        | empty string                                                                 | empty string                 |
+| Append-only trigger                                            | `ledger is append-only` (UPDATE, DELETE)                                     | identical                    |
+| Advisory locks                                                 | true, false, true, xact true                                                 | identical                    |
+| Arabic default order of ت ب آ ا أ                              | أ ا آ ب ت                                                                    | أ ا آ ب ت                    |
+| Arabic code point order                                        | آ أ ا ب ت                                                                    | آ أ ا ب ت                    |
+| 13-word Arabic sort (`sortedWords`)                            | identical list                                                               | identical list               |
+| Arabic search collation results                                | diacritics, alef-hamza, LIKE, ya/alef maksura equal; ta marbuta/ha not equal | identical                    |
+
+Differences observed: the minor version, the compiler and OS build, and the number of ICU collations (871 vs 724, so the CI container has a newer ICU). None of them changed any result checked here. Because the ICU versions differ, ordering of rare characters outside the tested set is not guaranteed to be identical; the CI container is the authority.
 
 ## PostgreSQL versions on the free-tier providers we may use later
 

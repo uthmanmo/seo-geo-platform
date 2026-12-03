@@ -60,6 +60,8 @@ jobs:
       - name: Typecheck
         run: pnpm typecheck
       - name: Postgres service smoke test (connect, RLS, Arabic collation)
+        env:
+          REQUIRE_CI_DATABASE: "1"
         run: pnpm --filter @seo-geo/db exec vitest run --reporter=verbose src/ci-container.test.ts
       - name: Tests
         run: pnpm test

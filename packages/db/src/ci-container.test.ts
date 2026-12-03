@@ -9,8 +9,8 @@ import {
 // The CI container is the authority for RLS and other database behavior.
 const url = process.env.CI_DATABASE_URL;
 
-// In GitHub Actions the smoke test must never be skipped silently.
-describe.runIf(process.env.GITHUB_ACTIONS === "true")("CI guard", () => {
+// The CI smoke step sets REQUIRE_CI_DATABASE=1 so the container test can never be skipped silently.
+describe.runIf(process.env.REQUIRE_CI_DATABASE === "1")("CI guard", () => {
   it("CI_DATABASE_URL is set, so the service container test is not skipped", () => {
     expect(url).toBeDefined();
   });
