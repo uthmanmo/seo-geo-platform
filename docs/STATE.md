@@ -1,6 +1,6 @@
 # Project state
 
-Status: The stack is merged through the previous pull request. This branch is `cursor/t0-10-3-i18n-8610` (PR #10), updated onto main. T0.3–T0.8 stay blocked.
+Status: The stack is merged through the previous pull request. This branch is `cursor/t0-10-4-arabic-normalize-8610` (PR #11), updated onto main. T0.3–T0.8 stay blocked.
 
 ## Done
 
@@ -61,4 +61,4 @@ ADR-004 and ADR-005 stay proposed. T0.3 is blocked. Othman should confirm the tw
 
 ## Next step
 
-After T0.10.3 is green, T0.10.4 Arabic normalization, then the component batch. Do not start T0.3–T0.8. Arabic catalog copy still needs native-speaker review.
+After T0.10.4 is green, T0.10.5 core components. Do not start T0.3–T0.8. Arabic catalog copy still needs native-speaker review. `normalizeArabic` is for matching only and must not be used on rendered text.
