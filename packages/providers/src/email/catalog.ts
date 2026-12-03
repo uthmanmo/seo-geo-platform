@@ -65,6 +65,11 @@ const catalogSchema = z.object({
     noData: text,
     quiet: text,
   }),
+  trialWelcome: z.object({ subject: text }),
+  trialMidpoint: z.object({ subject: text }),
+  trialEndingSoon: z.object({ subject: text }),
+  trialEnded: z.object({ subject: text }),
+  trialWinback: z.object({ subject: text }),
 });
 
 export type EmailCatalog = z.infer<typeof catalogSchema>;

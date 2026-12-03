@@ -20,6 +20,8 @@ Status: T1.T4 trial signup CI is green (PR #29). The marketing home is the curre
 
 Status: The marketing home CI is green (PR #30). T1.T2 trial config is the current task on `cursor/t1-t2-trial-config-8610`, based on `main`. T0.3–T0.8 stay blocked.
 
+Status: T1.T2 trial config CI is green (PR #31). T1.T6 trial emails are the current task on `cursor/t1-t6-trial-emails-8610`, based on `main`. T0.3–T0.8 stay blocked.
+
 ## Done
 
 - Setup: AGENTS.md, docs/00-master.md, docs/p0-spec.md, docs/STATE.md.
@@ -51,6 +53,8 @@ T1.T4: signup reads `trial=1` and a known goal (`google`, `maps`, `ai`, `health`
 Marketing home: the locale root uses the night scene, the catalog sentence for how Google and AI see the business, and the brand lockup. Both calls to action go to signup. A separate free-trial route is not on this branch.
 
 T1.T2: `packages/config/trial.ts` reads proposed limits from `trial.defaults.json` and optional env overrides. The module source has no numeric literals. `includedCredits` stays `derived`. `trialCreditLabel` returns the API string. Length of 7 days is the decided default in the JSON file. The other limits are still proposed.
+
+T1.T6: welcome, midpoint, ending-soon, ended, and win-back emails. Bodies use the catalog subject plus the shared greeting. There is no invented insight. Ending-soon prints the day count it is given. Win-back requires marketing opt-in and an unsubscribe link. Arabic catalog copy still needs native-speaker review.
 
 ## How to run
 
@@ -134,3 +138,5 @@ Do not start T0.3–T0.8. Do not start a trial record in this task. Credits stay
 Do not start T0.3–T0.8. Credits stay display-only. Arabic catalog copy still needs native-speaker review. The home page does not invent statistics.
 
 Do not start T0.3–T0.8. Do not derive a credit balance from these limits. Credits stay display-only. Arabic catalog copy still needs native-speaker review. Limits other than the 7-day length are still proposed.
+
+Do not start T0.3–T0.8. Do not invent trial insights or credit balances in email. Arabic catalog copy still needs native-speaker review.

@@ -15,6 +15,7 @@ import { renderPasswordChanged } from "./templates/password-changed.js";
 import { renderReset } from "./templates/reset.js";
 import { renderSignupExisting } from "./templates/signup-existing.js";
 import { renderVerify } from "./templates/verify.js";
+import { renderTrialEmail } from "./templates/trial.js";
 import { renderWeeklyDigest } from "./templates/weekly-digest.js";
 
 const APP_URL = "https://example.com";
@@ -85,6 +86,14 @@ export function sampleEmail(id: TemplateId, locale: Locale): RenderedEmail {
         name,
         newEmail: "new@example.com",
       });
+    case "trial-welcome":
+    case "trial-midpoint":
+    case "trial-ended":
+      return renderTrialEmail({ id, locale, appUrl: APP_URL, name });
+    case "trial-ending-soon":
+      return renderTrialEmail({ id, locale, appUrl: APP_URL, name, days: 3 });
+    case "trial-winback":
+      return renderTrialEmail({ id, locale, appUrl: APP_URL, name, marketingOptIn: true });
     case "weekly-digest":
       return renderWeeklyDigest({
         locale,
