@@ -1,5 +1,5 @@
 import breakpoints from "./breakpoints.json" with { type: "json" };
-import { colorTokens } from "./contrast.js";
+import { colorTokens } from "./contrast";
 import motion from "./motion.json" with { type: "json" };
 import radius from "./radius.json" with { type: "json" };
 import space from "./space.json" with { type: "json" };
@@ -22,5 +22,5 @@ export const tokens = {
 export type ColorToken = keyof typeof colorTokens.light;
 export type ThemeName = keyof typeof colorTokens;
 
-export { contrastRatio, failingPairs, part1Report, requiredPairs, themeColor } from "./contrast.js";
-export { renderTokensCss } from "./build.js";
+export { contrastRatio, failingPairs, part1Report, requiredPairs, themeColor } from "./contrast";
+export { renderTokensCss } from "./build";

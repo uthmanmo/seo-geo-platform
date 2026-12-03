@@ -1,7 +1,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { renderTokensCss } from "./build.js";
+import { renderTokensCss } from "./build";
 
 const outDir = join(dirname(fileURLToPath(import.meta.url)), "..", "dist-css");
 mkdirSync(outDir, { recursive: true });
