@@ -12,7 +12,8 @@
   "scripts": {
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
-    "typecheck": "turbo run typecheck",
+    "typecheck": "turbo run typecheck && tsc --noEmit -p scripts/tsconfig.json",
+    "email:preview": "tsx scripts/render-emails.ts",
     "secret-scan": "node scripts/secret-scan.mjs --staged",
     "prepare": "husky",
     "test": "turbo run test",

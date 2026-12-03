@@ -1,16 +1,17 @@
 # Project state
 
-Status: T0.1 and T0.2 are merged on `main` (`a5106a2`). T-DOCS (documentation import) is the current task on `cursor/t-docs-8610`. T0.3–T0.8 stay blocked.
+Status: T-DOCS is merged (PR #5, `1451047`). T0.9 (email templates) is the current task on `cursor/t0-9-email-templates-8610`, updated onto `main`. T0.3–T0.8 stay blocked.
 
 ## Done
 
 - Setup: AGENTS.md, docs/00-master.md, docs/p0-spec.md, docs/STATE.md.
 - T0.1: monorepo, strict TypeScript, ESLint, Prettier, husky, secret scan, layering lint rule, minimal CI, ADR-001. Merged PR #1 (`60b2976`).
 - T0.2: env validation (Zod), `.env.example`, `FileEmailProvider`, embedded Postgres via `pnpm db:dev`, CI PostgreSQL 18.7 service container, ADR-002. Merged PR #2 (`a5106a2`).
+- T-DOCS: documentation set under `docs/`. Index: `docs/README.md`. Merged PR #5 (`1451047`).
 
 ## Current task
 
-T-DOCS: import the 2026-12-03 documentation set under `docs/` (docs only). Index: `docs/README.md`. Entry point: `docs/instinct-next-prompt.md`.
+T0.9: Arabic and English email templates (verify, reset, invite, signup-existing, lockout, new sign-in, password changed, email changed, weekly digest), HTML and text parts, previews written by `FileEmailProvider`. ADR-006. Deliverability requirements in `docs/runbooks/email-authentication.md` (no DNS records invented).
 
 ## How to run
 
@@ -19,6 +20,7 @@ pnpm install --frozen-lockfile
 pnpm lint && pnpm typecheck && pnpm test
 pnpm db:dev                      # embedded PostgreSQL 18 on 127.0.0.1:54320, data in ./tmp/pgdata
 pnpm --filter @seo-geo/core check-env   # app boot guard: exits 1 on a bad environment
+pnpm email:preview               # sample emails in ./tmp/mail (HTML + text)
 pnpm prepush                     # REQUIRED before every push: secret scan (staged diff + full history)
 ```
 
@@ -37,9 +39,10 @@ Copy `.env.example` to `.env` for local values (git-ignored). Dev emails are wri
 
 - ADR-001: tooling and monorepo choices.
 - ADR-002: embedded PostgreSQL (dev only) vs CI service container `postgres:18.7` (authority for RLS). Embedded build 18.6.0-beta.19, UTF8 plus ICU `ar` collation in both.
-- ADR-004 (RLS) and ADR-005 (ledger math) remain PROPOSED. No migrations until the owner approves them.
-- Documentation set (2026-12-03): product name Rasad / رصد; app theme light; marketing hero uses the Night Observatory dark scene; stack recommendation is Next.js App Router, Tailwind, React Aria Components, Motion, next-intl (final ADR numbers land with the first code task that adopts them).
-- No external accounts or secrets in P0 yet. Sentry, Turnstile and Google OAuth stay behind interfaces that are disabled when their env vars are absent.
+- ADR-004 (RLS) and ADR-005 (ledger math) remain PROPOSED. No migrations until the owner approves them. This task does not change them.
+- ADR-006: email templates are dependency-free TypeScript functions. React Email and MJML were not added.
+- Documentation set (2026-12-03): product name Rasad / رصد; app theme light; marketing hero uses the Night Observatory dark scene; stack recommendation is Next.js App Router, Tailwind, React Aria Components, Motion, next-intl.
+- No external accounts or secrets in P0 yet. Sentry, Turnstile and Google OAuth stay behind interfaces that are disabled when their env vars are absent. No production email provider is configured.
 
 ## Known issues
 
@@ -48,7 +51,9 @@ Copy `.env.example` to `.env` for local values (git-ignored). Dev emails are wri
 - `embedded-postgres` is a beta package from one maintainer without npm provenance (devDependency only).
 - Supabase PostgreSQL 18 availability is TO VERIFY (see ADR-002).
 - Dependabot PR #4 is open and is not part of this work. Do not rewrite that branch.
-- `docs/STATE.md` on `main` still described T0.2 as unmerged. This update corrects that. No other file on `main` was overwritten except this state file and `.prettierignore` (verbatim docs are excluded from Prettier so the import is not reformatted).
+- Email catalog Arabic is a seed and needs native-speaker review. The Part 3 reset footnote adds a short "you can ignore this email" clause that the seed omits; the template uses the seed.
+- Invite message limit of 500 characters is a local guard, TO VERIFY against the final product limit.
+- Digest unsubscribe URL (`/email/unsubscribe`) is a link only. There is no route yet.
 
 ## Pending approvals
 
@@ -56,4 +61,4 @@ ADR-004 (RLS design) and ADR-005 (ledger math) stay proposed. T0.3 is blocked un
 
 ## Next step
 
-After T-DOCS is green, implement T0.9 (email templates in Arabic and English, preview through `FileEmailProvider`, catalog seed imported into `packages/i18n`). Do not start T0.3–T0.8.
+After T0.9 is green, T0.10.1 design tokens and the contrast gate. Do not start T0.3–T0.8.
