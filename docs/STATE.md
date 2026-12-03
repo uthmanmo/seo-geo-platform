@@ -6,6 +6,8 @@ Status: T-DOCS through the owner defaults (PR #19, `36a1677`) are merged and `ma
 
 Status: T-DOCS through the owner defaults are merged. T0.I1 is PR #22 and T0.I2 is PR #23, both CI-green and based on `main`. T1.T3 free-trial landing is the current task on `cursor/t1-t3-free-trial-8610`. T0.3–T0.8 stay blocked.
 
+Status: T-DOCS through T1.T3 are open or merged. T1.T3 free-trial CI is green (PR #24). T1.D1 data tools are the current task on `cursor/t1-d1-data-tools-8610`, based on `main`. T0.3–T0.8 stay blocked.
+
 ## Done
 
 - Setup: AGENTS.md, docs/00-master.md, docs/p0-spec.md, docs/STATE.md.
@@ -23,6 +25,8 @@ T0.I1: locale middleware. Unprefixed paths redirect with the saved cookie, then 
 T0.I2: language switcher in the locale header and the app top bar. It keeps the path, query, and hash, sets `NEXT_LOCALE`, and calls `PATCH /api/me` only when the viewer is signed in. Native names come from `Intl.DisplayNames`. There are no flags.
 
 T1.T3: `/{locale}/free-trial`. The hero uses the night scene. Goal chips link to signup with `trial=1` and a goal. The trial length shown is the decided 7 days. Proof stays empty. FAQ, “what you get”, and “how it works” are not on the page because those sentences are not in the catalog.
+
+T1.D1: filter bar, bulk bar, and audit trail for the sites screen. Filters live in the URL. A viewer does not get archive. The audit line is a display string, not a new log writer.
 
 ## How to run
 
@@ -87,3 +91,5 @@ After T0.I1 is green, T0.I2 the language switcher. Do not start T0.3–T0.8. Cre
 After T0.I2 is green, the next unblocked UI is the trial landing or the dashboard shell, both against mocks. Do not start T0.3–T0.8. Credits stay display-only. Arabic catalog copy still needs native-speaker review.
 
 After the free-trial page is green, the next unblocked screen is the dashboard shell against mocks. Do not start T0.3–T0.8. Credits stay display-only. Arabic catalog copy still needs native-speaker review.
+
+After T1.D1 is green, the next unblocked screen can be the Super-Admin shell against the staff fixture. Do not start T0.3–T0.8. Do not add an audit_log table. Credits stay display-only. Arabic catalog copy still needs native-speaker review.
