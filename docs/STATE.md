@@ -1,6 +1,6 @@
 # Project state
 
-Status: T0.11.4 (auth screens against mocks) is the current task on `cursor/t0-11-4-auth-screens-8610`, stacked on T0.11.3. T0.3–T0.8 stay blocked. CI is green through the system pages (PR #16).
+Status: T0.11.5 (workspace screens) is the current task on `cursor/t0-11-5-workspace-screens-8610`, stacked on T0.11.4. T0.3–T0.8 stay blocked. The P0 UI set through T0.11.4 is open as stacked PRs #8–#17. CI is green through the system pages (PR #16). Auth screens (PR #17) are waiting on CI.
 
 ## Done
 
@@ -61,4 +61,4 @@ ADR-004 and ADR-005 stay proposed. T0.3 is blocked. Othman should confirm the tw
 
 ## Next step
 
-After T0.11.4 is green, T0.11.5 workspace screens. Credits stay display-only. Do not start T0.3–T0.8. Arabic catalog copy still needs native-speaker review.
+The P0 UI set ends at T0.11.5. Do not start T0.3–T0.8. Credits stay display-only. Arabic catalog copy still needs native-speaker review. Watch CI on PRs #17 and #18.
