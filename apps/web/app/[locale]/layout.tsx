@@ -3,6 +3,7 @@ import { translate } from "@seo-geo/i18n";
 import localFont from "next/font/local";
 import { notFound } from "next/navigation";
 import { BilingualLockup } from "../../components/bilingual-lockup";
+import { LocaleSuggest } from "../../components/locale-suggest";
 import { resolveLocale } from "../../lib/locale";
 import "../../../../packages/ui/dist-css/tokens.css";
 import "../../../../packages/ui/styles/base.css";
@@ -42,6 +43,12 @@ export default async function LocaleLayout({
         <header>
           <BilingualLockup />
         </header>
+        <LocaleSuggest
+          locale={resolved.lang}
+          titleTemplate={translate(resolved.lang, "i18n.suggest.title")}
+          switchLabel={translate(resolved.lang, "i18n.suggest.switch")}
+          stayTemplate={translate(resolved.lang, "i18n.suggest.dismiss")}
+        />
         {children}
       </body>
     </html>
