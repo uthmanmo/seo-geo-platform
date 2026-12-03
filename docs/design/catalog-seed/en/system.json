@@ -1,0 +1,38 @@
+{
+  "403": {
+    "body": "Ask a workspace admin to give you access.",
+    "title": "You don't have access"
+  },
+  "404": {
+    "body": "This page may have moved, or the link is wrong.",
+    "title": "Page not found"
+  },
+  "429": {
+    "body": "Too many requests in a short time. Try again in {seconds} seconds.",
+    "title": "Slow down a little"
+  },
+  "500": {
+    "body": "It's not you. We've been notified. Reference: {id}",
+    "title": "Something went wrong on our side"
+  },
+  "backOnline": "You're back online.",
+  "goBack": "Go back",
+  "goHome": "Go to home page",
+  "goToday": "Go to Today",
+  "maintenance": {
+    "banner": "Scheduled maintenance on {date}. Some features may be unavailable.",
+    "body": "Scheduled maintenance. Check the status page for updates.",
+    "title": "We'll be right back"
+  },
+  "offline": {
+    "banner": "You're offline. We'll reconnect automatically.",
+    "body": "We'll reconnect automatically.",
+    "title": "You're offline"
+  },
+  "planLimit": {
+    "body": "Your current plan doesn't include this. Compare plans to see what fits.",
+    "title": "This needs a different plan"
+  },
+  "seePlans": "See plans",
+  "statusPage": "Status page"
+}

@@ -1,0 +1,89 @@
+{
+  "accountDeletion": {
+    "body": null,
+    "subject": null
+  },
+  "common": {
+    "footer": {
+      "manage": null,
+      "reason": null,
+      "unsubscribe": null
+    },
+    "greeting": null,
+    "linkFallback": null,
+    "signoff": null
+  },
+  "dataExport": {
+    "body": null,
+    "subject": null
+  },
+  "digest": {
+    "glance": null,
+    "nba": null,
+    "noData": null,
+    "quiet": null,
+    "subject": null
+  },
+  "emailChanged": {
+    "body": null,
+    "subject": null
+  },
+  "invite": {
+    "body": null,
+    "button": null,
+    "footnote": null,
+    "subject": null
+  },
+  "lockout": {
+    "body": null,
+    "button": null,
+    "subject": null
+  },
+  "mfaChanged": {
+    "body": null,
+    "subject": null
+  },
+  "newSignIn": {
+    "body": null,
+    "subject": null
+  },
+  "passkeyAdded": {
+    "subject": null
+  },
+  "passwordChanged": {
+    "body": null,
+    "subject": null
+  },
+  "reset": {
+    "body": null,
+    "button": null,
+    "footnote": null,
+    "subject": null
+  },
+  "signupExisting": {
+    "body": null,
+    "subject": null
+  },
+  "trialEnded": {
+    "subject": null
+  },
+  "trialEndingSoon": {
+    "subject": null
+  },
+  "trialMidpoint": {
+    "subject": null
+  },
+  "trialWelcome": {
+    "subject": null
+  },
+  "trialWinback": {
+    "subject": null
+  },
+  "verify": {
+    "body": null,
+    "button": null,
+    "footnote": null,
+    "preheader": null,
+    "subject": null
+  }
+}
