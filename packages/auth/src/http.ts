@@ -1,0 +1,184 @@
+import type { AuthConfig } from "./config.js";
+import type { AuthService, RequestInfo } from "./service.js";
+
+// Framework-neutral HTTP handlers (Web Request in, Response out). The Next.js route files that mount
+// them are written in T0.11 together with the pages. Every handler is POST only, checks Origin
+// (CSRF), requires application/json, and limits the body size.
+
+export interface AuthHandlerOptions {
+  service: AuthService;
+  config: AuthConfig;
+  /** Canonical app origin, from APP_URL. Requests from any other Origin are refused. */
+  appUrl: string;
+  /**
+   * Returns the real client address. REQUIRED: only the deployment knows which proxy header to trust.
+   * Returning undefined puts the request in a shared bucket, so wire this up before going live.
+   */
+  getClientIp: (request: Request) => string | undefined;
+  maxBodyBytes?: number;
+}
+
+const JSON_HEADERS = {
+  "content-type": "application/json; charset=utf-8",
+  "cache-control": "no-store",
+};
+
+function json(status: number, body: unknown, extra: Record<string, string> = {}): Response {
+  return new Response(JSON.stringify(body), { status, headers: { ...JSON_HEADERS, ...extra } });
+}
+
+export function serializeSessionCookie(
+  config: AuthConfig,
+  token: string,
+  maxAgeSeconds: number,
+): string {
+  const parts = [
+    `${config.cookie.name}=${token}`,
+    "Path=/",
+    `Max-Age=${String(Math.max(0, Math.floor(maxAgeSeconds)))}`,
+    "HttpOnly",
+    "SameSite=Lax",
+  ];
+  if (config.cookie.secure) parts.push("Secure");
+  return parts.join("; ");
+}
+
+export function readCookie(header: string | null, name: string): string | undefined {
+  if (header === null) return undefined;
+  for (const part of header.split(";")) {
+    const index = part.indexOf("=");
+    if (index === -1) continue;
+    if (part.slice(0, index).trim() === name) return part.slice(index + 1).trim();
+  }
+  return undefined;
+}
+
+export function createAuthHandlers(options: AuthHandlerOptions) {
+  const { service, config } = options;
+  const appOrigin = new URL(options.appUrl).origin;
+  const maxBody = options.maxBodyBytes ?? 16 * 1024;
+
+  function info(request: Request): RequestInfo {
+    return {
+      ip: options.getClientIp(request),
+      userAgent: request.headers.get("user-agent") ?? undefined,
+    };
+  }
+
+  /** Returns a Response when the request must be refused, otherwise the parsed JSON body. */
+  async function guard(request: Request): Promise<Response | { body: unknown }> {
+    if (request.method !== "POST")
+      return json(405, { code: "method_not_allowed" }, { allow: "POST" });
+    const origin = request.headers.get("origin");
+    if (origin === null || origin !== appOrigin) return json(403, { code: "forbidden_origin" });
+    const type = request.headers.get("content-type") ?? "";
+    if (!/^application\/json\s*(;|$)/i.test(type))
+      return json(415, { code: "unsupported_media_type" });
+    const text = await request.text();
+    if (new TextEncoder().encode(text).length > maxBody)
+      return json(413, { code: "payload_too_large" });
+    if (text === "") return { body: {} };
+    try {
+      return { body: JSON.parse(text) as unknown };
+    } catch {
+      return json(400, { code: "validation" });
+    }
+  }
+
+  const rateLimited = (seconds: number): Response =>
+    json(
+      429,
+      { code: "auth.rate_limited", retryAfterSec: seconds },
+      { "retry-after": String(seconds) },
+    );
+
+  const field = (body: unknown, name: string): unknown =>
+    typeof body === "object" && body !== null ? (body as Record<string, unknown>)[name] : undefined;
+
+  return {
+    async signup(request: Request): Promise<Response> {
+      const g = await guard(request);
+      if (g instanceof Response) return g;
+      const botToken = field(g.body, "botToken");
+      const result = await service.signup(
+        g.body,
+        info(request),
+        typeof botToken === "string" ? botToken : undefined,
+      );
+      if (result.ok) return json(202, { code: "verification_sent" });
+      if (result.error === "rate_limited") return rateLimited(result.retryAfterSeconds);
+      return json(400, { code: "validation", field: result.field, problem: result.problem });
+    },
+
+    async verifyEmail(request: Request): Promise<Response> {
+      const g = await guard(request);
+      if (g instanceof Response) return g;
+      const result = await service.verifyEmail(field(g.body, "token"));
+      return result.ok ? json(200, { ok: true }) : json(400, { code: "auth.invalid_token" });
+    },
+
+    async login(request: Request): Promise<Response> {
+      const g = await guard(request);
+      if (g instanceof Response) return g;
+      const result = await service.login(g.body, info(request));
+      if (result.ok) {
+        const maxAge = (result.expiresAt.getTime() - Date.now()) / 1000;
+        return json(
+          200,
+          { next: result.emailVerified ? "app" : "verify" },
+          { "set-cookie": serializeSessionCookie(config, result.token, maxAge) },
+        );
+      }
+      if (result.error === "rate_limited") return rateLimited(result.retryAfterSeconds);
+      if (result.error === "validation") return json(400, { code: "validation" });
+      return json(401, { code: "auth.invalid" });
+    },
+
+    async logout(request: Request): Promise<Response> {
+      const g = await guard(request);
+      if (g instanceof Response) return g;
+      await service.logout(readCookie(request.headers.get("cookie"), config.cookie.name));
+      return new Response(null, {
+        status: 204,
+        headers: {
+          "cache-control": "no-store",
+          "set-cookie": serializeSessionCookie(config, "", 0),
+        },
+      });
+    },
+
+    async logoutAll(request: Request): Promise<Response> {
+      const g = await guard(request);
+      if (g instanceof Response) return g;
+      const result = await service.logoutAll(
+        readCookie(request.headers.get("cookie"), config.cookie.name),
+      );
+      if (!result.ok) return json(401, { code: "auth.unauthenticated" });
+      return json(
+        200,
+        { revoked: result.revoked },
+        { "set-cookie": serializeSessionCookie(config, "", 0) },
+      );
+    },
+
+    async requestPasswordReset(request: Request): Promise<Response> {
+      const g = await guard(request);
+      if (g instanceof Response) return g;
+      const result = await service.requestPasswordReset(field(g.body, "email"), info(request));
+      if (result.ok) return json(202, { code: "reset_sent" });
+      if (result.error === "rate_limited") return rateLimited(result.retryAfterSeconds ?? 0);
+      return json(400, { code: "validation" });
+    },
+
+    async resetPassword(request: Request): Promise<Response> {
+      const g = await guard(request);
+      if (g instanceof Response) return g;
+      const result = await service.resetPassword(field(g.body, "token"), field(g.body, "password"));
+      if (result.ok)
+        return json(200, { ok: true }, { "set-cookie": serializeSessionCookie(config, "", 0) });
+      if (result.error === "validation")
+        return json(400, { code: "validation", field: "password", problem: result.problem });
+      return json(400, { code: "auth.invalid_token" });
+    },
+  };
+}

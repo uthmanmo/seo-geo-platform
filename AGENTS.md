@@ -12,7 +12,7 @@ Session state: docs/STATE.md (read it first in every session, then run `git log 
 4. Before saying a task is done you must run: lint, typecheck, unit tests, integration tests. Paste the real output. Never claim success without output.
 5. If a test fails, fix the code, not the test, unless the test itself is wrong; if you change a test, explain why.
 6. Do not invent facts about external limits, pricing, versions, or law. Mark them TO VERIFY and ask me.
-7. Do not add dependencies without stating why; prefer well-maintained libraries; never hand-roll crypto or auth.
+7. Do not add dependencies without stating why; prefer well-maintained libraries; never hand-roll crypto or auth. Single exception: first-party sessions and email tokens (T0.5, ADR-008, owner message wamid ...MkE4QjdBNjhCNzgxRUFEQjExM0QA); password hashing and all crypto primitives still come from libraries.
 8. Never log or commit secrets. All config via validated environment variables.
 9. All user-supplied URLs go through the safe-fetch utility only.
 10. Every tenant table has workspace_id and Row-Level Security. All credit changes go through the ledger service with idempotency keys.
