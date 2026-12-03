@@ -9,6 +9,7 @@
     "build": "next build"
   },
   "dependencies": {
+    "@seo-geo/core": "workspace:*",
     "@seo-geo/i18n": "workspace:*",
     "next": "16.4.6",
     "next-intl": "4.15.1",
