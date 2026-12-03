@@ -1,3 +1,5 @@
+"use client";
+
 import { useEffect, useRef } from "react";
 import { motionTokens } from "./tokens";
 import { useReducedMotion } from "./use-reduced-motion";
