@@ -1,0 +1,12 @@
+{
+  "name": "@seo-geo/ui",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "contrast": "tsx tokens/contrast-cli.ts",
+    "build:tokens": "tsx tokens/build-cli.ts"
+  }
+}

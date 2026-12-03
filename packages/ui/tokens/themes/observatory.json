@@ -1,0 +1,5 @@
+{
+  "aliasOf": "dark",
+  "scene": "night",
+  "backgrounds": ["bg", "surface-1"]
+}

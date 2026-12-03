@@ -1,0 +1,8 @@
+{
+  "xs": { "min": 0, "columns": 4, "gutter": 16, "margin": 16 },
+  "sm": { "min": 480, "columns": 4, "gutter": 16, "margin": 20 },
+  "md": { "min": 768, "columns": 8, "gutter": 24, "margin": 24 },
+  "lg": { "min": 1024, "columns": 12, "gutter": 24, "margin": 32 },
+  "xl": { "min": 1280, "columns": 12, "gutter": 24, "margin": 40 },
+  "2xl": { "min": 1536, "columns": 12, "gutter": 32, "margin": 40 }
+}

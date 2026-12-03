@@ -10,7 +10,7 @@
     "pnpm": "12.22.0"
   },
   "scripts": {
-    "lint": "eslint . && prettier --check .",
+    "lint": "eslint . && prettier --check . && pnpm --filter @seo-geo/ui contrast && node scripts/token-lint.mjs",
     "format": "prettier --write .",
     "typecheck": "turbo run typecheck && tsc --noEmit -p scripts/tsconfig.json",
     "email:preview": "tsx scripts/render-emails.ts",

@@ -1,0 +1,27 @@
+{
+  "duration": {
+    "instant": 100,
+    "fast": 160,
+    "base": 240,
+    "slow": 400,
+    "expressive": 800,
+    "hero": 1200
+  },
+  "easing": {
+    "standard": "cubic-bezier(0.2, 0, 0, 1)",
+    "enter": "cubic-bezier(0, 0, 0, 1)",
+    "exit": "cubic-bezier(0.3, 0, 1, 1)",
+    "emphasized": "cubic-bezier(0.2, 0, 0, 1.0)",
+    "linear": "linear",
+    "dataDraw": "cubic-bezier(0.33, 0, 0.2, 1)"
+  },
+  "spring": {
+    "snappy": { "stiffness": 500, "damping": 40, "mass": 1 },
+    "gentle": { "stiffness": 260, "damping": 30, "mass": 1 },
+    "soft": { "stiffness": 160, "damping": 24, "mass": 1 },
+    "toggle": { "stiffness": 700, "damping": 35, "mass": 0.8 }
+  },
+  "stagger": { "step": 40, "max": 8 },
+  "distance": { "xs": 4, "sm": 8, "md": 16, "lg": 32 },
+  "scale": { "press": 0.98, "pop": 1.02 }
+}

@@ -57,6 +57,10 @@ jobs:
           fi
       - name: Lint
         run: pnpm lint
+      - name: Token contrast (WCAG AA)
+        run: pnpm --filter @seo-geo/ui contrast
+      - name: Token lint (no raw hex or z-index)
+        run: node scripts/token-lint.mjs
       - name: Typecheck
         run: pnpm typecheck
       - name: Postgres service smoke test (connect, RLS, Arabic collation)
