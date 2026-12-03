@@ -15,10 +15,12 @@ export function AuthScreen({
   locale,
   mode,
   scenario = "ok",
+  notice,
 }: {
   locale: AuthLocale;
   mode: "signup" | "login" | "forgot" | "mfa" | "verify" | "reset" | "invite";
   scenario?: AuthScenario;
+  notice?: string;
 }) {
   const copy = authCopy(locale);
   const [message, setMessage] = useState<string | null>(null);
@@ -99,6 +101,7 @@ export function AuthScreen({
   return (
     <main id="main">
       <h1>{title}</h1>
+      {notice !== undefined ? <p>{notice}</p> : null}
       <form
         action={(form) => {
           if (mode === "signup") onSignup(form);
