@@ -6,3 +6,10 @@ tmp
 AGENTS.md
 docs/00-master.md
 docs/p0-spec.md
+# T-DOCS: owner-supplied documentation set, imported verbatim (original names).
+docs/product/
+docs/design/
+docs/architecture/
+docs/security/
+docs/build/
+docs/instinct-next-prompt.md
