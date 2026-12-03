@@ -36,3 +36,7 @@ Set `TURBO_TELEMETRY_DISABLED=1` to turn off Turborepo telemetry.
 4. Emails are written to `./tmp/mail/*.html` by `FileEmailProvider` instead of being sent.
 
 The embedded database is for development speed. CI uses a `postgres:18.7` service container and is the authority for RLS and database behavior (see `docs/adr/ADR-002-embedded-postgres-capabilities.md`).
+
+## Secret scan marker
+
+`scripts/secret-scan.mjs` skips a single added line only if that same line contains `secret-scan:allow`. It is per line: the marker does not cover other lines in the file, other files, or later commits, and there is no environment variable or flag that turns the scan off (`packages/core/src/secret-scan.test.ts` proves this with secret-like values built at run time). Use it only for documented fake test fixtures.

@@ -13,6 +13,16 @@ AGENTS.md addendum: no Docker locally, so local development and tests use an emb
 - Option A (embedded 19.0.0-beta.20, PostgreSQL 19.0) was rejected by the owner: the package was 10 days old and the 14-day rule has no exception. PostgreSQL 19 images exist (`postgres:19.0`), so moving to 19 later is a one-line change in the workflow plus a new embedded pin once the package is older than 14 days.
 - Both clusters are initialized with the same flags: `--encoding=UTF8 --locale=C.UTF-8 --locale-provider=icu --icu-locale=ar`. The embedded script passes them via `initdbFlags` (`packages/db/src/embedded.ts`); the CI container passes them via `POSTGRES_INITDB_ARGS`. Result: UTF8 encoding and the ICU Arabic collation by default in both.
 
+## Development convenience only, accepted risks
+
+- `embedded-postgres` is declared only in `devDependencies` of `packages/db` and is imported by exactly one file, `packages/db/src/embedded.ts`, which only dev scripts (`db:dev`) and tests use. `packages/db/src/index.ts` does not re-export it, so no application or worker code can pull it in. Three guards enforce this: a test (`packages/db/src/dev-only.test.ts`) that checks the package manifests, the import sites and the index file; an ESLint `no-restricted-imports` rule that bans the import everywhere except `embedded.ts`; and the production install, which omits devDependencies.
+- **The CI container `postgres:18.7` is the authority for RLS tests and migration tests.** A passing embedded run never replaces a CI run.
+- Accepted risks, approved by the owner on 2026-12-03: single maintainer, beta status of the package, no npm provenance attestations.
+
+## Pinned CI image and where to check it
+
+Image: `postgres:18.7@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328` (multi-architecture index digest). Checked on 2026-12-03 from two sources: the Docker registry manifest header (`docker-content-digest` for `registry-1.docker.io/v2/library/postgres/manifests/18.7`) and the Docker Hub API `https://hub.docker.com/v2/repositories/library/postgres/tags/18.7` (tag last updated 2026-11-26, same digest). To check by hand: Docker Hub tag page for `postgres` (library image), tag `18.7`, and compare the index digest; or run `docker buildx imagetools inspect postgres:18.7`. These are lookups of public registry data by the agent; the digest has not been independently confirmed by anyone else.
+
 ## Supply chain facts (embedded-postgres)
 
 - Publisher: npm user `leinelissen` (lei@codified.nl), sole maintainer of both `embedded-postgres` and the platform package `@embedded-postgres/linux-x64`. Repository: https://github.com/leinelissen/embedded-postgres (MIT). No npm provenance attestations (`dist.attestations` is null) and no signed build link, so the binaries cannot be traced to a public build by provenance. This is why it is limited to devDependencies.
@@ -48,9 +58,16 @@ The same checks (`checkCapabilities` in `packages/db/src/capabilities.ts`) run a
 - Resources and configuration: embedded uses default settings (`max_connections` 100, 128 MB shared buffers) and listens on loopback only; it runs as the current OS user without root.
 - Embedded runs as superuser `postgres`; the app must never connect with it. RLS tests connect as a non-superuser role (see ADR-004, pending).
 
+## Arabic: encoding, sorting and search
+
+- Encoding: UTF8 in both clusters, set explicitly (`--encoding=UTF8`). Locale provider ICU with default ICU locale `ar` (`--locale-provider=icu --icu-locale=ar`), libc locale `C.UTF-8`.
+- Sorting decision: use the database default collation (ICU `ar`) for ordering Arabic text such as names. It orders the alef forms together before ba (`أ ا آ ب ت`), unlike code point order (`آ أ ا ب ت`), which is only acceptable when a stable, language-blind order is wanted (use `COLLATE "C"` explicitly then). A 13-word list (`ARABIC_SORTED_EXPECTED`) is asserted identically on the embedded cluster and on the CI container, so any difference in ICU versions shows up as a failing test.
+- Search decision: use a separate non-deterministic ICU collation for matching, `create collation arabic_search (provider = icu, locale = 'ar-u-ks-level1', deterministic = false)`. At primary strength it ignores diacritics (`محمد` = `مُحَمَّد`), treats alef with and without hamza as equal (`أحمد` = `احمد`), and treats ya and alef maksura as equal (`علي` = `على`). It deliberately does NOT equate ta marbuta and ha (`مدرسة` is not `مدرسه`) because that changes meaning. `LIKE` prefix search works with it on PostgreSQL 18 (`مُحَمَّد علي` LIKE `محمد%`). Caveats: non-deterministic collations cannot back unique constraints or ordinary b-tree equality lookups the same way; normal text search indexing for Arabic (trigram or full text) is a later decision, not made here.
+- Embedded result for all of the above is in the table above and in `packages/db/src/embedded.test.ts`; the same assertions run in `ci-container.test.ts`.
+
 ## CI container results
 
-To be filled from the first CI run on the PR (step "Postgres service smoke test").
+PENDING: filled in from the CI run of the pull request (step "Postgres service smoke test", verbose reporter). Not yet available because no CI run has started for the branch (see report).
 
 ## PostgreSQL versions on the free-tier providers we may use later
 

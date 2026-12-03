@@ -44,6 +44,10 @@ Copy `.env.example` to `.env` for local values (git-ignored). Dev emails are wri
 - `embedded-postgres` is a beta package from one maintainer without npm provenance (devDependency only).
 - Supabase PostgreSQL 18 availability is TO VERIFY (see ADR-002).
 
+## Pending approvals
+
+ADR-004 (RLS design) and ADR-005 (ledger math) are written as PROPOSED documents on `t0-2-local-env`. No migrations or schema code exist. T0.3 is blocked until the owner approves both.
+
 ## Next step
 
 Owner opens the PR for `t0-2-local-env`; after CI is green I add the CI container results to ADR-002. Then wait for approval of ADR-004 and ADR-005 before T0.3.
