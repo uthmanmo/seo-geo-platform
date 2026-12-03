@@ -7,6 +7,7 @@ import { TrialBannerHost } from "../../../components/trial-banner-host";
 import { LocaleSwitcher } from "../../../components/locale-switcher";
 import { resolveLocale } from "../../../lib/locale";
 import { fillTrialDays } from "../../../lib/trial-banner";
+import { getTrialState } from "../../../lib/trial-state";
 import { notFound } from "next/navigation";
 
 const NAV: NavItem[] = [
@@ -34,20 +35,23 @@ export default async function AppLayout({
   const resolved = resolveLocale(locale);
   if (resolved === null) notFound();
   const lang = resolved.lang;
+  const trial = await getTrialState();
   const items = visibleNav(NAV).map((item) => ({
     href: `/${lang}${item.href}`,
     label: translate(lang, LABEL_KEY[item.href as keyof typeof LABEL_KEY]),
   }));
   return (
     <>
-      <TrialBannerHost
-        daysLabel={fillTrialDays(translate(lang, "trial.banner.daysLeft"), 7, lang)}
-        remainingLabel="12"
-        meterLabel={translate(lang, "trial.meter.label")}
-        seePlans={translate(lang, "trial.banner.seePlans")}
-        seePlansHref={`/${lang}/free-trial`}
-        closeLabel={translate(lang, "common.close")}
-      />
+      {trial === null ? null : (
+        <TrialBannerHost
+          daysLabel={fillTrialDays(translate(lang, "trial.banner.daysLeft"), trial.daysLeft, lang)}
+          remainingLabel={trial.remainingLabel}
+          meterLabel={translate(lang, "trial.meter.label")}
+          seePlans={translate(lang, "trial.banner.seePlans")}
+          seePlansHref={`/${lang}/free-trial`}
+          closeLabel={translate(lang, "common.close")}
+        />
+      )}
       <CommandPaletteHost
         granted={["sites.write"]}
         labels={{
