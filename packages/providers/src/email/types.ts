@@ -11,6 +11,11 @@ export const TEMPLATE_IDS = [
   "password-changed",
   "email-changed",
   "weekly-digest",
+  "trial-welcome",
+  "trial-midpoint",
+  "trial-ending-soon",
+  "trial-ended",
+  "trial-winback",
 ] as const;
 export type TemplateId = (typeof TEMPLATE_IDS)[number];
 
