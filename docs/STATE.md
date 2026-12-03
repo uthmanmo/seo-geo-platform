@@ -18,6 +18,8 @@ Status: T1.I5 locale suggestion CI is green (PR #28). T1.T4 trial signup query i
 
 Status: T1.T4 trial signup CI is green (PR #29). The marketing home is the current task on `cursor/t1-m1-marketing-home-8610`, based on `main`. T0.3–T0.8 stay blocked.
 
+Status: The marketing home CI is green (PR #30). T1.T2 trial config is the current task on `cursor/t1-t2-trial-config-8610`, based on `main`. T0.3–T0.8 stay blocked.
+
 ## Done
 
 - Setup: AGENTS.md, docs/00-master.md, docs/p0-spec.md, docs/STATE.md.
@@ -47,6 +49,8 @@ T1.I5: when `NEXT_LOCALE` differs from the page prefix, a suggestion banner offe
 T1.T4: signup reads `trial=1` and a known goal (`google`, `maps`, `ai`, `health`). It shows the catalog label and still returns the same verification response. The trial does not start here. Verification is still a mock.
 
 Marketing home: the locale root uses the night scene, the catalog sentence for how Google and AI see the business, and the brand lockup. Both calls to action go to signup. A separate free-trial route is not on this branch.
+
+T1.T2: `packages/config/trial.ts` reads proposed limits from `trial.defaults.json` and optional env overrides. The module source has no numeric literals. `includedCredits` stays `derived`. `trialCreditLabel` returns the API string. Length of 7 days is the decided default in the JSON file. The other limits are still proposed.
 
 ## How to run
 
@@ -128,3 +132,5 @@ Do not start T0.3–T0.8. Credits stay display-only. Arabic catalog copy still n
 Do not start T0.3–T0.8. Do not start a trial record in this task. Credits stay display-only. Arabic catalog copy still needs native-speaker review.
 
 Do not start T0.3–T0.8. Credits stay display-only. Arabic catalog copy still needs native-speaker review. The home page does not invent statistics.
+
+Do not start T0.3–T0.8. Do not derive a credit balance from these limits. Credits stay display-only. Arabic catalog copy still needs native-speaker review. Limits other than the 7-day length are still proposed.
