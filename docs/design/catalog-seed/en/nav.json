@@ -1,0 +1,20 @@
+{
+  "admin": "Admin",
+  "collapseSidebar": "Collapse sidebar",
+  "commandPalette": "Search or jump to…",
+  "createWorkspace": "Create workspace",
+  "credits": "Credits",
+  "expandSidebar": "Expand sidebar",
+  "geo": "AI visibility",
+  "help": "Help",
+  "logout": "Log out",
+  "more": "More",
+  "notifications": "Notifications",
+  "profileMenu": "Account menu",
+  "reports": "Reports",
+  "settings": "Settings",
+  "sites": "Sites",
+  "skipToContent": "Skip to main content",
+  "today": "Today",
+  "workspaceSwitcher": "Switch workspace"
+}

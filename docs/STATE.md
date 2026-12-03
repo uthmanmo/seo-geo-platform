@@ -1,6 +1,6 @@
 # Project state
 
-Status: T0.10.3 (i18n catalogs and next-intl) is the current task on `cursor/t0-10-3-i18n-8610`, stacked on T0.10.2 because the locale layout consumes the catalog. T0.3–T0.8 stay blocked.
+Status: The stack is merged through the previous pull request. This branch is `cursor/t0-10-3-i18n-8610` (PR #10), updated onto main. T0.3–T0.8 stay blocked.
 
 ## Done
 

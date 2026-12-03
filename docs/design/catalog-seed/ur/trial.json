@@ -1,0 +1,39 @@
+{
+  "banner": {
+    "daysLeft": null,
+    "seePlans": null
+  },
+  "ended": {
+    "body": null,
+    "choosePlan": null,
+    "talk": null,
+    "title": null
+  },
+  "limit": {
+    "reached": null
+  },
+  "lp": {
+    "bilingual": null,
+    "cancelAnytime": null,
+    "cta": null,
+    "finalCta": null,
+    "goal": {
+      "ai": null,
+      "google": null,
+      "health": null,
+      "maps": null,
+      "title": null
+    },
+    "honesty": null,
+    "noCard": null,
+    "subtitle": null,
+    "title": null
+  },
+  "meter": {
+    "label": null
+  },
+  "upgrade": {
+    "notNow": null,
+    "prompt": null
+  }
+}
