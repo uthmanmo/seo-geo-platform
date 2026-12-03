@@ -3,6 +3,7 @@ node_modules/
 dist/
 coverage/
 tmp/
+packages/ui/dist-css/
 .env
 .env.*
 !.env.example
