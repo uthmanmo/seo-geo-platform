@@ -1,0 +1,17 @@
+{
+  "enabled": true,
+  "lengthDays": 7,
+  "requireCard": false,
+  "includedCredits": "derived",
+  "limits": {
+    "sites": 1,
+    "members": 3,
+    "auditPagesPerRun": 500,
+    "fullAuditsPerTrial": 2,
+    "geoPromptsPerRun": 10,
+    "geoRunsPerDay": 1,
+    "aiAssistRunsPerDay": 20,
+    "reportsExport": 3
+  },
+  "graceDays": 7
+}
