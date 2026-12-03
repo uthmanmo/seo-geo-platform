@@ -6,6 +6,7 @@ import { assertEmailCatalogParity, emailCopy } from "./catalog.js";
 import { writeEmailPreviews } from "./preview.js";
 import { renderInvite } from "./templates/invite.js";
 import { renderVerify } from "./templates/verify.js";
+import { renderTrialEmail } from "./templates/trial.js";
 import { renderWeeklyDigest } from "./templates/weekly-digest.js";
 import { EmailTemplateError, LOCALES, TEMPLATE_IDS } from "./types.js";
 import { absoluteUrl } from "./urls.js";
@@ -39,7 +40,7 @@ describe("email templates", () => {
         }
         expect(rendered.text).toContain("https://example.com/");
         expect(rendered.text).toContain(emailCopy(locale).common.footer.reason);
-        if (id === "weekly-digest") {
+        if (id === "weekly-digest" || id === "trial-winback") {
           expect(rendered.headers?.["List-Unsubscribe"]).toContain(
             "https://example.com/email/unsubscribe",
           );
@@ -121,6 +122,26 @@ describe("email templates", () => {
     expect(verify.html).toContain('dir="ltr"');
     expect(verify.text).toContain("https://example.com/verify/example-token");
     expect(verify.text).toMatchSnapshot();
+  });
+
+  it("prints the supplied day count and refuses a win-back without opt-in", () => {
+    const ending = renderTrialEmail({
+      id: "trial-ending-soon",
+      locale: "en",
+      appUrl: "https://example.com",
+      name: "Samira",
+      days: 3,
+    });
+    expect(ending.subject).toContain("3");
+    expect(ending.subject).not.toContain("4");
+    expect(() =>
+      renderTrialEmail({
+        id: "trial-winback",
+        locale: "en",
+        appUrl: "https://example.com",
+        name: "Samira",
+      }),
+    ).toThrow(EmailTemplateError);
   });
 
   it("writes previews through FileEmailProvider with a text part", async () => {

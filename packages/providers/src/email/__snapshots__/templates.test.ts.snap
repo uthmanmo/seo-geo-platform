@@ -352,3 +352,137 @@ https://example.com/settings/notifications
 Unsubscribe
 https://example.com/email/unsubscribe"
 `;
+
+exports[`email templates > renders every template in Arabic (rtl) and English (ltr) with absolute links and no images 19`] = `
+"بدأت تجربتك المجانية
+
+مرحباً سميرة،
+
+بدأت تجربتك المجانية
+
+https://example.com/today
+
+تصلك هذه الرسالة لأن لديك حساباً في رصد.
+— فريق رصد"
+`;
+
+exports[`email templates > renders every template in Arabic (rtl) and English (ltr) with absolute links and no images 20`] = `
+"Your free trial has started
+
+Hi Samira,
+
+Your free trial has started
+
+https://example.com/today
+
+You're receiving this because you have a Rasad account.
+— The Rasad team"
+`;
+
+exports[`email templates > renders every template in Arabic (rtl) and English (ltr) with absolute links and no images 21`] = `
+"منتصف التجربة: إليك ما وجدناه
+
+مرحباً سميرة،
+
+منتصف التجربة: إليك ما وجدناه
+
+https://example.com/today
+
+تصلك هذه الرسالة لأن لديك حساباً في رصد.
+— فريق رصد"
+`;
+
+exports[`email templates > renders every template in Arabic (rtl) and English (ltr) with absolute links and no images 22`] = `
+"Halfway through your trial: here's what we found
+
+Hi Samira,
+
+Halfway through your trial: here's what we found
+
+https://example.com/today
+
+You're receiving this because you have a Rasad account.
+— The Rasad team"
+`;
+
+exports[`email templates > renders every template in Arabic (rtl) and English (ltr) with absolute links and no images 23`] = `
+"تنتهي تجربتك خلال 3 أيام
+
+مرحباً سميرة،
+
+تنتهي تجربتك خلال 3 أيام
+
+https://example.com/today
+
+تصلك هذه الرسالة لأن لديك حساباً في رصد.
+— فريق رصد"
+`;
+
+exports[`email templates > renders every template in Arabic (rtl) and English (ltr) with absolute links and no images 24`] = `
+"Your trial ends in 3 days
+
+Hi Samira,
+
+Your trial ends in 3 days
+
+https://example.com/today
+
+You're receiving this because you have a Rasad account.
+— The Rasad team"
+`;
+
+exports[`email templates > renders every template in Arabic (rtl) and English (ltr) with absolute links and no images 25`] = `
+"انتهت تجربتك، وبياناتك محفوظة
+
+مرحباً سميرة،
+
+انتهت تجربتك، وبياناتك محفوظة
+
+https://example.com/today
+
+تصلك هذه الرسالة لأن لديك حساباً في رصد.
+— فريق رصد"
+`;
+
+exports[`email templates > renders every template in Arabic (rtl) and English (ltr) with absolute links and no images 26`] = `
+"Your trial has ended. Your data is safe
+
+Hi Samira,
+
+Your trial has ended. Your data is safe
+
+https://example.com/today
+
+You're receiving this because you have a Rasad account.
+— The Rasad team"
+`;
+
+exports[`email templates > renders every template in Arabic (rtl) and English (ltr) with absolute links and no images 27`] = `
+"مستعد لتكمل من حيث توقفت؟
+
+مرحباً سميرة،
+
+مستعد لتكمل من حيث توقفت؟
+
+https://example.com/today
+
+تصلك هذه الرسالة لأن لديك حساباً في رصد.
+— فريق رصد
+إلغاء الاشتراك
+https://example.com/email/unsubscribe"
+`;
+
+exports[`email templates > renders every template in Arabic (rtl) and English (ltr) with absolute links and no images 28`] = `
+"Ready to pick up where you left off?
+
+Hi Samira,
+
+Ready to pick up where you left off?
+
+https://example.com/today
+
+You're receiving this because you have a Rasad account.
+— The Rasad team
+Unsubscribe
+https://example.com/email/unsubscribe"
+`;

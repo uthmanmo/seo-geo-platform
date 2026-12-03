@@ -10,6 +10,7 @@ export { renderPasswordChanged } from "./email/templates/password-changed.js";
 export { renderReset } from "./email/templates/reset.js";
 export { renderSignupExisting } from "./email/templates/signup-existing.js";
 export { renderVerify } from "./email/templates/verify.js";
+export { renderTrialEmail } from "./email/templates/trial.js";
 export { renderWeeklyDigest } from "./email/templates/weekly-digest.js";
 export { EmailTemplateError, LOCALES, TEMPLATE_IDS } from "./email/types.js";
 export type { Locale, RenderedEmail, TemplateId } from "./email/types.js";
