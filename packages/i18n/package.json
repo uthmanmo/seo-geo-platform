@@ -6,7 +6,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./normalize": "./src/arabic/normalize.ts",
-    "./system-copy": "./src/system-copy.ts"
+    "./system-copy": "./src/system-copy.ts",
+    "./auth-copy": "./src/auth-copy.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",

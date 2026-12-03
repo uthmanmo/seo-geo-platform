@@ -6,7 +6,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./flags": "./src/flags.ts",
-    "./errors": "./src/errors.ts"
+    "./errors": "./src/errors.ts",
+    "./contracts/auth": "./src/contracts/auth.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",
