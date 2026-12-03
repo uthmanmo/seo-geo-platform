@@ -14,6 +14,8 @@ Status: T1.D9 Super-Admin shell CI is green (PR #26). T1.T5 trial banner is the 
 
 Status: T1.T5 trial banner CI is green (PR #27). T1.I5 locale suggestion is the current task on `cursor/t1-i5-locale-suggest-8610`, based on `main`. T0.3–T0.8 stay blocked.
 
+Status: T1.I5 locale suggestion CI is green (PR #28). T1.T4 trial signup query is the current task on `cursor/t1-t4-trial-signup-8610`, based on `main`. T0.3–T0.8 stay blocked.
+
 ## Done
 
 - Setup: AGENTS.md, docs/00-master.md, docs/p0-spec.md, docs/STATE.md.
@@ -39,6 +41,8 @@ T1.D9: Super-Admin shell for users, workspaces, flags, jobs, and the audit title
 T1.T5: the app shell can show a dismissible trial banner, but only when `getTrialState()` returns data. It returns null today, so the banner is hidden. The banner does not add or subtract the values it receives. "See plans" links to the free-trial page because a plans page is not built.
 
 T1.I5: when `NEXT_LOCALE` differs from the page prefix, a suggestion banner offers Switch or Stay. Stay hides it for the session and does not change the saved preference. Switch rewrites only the locale prefix. The page itself is not redirected.
+
+T1.T4: signup reads `trial=1` and a known goal (`google`, `maps`, `ai`, `health`). It shows the catalog label and still returns the same verification response. The trial does not start here. Verification is still a mock.
 
 ## How to run
 
@@ -116,3 +120,5 @@ Do not start T0.3–T0.8. Credits stay display-only. Arabic catalog copy still n
 - OPEN: the web tests log `IntlError: FORMATTING_ERROR` for two strings called without their variables: `trial.banner.daysLeft` ("days") before `fillTrialDays`, and the command palette empty label ("query"). Tests pass. Not fixed here, separate PR.
 
 Do not start T0.3–T0.8. Credits stay display-only. Arabic catalog copy still needs native-speaker review.
+
+Do not start T0.3–T0.8. Do not start a trial record in this task. Credits stay display-only. Arabic catalog copy still needs native-speaker review.
