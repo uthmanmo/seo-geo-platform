@@ -59,7 +59,7 @@ Copy `.env.example` to `.env` for local values (git-ignored). Dev emails are wri
 - Git hooks do not run in this environment. Before every push run `pnpm prepush` and paste its output. Never push if it fails. Never write real secrets into any file, log or commit. (AGENTS.md rule 16 and addendum item 9.)
 - Dependencies: exact pins, versions shown to the owner before pinning, none newer than 14 days (no exceptions).
 - Deletions of project files need the owner's approval; every deletion or overwrite is reported.
-- Do not start T0.3. Do not write or change ADR-004, ADR-005, or the credits ledger. Credits UI is display-only from API values.
+- Credits UI stays display-only from API values. T0.3 is merged (PR #35). ADR-004 and ADR-005 are accepted by the docs PR (branch `docs/adr-004-005-accept`); the ledger is built in T0.7.
 - Statements marked TO VERIFY stay unverified. Do not invent prices, quotas, or statistics.
 - Arabic user-facing copy needs native-speaker review before it is treated as final. The imported catalog seed is flagged for that review. This does not block P0.
 
