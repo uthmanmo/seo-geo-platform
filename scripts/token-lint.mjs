@@ -29,7 +29,14 @@ function walk(dir, out) {
     const path = join(dir, entry);
     const info = statSync(path);
     if (info.isDirectory()) {
-      if (entry === "node_modules" || entry === "dist-css" || entry === "tokens") continue;
+      if (
+        entry === "node_modules" ||
+        entry === "dist-css" ||
+        entry === "tokens" ||
+        entry === ".next"
+      ) {
+        continue;
+      }
       walk(path, out);
     } else if (/\.(tsx|ts|css|jsx|js)$/.test(entry)) {
       out.push(...violationsInText(path, readFileSync(path, "utf8")));

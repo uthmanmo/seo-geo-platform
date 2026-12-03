@@ -1,6 +1,6 @@
 # Project state
 
-Status: T0.1 and T0.2 are merged on `main` (`a5106a2`). T0.10.1 (design tokens and contrast gate) is the current task on `cursor/t0-10-1-design-tokens-8610`. T-DOCS is PR #5 (CI green) and T0.9 is PR #6. Neither is in this branch. T0.3–T0.8 stay blocked.
+Status: T0.1 and T0.2 are merged on `main` (`a5106a2`). T0.10.2 (typography and RTL foundation) is the current task on `cursor/t0-10-2-rtl-foundation-8610`, stacked on T0.10.1 because the app stylesheet consumes those tokens. T-DOCS is PR #5, T0.9 is PR #6, T0.10.1 is PR #7. T0.3–T0.8 stay blocked.
 
 ## Done
 
@@ -10,7 +10,7 @@ Status: T0.1 and T0.2 are merged on `main` (`a5106a2`). T0.10.1 (design tokens a
 
 ## Current task
 
-T0.10.1: design tokens (color, space, radius, shadow, z, breakpoints, motion) for light and the Night Observatory dark scene, a WCAG AA contrast gate, and a lint that rejects raw hex and raw z-index in app and component code.
+T0.10.1 is on this branch (tokens and contrast gate). T0.10.2 adds the Next.js app: `/ar` renders `lang="ar" dir="rtl"`, `/en` renders `lang="en" dir="ltr"`, self-hosted IBM Plex Sans Arabic (OFL, two subsets, under 120 KB), logical CSS, and a bilingual lockup with no letter-spacing.
 
 ## How to run
 
@@ -52,6 +52,8 @@ Copy `.env.example` to `.env` for local values (git-ignored). Dev emails are wri
 - Dependabot PR #4 is open and is not part of this work.
 - `docs/STATE.md` will conflict with PR #5 and PR #6. Keep each update.
 - Z-index steps and the soft light shadow are our scale. Part 1 does not list z-index numbers. Breakpoints match Part 2 §9.1, which marks them proposed.
+- First-view fonts are IBM Plex Sans Arabic 400 only (Latin + Arabic subsets). Readex Pro and JetBrains Mono are deferred so the 120 KB / two-file target holds. Skip-link labels in the locale layout are temporary until the catalog is wired in T0.10.3. Arabic still needs native-speaker review.
+- Next.js default 404/500 pages are still the framework pages. Our system pages are T0.11.3.
 
 ## Pending approvals
 
@@ -59,4 +61,4 @@ ADR-004 and ADR-005 stay proposed. T0.3 is blocked. Othman should confirm the tw
 
 ## Next step
 
-After T0.10.1 is green, T0.10.2 typography and RTL foundation, stacked on this branch because the base stylesheet consumes these tokens.
+After T0.10.2 is green, T0.10.3 i18n catalogs and next-intl, stacked on this branch because the locale layout is here. Do not start T0.3–T0.8.

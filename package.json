@@ -10,7 +10,8 @@
     "pnpm": "12.22.0"
   },
   "scripts": {
-    "lint": "eslint . && prettier --check . && pnpm --filter @seo-geo/ui contrast && node scripts/token-lint.mjs",
+    "lint": "eslint . && prettier --check . && pnpm --filter @seo-geo/ui contrast && node scripts/token-lint.mjs && node scripts/logical-css.mjs",
+    "build": "pnpm --filter @seo-geo/ui build:tokens && pnpm --filter @seo-geo/web build && node scripts/check-locale-html.mjs",
     "format": "prettier --write .",
     "typecheck": "turbo run typecheck",
     "secret-scan": "node scripts/secret-scan.mjs --staged",

@@ -14,6 +14,7 @@ jobs:
     timeout-minutes: 15
     env:
       TURBO_TELEMETRY_DISABLED: "1"
+      NEXT_TELEMETRY_DISABLED: "1"
       # The service container below is the authority for database behavior (ADR-002).
       # Throwaway CI-only credentials for an ephemeral container; not a real secret.
       CI_DATABASE_URL: postgres://postgres:ci-only-throwaway@127.0.0.1:5432/postgres
@@ -69,3 +70,5 @@ jobs:
         run: pnpm --filter @seo-geo/db exec vitest run --reporter=verbose src/ci-container.test.ts
       - name: Tests
         run: pnpm test
+      - name: Build
+        run: pnpm build

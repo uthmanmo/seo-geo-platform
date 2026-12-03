@@ -4,6 +4,7 @@ dist/
 coverage/
 tmp/
 packages/ui/dist-css/
+.next/
 .env
 .env.*
 !.env.example
