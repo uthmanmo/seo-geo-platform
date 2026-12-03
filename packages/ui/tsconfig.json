@@ -8,5 +8,13 @@
     "types": ["node", "react", "react-dom"],
     "resolveJsonModule": true
   },
-  "include": ["tokens", "src", "components", "motion", "css.d.ts", "vitest.setup.ts", "vitest.config.ts"]
+  "include": [
+    "tokens",
+    "src",
+    "components",
+    "motion",
+    "css.d.ts",
+    "vitest.setup.ts",
+    "vitest.config.ts"
+  ]
 }
