@@ -1,0 +1,128 @@
+{
+  "appearance": {
+    "density": "Table density",
+    "motion": "Motion",
+    "theme": "Theme",
+    "title": "Appearance"
+  },
+  "appearance.motion.system": "Follow system",
+  "archived": {
+    "empty": "Nothing archived.",
+    "title": "Archived items"
+  },
+  "density": {
+    "comfortable": "Comfortable",
+    "compact": "Compact"
+  },
+  "language": {
+    "calendar": "Calendar",
+    "dateFormat": "Date format",
+    "interface": "Interface language",
+    "numerals": "Numbers",
+    "preview": "Preview",
+    "timeZone": "Time zone",
+    "title": "Language and region",
+    "weekStart": "Week starts on"
+  },
+  "language.calendar.gregorian": "Gregorian",
+  "language.calendar.hijri": "Hijri (Umm al-Qura)",
+  "language.numerals.arabic": "Arabic-Indic (٠١٢٣)",
+  "language.numerals.latin": "Western (0123)",
+  "language.weekStart.monday": "Monday",
+  "language.weekStart.saturday": "Saturday",
+  "language.weekStart.sunday": "Sunday",
+  "mfa": {
+    "confirmCode": "Enter the 6-digit code from the app to finish.",
+    "disable": "Turn off",
+    "enable": "Turn on two-step verification",
+    "enabled": "Two-step verification is on.",
+    "manualKey": "Can't scan? Enter this key instead:",
+    "recovery": "Save these recovery codes somewhere safe. Each works once.",
+    "required": "Required for your role",
+    "scanQr": "Scan this QR code with your authenticator app.",
+    "status": {
+      "off": "Off",
+      "on": "On"
+    },
+    "title": "Two-step verification"
+  },
+  "mfa.disable.blocked": "Your role requires two-step verification, so it can't be turned off.",
+  "mfa.recovery.download": "Download codes",
+  "mfa.recovery.regenerate": "Create new recovery codes",
+  "mfa.recovery.regenerate.confirm": "Your old codes will stop working.",
+  "motion": {
+    "reduce": "Reduce motion"
+  },
+  "notifications": {
+    "productNews": "Product news and tips",
+    "securityLocked": "Security emails are always on to protect your account.",
+    "title": "Notifications",
+    "weeklyDigest": "Weekly summary"
+  },
+  "passkeys": {
+    "add": "Add a passkey",
+    "added": "Passkey added.",
+    "empty": "No passkeys yet. Passkeys let you sign in with your fingerprint, face or device PIN.",
+    "lastUsed": "Last used {date}",
+    "name": "Passkey name",
+    "remove": "Remove",
+    "title": "Passkeys"
+  },
+  "password": {
+    "change": "Change password",
+    "changed": "Password changed.",
+    "current": "Current password",
+    "new": "New password",
+    "title": "Password"
+  },
+  "privacy": {
+    "cookies": "Cookie preferences",
+    "delete": "Delete my account",
+    "export": "Download my data",
+    "title": "Privacy and data"
+  },
+  "privacy.delete.body": "This removes your personal data after {days} days. Workspaces you own must be transferred or archived first.",
+  "privacy.delete.ownsWorkspaces": "You still own {count, plural, one {# workspace} other {# workspaces}}. Transfer or archive first.",
+  "privacy.delete.requested": "Account deletion requested. We sent a confirmation to your email.",
+  "privacy.export.started": "We're preparing your file. We'll email you when it's ready.",
+  "profile": {
+    "avatar": "Profile photo",
+    "email": "Email",
+    "emailChange": "We'll send a link to {email} to confirm the change.",
+    "name": "Name",
+    "save": "Save changes",
+    "saved": "Saved",
+    "timeZone": "Time zone",
+    "title": "Profile"
+  },
+  "profile.avatar.change": "Change photo",
+  "profile.avatar.tooLarge": "This image is too large. Use one under {size}.",
+  "sessions": {
+    "current": "This device",
+    "lastActive": "Active {relativeTime}",
+    "location": "Near {place}",
+    "locationNote": "Location is approximate, based on network address.",
+    "revoke": "Sign out",
+    "revokeAll": "Sign out of all other sessions",
+    "revoked": "Session signed out.",
+    "title": "Active sessions"
+  },
+  "sessions.revokeAll.confirm": "You'll stay signed in here. Everyone else using your account will be signed out.",
+  "theme": {
+    "dark": "Dark",
+    "light": "Light",
+    "system": "Match system"
+  },
+  "unsaved": "You have unsaved changes.",
+  "workspace": {
+    "archive": "Archive workspace",
+    "name": "Workspace name",
+    "reportLanguage": "Default report language",
+    "slug": "Workspace URL",
+    "title": "Workspace",
+    "transfer": "Transfer ownership"
+  },
+  "workspace.archive.confirm": "Type {name} to confirm",
+  "workspace.slug.taken": "This address is taken. Try another.",
+  "workspace.transfer.confirm": "{name} will become the owner. You'll become an admin."
+}

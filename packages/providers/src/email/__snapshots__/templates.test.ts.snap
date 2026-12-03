@@ -1,0 +1,354 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`email templates > does not compute digest numbers and skips the unsubscribe on verify 1`] = `
+"Your week in search: example.com
+
+Quiet
+
+Hi Samira,
+
+This week at a glance
+
+One thing to do next
+
+Review the title
+
+Pages: 10 (+1)
+
+You're receiving this because you have a Rasad account.
+— The Rasad team
+Manage email preferences
+https://example.com/settings/notifications
+Unsubscribe
+https://example.com/email/unsubscribe"
+`;
+
+exports[`email templates > does not compute digest numbers and skips the unsubscribe on verify 2`] = `
+"Confirm your email for Rasad
+
+One click and you're in.
+
+Hi Samira,
+
+Please confirm this is your email so we can keep your account secure.
+
+Confirm email
+https://example.com/verify/example-token
+
+If the button doesn't work, copy this link into your browser:
+
+This link expires in 24 hours. If you didn't sign up, you can ignore this email.
+
+You're receiving this because you have a Rasad account.
+— The Rasad team"
+`;
+
+exports[`email templates > renders every template in Arabic (rtl) and English (ltr) with absolute links and no images 1`] = `
+"أكّد بريدك الإلكتروني في رصد
+
+نقرة واحدة وتبدأ.
+
+مرحباً سميرة،
+
+يُرجى تأكيد بريدك حتى نحافظ على أمان حسابك.
+
+تأكيد البريد
+https://example.com/verify/example-token
+
+إن لم يعمل الزر، انسخ هذا الرابط في متصفحك:
+
+تنتهي صلاحية الرابط خلال 24 ساعة. إن لم تكن أنت من سجّل، تجاهل هذه الرسالة.
+
+تصلك هذه الرسالة لأن لديك حساباً في رصد.
+— فريق رصد"
+`;
+
+exports[`email templates > renders every template in Arabic (rtl) and English (ltr) with absolute links and no images 2`] = `
+"Confirm your email for Rasad
+
+One click and you're in.
+
+Hi Samira,
+
+Please confirm this is your email so we can keep your account secure.
+
+Confirm email
+https://example.com/verify/example-token
+
+If the button doesn't work, copy this link into your browser:
+
+This link expires in 24 hours. If you didn't sign up, you can ignore this email.
+
+You're receiving this because you have a Rasad account.
+— The Rasad team"
+`;
+
+exports[`email templates > renders every template in Arabic (rtl) and English (ltr) with absolute links and no images 3`] = `
+"إعادة تعيين كلمة مرور رصد
+
+مرحباً سميرة،
+
+وصلنا طلب لإعادة تعيين كلمة المرور. إن كنت أنت، استخدم الزر أدناه.
+
+اختيار كلمة مرور جديدة
+https://example.com/reset/example-token
+
+إن لم يعمل الزر، انسخ هذا الرابط في متصفحك:
+
+تنتهي صلاحية الرابط خلال 30 دقيقة. لم تطلب ذلك؟ كلمة مرورك لم تتغير.
+
+تصلك هذه الرسالة لأن لديك حساباً في رصد.
+— فريق رصد"
+`;
+
+exports[`email templates > renders every template in Arabic (rtl) and English (ltr) with absolute links and no images 4`] = `
+"Reset your Rasad password
+
+Hi Samira,
+
+We got a request to reset your password. If it was you, use the button below.
+
+Choose a new password
+https://example.com/reset/example-token
+
+If the button doesn't work, copy this link into your browser:
+
+The link expires in 30 minutes. Didn't ask for this? Your password hasn't changed.
+
+You're receiving this because you have a Rasad account.
+— The Rasad team"
+`;
+
+exports[`email templates > renders every template in Arabic (rtl) and English (ltr) with absolute links and no images 5`] = `
+"دعاك ليلى إلى ورشة النور على رصد
+
+مرحباً سميرة،
+
+يدعوك ليلى (layla@example.com) للانضمام إلى ورشة النور بدور محررة.
+
+> نحتاج رأيك في الصفحة الرئيسية.
+
+قبول الدعوة
+https://example.com/invite/example-token
+
+إن لم يعمل الزر، انسخ هذا الرابط في متصفحك:
+
+تنتهي الدعوة في 2026-12-10. لم تكن تتوقعها؟ يمكنك تجاهلها.
+
+تصلك هذه الرسالة لأن لديك حساباً في رصد.
+— فريق رصد"
+`;
+
+exports[`email templates > renders every template in Arabic (rtl) and English (ltr) with absolute links and no images 6`] = `
+"Layla invited you to Noor Studio on Rasad
+
+Hi Samira,
+
+Layla (layla@example.com) wants you to join Noor Studio as Editor.
+
+> We would like your eye on the homepage.
+
+Accept invitation
+https://example.com/invite/example-token
+
+If the button doesn't work, copy this link into your browser:
+
+This invitation expires on 2026-12-10. Not expecting it? You can ignore it.
+
+You're receiving this because you have a Rasad account.
+— The Rasad team"
+`;
+
+exports[`email templates > renders every template in Arabic (rtl) and English (ltr) with absolute links and no images 7`] = `
+"حاول شخص إنشاء حساب ببريدك
+
+مرحباً سميرة،
+
+لديك حساب بالفعل. سجّل الدخول أو أعد تعيين كلمة المرور.
+
+https://example.com/login
+https://example.com/forgot
+
+تصلك هذه الرسالة لأن لديك حساباً في رصد.
+— فريق رصد"
+`;
+
+exports[`email templates > renders every template in Arabic (rtl) and English (ltr) with absolute links and no images 8`] = `
+"Someone tried to create an account with your email
+
+Hi Samira,
+
+You already have an account. Log in or reset your password.
+
+https://example.com/login
+https://example.com/forgot
+
+You're receiving this because you have a Rasad account.
+— The Rasad team"
+`;
+
+exports[`email templates > renders every template in Arabic (rtl) and English (ltr) with absolute links and no images 9`] = `
+"أوقفنا تسجيل الدخول إلى حسابك مؤقتاً
+
+مرحباً سميرة،
+
+لاحظنا عدة محاولات دخول فاشلة في 2026-12-03 من منطقة قريبة من الرياض. حفاظاً على أمانك، أوقفنا الدخول مدة 15 دقيقة.
+
+إعادة تعيين كلمة المرور
+https://example.com/forgot
+
+إن لم يعمل الزر، انسخ هذا الرابط في متصفحك:
+
+إن كنت أنت، انتظر قليلاً ثم حاول مجدداً.
+
+تصلك هذه الرسالة لأن لديك حساباً في رصد.
+— فريق رصد"
+`;
+
+exports[`email templates > renders every template in Arabic (rtl) and English (ltr) with absolute links and no images 10`] = `
+"We paused sign-ins to your account
+
+Hi Samira,
+
+We saw several failed sign-in attempts on 2026-12-03 from around Riyadh. For your safety, sign-ins are paused for 15 minutes.
+
+Reset password
+https://example.com/forgot
+
+If the button doesn't work, copy this link into your browser:
+
+If this was you, just wait and try again.
+
+You're receiving this because you have a Rasad account.
+— The Rasad team"
+`;
+
+exports[`email templates > renders every template in Arabic (rtl) and English (ltr) with absolute links and no images 11`] = `
+"تسجيل دخول جديد إلى حسابك في رصد
+
+مرحباً سميرة،
+
+سُجّل الدخول إلى حسابك من Firefox بالقرب من جدة في 2026-12-03T09:00:00Z. إن لم تكن أنت، أعد تعيين كلمة المرور الآن.
+
+إعادة تعيين كلمة المرور
+https://example.com/forgot
+
+إن لم يعمل الزر، انسخ هذا الرابط في متصفحك:
+
+تصلك هذه الرسالة لأن لديك حساباً في رصد.
+— فريق رصد"
+`;
+
+exports[`email templates > renders every template in Arabic (rtl) and English (ltr) with absolute links and no images 12`] = `
+"New sign-in to your Rasad account
+
+Hi Samira,
+
+Your account was signed in on Firefox near Jeddah at 2026-12-03T09:00:00Z. If this wasn't you, reset your password now.
+
+Reset password
+https://example.com/forgot
+
+If the button doesn't work, copy this link into your browser:
+
+You're receiving this because you have a Rasad account.
+— The Rasad team"
+`;
+
+exports[`email templates > renders every template in Arabic (rtl) and English (ltr) with absolute links and no images 13`] = `
+"تم تغيير كلمة مرور حسابك في رصد
+
+مرحباً سميرة،
+
+تم تغيير كلمة المرور في 2026-12-03. إن لم تكن أنت، تواصل مع الدعم فوراً.
+
+https://example.com/login
+
+تصلك هذه الرسالة لأن لديك حساباً في رصد.
+— فريق رصد"
+`;
+
+exports[`email templates > renders every template in Arabic (rtl) and English (ltr) with absolute links and no images 14`] = `
+"Your Rasad password was changed
+
+Hi Samira,
+
+Your password was changed on 2026-12-03. If you didn't do this, contact support right away.
+
+https://example.com/login
+
+You're receiving this because you have a Rasad account.
+— The Rasad team"
+`;
+
+exports[`email templates > renders every template in Arabic (rtl) and English (ltr) with absolute links and no images 15`] = `
+"بريدك في رصد قيد التغيير
+
+مرحباً سميرة،
+
+وصلنا طلب لتغيير بريد حسابك إلى new@example.com.
+
+https://example.com/login
+
+تصلك هذه الرسالة لأن لديك حساباً في رصد.
+— فريق رصد"
+`;
+
+exports[`email templates > renders every template in Arabic (rtl) and English (ltr) with absolute links and no images 16`] = `
+"Your Rasad email address is changing
+
+Hi Samira,
+
+We received a request to change your account email to new@example.com.
+
+https://example.com/login
+
+You're receiving this because you have a Rasad account.
+— The Rasad team"
+`;
+
+exports[`email templates > renders every template in Arabic (rtl) and English (ltr) with absolute links and no images 17`] = `
+"أسبوعك في البحث: example.com
+
+لا تغيير كبير هذا الأسبوع.
+
+مرحباً سميرة،
+
+نظرة سريعة على أسبوعك
+
+خطوة واحدة تالية
+
+راجع عنوان الصفحة الرئيسية.
+
+صفحات مفحوصة: 12 (0)
+
+تصلك هذه الرسالة لأن لديك حساباً في رصد.
+— فريق رصد
+إدارة تفضيلات البريد
+https://example.com/settings/notifications
+إلغاء الاشتراك
+https://example.com/email/unsubscribe"
+`;
+
+exports[`email templates > renders every template in Arabic (rtl) and English (ltr) with absolute links and no images 18`] = `
+"Your week in search: example.com
+
+No large change this week.
+
+Hi Samira,
+
+This week at a glance
+
+One thing to do next
+
+Review the homepage title.
+
+Pages checked: 12 (0)
+
+You're receiving this because you have a Rasad account.
+— The Rasad team
+Manage email preferences
+https://example.com/settings/notifications
+Unsubscribe
+https://example.com/email/unsubscribe"
+`;
