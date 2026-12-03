@@ -3,8 +3,12 @@
 //   node scripts/secret-scan.mjs --staged          scan the staged diff (pre-commit)
 //   node scripts/secret-scan.mjs --range A..B      scan every commit in a range (CI)
 //   node scripts/secret-scan.mjs --all             scan the whole history
+//   node scripts/secret-scan.mjs --stdin           scan a unified diff read from stdin (used by tests)
+// The marker works per line only: it skips the one added line that contains it, nothing else.
+// There is no flag, environment variable or config file that disables the scan.
 // Add "secret-scan:allow" on a line to skip it (use only for documented test fixtures).
 import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 
 const RULES = [
   ["aws-access-key-id", /\b(?:AKIA|ASIA|AGPK|AIDA|AROA|ANPA)[0-9A-Z]{16}\b/],
@@ -26,14 +30,18 @@ if (args[0] === "--staged") {
   gitArgs = ["diff", "--cached", "-U0", "--no-color", "--no-ext-diff"];
 } else if (args[0] === "--range" && args[1]) {
   gitArgs = ["log", "-p", "-U0", "--no-color", "--no-ext-diff", "--format=commit %H", args[1]];
+} else if (args[0] === "--stdin") {
+  gitArgs = null;
 } else if (args[0] === "--all") {
   gitArgs = ["log", "-p", "-U0", "--no-color", "--no-ext-diff", "--format=commit %H", "--all"];
 } else {
-  console.error("usage: secret-scan.mjs --staged | --range A..B | --all");
+  console.error("usage: secret-scan.mjs --staged | --range A..B | --all | --stdin");
   process.exit(2);
 }
 
-const diff = execFileSync("git", gitArgs, { encoding: "utf8", maxBuffer: 512 * 1024 * 1024 });
+const diff = gitArgs
+  ? execFileSync("git", gitArgs, { encoding: "utf8", maxBuffer: 512 * 1024 * 1024 })
+  : readFileSync(0, "utf8");
 let commit = "";
 let file = "";
 let lineNo = 0;

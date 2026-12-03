@@ -1,9 +1,20 @@
 import { describe, expect, it } from "vitest";
-import { checkCapabilities } from "./capabilities.js";
+import {
+  ARABIC_SEARCH_EXPECTED,
+  ARABIC_SORTED_EXPECTED,
+  checkCapabilities,
+} from "./capabilities.js";
 
 // Runs only when CI_DATABASE_URL points at the PostgreSQL service container.
 // The CI container is the authority for RLS and other database behavior.
 const url = process.env.CI_DATABASE_URL;
+
+// In GitHub Actions the smoke test must never be skipped silently.
+describe.runIf(process.env.GITHUB_ACTIONS === "true")("CI guard", () => {
+  it("CI_DATABASE_URL is set, so the service container test is not skipped", () => {
+    expect(url).toBeDefined();
+  });
+});
 
 describe.skipIf(url === undefined)("CI postgres service container", () => {
   it("connects and passes the same capability checks as the embedded build", async () => {
@@ -15,6 +26,7 @@ describe.skipIf(url === undefined)("CI postgres service container", () => {
       password: decodeURIComponent(u.password),
       database: u.pathname.slice(1) || "postgres",
     });
+    console.log("CI CONTAINER VERSION: " + report.version);
     console.log("CI CONTAINER CAPABILITY REPORT " + JSON.stringify(report));
     expect(report.versionNum).toBeGreaterThanOrEqual(180000);
     expect(report.versionNum).toBeLessThan(190000);
@@ -43,5 +55,7 @@ describe.skipIf(url === undefined)("CI postgres service container", () => {
     expect(report.arabic.diacriticsDistinct).toBe(true);
     expect(report.arabic.defaultOrderAlefBeforeBa).toBe(true);
     expect(report.arabic.codepointOrder).toEqual(report.arabic.expectedCodepointOrder);
+    expect(report.arabic.sortedWords).toEqual(ARABIC_SORTED_EXPECTED);
+    expect(report.arabic.search).toEqual(ARABIC_SEARCH_EXPECTED);
   }, 60_000);
 });

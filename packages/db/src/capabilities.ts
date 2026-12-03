@@ -41,8 +41,57 @@ export interface CapabilityReport {
     defaultOrderAlefBeforeBa: boolean;
     codepointOrder: string[];
     expectedCodepointOrder: string[];
+    sortedWords: string[];
+    search: {
+      diacriticsEqual: boolean;
+      alefHamzaEqual: boolean;
+      likePrefixIgnoresDiacritics: boolean;
+      yaAlefMaksuraEqual: boolean;
+      taMarbutaHaEqual: boolean;
+    };
   };
 }
+
+// Expected results, taken from the embedded build and asserted against BOTH the embedded
+// cluster and the CI container, so any difference in Arabic ordering or search shows up as a failure.
+export const ARABIC_SORTED_EXPECTED = [
+  "آمنة",
+  "أحمد",
+  "احمد",
+  "ب",
+  "بكر",
+  "سارة",
+  "علي",
+  "عَلِي",
+  "كتاب",
+  "محمد",
+  "مرحبا",
+  "مرحباً",
+  "ياسر",
+];
+export const ARABIC_SEARCH_EXPECTED = {
+  diacriticsEqual: true,
+  alefHamzaEqual: true,
+  likePrefixIgnoresDiacritics: true,
+  yaAlefMaksuraEqual: true,
+  taMarbutaHaEqual: false,
+};
+
+export const ARABIC_SORT_INPUT = [
+  "محمد",
+  "أحمد",
+  "احمد",
+  "آمنة",
+  "بكر",
+  "ب",
+  "كتاب",
+  "مرحبا",
+  "مرحباً",
+  "ياسر",
+  "سارة",
+  "علي",
+  "عَلِي",
+];
 
 const U1 = "11111111-1111-1111-1111-111111111111";
 const U2 = "22222222-2222-2222-2222-222222222222";
@@ -231,6 +280,24 @@ export async function checkCapabilities(admin: ClientConfig): Promise<Capability
       await su.query<{ w: string }>('select w from letters order by w collate "C"')
     ).rows.map((r) => r.w);
 
+    await su.query("create table sortw (w text not null)");
+    await su.query("insert into sortw(w) select unnest($1::text[])", [ARABIC_SORT_INPUT]);
+    const sortedWords = (await su.query<{ w: string }>("select w from sortw order by w")).rows.map(
+      (r) => r.w,
+    );
+    // Search collation: ICU primary strength, non-deterministic (ignores diacritics and hamza forms).
+    await su.query(
+      "create collation arabic_search (provider = icu, locale = 'ar-u-ks-level1', deterministic = false)",
+    );
+    const srch = (
+      await su.query<Record<string, boolean>>(`select
+        ('محمد' = 'مُحَمَّد' collate arabic_search) as dia,
+        ('أحمد' = 'احمد' collate arabic_search) as alef,
+        ('مُحَمَّد علي' like 'محمد%' collate arabic_search) as lk,
+        ('علي' = 'على' collate arabic_search) as ya,
+        ('مدرسة' = 'مدرسه' collate arabic_search) as ta`)
+    ).rows[0];
+
     const report: CapabilityReport = {
       version: info.version,
       versionNum: Number(info.num),
@@ -268,6 +335,14 @@ export async function checkCapabilities(admin: ClientConfig): Promise<Capability
           Math.max(defOrder.indexOf("ا"), defOrder.indexOf("أ"), defOrder.indexOf("آ")),
         codepointOrder: cpOrder,
         expectedCodepointOrder: [...letters].sort(),
+        sortedWords,
+        search: {
+          diacriticsEqual: srch?.dia === true,
+          alefHamzaEqual: srch?.alef === true,
+          likePrefixIgnoresDiacritics: srch?.lk === true,
+          yaAlefMaksuraEqual: srch?.ya === true,
+          taMarbutaHaEqual: srch?.ta === true,
+        },
       },
     };
     return report;

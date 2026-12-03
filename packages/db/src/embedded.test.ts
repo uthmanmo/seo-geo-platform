@@ -2,7 +2,12 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { checkCapabilities, type CapabilityReport } from "./capabilities.js";
+import {
+  ARABIC_SEARCH_EXPECTED,
+  ARABIC_SORTED_EXPECTED,
+  checkCapabilities,
+  type CapabilityReport,
+} from "./capabilities.js";
 import { startEmbeddedPostgres, type EmbeddedHandle } from "./embedded.js";
 
 let dir: string;
@@ -64,5 +69,7 @@ describe("embedded postgres (dev only)", () => {
     expect(report.arabic.diacriticsDistinct).toBe(true);
     expect(report.arabic.defaultOrderAlefBeforeBa).toBe(true);
     expect(report.arabic.codepointOrder).toEqual(report.arabic.expectedCodepointOrder);
+    expect(report.arabic.sortedWords).toEqual(ARABIC_SORTED_EXPECTED);
+    expect(report.arabic.search).toEqual(ARABIC_SEARCH_EXPECTED);
   });
 });
