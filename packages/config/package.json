@@ -4,7 +4,8 @@
   "version": "0.0.0",
   "type": "module",
   "exports": {
-    "./trial": "./trial.ts"
+    "./trial": "./trial.ts",
+    "./ledger": "./ledger.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",

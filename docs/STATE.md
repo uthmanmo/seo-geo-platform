@@ -1,6 +1,6 @@
 # Project state
 
-Status: T1.T6 trial emails CI is green (PR #32). T1.T8 trial funnel events are merged (PR #33). All of PR #22 to #33 are merged. `main` is `95926b17a7563da887f2cb3b2cc6e317acb19cb6`. T0.3–T0.8 stay blocked.
+Status: T1.T6 trial emails CI is green (PR #32). T1.T8 trial funnel events are merged (PR #33). All of PR #22 to #33 are merged. `main` was `0880fe0e9954a90c64ed4e4ff9f91ae92f3dfbf3` when T0.3 started. T0.3 (database package) is in review on branch `t0-3-db`. T0.4–T0.8 still wait for approval.
 
 ## Done
 
@@ -9,6 +9,7 @@ Status: T1.T6 trial emails CI is green (PR #32). T1.T8 trial funnel events are m
 - T0.2: env validation (Zod), `.env.example`, `FileEmailProvider`, embedded Postgres via `pnpm db:dev`, CI PostgreSQL 18.7 service container, ADR-002. Merged PR #2 (`a5106a2`).
 - T-DOCS: documentation set under `docs/`. Index: `docs/README.md`. Merged PR #5 (`1451047`).
 - T0.9: Arabic and English email templates, HTML and text parts, `FileEmailProvider` previews, ADR-006. Merged PR #6 (`98f67d6`).
+- T0.3 (in review, not merged): `packages/db` with Drizzle 0.45.4 and drizzle-kit 0.31.11, migrations 0000 to 0002 (spec section 5 tables, ledger integrity, RLS, roles, eight SECURITY DEFINER auth functions), ledger config in `packages/config/ledger.ts`, ADR-007, restore drill in CI, `docs/runbooks/database-migrations.md`.
 - T0.10.1–T0.10.6: tokens, RTL shell, 541-key catalogs, Arabic normalization, component kit, CSS/canvas motion. Merged PRs #7, #8, #10–#13.
 - T0.11.1–T0.11.5: app frame, command palette, system pages, mocked auth, display-only workspace screens. Merged PRs #14–#18 (`e1c664b`).
 
@@ -92,7 +93,7 @@ Copy `.env.example` to `.env` for local values (git-ignored). Dev emails are wri
 
 ## Pending approvals
 
-ADR-004 and ADR-005 stay proposed. T0.3–T0.8 stay blocked. Password minimum 12 is still TO VERIFY.
+ADR-004 and ADR-005 stay proposed until a separate PR with a written reason moves them to accepted. T0.4–T0.8 still wait for approval. Password minimum 12 is still TO VERIFY.
 
 ## Next step
 

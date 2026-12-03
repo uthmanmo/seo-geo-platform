@@ -1,0 +1,6 @@
+{
+  "reservationDefaultMinutes": 15,
+  "reservationMaxHours": 24,
+  "maxAmountPerOperation": 1000000000,
+  "minutesPerHour": 60
+}

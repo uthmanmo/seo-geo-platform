@@ -5,5 +5,5 @@
     "moduleResolution": "bundler",
     "resolveJsonModule": true
   },
-  "include": ["trial.ts", "trial.test.ts"]
+  "include": ["trial.ts", "trial.test.ts", "ledger.ts", "ledger.test.ts"]
 }

@@ -70,5 +70,12 @@ jobs:
         run: pnpm --filter @seo-geo/db exec vitest run --reporter=verbose src/ci-container.test.ts
       - name: Tests
         run: pnpm test
+      - name: Restore drill (migrate, seed, pg_dump, pg_restore, verify)
+        env:
+          RESTORE_DRILL_ADMIN_URL: ${{ env.CI_DATABASE_URL }}
+          # pg_dump and pg_restore come from the same pinned image as the server (a client older than the server refuses to dump).
+          RESTORE_DRILL_DUMP_CMD: docker run --rm -i --network host -e PGPASSWORD=ci-only-throwaway postgres:18.7@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328 pg_dump
+          RESTORE_DRILL_RESTORE_CMD: docker run --rm -i --network host -e PGPASSWORD=ci-only-throwaway postgres:18.7@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328 pg_restore
+        run: pnpm --filter @seo-geo/db db:restore-drill
       - name: Build
         run: pnpm build
