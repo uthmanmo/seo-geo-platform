@@ -1,6 +1,6 @@
 # Project state
 
-Status: T-DOCS through T0.11.5 are merged on `main` (PR #18, `e1c664b`). Owner defaults from 2026-12-03 are on `cursor/owner-decisions-8610` (PR #19). T0.3–T0.8 stay blocked. Dependabot is left alone.
+Status: T-DOCS through T1.T3 are open or merged. T1.T3 free-trial CI is green (PR #24). T1.D1 data tools are the current task on `cursor/t1-d1-data-tools-8610`, based on `main`. T0.3–T0.8 stay blocked.
 
 ## Done
 
@@ -14,7 +14,7 @@ Status: T-DOCS through T0.11.5 are merged on `main` (PR #18, `e1c664b`). Owner d
 
 ## Current task
 
-Record and apply Othman's five defaults: dark danger `#FF6B7D` and warning `#E8B15A`, locale order (saved preference, then URL, then Accept-Language, geo as a tie-break only), Arabic catalog still flagged for native review, CSS/canvas motion for P0, password minimum 12 still provisional (TO VERIFY).
+T1.D1: filter bar, bulk bar, and audit trail for the sites screen. Filters live in the URL. A viewer does not get archive. The audit line is a display string, not a new log writer.
 
 ## How to run
 
@@ -73,4 +73,4 @@ ADR-004 and ADR-005 stay proposed. T0.3–T0.8 stay blocked. Password minimum 12
 
 ## Next step
 
-After PR #19 is green and merged, continue with tasks that do not depend on the ledger, ADR-004, ADR-005, or T0.3–T0.8. Credits stay display-only.
+After T1.D1 is green, the next unblocked screen can be the Super-Admin shell against the staff fixture. Do not start T0.3–T0.8. Do not add an audit_log table. Credits stay display-only. Arabic catalog copy still needs native-speaker review.
