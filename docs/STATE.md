@@ -1,6 +1,6 @@
 # Project state
 
-Status: T-DOCS through T0.11.5 are merged on `main` (PR #18, `e1c664b`). Owner defaults from 2026-12-03 are on `cursor/owner-decisions-8610` (PR #19). T0.3–T0.8 stay blocked. Dependabot is left alone.
+Status: T1.T4 trial signup CI is green (PR #29). The marketing home is the current task on `cursor/t1-m1-marketing-home-8610`, based on `main`. T0.3–T0.8 stay blocked.
 
 ## Done
 
@@ -14,7 +14,7 @@ Status: T-DOCS through T0.11.5 are merged on `main` (PR #18, `e1c664b`). Owner d
 
 ## Current task
 
-Record and apply Othman's five defaults: dark danger `#FF6B7D` and warning `#E8B15A`, locale order (saved preference, then URL, then Accept-Language, geo as a tie-break only), Arabic catalog still flagged for native review, CSS/canvas motion for P0, password minimum 12 still provisional (TO VERIFY).
+Marketing home: the locale root uses the night scene, the catalog sentence for how Google and AI see the business, and the brand lockup. Both calls to action go to signup. A separate free-trial route is not on this branch.
 
 ## How to run
 
@@ -73,4 +73,4 @@ ADR-004 and ADR-005 stay proposed. T0.3–T0.8 stay blocked. Password minimum 12
 
 ## Next step
 
-After PR #19 is green and merged, continue with tasks that do not depend on the ledger, ADR-004, ADR-005, or T0.3–T0.8. Credits stay display-only.
+Do not start T0.3–T0.8. Credits stay display-only. Arabic catalog copy still needs native-speaker review. The home page does not invent statistics.
