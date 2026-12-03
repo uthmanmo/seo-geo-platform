@@ -1,0 +1,86 @@
+/* Rasad color tokens — PROPOSED v2 (2026-12-03, Othman t571u)
+   Family feel inspired by observed references (soft aqua-mint gradient, lilac/violet accent, ink black, mint + blue data),
+   with Rasad's OWN hex values (none identical to the references). Contrast ratios computed with the WCAG 2.x formula;
+   CI gate G8 must re-verify. App = LIGHT (default). Marketing hero = DARK "Night Observatory" (scoped with [data-scene="night"]). */
+
+:root,
+[data-theme="light"] {
+  /* Surfaces */
+  --bg: #FFFFFF;
+  --surface-1: #F3F6F7;          /* off-white cards */
+  --surface-2: #E9EEF1;          /* wells, table headers */
+  --border: #DCE3E8;
+  --hairline: #E7ECEF;
+
+  /* Signature soft aqua-mint gradient (hero bands, onboarding, empty scenes) */
+  --mist-1: #D9F0EA;             /* top */
+  --mist-2: #D8E4EF;             /* middle */
+  --mist-3: #E6ECF6;             /* low */
+  --gradient-mist: linear-gradient(180deg, var(--mist-1) 0%, var(--mist-2) 55%, var(--mist-3) 100%);
+
+  /* Ink (text + primary action) */
+  --ink: #14181F;                /* headlines/body: 17.8:1 on #FFF, 14.9:1 on mist-1, 13.8:1 on mist-2 */
+  --ink-muted: #4A5363;          /* 7.7:1 on #FFF, 6.0:1 on mist-2, 7.1:1 on surface-1 */
+  --ink-subtle: #5B6475;         /* 5.96:1 on #FFF (meta text) */
+
+  /* Primary action = ink pill (filled) / outline pill */
+  --action-bg: var(--ink);
+  --action-text: #FFFFFF;        /* 17.8:1 */
+  --action-hover-bg: #262C36;
+  --action-outline: var(--ink);
+
+  /* Violet / lilac accent (brand + GEO/AI) */
+  --violet-300: #B99AF7;         /* decorative fills, big feature cards (ink text on it: 7.65:1) */
+  --violet-400: #A77BF3;         /* accent fills/buttons with ink text: 5.74:1 */
+  --violet-600: #6D3FD9;         /* violet TEXT/links on white: 6.24:1; on mist-1: 5.23:1 */
+  --announce-bg: var(--violet-300);   /* top announcement bar, ink text */
+
+  /* Data colors */
+  --mint-400: #5FE3B8;           /* chart fill/series (ink label on it: 11.2:1) */
+  --mint-700: #0B7A5C;           /* mint TEXT / success text on white: 5.31:1 */
+  --blue-600: #1F5FD1;           /* links/info text: 5.81:1 on white, 5.35:1 on surface-1 */
+  --sky-300: #8EB8F5;            /* chart series (non-text) */
+  --sage-300: #A9BDB3;           /* chart series / neutral bubbles (non-text) */
+  --lime-300: #B7E59A;           /* chart series (non-text) */
+
+  /* Semantic */
+  --success: var(--mint-700);
+  --warning-text: #8A5A00;       /* 5.93:1 */
+  --danger: #B42335;             /* 6.5:1 */
+  --info: var(--blue-600);
+  --accent-warm: #B5480F;        /* former "Ember", DEMOTED: attention badges/trial chips only (5.39:1) */
+
+  /* Focus */
+  --focus-ring: var(--blue-600);
+
+  /* Dataviz order (never color alone: markers + direct labels) */
+  --dv-1: var(--violet-400); --dv-2: var(--mint-400); --dv-3: var(--blue-600); --dv-4: var(--sage-300);
+  --dv-5: var(--lime-300);   --dv-6: var(--sky-300);  --dv-7: #F2A97E;         --dv-8: #9AA3B2;
+}
+
+/* Dark "Night Observatory" scene — marketing hero + optional app dark theme */
+[data-scene="night"],
+[data-theme="dark"] {
+  --bg: #070A17;
+  --surface-1: #0D1226;
+  --surface-2: #141A33;
+  --border: #2A3363;
+  --hairline: #1E2547;
+  --ink: #EEF1FF;                /* 17.5:1 on #070A17 */
+  --ink-muted: #A9B2D6;          /* 9.4:1 */
+  --ink-subtle: #8E97BE;
+  --action-bg: #EEF1FF;          /* light pill on night: ink text */
+  --action-text: #14181F;
+  --action-hover-bg: #FFFFFF;
+  --violet-300: #B99AF7;         /* 8.5:1 as text on night */
+  --violet-600: #B99AF7;
+  --mint-400: #5FE3B8;           /* 12.4:1 */
+  --mint-700: #5FE3B8;
+  --blue-600: #8EA2F0;           /* 8.05:1 */
+  --accent-warm: #FF9A5C;        /* 9.4:1 */
+  --focus-ring: #8EA2F0;
+  --gradient-mist: radial-gradient(120% 80% at 70% 20%, rgba(95,227,184,.14) 0%, rgba(167,123,243,.12) 40%, rgba(7,10,23,0) 75%), #070A17;
+}
+
+/* Reduced data / high contrast hooks */
+@media (prefers-contrast: more) { :root { --ink-muted: #2F3746; --border: #9AA6B2; } }

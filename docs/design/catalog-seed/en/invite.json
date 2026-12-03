@@ -1,0 +1,8 @@
+{
+  "accept": "Accept invitation",
+  "decline": "Decline",
+  "expired": "This invitation is no longer valid. Ask {inviter} to send a new one.",
+  "mismatch": "This invite was sent to {email}. Switch to that account to accept it.",
+  "role": "Your role: {role}",
+  "title": "{inviter} invited you to join {workspace}"
+}

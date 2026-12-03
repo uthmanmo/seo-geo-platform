@@ -1,2 +1,15 @@
 export type { EmailMessage, EmailProvider, SendResult } from "./email-provider.js";
 export { FileEmailProvider, type FileEmailProviderOptions } from "./file-email-provider.js";
+export { assertEmailCatalogParity, emailCopy, LOCKOUT_FOOTNOTE } from "./email/catalog.js";
+export { writeEmailPreviews, sampleEmail, sampleEmails } from "./email/preview.js";
+export { renderEmailChanged } from "./email/templates/email-changed.js";
+export { renderInvite } from "./email/templates/invite.js";
+export { renderLockout } from "./email/templates/lockout.js";
+export { renderNewSignIn } from "./email/templates/new-signin.js";
+export { renderPasswordChanged } from "./email/templates/password-changed.js";
+export { renderReset } from "./email/templates/reset.js";
+export { renderSignupExisting } from "./email/templates/signup-existing.js";
+export { renderVerify } from "./email/templates/verify.js";
+export { renderWeeklyDigest } from "./email/templates/weekly-digest.js";
+export { EmailTemplateError, LOCALES, TEMPLATE_IDS } from "./email/types.js";
+export type { Locale, RenderedEmail, TemplateId } from "./email/types.js";

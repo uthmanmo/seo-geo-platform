@@ -1,0 +1,35 @@
+{
+  "auth": {
+    "invalid": "Email or password is incorrect.",
+    "locked": "Too many attempts. Try again in {minutes} minutes or reset your password.",
+    "mfaRequired": "Two-step verification is required.",
+    "tokenExpired": "This link has expired."
+  },
+  "conflict": "This was changed by someone else. Refresh to see the latest version.",
+  "forbidden": "You don't have permission to do that.",
+  "form": {
+    "summary": "{count, plural, one {Please fix # field below.} other {Please fix # fields below.}}"
+  },
+  "network": "We couldn't connect. Check your internet and try again.",
+  "notFound": "We couldn't find that.",
+  "payloadTooLarge": "This file is too large.",
+  "rateLimited": "Too many requests. Try again in {seconds}s.",
+  "serviceUnavailable": "This service is temporarily unavailable. Try again shortly.",
+  "sessionExpired": "Your session ended. Please log in again.",
+  "unknown": "Something went wrong. Please try again.",
+  "unsavedChanges": "You have unsaved changes. Leave anyway?",
+  "unsupportedFile": "This file type isn't supported.",
+  "validation": {
+    "domainPrivate": "This address points to a private network and can't be added.",
+    "email": "Enter a valid email address.",
+    "max": "Enter {max} or less.",
+    "min": "Enter {min} or more.",
+    "number": "Enter a number.",
+    "passwordsMatch": "Passwords don't match.",
+    "pattern": "This doesn't match the expected format.",
+    "required": "This field is required.",
+    "tooLong": "Use {max} characters or fewer.",
+    "tooShort": "Use at least {min} characters.",
+    "url": "Enter a full web address, like https://example.com"
+  }
+}

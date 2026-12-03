@@ -1,0 +1,8 @@
+{
+  "aiMentions": "No AI answers mention you yet. Here's how to change that.",
+  "issues": "Clear skies. No issues found in this crawl.",
+  "notifications": "All quiet in the observatory.",
+  "offline": "Clouds over the observatory. We'll reconnect automatically.",
+  "search": "Nothing in view for \"{query}\".",
+  "sites": "Your sky is empty. Add a site to start observing."
+}

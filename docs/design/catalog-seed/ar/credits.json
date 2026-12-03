@@ -1,0 +1,22 @@
+{
+  "activity": "السجل",
+  "activity.added": "مُضاف",
+  "activity.change": "التغيير",
+  "activity.date": "التاريخ",
+  "activity.description": "الوصف",
+  "activity.empty": "لا يوجد سجل بعد.",
+  "activity.used": "مُستهلك",
+  "balance": "الرصيد المتاح",
+  "costPreview": "يستهلك {count, plural, one {رصيداً واحداً} two {رصيدين} few {# أرصدة} many {# رصيداً} other {# رصيد}}",
+  "error": "تعذّر تحميل الرصيد الآن. رصيدك محفوظ.",
+  "low": "رصيدك يقترب من النفاد.",
+  "meter": {
+    "usedThisMonth": "المستهلك هذا الشهر: {count}",
+    "view": "عرض السجل"
+  },
+  "notEnough": "الرصيد غير كافٍ لهذا الإجراء.",
+  "title": "الرصيد",
+  "unit": "{count, plural, zero {لا رصيد} one {رصيد واحد} two {رصيدان} few {# أرصدة} many {# رصيداً} other {# رصيد}}",
+  "whatTheyBuy": "ماذا يشتري الرصيد",
+  "zero": "نفد رصيدك، وتوقفت الإجراءات التي تستهلك الرصيد."
+}

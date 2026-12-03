@@ -8,5 +8,10 @@ packages/ui/dist-css
 AGENTS.md
 docs/00-master.md
 docs/p0-spec.md
-# Owner documentation set. Keep the decisions log byte-stable with T-DOCS.
+# T-DOCS: owner-supplied documentation set, imported verbatim (original names).
 docs/product/
+docs/design/
+docs/architecture/
+docs/security/
+docs/build/
+docs/instinct-next-prompt.md

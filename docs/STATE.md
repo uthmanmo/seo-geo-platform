@@ -1,16 +1,20 @@
 # Project state
 
-Status: Owner defaults from 2026-12-03 are applied on `cursor/owner-decisions-8610`, stacked on T0.11.5. T0.3–T0.8 stay blocked. CI is green through T0.11.5 (PR #18).
+Status: T-DOCS through T0.11.5 are merged on `main` (PR #18, `e1c664b`). Owner defaults from 2026-12-03 are on `cursor/owner-decisions-8610` (PR #19). T0.3–T0.8 stay blocked. Dependabot is left alone.
 
 ## Done
 
 - Setup: AGENTS.md, docs/00-master.md, docs/p0-spec.md, docs/STATE.md.
 - T0.1: monorepo, strict TypeScript, ESLint, Prettier, husky, secret scan, layering lint rule, minimal CI, ADR-001. Merged PR #1 (`60b2976`).
 - T0.2: env validation (Zod), `.env.example`, `FileEmailProvider`, embedded Postgres via `pnpm db:dev`, CI PostgreSQL 18.7 service container, ADR-002. Merged PR #2 (`a5106a2`).
+- T-DOCS: documentation set under `docs/`. Index: `docs/README.md`. Merged PR #5 (`1451047`).
+- T0.9: Arabic and English email templates, HTML and text parts, `FileEmailProvider` previews, ADR-006. Merged PR #6 (`98f67d6`).
+- T0.10.1–T0.10.6: tokens, RTL shell, 541-key catalogs, Arabic normalization, component kit, CSS/canvas motion. Merged PRs #7, #8, #10–#13.
+- T0.11.1–T0.11.5: app frame, command palette, system pages, mocked auth, display-only workspace screens. Merged PRs #14–#18 (`e1c664b`).
 
 ## Current task
 
-T0.10.1 is on this branch (tokens and contrast gate). T0.10.2 adds the Next.js app: `/ar` renders `lang="ar" dir="rtl"`, `/en` renders `lang="en" dir="ltr"`, self-hosted IBM Plex Sans Arabic (OFL, two subsets, under 120 KB), logical CSS, and a bilingual lockup with no letter-spacing.
+Record and apply Othman's five defaults: dark danger `#FF6B7D` and warning `#E8B15A`, locale order (saved preference, then URL, then Accept-Language, geo as a tie-break only), Arabic catalog still flagged for native review, CSS/canvas motion for P0, password minimum 12 still provisional (TO VERIFY).
 
 ## How to run
 
@@ -19,6 +23,7 @@ pnpm install --frozen-lockfile
 pnpm lint && pnpm typecheck && pnpm test
 pnpm db:dev                      # embedded PostgreSQL 18 on 127.0.0.1:54320, data in ./tmp/pgdata
 pnpm --filter @seo-geo/core check-env   # app boot guard: exits 1 on a bad environment
+pnpm email:preview               # sample emails in ./tmp/mail (HTML + text)
 pnpm --filter @seo-geo/ui contrast      # WCAG AA gate for palette v2
 pnpm --filter @seo-geo/ui build:tokens  # write packages/ui/dist-css/tokens.css (gitignored)
 pnpm prepush                     # REQUIRED before every push: secret scan (staged diff + full history)
@@ -33,19 +38,20 @@ Copy `.env.example` to `.env` for local values (git-ignored). Dev emails are wri
 - Deletions of project files need the owner's approval; every deletion or overwrite is reported.
 - Do not start T0.3. Do not write or change ADR-004, ADR-005, or the credits ledger. Credits UI is display-only from API values.
 - Statements marked TO VERIFY stay unverified. Do not invent prices, quotas, or statistics.
-- Arabic user-facing copy needs native-speaker review before it is treated as final.
+- Arabic user-facing copy needs native-speaker review before it is treated as final. The imported catalog seed is flagged for that review. This does not block P0.
 
 ## Decisions
 
 - ADR-001: tooling and monorepo choices.
 - ADR-002: embedded PostgreSQL (dev only) vs CI service container `postgres:18.7` (authority for RLS). Embedded build 18.6.0-beta.19, UTF8 plus ICU `ar` collation in both.
-- ADR-004 (RLS) and ADR-005 (ledger math) remain PROPOSED. No migrations until the owner approves them. This task does not change them.
-- Palette v2 is the color source. The app default is light. Dark tokens cover the Night Observatory scene. Othman decided dark `danger` `#FF6B7D` and dark `warning-text` `#E8B15A` (2026-12-03). Light brand hexes are unchanged. See `packages/ui/tokens/ADJUSTMENTS.md`.
-- Locale negotiation is saved preference (user, then cookie), then URL, then Accept-Language. Geo only breaks a tie between equally ranked supported tags.
-- P0 motion is CSS and canvas. The Motion package is deferred.
-- Password minimum 12 is provisional and still TO VERIFY.
-- Arabic catalog copy stays flagged for native-speaker review and does not block P0.
-- No external accounts or secrets in P0 yet.
+- ADR-004 (RLS) and ADR-005 (ledger math) remain PROPOSED. No migrations until the owner approves them.
+- ADR-006: email templates are dependency-free TypeScript functions. React Email and MJML were not added.
+- O1: dark `danger` text `#FF6B7D`, dark `warning-text` `#E8B15A`. Light hexes unchanged.
+- O2: locale negotiation is saved preference (user, then cookie), then URL, then Accept-Language. Geo only breaks a tie.
+- O3: `ARABIC_NEEDS_NATIVE_REVIEW` stays true.
+- O4: P0 motion is CSS and canvas. The Motion package is deferred.
+- O5: password minimum 12 is provisional and still TO VERIFY.
+- Logged in `docs/product/decisions-2026-12-03.md` and `docs/product/decisions-addendum-2026-12-03.md`.
 
 ## Known issues
 
@@ -53,16 +59,18 @@ Copy `.env.example` to `.env` for local values (git-ignored). Dev emails are wri
 - TypeScript 7 is not used until typescript-eslint supports it.
 - `embedded-postgres` is a beta package from one maintainer without npm provenance (devDependency only).
 - Supabase PostgreSQL 18 availability is TO VERIFY (see ADR-002).
-- Dependabot PR #4 is open and is not part of this work.
-- `docs/STATE.md` will conflict with PR #5 and PR #6. Keep each update.
-- Z-index steps and the soft light shadow are our scale. Part 1 does not list z-index numbers. Breakpoints match Part 2 §9.1, which marks them proposed.
-- First-view fonts are IBM Plex Sans Arabic 400 only (Latin + Arabic subsets). Readex Pro and JetBrains Mono are deferred so the 120 KB / two-file target holds. Skip-link labels in the locale layout are temporary until the catalog is wired in T0.10.3. Arabic still needs native-speaker review.
-- Next.js default 404/500 pages are still the framework pages. Our system pages are T0.11.3.
+- Dependabot pull requests are not part of this work. Do not rewrite those branches.
+- Email catalog Arabic is a seed and needs native-speaker review. The Part 3 reset footnote adds a short "you can ignore this email" clause that the seed omits; the template uses the seed.
+- Invite message limit of 500 characters is a local guard, TO VERIFY against the final product limit.
+- Digest unsubscribe URL (`/email/unsubscribe`) is a link only. There is no route yet.
+- Tailwind and stylelint are not installed. Logical CSS is enforced by `scripts/logical-css.mjs`.
+- `?staff=1` on admin jobs is a screen fixture, not an authorization check.
+- Signup and login handlers are mocks. They must not be mounted as the production auth API.
 
 ## Pending approvals
 
-ADR-004 and ADR-005 stay proposed. T0.3 is blocked. The five owner defaults (dark text, locale order, Arabic review, CSS/canvas motion, provisional password length) are recorded in `docs/product/decisions-2026-12-03.md`.
+ADR-004 and ADR-005 stay proposed. T0.3–T0.8 stay blocked. Password minimum 12 is still TO VERIFY.
 
 ## Next step
 
-Merge the open stack, then this decisions branch. Do not start T0.3–T0.8. Credits stay display-only. Arabic catalog copy still needs native-speaker review.
+After PR #19 is green and merged, continue with tasks that do not depend on the ledger, ADR-004, ADR-005, or T0.3–T0.8. Credits stay display-only.

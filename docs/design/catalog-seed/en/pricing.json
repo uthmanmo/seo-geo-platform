@@ -1,0 +1,6 @@
+{
+  "currency": {
+    "label": "Currency",
+    "note": "The final amount in your currency is shown at checkout."
+  }
+}
