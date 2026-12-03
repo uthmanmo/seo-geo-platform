@@ -1,0 +1,128 @@
+{
+  "appearance": {
+    "density": null,
+    "motion": null,
+    "theme": null,
+    "title": null
+  },
+  "appearance.motion.system": null,
+  "archived": {
+    "empty": null,
+    "title": null
+  },
+  "density": {
+    "comfortable": null,
+    "compact": null
+  },
+  "language": {
+    "calendar": null,
+    "dateFormat": null,
+    "interface": null,
+    "numerals": null,
+    "preview": null,
+    "timeZone": null,
+    "title": null,
+    "weekStart": null
+  },
+  "language.calendar.gregorian": null,
+  "language.calendar.hijri": null,
+  "language.numerals.arabic": null,
+  "language.numerals.latin": null,
+  "language.weekStart.monday": null,
+  "language.weekStart.saturday": null,
+  "language.weekStart.sunday": null,
+  "mfa": {
+    "confirmCode": null,
+    "disable": null,
+    "enable": null,
+    "enabled": null,
+    "manualKey": null,
+    "recovery": null,
+    "required": null,
+    "scanQr": null,
+    "status": {
+      "off": null,
+      "on": null
+    },
+    "title": null
+  },
+  "mfa.disable.blocked": null,
+  "mfa.recovery.download": null,
+  "mfa.recovery.regenerate": null,
+  "mfa.recovery.regenerate.confirm": null,
+  "motion": {
+    "reduce": null
+  },
+  "notifications": {
+    "productNews": null,
+    "securityLocked": null,
+    "title": null,
+    "weeklyDigest": null
+  },
+  "passkeys": {
+    "add": null,
+    "added": null,
+    "empty": null,
+    "lastUsed": null,
+    "name": null,
+    "remove": null,
+    "title": null
+  },
+  "password": {
+    "change": null,
+    "changed": null,
+    "current": null,
+    "new": null,
+    "title": null
+  },
+  "privacy": {
+    "cookies": null,
+    "delete": null,
+    "export": null,
+    "title": null
+  },
+  "privacy.delete.body": null,
+  "privacy.delete.ownsWorkspaces": null,
+  "privacy.delete.requested": null,
+  "privacy.export.started": null,
+  "profile": {
+    "avatar": null,
+    "email": null,
+    "emailChange": null,
+    "name": null,
+    "save": null,
+    "saved": null,
+    "timeZone": null,
+    "title": null
+  },
+  "profile.avatar.change": null,
+  "profile.avatar.tooLarge": null,
+  "sessions": {
+    "current": null,
+    "lastActive": null,
+    "location": null,
+    "locationNote": null,
+    "revoke": null,
+    "revokeAll": null,
+    "revoked": null,
+    "title": null
+  },
+  "sessions.revokeAll.confirm": null,
+  "theme": {
+    "dark": null,
+    "light": null,
+    "system": null
+  },
+  "unsaved": null,
+  "workspace": {
+    "archive": null,
+    "name": null,
+    "reportLanguage": null,
+    "slug": null,
+    "title": null,
+    "transfer": null
+  },
+  "workspace.archive.confirm": null,
+  "workspace.slug.taken": null,
+  "workspace.transfer.confirm": null
+}

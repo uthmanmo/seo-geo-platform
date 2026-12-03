@@ -1,0 +1,10 @@
+{
+  "admin": "Admin",
+  "admin.description": "Manages members, sites and settings.",
+  "editor": "Editor",
+  "editor.description": "Works on sites, reports and tasks.",
+  "owner": "Owner",
+  "owner.description": "Full control, including billing and deleting the workspace.",
+  "viewer": "Viewer",
+  "viewer.description": "Can view, but not change anything."
+}

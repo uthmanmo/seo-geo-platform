@@ -1,15 +1,12 @@
 # Project state
 
-Status: T-DOCS (#5), T0.9 (#6), and T0.10.1 (#7, `43effba`) are merged. T0.10.2 (typography and RTL foundation) is the current task on `cursor/t0-10-2-rtl-foundation-8610`, updated onto `main`. T0.3–T0.8 stay blocked.
+Status: The stack is merged through the previous pull request. This branch is `cursor/t0-10-3-i18n-8610` (PR #10), updated onto main. T0.3–T0.8 stay blocked.
 
 ## Done
 
 - Setup: AGENTS.md, docs/00-master.md, docs/p0-spec.md, docs/STATE.md.
 - T0.1: monorepo, strict TypeScript, ESLint, Prettier, husky, secret scan, layering lint rule, minimal CI, ADR-001. Merged PR #1 (`60b2976`).
 - T0.2: env validation (Zod), `.env.example`, `FileEmailProvider`, embedded Postgres via `pnpm db:dev`, CI PostgreSQL 18.7 service container, ADR-002. Merged PR #2 (`a5106a2`).
-- T-DOCS: documentation set under `docs/`. Merged PR #5 (`1451047`).
-- T0.9: email templates and ADR-006. Merged PR #6 (`98f67d6`).
-- T0.10.1: design tokens and the contrast gate. Merged PR #7 (`43effba`).
 
 ## Current task
 
@@ -64,4 +61,4 @@ ADR-004 and ADR-005 stay proposed. T0.3 is blocked. Othman should confirm the tw
 
 ## Next step
 
-After T0.10.2 is green, T0.10.3 i18n catalogs and next-intl, stacked on this branch because the locale layout is here. Do not start T0.3–T0.8.
+After T0.10.3 is green, T0.10.4 Arabic normalization, then the component batch. Do not start T0.3–T0.8. Arabic catalog copy still needs native-speaker review.

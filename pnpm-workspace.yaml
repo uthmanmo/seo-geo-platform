@@ -2,9 +2,12 @@ packages:
   - "apps/*"
   - "packages/*"
 
-# Dependency build scripts are blocked by default. Allow only these two:
+# Dependency build scripts are blocked by default. Allow only these:
 # - esbuild: verifies its platform binary (used by tsx and vitest)
 # - @embedded-postgres/linux-x64: postinstall only recreates symlinks inside its own package (scripts/hydrate-symlinks.js)
+# - @swc/core and @parcel/watcher: native postinstall pulled in by next-intl 4.15.1
 allowBuilds:
   esbuild: true
   "@embedded-postgres/linux-x64": true
+  "@swc/core": true
+  "@parcel/watcher": true

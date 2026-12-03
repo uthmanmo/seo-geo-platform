@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { translate } from "@seo-geo/i18n";
 import localFont from "next/font/local";
 import { notFound } from "next/navigation";
 import { BilingualLockup } from "../../components/bilingual-lockup";
@@ -36,7 +37,7 @@ export default async function LocaleLayout({
     <html lang={resolved.lang} dir={resolved.dir} className={plex.variable}>
       <body>
         <a className="skip" href="#main">
-          {resolved.lang === "ar" ? "تخطَّ إلى المحتوى" : "Skip to content"}
+          {translate(resolved.lang, "nav.skipToContent")}
         </a>
         <header>
           <BilingualLockup />
