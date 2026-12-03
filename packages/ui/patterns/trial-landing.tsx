@@ -1,0 +1,76 @@
+import type { ReactNode } from "react";
+import "./trial-landing.css";
+
+export interface TrialGoalLink {
+  id: string;
+  label: string;
+  href: string;
+}
+
+export function TrialLandingView({
+  title,
+  subtitle,
+  cta,
+  ctaHref,
+  noCard,
+  cancelAnytime,
+  bilingual,
+  goalTitle,
+  goals,
+  honesty,
+  finalCta,
+  visual,
+  login,
+  loginHref,
+}: {
+  title: string;
+  subtitle: string;
+  cta: string;
+  ctaHref: string;
+  noCard: string;
+  cancelAnytime: string;
+  bilingual: string;
+  goalTitle: string;
+  goals: readonly TrialGoalLink[];
+  honesty: string;
+  finalCta: string;
+  visual: ReactNode;
+  login: string;
+  loginHref: string;
+}): ReactNode {
+  return (
+    <>
+      <section className="trial-hero" data-scene="night">
+        <p>
+          <a href={loginHref}>{login}</a>
+        </p>
+        <h1>{title}</h1>
+        <p>{subtitle}</p>
+        <p>
+          <a href={ctaHref}>{cta}</a>
+        </p>
+        <p>
+          {noCard} · {cancelAnytime} · {bilingual}
+        </p>
+        {visual}
+      </section>
+      <div className="trial-body">
+        <section>
+          <h2>{goalTitle}</h2>
+          <ul className="trial-goals">
+            {goals.map((goal) => (
+              <li key={goal.id}>
+                <a href={goal.href}>{goal.label}</a>
+              </li>
+            ))}
+          </ul>
+        </section>
+        <p>{honesty}</p>
+        <section data-proof="empty" />
+        <p>
+          <a href={ctaHref}>{finalCta}</a>
+        </p>
+      </div>
+    </>
+  );
+}
