@@ -1,5 +1,7 @@
 # Project state
 
+Status: T-DOCS through T0.11.5 and the owner defaults (PR #19, `36a1677`) are merged. `main` CI is green. T0.I1 locale middleware is the current task. T0.3–T0.8 stay blocked. Dependabot is left alone.
+
 Status: T-DOCS through the owner defaults (PR #19, `36a1677`) are merged and `main` CI is green. T0.I1 is PR #22. T0.I2 locale switcher is the current task on `cursor/t0-i2-locale-switcher-8610`, based on `main`. T0.3–T0.8 stay blocked.
 
 ## Done
@@ -13,6 +15,8 @@ Status: T-DOCS through the owner defaults (PR #19, `36a1677`) are merged and `ma
 - T0.11.1–T0.11.5: app frame, command palette, system pages, mocked auth, display-only workspace screens. Merged PRs #14–#18 (`e1c664b`).
 
 ## Current task
+
+T0.I1: locale middleware. Unprefixed paths redirect with the saved cookie, then Accept-Language, then a geo tie-break. An explicit `/ar` or `/en` prefix is never redirected. Known crawlers are not redirected. The suggestion banner is a later task.
 
 T0.I2: language switcher in the locale header and the app top bar. It keeps the path, query, and hash, sets `NEXT_LOCALE`, and calls `PATCH /api/me` only when the viewer is signed in. Native names come from `Intl.DisplayNames`. There are no flags.
 
@@ -73,5 +77,7 @@ Copy `.env.example` to `.env` for local values (git-ignored). Dev emails are wri
 ADR-004 and ADR-005 stay proposed. T0.3–T0.8 stay blocked. Password minimum 12 is still TO VERIFY.
 
 ## Next step
+
+After T0.I1 is green, T0.I2 the language switcher. Do not start T0.3–T0.8. Credits stay display-only. Arabic catalog copy still needs native-speaker review.
 
 After T0.I2 is green, the next unblocked UI is the trial landing or the dashboard shell, both against mocks. Do not start T0.3–T0.8. Credits stay display-only. Arabic catalog copy still needs native-speaker review.
