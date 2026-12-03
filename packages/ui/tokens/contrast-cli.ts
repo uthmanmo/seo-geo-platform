@@ -1,4 +1,4 @@
-import { failingPairs, part1Report, requiredPairs } from "./contrast.js";
+import { failingPairs, part1Report, requiredPairs } from "./contrast";
 
 const failures = failingPairs(requiredPairs());
 const part1 = part1Report();

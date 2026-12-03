@@ -8,5 +8,18 @@
     "test": "vitest run",
     "contrast": "tsx tokens/contrast-cli.ts",
     "build:tokens": "tsx tokens/build-cli.ts"
+  },
+  "dependencies": {
+    "react": "19.2.9",
+    "react-aria-components": "1.22.1",
+    "react-dom": "19.2.9"
+  },
+  "devDependencies": {
+    "@testing-library/jest-dom": "7.0.1",
+    "@testing-library/react": "16.3.3",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "axe-core": "4.14.1",
+    "jsdom": "31.0.1"
   }
 }

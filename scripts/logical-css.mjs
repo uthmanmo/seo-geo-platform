@@ -32,7 +32,8 @@ function walk(dir, out) {
 }
 
 const roots = process.argv.slice(2);
-const targets = roots.length > 0 ? roots : ["packages/ui/styles", "apps/web"];
+const targets =
+  roots.length > 0 ? roots : ["packages/ui/styles", "packages/ui/components", "apps/web"];
 const violations = [];
 for (const root of targets) {
   const files = [];

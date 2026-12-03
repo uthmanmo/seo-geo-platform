@@ -1,4 +1,4 @@
-import { colorTokens } from "./contrast.js";
+import { colorTokens } from "./contrast";
 import breakpoints from "./breakpoints.json" with { type: "json" };
 import motion from "./motion.json" with { type: "json" };
 import radius from "./radius.json" with { type: "json" };

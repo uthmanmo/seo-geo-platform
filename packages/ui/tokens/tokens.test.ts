@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { renderTokensCss } from "./build.js";
-import { contrastRatio, failingPairs, requiredPairs, themeColor } from "./contrast.js";
-import { tokens } from "./index.js";
+import { renderTokensCss } from "./build";
+import { contrastRatio, failingPairs, requiredPairs, themeColor } from "./contrast";
+import { tokens } from "./index";
 
 describe("design tokens", () => {
   it("defines every color token in both themes", () => {
