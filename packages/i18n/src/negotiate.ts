@@ -1,4 +1,4 @@
-import { LOCALES, type Locale } from "./messages";
+import { LOCALES, type Locale } from "./locales";
 
 export interface NegotiateInput {
   /** Signed-in saved preference (`user.locale`). */
