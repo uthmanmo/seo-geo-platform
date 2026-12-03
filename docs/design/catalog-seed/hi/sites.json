@@ -1,0 +1,34 @@
+{
+  "add": null,
+  "addDialog": {
+    "market": null,
+    "name": null,
+    "title": null,
+    "url": null
+  },
+  "added": null,
+  "archive": {
+    "confirm": null,
+    "undo": null
+  },
+  "column": {
+    "added": null,
+    "market": null,
+    "site": null,
+    "status": null
+  },
+  "duplicate": null,
+  "empty": {
+    "body": null,
+    "title": null
+  },
+  "limit": null,
+  "noResults": null,
+  "restored": null,
+  "search": null,
+  "status": {
+    "pending": null
+  },
+  "title": null,
+  "viewerHint": null
+}

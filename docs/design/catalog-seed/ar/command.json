@@ -1,0 +1,9 @@
+{
+  "group": {
+    "actions": "إجراءات",
+    "navigate": "انتقال إلى",
+    "settings": "إعدادات"
+  },
+  "noResults": "لا نتائج لـ«{query}».",
+  "placeholder": "اكتب أمراً أو ابحث…"
+}
