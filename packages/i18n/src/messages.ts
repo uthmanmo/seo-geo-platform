@@ -5,6 +5,9 @@ import { fileURLToPath } from "node:url";
 export const LOCALES = ["ar", "en"] as const;
 export type Locale = (typeof LOCALES)[number];
 
+/** Seed Arabic. Native-speaker review is required before the copy is final. This does not block P0. */
+export const ARABIC_NEEDS_NATIVE_REVIEW = true;
+
 const root = join(dirname(fileURLToPath(import.meta.url)), "../messages");
 
 export type MessageTree = Record<string, unknown>;

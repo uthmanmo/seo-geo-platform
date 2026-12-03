@@ -8,3 +8,5 @@ packages/ui/dist-css
 AGENTS.md
 docs/00-master.md
 docs/p0-spec.md
+# Owner documentation set. Keep the decisions log byte-stable with T-DOCS.
+docs/product/

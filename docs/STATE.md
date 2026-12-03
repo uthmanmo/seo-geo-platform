@@ -1,6 +1,6 @@
 # Project state
 
-Status: T0.11.5 (workspace screens) is the current task on `cursor/t0-11-5-workspace-screens-8610`, stacked on T0.11.4. T0.3–T0.8 stay blocked. The P0 UI set through T0.11.4 is open as stacked PRs #8–#17. CI is green through the system pages (PR #16). Auth screens (PR #17) are waiting on CI.
+Status: Owner defaults from 2026-12-03 are applied on `cursor/owner-decisions-8610`, stacked on T0.11.5. T0.3–T0.8 stay blocked. CI is green through T0.11.5 (PR #18).
 
 ## Done
 
@@ -40,7 +40,11 @@ Copy `.env.example` to `.env` for local values (git-ignored). Dev emails are wri
 - ADR-001: tooling and monorepo choices.
 - ADR-002: embedded PostgreSQL (dev only) vs CI service container `postgres:18.7` (authority for RLS). Embedded build 18.6.0-beta.19, UTF8 plus ICU `ar` collation in both.
 - ADR-004 (RLS) and ADR-005 (ledger math) remain PROPOSED. No migrations until the owner approves them. This task does not change them.
-- Palette v2 is the color source. The app default is light. Dark tokens cover the Night Observatory scene. Two dark text colors (`danger`, `warning-text`) are proposals because the light hexes fail AA on night backgrounds. See `packages/ui/tokens/ADJUSTMENTS.md`.
+- Palette v2 is the color source. The app default is light. Dark tokens cover the Night Observatory scene. Othman decided dark `danger` `#FF6B7D` and dark `warning-text` `#E8B15A` (2026-12-03). Light brand hexes are unchanged. See `packages/ui/tokens/ADJUSTMENTS.md`.
+- Locale negotiation is saved preference (user, then cookie), then URL, then Accept-Language. Geo only breaks a tie between equally ranked supported tags.
+- P0 motion is CSS and canvas. The Motion package is deferred.
+- Password minimum 12 is provisional and still TO VERIFY.
+- Arabic catalog copy stays flagged for native-speaker review and does not block P0.
 - No external accounts or secrets in P0 yet.
 
 ## Known issues
@@ -57,8 +61,8 @@ Copy `.env.example` to `.env` for local values (git-ignored). Dev emails are wri
 
 ## Pending approvals
 
-ADR-004 and ADR-005 stay proposed. T0.3 is blocked. Othman should confirm the two proposed dark text colors in `packages/ui/tokens/ADJUSTMENTS.md`.
+ADR-004 and ADR-005 stay proposed. T0.3 is blocked. The five owner defaults (dark text, locale order, Arabic review, CSS/canvas motion, provisional password length) are recorded in `docs/product/decisions-2026-12-03.md`.
 
 ## Next step
 
-The P0 UI set ends at T0.11.5. Do not start T0.3–T0.8. Credits stay display-only. Arabic catalog copy still needs native-speaker review. Watch CI on PRs #17 and #18.
+Merge the open stack, then this decisions branch. Do not start T0.3–T0.8. Credits stay display-only. Arabic catalog copy still needs native-speaker review.

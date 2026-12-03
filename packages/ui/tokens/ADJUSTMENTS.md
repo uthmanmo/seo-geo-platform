@@ -7,7 +7,7 @@ Palette v2 lives in `color.json`. Light values match `docs/design/color-tokens.c
 | `danger`       | `#B42335`         | 3.04:1             | `#FF6B7D`       | Text on night surfaces needs ≥ 4.5:1. |
 | `warning-text` | `#8A5A00`         | 3.33:1             | `#E8B15A`       | Same.                                 |
 
-These two dark values are proposals for Othman. They are not the light brand colors. The contrast gate fails if either drops below 4.5:1 on night backgrounds.
+Othman decided these two dark text colors on 2026-12-03. They are not the light brand colors. The contrast gate fails if either drops below 4.5:1 on night backgrounds.
 
 Night `mist-*` tokens point at the night surfaces. The light mist gradient is a light-theme only scene. The dark CSS replaces it with a night gradient.
 
