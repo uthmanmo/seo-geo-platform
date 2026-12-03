@@ -2,8 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-export const LOCALES = ["ar", "en"] as const;
-export type Locale = (typeof LOCALES)[number];
+export { LOCALES, type Locale } from "./locales";
 
 /** Seed Arabic. Native-speaker review is required before the copy is final. This does not block P0. */
 export const ARABIC_NEEDS_NATIVE_REVIEW = true;

@@ -13,10 +13,12 @@ export interface FrameItem {
 export function AppFrame({
   items,
   labels,
+  switcher,
   children,
 }: {
   items: readonly FrameItem[];
   labels: { skip: string; collapse: string; expand: string };
+  switcher?: ReactNode;
   children: ReactNode;
 }) {
   const [collapsed, setCollapsed] = useState(false);
@@ -42,7 +44,7 @@ export function AppFrame({
         onToggle={toggle}
       />
       <div>
-        <TopBar />
+        <TopBar>{switcher}</TopBar>
         <main id="main" className="ui-main">
           {children}
         </main>
@@ -79,8 +81,8 @@ export function Sidebar({
   );
 }
 
-export function TopBar() {
-  return <header className="ui-topbar" />;
+export function TopBar({ children }: { children?: ReactNode }) {
+  return <header className="ui-topbar">{children}</header>;
 }
 
 export function MobileTabBar({ items }: { items: readonly FrameItem[] }) {
