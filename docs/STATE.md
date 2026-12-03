@@ -1,6 +1,6 @@
 # Project state
 
-Status: T-DOCS through T0.11.5 are merged on `main` (PR #18, `e1c664b`). Owner defaults from 2026-12-03 are on `cursor/owner-decisions-8610` (PR #19). T0.3–T0.8 stay blocked. Dependabot is left alone.
+Status: T1.D1 data tools CI is green (PR #25). T1.D9 Super-Admin shell is the current task on `cursor/t1-d9-admin-shell-8610`, based on `main`. T0.3–T0.8 stay blocked.
 
 ## Done
 
@@ -14,7 +14,7 @@ Status: T-DOCS through T0.11.5 are merged on `main` (PR #18, `e1c664b`). Owner d
 
 ## Current task
 
-Record and apply Othman's five defaults: dark danger `#FF6B7D` and warning `#E8B15A`, locale order (saved preference, then URL, then Accept-Language, geo as a tie-break only), Arabic catalog still flagged for native review, CSS/canvas motion for P0, password minimum 12 still provisional (TO VERIFY).
+T1.D9: Super-Admin shell for users, workspaces, flags, jobs, and the audit title. `?staff=1` is required or the route is not found. A lock action stays disabled until a reason is entered. This is not staff SSO, a separate subdomain, or a two-person approval service.
 
 ## How to run
 
@@ -73,4 +73,4 @@ ADR-004 and ADR-005 stay proposed. T0.3–T0.8 stay blocked. Password minimum 12
 
 ## Next step
 
-After PR #19 is green and merged, continue with tasks that do not depend on the ledger, ADR-004, ADR-005, or T0.3–T0.8. Credits stay display-only.
+Do not start T0.3–T0.8. Do not add an audit_log table or a staff SSO flow. Credits stay display-only. Arabic catalog copy still needs native-speaker review. The admin subdomain and the 12-hour staff session are still TO DECIDE.
