@@ -1,0 +1,8 @@
+pnpm-lock.yaml
+node_modules
+.turbo
+tmp
+# Source documents supplied verbatim by the product owner. Not reformatted.
+AGENTS.md
+docs/00-master.md
+docs/p0-spec.md
