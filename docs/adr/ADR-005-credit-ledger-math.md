@@ -1,6 +1,8 @@
 # ADR-005: Credit ledger design and math
 
-Status: PROPOSED. Document only. No migration, schema code or application code is written until the owner approves this ADR (and ADR-004). T0.3 is blocked on that approval.
+Status: ACCEPTED (2026-12-03), with the answers recorded under "Open questions" below. Reason for the change: the owner approved both ADRs on WhatsApp on Dec 3 2026 (ADR-005 and ADR-004 content in message wamid.HBgMOTY2NTY3NzY0Njk0FQIAEhgUM0JDRTFDMjJFMDJCMzJFQzg2NzcA, item 5 for the PROPOSED to ACCEPTED change in a separate PR), and in wamid.HBgMOTY2NTY3NzY0Njk0FQIAEhgUM0IzNTFENTMxOTdFOEIzMzZENEEA he asked that both match the implementation (adjust > 0, eight auth functions), T0.3 was implemented to match them (PR #35, merged as 8dd1d83f302e812d41c1d61a24669179b098c636), and the CI PostgreSQL 18.7 container passed the tests that prove each rule (run https://github.com/uthmanmo/seo-geo-platform/actions/runs/47184339259).
+
+Changes from the proposed text: `adjust` must be `> 0` (no negative adjustments), enforced by a `CHECK`. All numbers (reservation default 15 minutes, maximum 24 hours, maximum amount per operation) are configuration in `packages/config/ledger.ts`, not code constants.
 
 Sources: docs/p0-spec.md sections 5 and 5.1 and the test plan (concurrency, idempotency); docs/00-master.md section 6.8 (append-only ledger, reservations, refunds on failure, idempotent charges).
 
@@ -23,9 +25,9 @@ Credits are money-like. The spec defines `credit_ledger` (append-only, signed `a
 | `commit`   | `= 0`  | marks the reservation as spent; no money moves because `reserve` already deducted                         |
 | `release`  | `> 0`  | returns unused credits of a reservation (cancel, failure, expiry, or the unused part of a partial commit) |
 | `refund`   | `> 0`  | returns credits after a commit                                                                            |
-| `adjust`   | `<> 0` | admin correction, requires a reason and an audit row                                                      |
+| `adjust`   | `> 0`  | admin credit correction, requires a reason and an audit row; negative adjustments are not allowed         |
 
-- Each operation has a hard maximum (proposed `10^9` credits) checked in code, so `bigint` overflow is impossible in practice.
+- Each operation has a hard maximum (config value `maxAmountPerOperation`, default `10^9` credits) checked in code, so `bigint` overflow is impossible in practice.
 
 ### 2. Balance (contradiction in the spec, needs approval)
 
@@ -46,7 +48,7 @@ States: `held -> committed | released | expired`. A reservation leaves `held` on
 - `release(ws, reservationId, key)`: `held -> released`, insert `release` row `+R`.
 - `expire`: same as release with status `expired`, key `expire:<reservationId>`, run by the 5-minute job. The job selects candidates with `FOR UPDATE SKIP LOCKED`, then runs the normal release path per reservation.
 - `refund(ws, reservationId, amount, key)`: only for `committed` reservations; `amount > 0` and `amount <= (actual charge - already refunded)`, so refunds can never exceed what was charged. Inserts a `refund` row. Reservation status stays `committed`.
-- `grant`, `purchase`, `adjust`: insert one row. A negative `adjust` is rejected if it would make the balance negative (proposal; open question 1).
+- `grant`, `purchase`, `adjust`: insert one row. A negative `adjust` is not allowed at all (decided, open question 1).
 
 Per-reservation conservation (tested): the sum of ledger amounts that carry a given `reservation_id` is `-R` while held, `0` once released or expired, and `-actual` once committed (refunds are added on top and are capped by `actual`).
 
@@ -97,10 +99,10 @@ Commit versus expire race: both go through the lock and the `status = 'held'` gu
 
 ## Open questions for the owner
 
-1. May an admin `adjust` take a balance negative (for example a chargeback)? Proposal: no in P0.
-2. Is the "balance = sum of all rows" reading (section 2) the intended one? The spec sentence says otherwise.
-3. Do reservations always have an expiry, and what default? Proposal: required, default 15 minutes, maximum 24 hours.
-4. Approve the schema additions in section 8.
+1. May an admin `adjust` take a balance negative (for example a chargeback)? Decided: no. No negative adjustments.
+2. Is the "balance = sum of all rows" reading (section 2) the intended one? Decided: yes.
+3. Do reservations always have an expiry, and what default? Decided: required, default 15 minutes, maximum 24 hours, both as config values.
+4. Approve the schema additions in section 8. Decided: approved and implemented in migrations 0000 and 0001.
 
 ## Consequences
 
