@@ -2,6 +2,12 @@ import js from "@eslint/js";
 import tseslint from "typescript-eslint";
 import prettier from "eslint-config-prettier";
 
+const EMBEDDED_PG_BAN = {
+  name: "embedded-postgres",
+  message:
+    "embedded-postgres is a development convenience. Only packages/db/src/embedded.ts may import it.",
+};
+
 export default tseslint.config(
   { ignores: ["**/node_modules/**", "**/dist/**", "**/.turbo/**", "tmp/**"] },
   js.configs.recommended,
@@ -32,9 +38,19 @@ export default tseslint.config(
               message: "Layering violation: packages/* must never import from apps/*.",
             },
           ],
+          paths: [EMBEDDED_PG_BAN],
         },
       ],
     },
+  },
+  {
+    // embedded-postgres is a development convenience: only packages/db/src/embedded.ts may import it.
+    files: ["apps/**/*.ts", "apps/**/*.tsx"],
+    rules: { "no-restricted-imports": ["error", { paths: [EMBEDDED_PG_BAN] }] },
+  },
+  {
+    files: ["packages/db/src/embedded.ts"],
+    rules: { "no-restricted-imports": "off" },
   },
   prettier,
 );

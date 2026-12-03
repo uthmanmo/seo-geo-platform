@@ -21,6 +21,7 @@ Session state: docs/STATE.md (read it first in every session, then run `git log 
 13. If requirements are ambiguous or you are blocked, stop and ask one precise question.
 14. Stay in scope: do not build anything from later phases.
 15. Report every deletion or overwrite of project files. Never delete or overwrite project files silently.
+16. Git hooks do not run in this environment. BEFORE EVERY PUSH run `pnpm prepush` (secret scan on the staged diff and on the full branch history) and paste its output. Never push if it fails. Never write real secrets into any file, log or commit.
 
 ## Definition of done for any task
 
@@ -40,3 +41,4 @@ Dev environment facts (verified): Node 22, pnpm via corepack, git, embedded Post
 6. Heavy E2E (Playwright) run in GitHub Actions CI. Locally run only smoke tests.
 7. CI (GitHub Actions) must use a real PostgreSQL service container and re-run lint, typecheck, unit, integration, e2e, audit, secret scan. A task is green only when CI is green. Paste the CI run link.
 8. Secrets: never ask me to paste secrets in chat. Use the private vault flow only for the single-repo GitHub token.
+9. Git hooks are disabled in this environment (core.hooksPath is forced to /dev/null). Run `pnpm prepush` manually before every push and paste the output; never push if it fails (see rule 16).
