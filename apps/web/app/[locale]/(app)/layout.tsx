@@ -3,7 +3,9 @@ import { translate, type Locale } from "@seo-geo/i18n";
 import { visibleNav, type NavItem } from "@seo-geo/core/flags";
 import { AppFrame } from "../../../../../packages/ui/patterns/app-frame";
 import { CommandPaletteHost } from "../../../components/command-palette-host";
+import { TrialBannerHost } from "../../../components/trial-banner-host";
 import { resolveLocale } from "../../../lib/locale";
+import { fillTrialDays } from "../../../lib/trial-banner";
 import { notFound } from "next/navigation";
 
 const NAV: NavItem[] = [
@@ -37,6 +39,14 @@ export default async function AppLayout({
   }));
   return (
     <>
+      <TrialBannerHost
+        daysLabel={fillTrialDays(translate(lang, "trial.banner.daysLeft"), 7, lang)}
+        remainingLabel="12"
+        meterLabel={translate(lang, "trial.meter.label")}
+        seePlans={translate(lang, "trial.banner.seePlans")}
+        seePlansHref={`/${lang}/free-trial`}
+        closeLabel={translate(lang, "common.close")}
+      />
       <CommandPaletteHost
         granted={["sites.write"]}
         labels={{
