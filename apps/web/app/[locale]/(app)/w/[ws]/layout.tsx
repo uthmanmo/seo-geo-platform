@@ -1,0 +1,25 @@
+import type { ReactNode } from "react";
+import { notFound } from "next/navigation";
+import { getSession } from "../../../../../lib/session";
+import { getWorkspaceService } from "../../../../../lib/tenancy-service";
+import { findMembership } from "../../../../../lib/workspace-access";
+
+/**
+ * Tenant gate for every /w/<slug> page. The parent layout already requires a signed-in, verified
+ * user. A slug the user does not belong to and a slug that does not exist both end in the same 404.
+ */
+export default async function WorkspaceLayout({
+  children,
+  params,
+}: {
+  children: ReactNode;
+  params: Promise<{ ws: string }>;
+}): Promise<ReactNode> {
+  const { ws } = await params;
+  const session = await getSession();
+  if (session === null) notFound();
+  const service = getWorkspaceService();
+  const membership = await findMembership(session.userId, ws, (id) => service.listWorkspaces(id));
+  if (membership === null) notFound();
+  return children;
+}

@@ -14,6 +14,7 @@
     "@seo-geo/i18n": "workspace:*",
     "@seo-geo/jobs": "workspace:*",
     "@seo-geo/providers": "workspace:*",
+    "@seo-geo/tenancy": "workspace:*",
     "next": "16.4.6",
     "next-intl": "4.15.1",
     "pg": "8.23.1",

@@ -138,7 +138,15 @@ The `(app)` layout reads the session cookie on the server and redirects to login
 
 Open items: no workspace membership or role check on `/w/[ws]` routes in the UI yet; `?staff=1` admin fixture still not a real staff check (T0.12); no `returnTo` after login (deliberate, no open redirect); screens now need a signed-in user, so local preview needs `pnpm db:dev` plus a signup (mail files land in `tmp/mail`).
 
-NEXT TASK (so a bare "continue" works): T0.11 step 4. Onboarding: after verify, a "create workspace" page that calls the T0.6 workspace service (slug rules and reserved slugs from the service), then redirects to `/<locale>/w/<slug>/today`; the `/w/[ws]` layout checks membership through the tenant guard and shows 404 for non-members. Then the dashboard credits balance from the T0.7 ledger (read only), then settings (profile, sessions, language, members). Security review `docs/security-reviews/t0-11-onboarding.md` with cross-tenant negative tests.
+(Step 4 replaced this line, see the step 4 section.)
+
+## T0.11 step 4: onboarding and the /w/[ws] tenant gate (branch t0-11-onboarding, in review)
+
+After login the user goes to `/<locale>/onboarding`: a create-workspace form (server action calling the T0.6 service, user id from the session) that redirects to `/<locale>/w/<slug>/today`. A user who already has a workspace is redirected to it. `/w/[ws]/layout.tsx` is the tenant gate: non-member and missing slug both give 404. Web now depends on `@seo-geo/tenancy`. Security review: `docs/security-reviews/t0-11-onboarding.md`.
+
+Open items: the workspace screens still hard-code `role="owner"` from the mocks (must read the real role before any write action); no rate limit on workspace creation (T0.12); new onboarding Arabic copy needs native review.
+
+NEXT TASK (so a bare "continue" works): T0.11 step 5. Pass the real role from the membership to the workspace screens (remove the hard-coded `role="owner"`), then the dashboard credits balance from the T0.7 ledger (read only, via the tenant guard), then settings (profile, sessions with logout-all, language, members from `listMembers`). Security review `docs/security-reviews/t0-11-settings.md` with cross-tenant and role-too-low negative tests.
 
 ## Pending approvals
 
