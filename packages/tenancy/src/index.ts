@@ -18,4 +18,11 @@ export {
   type TenancyDeps,
   type WorkspaceSummary,
 } from "./service.js";
-export { isUuid, requireMember, withMember, withTransaction, withUser } from "./tenant.js";
+export {
+  isUuid,
+  requireMember,
+  withMember,
+  withSystemWorkspace,
+  withTransaction,
+  withUser,
+} from "./tenant.js";
