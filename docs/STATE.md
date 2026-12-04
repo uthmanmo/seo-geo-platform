@@ -264,6 +264,10 @@ Migration 0010 audits login, logout, logout-all and password set or remove in th
 
 Open item for Othman (not built, a STOP case because it deletes data): the `rate_limits` cleanup job and any retention job for `audit_log`. Needs his decision on how long to keep rows and whether a job may delete them.
 
+## T0.16: flaky test teardown (branch t0-16-test-drop-race, in review)
+
+CI on main at fa06c0e failed once at the credits tests: all 25 passed, then an unhandled 57P01 ("terminating connection due to administrator command") from a pool client still closing when `drop database ... with (force)` ran. Fix: the test helper waits for the database's sessions to end before dropping. Not reproduced locally (3 clean runs each of db, credits, auth, tenancy). Open item: `cluster.stop()` has the same kind of race in principle; not seen in practice.
+
 ## Pending approvals
 
 ADR-004 and ADR-005 are accepted by the docs PR on branch `docs/adr-004-005-accept`. ADR-007 is proposed. Password minimum 12 is still TO VERIFY.

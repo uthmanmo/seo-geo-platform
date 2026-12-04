@@ -84,6 +84,18 @@ export async function createMigratedDatabase(
     drop: async () => {
       const c = new pg.Client(cluster.admin);
       await c.connect();
+      // A pool's end() can resolve before the server has closed its sockets. Dropping with
+      // (force) then terminates a client that is still closing, and its FATAL 57P01 reaches no
+      // error listener (flaky "Unhandled Errors" in CI). Let the sessions finish first, then
+      // keep (force) as the fallback.
+      for (let i = 0; i < 40; i += 1) {
+        const open = await c.query(
+          "select 1 from pg_stat_activity where datname = $1 and pid <> pg_backend_pid()",
+          [name],
+        );
+        if (open.rowCount === 0) break;
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      }
       await c.query(`drop database if exists ${name} with (force)`);
       await c.end();
     },
