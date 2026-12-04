@@ -5,7 +5,8 @@
     "moduleResolution": "bundler",
     "jsx": "react-jsx",
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
-    "types": ["node", "react", "react-dom"]
+    "types": ["node", "react", "react-dom"],
+    "allowImportingTsExtensions": true
   },
   "include": [
     "next-env.d.ts",

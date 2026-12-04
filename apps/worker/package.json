@@ -1,0 +1,20 @@
+{
+  "name": "@seo-geo/worker",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "start": "tsx --env-file-if-exists=../../.env src/main.ts"
+  },
+  "dependencies": {
+    "@seo-geo/core": "workspace:*",
+    "@seo-geo/credits": "workspace:*",
+    "@seo-geo/jobs": "workspace:*",
+    "pg": "8.23.1"
+  },
+  "devDependencies": {
+    "@seo-geo/db": "workspace:*"
+  }
+}

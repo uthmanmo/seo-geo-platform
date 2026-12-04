@@ -132,7 +132,7 @@ async function main(): Promise<void> {
   );
   check(
     (await scalar(dst, "select count(*)::text as v from migrations_meta.schema_migrations")) ===
-      "6",
+      "7",
     "migration history restored",
   );
   check(

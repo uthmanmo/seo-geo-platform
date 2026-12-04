@@ -9,6 +9,7 @@
     "autoRefresh": "Auto-refresh",
     "cancel": "Cancel job",
     "empty": "No jobs match these filters.",
+    "queue": "Queue",
     "reason": "Reason (saved to audit log)",
     "retry": "Retry",
     "status": {
@@ -18,7 +19,8 @@
       "running": "Running",
       "succeeded": "Succeeded"
     },
-    "title": "Jobs"
+    "title": "Jobs",
+    "unavailable": "Job state is not available here."
   },
   "reasonRequired": "Please give a reason.",
   "users": {

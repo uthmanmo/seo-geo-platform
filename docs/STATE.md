@@ -106,7 +106,13 @@ Open items: no route-level lint that every tenant route calls the guard (no rout
 
 `packages/credits`: `Ledger` with grant, purchase, adjust (positive only, reason required), reserve, commit (partial commits release the difference), release, expire, `expireStale` (the expiry job body), refund (capped by the charge), balance and reservedTotal. One transaction per operation, serialized per workspace with `pg_advisory_xact_lock`, idempotency keys with a stored fingerprint (replay returns the original, a different request with the same key is a conflict). Migration 0005 adds `ledger_expired_reservations(limit)` (ids only) for the job. `withSystemWorkspace` was added to `@seo-geo/tenancy` for system actors. Security review: `docs/security-reviews/t0-7.md`.
 
-Open items: nothing schedules `expireStale` yet (T0.8 worker, every 5 minutes per ADR-005); who may call grant/purchase/adjust (platform staff role) is a T0.11/T0.12 decision, the service only requires an actor id and writes an audit row; `ledger_expired_reservations` lets any app_user session list overdue reservation ids across workspaces (ids only); balance is a sum, no cached balance; no per-workspace rate limit on reserves.
+Open items: who may call grant/purchase/adjust (platform staff role) is a T0.11/T0.12 decision, the service only requires an actor id and writes an audit row; `ledger_expired_reservations` lets any app_user session list overdue reservation ids across workspaces (ids only); balance is a sum, no cached balance; no per-workspace rate limit on reserves.
+
+## T0.8 job queue and worker (branch t0-8-worker, in review)
+
+pg-boss 12.38.2 (newest version older than 14 days when chosen). `packages/jobs`: `installQueues` (owner role only: pg-boss schema install, queue creation with retry/backoff/dead-letter, DML grants to `app_user`), `createBoss` (runtime, never installs or migrates), `registerWorkers` (test job, `credits.expire-stale` handler scheduled every 5 minutes per ADR-005), `getJobOverview` (read-only counts per queue and state). `apps/worker`: `startWorker` plus a `main.ts` entry. Migration 0006 creates the `pgboss` schema owned by `app_owner` with default privileges for `app_user`. The admin jobs page shows the live counts in development and "unavailable" in production. Security review: `docs/security-reviews/t0-8.md`.
+
+Open items: nothing calls `installQueues` in deploy yet (T0.14), so a fresh environment has the schema but no queues and the worker refuses to start; the admin jobs page still uses the `?staff=1` fixture and never reads live data in production until a real staff check exists (T0.11/T0.12); retry/backoff/dead-letter numbers and the 5-minute expiry cadence are config defaults, TO VERIFY; pg-boss error events are swallowed until redacted logging exists (T0.13).
 
 ## Pending approvals
 

@@ -120,6 +120,7 @@ describe("migrations", () => {
       "0003_auth_functions_flows.sql",
       "0004_workspaces_roles_invites.sql",
       "0005_ledger_expiry_candidates.sql",
+      "0006_queue_schema.sql",
     ]);
     expect(files.some((f) => /down|rollback|revert/i.test(f.name))).toBe(false);
     const again = await withClient(db.admin, (c) => migrate(c));
