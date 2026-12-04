@@ -23,7 +23,7 @@ const BOT = /googlebot|bingbot|duckduckbot|baiduspider|yandexbot|slurp/i;
  */
 export function localeRedirect(input: LocaleRedirectInput): LocaleRedirect | null {
   const first = input.pathname.split("/").find((part) => part.length > 0);
-  if (first === "ar" || first === "en") return null;
+  if (first === "ar" || first === "en" || first === "api") return null;
   if (BOT.test(input.userAgent ?? "")) return null;
   const locale = negotiateLocale({
     ...(input.cookie !== undefined ? { cookie: input.cookie } : {}),
