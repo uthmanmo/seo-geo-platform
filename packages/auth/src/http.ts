@@ -1,5 +1,5 @@
-import type { AuthConfig } from "./config.js";
-import type { AuthService, RequestInfo } from "./service.js";
+import type { AuthConfig } from "./config.ts";
+import type { AuthService, RequestInfo } from "./service.ts";
 
 // Framework-neutral HTTP handlers (Web Request in, Response out). The Next.js route files that mount
 // them are written in T0.11 together with the pages. Every handler is POST only, checks Origin

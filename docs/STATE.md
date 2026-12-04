@@ -114,6 +114,12 @@ pg-boss 12.38.2 (newest version older than 14 days when chosen). `packages/jobs`
 
 Open items: nothing calls `installQueues` in deploy yet (T0.14), so a fresh environment has the schema but no queues and the worker refuses to start; the admin jobs page still uses the `?staff=1` fixture and never reads live data in production until a real staff check exists (T0.11/T0.12); retry/backoff/dead-letter numbers and the 5-minute expiry cadence are config defaults, TO VERIFY; pg-boss error events are swallowed until redacted logging exists (T0.13).
 
+## T0.11 step 1: auth API mount (branch t0-11-auth-api, in review)
+
+The T0.5 handlers are mounted at `/api/auth/<action>` (signup, verify-email, login, logout, logout-all, request-password-reset, reset-password). The service is created lazily from the environment. Relative imports in `packages/auth`, `providers`, `core` and `tenancy` now end in `.ts` (mechanical, one commit) because Next could not bundle `.js` specifiers that point at TypeScript files. Security review: `docs/security-reviews/t0-11-auth-api.md`.
+
+Open items: forms still use mocks; client IP header and the shared throttle store (T0.12); real email provider is an owner decision; no session read in the app layout yet.
+
 ## Pending approvals
 
 ADR-004 and ADR-005 are accepted by the docs PR on branch `docs/adr-004-005-accept`. ADR-007 is proposed. Password minimum 12 is still TO VERIFY.

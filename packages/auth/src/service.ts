@@ -1,17 +1,17 @@
 import { z } from "zod";
 import { loginBody, signupBody } from "@seo-geo/core/contracts/auth";
-import type { AuthConfig } from "./config.js";
-import type { AuthMailer, MailTarget } from "./mailer.js";
-import type { OAuthProfile } from "./oauth.js";
+import type { AuthConfig } from "./config.ts";
+import type { AuthMailer, MailTarget } from "./mailer.ts";
+import type { OAuthProfile } from "./oauth.ts";
 import {
   checkPassword,
   type BreachedPasswordChecker,
   type PasswordHasher,
   type PasswordProblem,
-} from "./password.js";
-import type { AuthStore, EmailTokenPurpose, Locale, UserRecord } from "./store.js";
-import { Throttle, type ThrottleStore } from "./throttle.js";
-import { generateToken, hashToken, keyedHash, looksLikeToken } from "./tokens.js";
+} from "./password.ts";
+import type { AuthStore, EmailTokenPurpose, Locale, UserRecord } from "./store.ts";
+import { Throttle, type ThrottleStore } from "./throttle.ts";
+import { generateToken, hashToken, keyedHash, looksLikeToken } from "./tokens.ts";
 
 // Auth flows. Pure logic over ports (store, mailer, hasher, clock), so every rule is testable
 // without HTTP. Sessions and tokens are first-party code by the owner's decision (Dec 4 2026, see

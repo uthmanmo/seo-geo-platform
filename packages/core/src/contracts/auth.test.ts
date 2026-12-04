@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { signupBody, signupIssueKey } from "./auth.js";
+import { signupBody, signupIssueKey } from "./auth.ts";
 
 describe("signup contract", () => {
   it("keeps 12 characters as the provisional minimum (TO VERIFY)", () => {

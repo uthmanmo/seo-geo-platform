@@ -1,4 +1,4 @@
-import { EmailTemplateError } from "./types.js";
+import { EmailTemplateError } from "./types.ts";
 
 /** Replaces `{name}` placeholders. Does not interpret ICU plurals. */
 export function fill(template: string, vars: Readonly<Record<string, string>>): string {

@@ -9,7 +9,7 @@ import {
   type ResolvedAddress,
   type TransportRequest,
   type TransportResponse,
-} from "./safe-fetch.js";
+} from "./safe-fetch.ts";
 
 type Handler = (req: TransportRequest) => TransportResponse | Promise<TransportResponse>;
 

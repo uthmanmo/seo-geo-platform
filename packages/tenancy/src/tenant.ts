@@ -1,6 +1,6 @@
 import type pg from "pg";
-import { TenantError } from "./errors.js";
-import { hasRole, isRole, type Role } from "./roles.js";
+import { TenantError } from "./errors.ts";
+import { hasRole, isRole, type Role } from "./roles.ts";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const isUuid = (v: unknown): v is string => typeof v === "string" && UUID.test(v);

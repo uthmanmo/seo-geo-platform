@@ -1,22 +1,22 @@
 import { mkdir } from "node:fs/promises";
-import { FileEmailProvider } from "../file-email-provider.js";
+import { FileEmailProvider } from "../file-email-provider.ts";
 import {
   LOCALES,
   TEMPLATE_IDS,
   type Locale,
   type RenderedEmail,
   type TemplateId,
-} from "./types.js";
-import { renderEmailChanged } from "./templates/email-changed.js";
-import { renderInvite } from "./templates/invite.js";
-import { renderLockout } from "./templates/lockout.js";
-import { renderNewSignIn } from "./templates/new-signin.js";
-import { renderPasswordChanged } from "./templates/password-changed.js";
-import { renderReset } from "./templates/reset.js";
-import { renderSignupExisting } from "./templates/signup-existing.js";
-import { renderVerify } from "./templates/verify.js";
-import { renderTrialEmail } from "./templates/trial.js";
-import { renderWeeklyDigest } from "./templates/weekly-digest.js";
+} from "./types.ts";
+import { renderEmailChanged } from "./templates/email-changed.ts";
+import { renderInvite } from "./templates/invite.ts";
+import { renderLockout } from "./templates/lockout.ts";
+import { renderNewSignIn } from "./templates/new-signin.ts";
+import { renderPasswordChanged } from "./templates/password-changed.ts";
+import { renderReset } from "./templates/reset.ts";
+import { renderSignupExisting } from "./templates/signup-existing.ts";
+import { renderVerify } from "./templates/verify.ts";
+import { renderTrialEmail } from "./templates/trial.ts";
+import { renderWeeklyDigest } from "./templates/weekly-digest.ts";
 
 const APP_URL = "https://example.com";
 

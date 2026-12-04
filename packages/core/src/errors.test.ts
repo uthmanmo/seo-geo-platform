@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseErrorEnvelope, publicError, retryAfterSeconds } from "./errors.js";
+import { parseErrorEnvelope, publicError, retryAfterSeconds } from "./errors.ts";
 
 describe("error envelope", () => {
   it("parses the public error shape and ignores malformed bodies", () => {

@@ -1,8 +1,8 @@
-import { emailCopy } from "../catalog.js";
-import { boundedPlainText, fill } from "../fill.js";
-import { renderDocument } from "../layout.js";
-import type { Locale, RenderedEmail } from "../types.js";
-import { absoluteUrl } from "../urls.js";
+import { emailCopy } from "../catalog.ts";
+import { boundedPlainText, fill } from "../fill.ts";
+import { renderDocument } from "../layout.ts";
+import type { Locale, RenderedEmail } from "../types.ts";
+import { absoluteUrl } from "../urls.ts";
 
 export const INVITE_MESSAGE_MAX = 500;
 

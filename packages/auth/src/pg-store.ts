@@ -1,5 +1,5 @@
 import type { Pool } from "pg";
-import type { AuthStore, Locale, SessionRecord, UserRecord } from "./store.js";
+import type { AuthStore, Locale, SessionRecord, UserRecord } from "./store.ts";
 
 // The only database access auth has. Every call is a SECURITY DEFINER function; the app role has no
 // direct table access (ADR-004). Values are always passed as parameters.

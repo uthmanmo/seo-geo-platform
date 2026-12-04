@@ -2,8 +2,8 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { z } from "zod";
-import { placeholderNames } from "./fill.js";
-import { EmailTemplateError, type Locale } from "./types.js";
+import { placeholderNames } from "./fill.ts";
+import { EmailTemplateError, type Locale } from "./types.ts";
 
 const text = z.string();
 

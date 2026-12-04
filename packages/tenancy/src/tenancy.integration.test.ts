@@ -8,10 +8,10 @@ import {
   type TestCluster,
   type TestDatabase,
 } from "@seo-geo/db/test-db";
-import { TenantError, type TenantErrorCode } from "./errors.js";
-import type { InviteMail, InviteMailer } from "./mailer.js";
-import { WorkspaceService } from "./service.js";
-import { requireMember, withMember } from "./tenant.js";
+import { TenantError, type TenantErrorCode } from "./errors.ts";
+import type { InviteMail, InviteMailer } from "./mailer.ts";
+import { WorkspaceService } from "./service.ts";
+import { requireMember, withMember } from "./tenant.ts";
 
 let cluster: TestCluster;
 let db: TestDatabase;

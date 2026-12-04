@@ -2,7 +2,7 @@ import { lookup as dnsLookup } from "node:dns/promises";
 import http from "node:http";
 import https from "node:https";
 import { isIP } from "node:net";
-import { classifyIp, isBlockedHostname } from "./ip.js";
+import { classifyIp, isBlockedHostname } from "./ip.ts";
 
 // Safe fetch (spec section 9, T0.4). All user-supplied URLs go through here and nowhere else.
 //

@@ -1,8 +1,8 @@
-import { emailCopy } from "../catalog.js";
-import { boundedPlainText, fill } from "../fill.js";
-import { renderDocument } from "../layout.js";
-import { EmailTemplateError, type Locale, type RenderedEmail, type TemplateId } from "../types.js";
-import { absoluteUrl } from "../urls.js";
+import { emailCopy } from "../catalog.ts";
+import { boundedPlainText, fill } from "../fill.ts";
+import { renderDocument } from "../layout.ts";
+import { EmailTemplateError, type Locale, type RenderedEmail, type TemplateId } from "../types.ts";
+import { absoluteUrl } from "../urls.ts";
 
 export type TrialEmailId =
   "trial-welcome" | "trial-midpoint" | "trial-ending-soon" | "trial-ended" | "trial-winback";

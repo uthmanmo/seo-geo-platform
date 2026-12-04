@@ -1,5 +1,5 @@
-export { TenantError, type TenantErrorCode } from "./errors.js";
-export { createProviderInviteMailer, type InviteMail, type InviteMailer } from "./mailer.js";
+export { TenantError, type TenantErrorCode } from "./errors.ts";
+export { createProviderInviteMailer, type InviteMail, type InviteMailer } from "./mailer.ts";
 export {
   INVITABLE_ROLES,
   ROLES,
@@ -8,7 +8,7 @@ export {
   isRole,
   type InvitableRole,
   type Role,
-} from "./roles.js";
+} from "./roles.ts";
 export {
   WorkspaceService,
   defaultTenancyConfig,
@@ -17,7 +17,7 @@ export {
   type TenancyConfig,
   type TenancyDeps,
   type WorkspaceSummary,
-} from "./service.js";
+} from "./service.ts";
 export {
   isUuid,
   requireMember,
@@ -25,4 +25,4 @@ export {
   withSystemWorkspace,
   withTransaction,
   withUser,
-} from "./tenant.js";
+} from "./tenant.ts";

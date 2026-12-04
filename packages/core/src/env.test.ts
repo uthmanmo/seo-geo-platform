@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EnvValidationError, parseEnv } from "./env.js";
+import { EnvValidationError, parseEnv } from "./env.ts";
 
 const KEY = Buffer.alloc(32, 7).toString("base64");
 const valid = {

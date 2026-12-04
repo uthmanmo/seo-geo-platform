@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { createAuthConfig, defaultAuthConfig } from "./config.js";
-import { LocalListBreachedChecker, checkPassword, createArgon2Hasher } from "./password.js";
-import { createOAuthRequest, stateMatches } from "./oauth.js";
-import { InMemoryThrottleStore, Throttle } from "./throttle.js";
-import { generateToken, hashToken, keyedHash, looksLikeToken, safeEqual } from "./tokens.js";
+import { createAuthConfig, defaultAuthConfig } from "./config.ts";
+import { LocalListBreachedChecker, checkPassword, createArgon2Hasher } from "./password.ts";
+import { createOAuthRequest, stateMatches } from "./oauth.ts";
+import { InMemoryThrottleStore, Throttle } from "./throttle.ts";
+import { generateToken, hashToken, keyedHash, looksLikeToken, safeEqual } from "./tokens.ts";
 
 describe("tokens", () => {
   it("are 256 random bits, unique, and url-safe", () => {
