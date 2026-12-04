@@ -14,7 +14,7 @@ export default async function InvitePage({
     <AuthScreen
       locale={locale === "en" ? "en" : "ar"}
       mode="invite"
-      scenario={query.scenario ?? "ok"}
+      {...(query.scenario === undefined ? {} : { scenario: query.scenario })}
     />
   );
 }

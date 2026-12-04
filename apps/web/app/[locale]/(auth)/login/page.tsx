@@ -14,7 +14,7 @@ export default async function LoginPage({
     <AuthScreen
       locale={locale === "en" ? "en" : "ar"}
       mode="login"
-      scenario={query.scenario ?? "ok"}
+      {...(query.scenario === undefined ? {} : { scenario: query.scenario })}
     />
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 function field(form: FormData, name: string): string {
   const value = form.get(name);
@@ -10,21 +10,44 @@ import { authCopy, type AuthLocale } from "@seo-geo/i18n/auth-copy";
 import { signupIssueKey } from "@seo-geo/core/contracts/auth";
 import { mockLogin, mockSignup, type AuthScenario } from "../mocks/auth";
 import { signupBody } from "@seo-geo/core/contracts/auth";
+import { postAuth, type AuthReply } from "../lib/auth-client";
 
 export function AuthScreen({
   locale,
   mode,
-  scenario = "ok",
+  scenario,
+  token,
   notice,
 }: {
   locale: AuthLocale;
   mode: "signup" | "login" | "forgot" | "mfa" | "verify" | "reset" | "invite";
+  /** Dev preview only: ignored in production, where every form calls /api/auth. */
   scenario?: AuthScenario;
+  token?: string;
   notice?: string;
 }) {
+  const preview = scenario !== undefined && process.env.NODE_ENV !== "production";
+  const [outcome, setOutcome] = useState<"pending" | "ok" | "invalid">("pending");
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState(false);
+  const [email, setEmail] = useState("");
   const copy = authCopy(locale);
   const [message, setMessage] = useState<string | null>(null);
   const [issue, setIssue] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (mode !== "verify" || token === undefined || preview) return;
+    let live = true;
+    void postAuth("verify-email", { token }).then((r) => {
+      if (live) setOutcome(r.status === 200 ? "ok" : "invalid");
+    });
+    return () => {
+      live = false;
+    };
+  }, [mode, token, preview]);
+
+  const rateText = (r: AuthReply): string =>
+    copy.login.rateLimited.replace("{seconds}", String(r.retryAfterSec ?? 30));
 
   if (mode === "mfa") {
     return (
@@ -39,7 +62,15 @@ export function AuthScreen({
     return (
       <main id="main">
         <h1>{copy.verify.title}</h1>
-        <p>{scenario === "existing" ? copy.verify.used : copy.verify.success}</p>
+        {token === undefined || preview ? (
+          <p>{scenario === "existing" ? copy.verify.used : copy.verify.success}</p>
+        ) : outcome === "pending" ? (
+          <p role="status">{copy.signup.submitting}</p>
+        ) : outcome === "ok" ? (
+          <p role="status">{copy.verify.success}</p>
+        ) : (
+          <p role="alert">{copy.verify.invalid}</p>
+        )}
       </main>
     );
   }
@@ -47,15 +78,76 @@ export function AuthScreen({
     return (
       <main id="main">
         <h1>{copy.forgot.title}</h1>
-        <p>{copy.forgot.sent.replace("{email}", "samira@example.com")}</p>
+        {done ? (
+          <p role="status">{copy.forgot.sent.replace("{email}", email)}</p>
+        ) : (
+          <form
+            action={async (form) => {
+              const value = field(form, "email");
+              setBusy(true);
+              const r = await postAuth("request-password-reset", { email: value });
+              setBusy(false);
+              if (r.status === 202) {
+                setEmail(value);
+                setMessage(null);
+                setDone(true);
+              } else setMessage(r.status === 429 ? rateText(r) : copy.login.error.invalid);
+            }}
+          >
+            <label>
+              {copy.signup.email.label}
+              <input name="email" type="email" autoComplete="email" inputMode="email" required />
+            </label>
+            <button type="submit" disabled={busy}>
+              {copy.forgot.submit}
+            </button>
+          </form>
+        )}
+        {message ? <p role="alert">{message}</p> : null}
       </main>
     );
   }
   if (mode === "reset") {
+    if (token === undefined || preview) {
+      return (
+        <main id="main">
+          <h1>{copy.reset.title}</h1>
+          <p>{scenario === "invalid" ? copy.reset.expired : copy.reset.success}</p>
+        </main>
+      );
+    }
     return (
       <main id="main">
         <h1>{copy.reset.title}</h1>
-        <p>{scenario === "invalid" ? copy.reset.expired : copy.reset.success}</p>
+        {done ? (
+          <p role="status">{copy.reset.success}</p>
+        ) : (
+          <form
+            action={async (form) => {
+              setBusy(true);
+              const r = await postAuth("reset-password", {
+                token,
+                password: field(form, "password"),
+              });
+              setBusy(false);
+              if (r.status === 200) {
+                setMessage(null);
+                setDone(true);
+              } else if (r.code === "validation") setMessage(copy.signup.password.hint);
+              else if (r.status === 429) setMessage(rateText(r));
+              else setMessage(copy.reset.expired);
+            }}
+          >
+            <label>
+              {copy.signup.password.label}
+              <input name="password" type="password" autoComplete="new-password" required />
+            </label>
+            <button type="submit" disabled={busy}>
+              {copy.reset.title}
+            </button>
+          </form>
+        )}
+        {message ? <p role="alert">{message}</p> : null}
       </main>
     );
   }
@@ -68,7 +160,7 @@ export function AuthScreen({
     );
   }
 
-  const onSignup = (form: FormData): void => {
+  const onSignup = async (form: FormData): Promise<void> => {
     const parsed = signupBody.safeParse({
       name: field(form, "name"),
       email: field(form, "email"),
@@ -81,20 +173,38 @@ export function AuthScreen({
       setMessage(null);
       return;
     }
-    const result = mockSignup(parsed.data, scenario);
     setIssue(null);
-    setMessage(result.code ?? null);
+    if (preview) {
+      setMessage(mockSignup(parsed.data, scenario).code ?? null);
+      return;
+    }
+    setBusy(true);
+    const r = await postAuth("signup", parsed.data);
+    setBusy(false);
+    if (r.status === 202) {
+      window.location.assign(`/${locale}/verify`);
+    } else if (r.status === 429) setMessage(rateText(r));
+    else if (r.code === "validation") setIssue("errors.validation.required");
+    else setMessage(copy.login.error.invalid);
   };
 
-  const onLogin = (form: FormData): void => {
-    const result = mockLogin(
-      { email: field(form, "email"), password: field(form, "password") },
-      scenario,
-    );
+  const onLogin = async (form: FormData): Promise<void> => {
+    const input = { email: field(form, "email"), password: field(form, "password") };
     setIssue(null);
-    if (result.code === "auth.invalid") setMessage(copy.login.error.invalid);
-    else if (result.code === "auth.locked") setMessage(copy.login.error.locked);
-    else setMessage(result.next ?? result.code ?? null);
+    if (preview) {
+      const result = mockLogin(input, scenario);
+      if (result.code === "auth.invalid") setMessage(copy.login.error.invalid);
+      else if (result.code === "auth.locked") setMessage(copy.login.error.locked);
+      else setMessage(result.next ?? result.code ?? null);
+      return;
+    }
+    setBusy(true);
+    const r = await postAuth("login", input);
+    setBusy(false);
+    if (r.status === 200) {
+      window.location.assign(r.next === "verify" ? `/${locale}/verify` : `/${locale}`);
+    } else if (r.status === 429) setMessage(rateText(r));
+    else setMessage(copy.login.error.invalid);
   };
 
   const title = mode === "signup" ? copy.signup.title : copy.login.title;
@@ -103,9 +213,9 @@ export function AuthScreen({
       <h1>{title}</h1>
       {notice !== undefined ? <p>{notice}</p> : null}
       <form
-        action={(form) => {
-          if (mode === "signup") onSignup(form);
-          else onLogin(form);
+        action={async (form) => {
+          if (mode === "signup") await onSignup(form);
+          else await onLogin(form);
         }}
       >
         {mode === "signup" ? (
@@ -132,7 +242,9 @@ export function AuthScreen({
             {copy.signup.terms}
           </label>
         ) : null}
-        <button type="submit">{mode === "signup" ? copy.signup.submit : copy.login.submit}</button>
+        <button type="submit" disabled={busy}>
+          {mode === "signup" ? copy.signup.submit : copy.login.submit}
+        </button>
       </form>
       {issue ? <p role="alert">{issue}</p> : null}
       {message ? <p role="status">{message}</p> : null}

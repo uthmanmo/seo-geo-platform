@@ -124,6 +124,14 @@ Open items: forms still use mocks; client IP header and the shared throttle stor
 
 Search-visibility spec (post-P0): an aggregate reference for the SEO, GEO and AEO modules, uploaded by Othman on 2026-12-04. It does not replace `docs/p0-spec.md`, the ADRs or earlier decisions; on any conflict the older decision wins and the conflict is listed here as a decision needed from Othman. Do not build these modules during P0. Future tables for them start with `sv_`; no P0 table is changed. Limits and weights come from config; only the 7-day trial length is confirmed, the rest are TO VERIFY. No conflicts with accepted ADRs have been recorded yet (not checked line by line). The file is kept verbatim and excluded from Prettier.
 
+## T0.11 step 2: auth pages call /api/auth (branch t0-11-auth-pages, in review)
+
+Signup, login, verify (token), forgot and reset now call `/api/auth/<action>` through `apps/web/lib/auth-client.ts`; the mocks remain only for the `?scenario=` dev preview and are ignored in production. Security review: `docs/security-reviews/t0-11-auth-pages.md`.
+
+Open items: no session read in the app layout yet, so login ends at `/<locale>`; MFA, invite accept and resend-verification are still mocks; no bot-check token on signup (provider TO DECIDE); Arabic copy needs native review.
+
+NEXT TASK (so a bare "continue" works): T0.11 step 3. Read the session in the `(app)` layout from the cookie via the auth service (redirect to login when absent, `returnTo` allow-listed to same-origin paths), show the real user in the app frame, wire logout to `/api/auth/logout`, add negative tests and a security review `docs/security-reviews/t0-11-session-layout.md`.
+
 ## Pending approvals
 
 ADR-004 and ADR-005 are accepted by the docs PR on branch `docs/adr-004-005-accept`. ADR-007 is proposed. Password minimum 12 is still TO VERIFY.

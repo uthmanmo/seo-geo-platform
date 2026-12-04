@@ -31,7 +31,7 @@ export default async function SignupPage({
     <AuthScreen
       locale={lang}
       mode="signup"
-      scenario={query.scenario ?? "ok"}
+      {...(query.scenario === undefined ? {} : { scenario: query.scenario })}
       {...(notice === undefined ? {} : { notice })}
     />
   );

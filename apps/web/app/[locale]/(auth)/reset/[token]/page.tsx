@@ -5,16 +5,17 @@ export default async function ResetPage({
   params,
   searchParams,
 }: {
-  params: Promise<{ locale: string }>;
+  params: Promise<{ locale: string; token: string }>;
   searchParams: Promise<{ scenario?: AuthScenario }>;
 }): Promise<React.ReactNode> {
-  const { locale } = await params;
+  const { locale, token } = await params;
   const query = await searchParams;
   return (
     <AuthScreen
       locale={locale === "en" ? "en" : "ar"}
       mode="reset"
-      scenario={query.scenario ?? "ok"}
+      token={token}
+      {...(query.scenario === undefined ? {} : { scenario: query.scenario })}
     />
   );
 }
