@@ -467,7 +467,9 @@ describe("a workspace keeps an owner", () => {
         ].map(code),
       );
       expect(results.filter((r) => r === "no_error")).toHaveLength(1);
-      expect(results).toContain("last_owner");
+      // The loser is refused either by the last-owner trigger or, when the winner already demoted it,
+      // because it no longer has the authority to act. Both keep one owner.
+      expect(["last_owner", "forbidden"]).toContain(results.find((r) => r !== "no_error"));
       expect(
         (
           await admin.query(
