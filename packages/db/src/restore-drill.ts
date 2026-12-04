@@ -1,7 +1,7 @@
 import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import pg from "pg";
-import { migrate } from "./migrate.js";
+import { migrate, readMigrations } from "./migrate.js";
 import { enableTestRoleLogins } from "./test-roles.js";
 
 // Restore drill (migrations are forward-only, so the rollback plan is fix-forward plus restore).
@@ -106,6 +106,10 @@ async function main(): Promise<void> {
   const countsSql = `select (select count(*) from users) || '/' || (select count(*) from workspaces) || '/' ||
     (select count(*) from memberships) || '/' || (select count(*) from credit_ledger) || '/' ||
     (select count(*) from credit_reservations) as v`;
+  const definersBefore = await scalar(
+    src,
+    "select count(*)::text as v from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.prosecdef",
+  );
   const policiesBefore = await scalar(
     src,
     "select count(*)::text as v from pg_policies where schemaname = 'public'",
@@ -130,9 +134,10 @@ async function main(): Promise<void> {
     (await scalar(dst, "select credit_balance($1)::text as v", [ws])) === balanceBefore,
     `credit_balance matches (${balanceBefore})`,
   );
+  const expectedMigrations = String((await readMigrations()).length);
   check(
     (await scalar(dst, "select count(*)::text as v from migrations_meta.schema_migrations")) ===
-      "7",
+      expectedMigrations,
     "migration history restored",
   );
   check(
@@ -154,8 +159,8 @@ async function main(): Promise<void> {
     (await scalar(
       dst,
       "select count(*)::text as v from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.prosecdef",
-    )) === "22",
-    "twenty-two SECURITY DEFINER functions restored",
+    )) === definersBefore,
+    "SECURITY DEFINER function count matches the source",
   );
   check(
     (await scalar(dst, "select has_table_privilege('app_user', 'users', 'SELECT')::text as v")) ===
