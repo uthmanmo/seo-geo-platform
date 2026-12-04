@@ -11,7 +11,7 @@ Assets, most sensitive first: user credentials (password hashes, session tokens,
 ## Trust boundaries
 
 1. Browser to web app: untrusted input. Cookies carry only an opaque session token.
-2. Web app to PostgreSQL: the app connects as `app_user` (no bypass of row level security, no table rights on auth tables). Schema changes run as `app_owner`. `DATABASE_URL` must be an `app_user` login. TO VERIFY at deploy time: nothing in code checks which role the URL logs in as.
+2. Web app to PostgreSQL: the app connects as `app_user` (no bypass of row level security, no table rights on auth tables). Schema changes run as `app_owner`. `DATABASE_URL` must be an `app_user` login. In production `/api/readyz` fails (503) when the login is a superuser, has BYPASSRLS or is a member of `app_owner`; it is checked on each readiness call, not at boot, and not in development.
 3. Tenant to tenant: separated by RLS on `app.workspace_id` and `app.user_id`, set per transaction.
 4. Web app to outside services: none are called today.
 
