@@ -1,7 +1,7 @@
 import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import pg from "pg";
-import { migrate } from "./migrate.js";
+import { migrate, readMigrations } from "./migrate.js";
 import { enableTestRoleLogins } from "./test-roles.js";
 
 // Restore drill (migrations are forward-only, so the rollback plan is fix-forward plus restore).
@@ -130,9 +130,10 @@ async function main(): Promise<void> {
     (await scalar(dst, "select credit_balance($1)::text as v", [ws])) === balanceBefore,
     `credit_balance matches (${balanceBefore})`,
   );
+  const expectedMigrations = String((await readMigrations()).length);
   check(
     (await scalar(dst, "select count(*)::text as v from migrations_meta.schema_migrations")) ===
-      "7",
+      expectedMigrations,
     "migration history restored",
   );
   check(
