@@ -1,6 +1,6 @@
 # ADR-003: Job queue on PostgreSQL with pg-boss
 
-Status: PROPOSED. Written after the fact: the code (`packages/jobs`, migration 0006) already uses pg-boss, and the spec asked for an ADR 003 that was never written. Acceptance needs the owner's written yes in a separate PR. If the owner chooses another option, `packages/jobs` is the only code to change.
+Status: ACCEPTED by the owner on Dec 4, 2026. Source: Othman's WhatsApp message of Dec 4 20:59, message ID `wamid.HBgMOTY2NTY3NzY0Njk0FQIAEhgUM0IxNjQxMDQ1ODhFN0U3RDdDNUQA` ("تمام نفذ", "OK, do it"), a reply to the four-point recommendation that included accepting this ADR. Reason for accepting: pg-boss is already running in `packages/jobs` with passing retry, dead-letter and role-separation tests, it needs no new service, and the choice is cheap to reverse because only `packages/jobs` depends on it. The open items below stay open.
 
 ## Context
 
