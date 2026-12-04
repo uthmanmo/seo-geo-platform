@@ -1,5 +1,9 @@
 {
   "empty": "It's just you for now. Invite your team to work together.",
+  "error": {
+    "forbidden": "You can't make that change.",
+    "generic": "Something went wrong. Try again."
+  },
   "invite": "Invite members",
   "invite.alreadyMember": "{email} is already a member.",
   "invite.emails": "Email addresses",
@@ -10,14 +14,19 @@
   "lastOwner": "A workspace needs at least one owner.",
   "remove": "Remove from workspace",
   "remove.confirm": "Remove {name} from {workspace}? They'll lose access right away.",
+  "removeConfirm": "Yes, remove",
   "resend": "Resend invite",
   "revoke": "Cancel invite",
   "role": {
-    "changed": "{name} is now {role}."
+    "changed": "{name} is now {role}.",
+    "label": "Role",
+    "update": "Update role"
   },
   "status": {
     "active": "Active",
     "invited": "Invited · expires {date}"
   },
-  "title": "Members"
+  "title": "Members",
+  "unnamed": "Unnamed member",
+  "you": "You"
 }

@@ -775,3 +775,53 @@ describe("invites", () => {
     ).rejects.toMatchObject({ code: "42501" });
   });
 });
+
+describe("members with names", () => {
+  it("any member reads names and roles, with no email in the result", async () => {
+    const owner = await user();
+    await admin.query("update users set display_name = 'Olga' where id = $1", [owner.id]);
+    const ws = await workspaceWith(owner.id);
+    const viewer = await addMember(owner.id, ws, "viewer");
+    const rows = await svc.listMembersNamed(viewer.id, ws);
+    expect(rows.map((r) => r.role)).toEqual(["owner", "viewer"]);
+    expect(rows.find((r) => r.userId === owner.id)?.displayName).toBe("Olga");
+    for (const r of rows)
+      expect(Object.keys(r).sort()).toEqual(["displayName", "joinedAt", "role", "userId"]);
+    expect(JSON.stringify(rows)).not.toContain("@");
+  });
+
+  it("a non-member and a stranger's workspace id get forbidden, same as a missing workspace", async () => {
+    const owner = await user();
+    const ws = await workspaceWith(owner.id);
+    const other = await user();
+    expect(await code(svc.listMembersNamed(other.id, ws))).toBe("forbidden");
+    expect(await code(svc.listMembersNamed(owner.id, randomUUID()))).toBe("forbidden");
+    expect(await code(svc.listMembersNamed(owner.id, "not-a-uuid"))).toBe("forbidden");
+  });
+
+  it("the database function itself refuses a caller who is not a member, or has no user", async () => {
+    const owner = await user();
+    const ws = await workspaceWith(owner.id);
+    const other = await user();
+    const client = await app.connect();
+    try {
+      await client.query("begin");
+      await client.query("select set_config('app.user_id', $1, true)", [other.id]);
+      await expect(
+        client.query("select * from workspace_member_names($1)", [ws]),
+      ).rejects.toMatchObject({
+        code: "42501",
+      });
+      await client.query("rollback");
+      await client.query("begin");
+      await expect(
+        client.query("select * from workspace_member_names($1)", [ws]),
+      ).rejects.toMatchObject({
+        code: "42501",
+      });
+      await client.query("rollback");
+    } finally {
+      client.release();
+    }
+  });
+});

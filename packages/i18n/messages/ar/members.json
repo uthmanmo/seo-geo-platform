@@ -1,5 +1,9 @@
 {
   "empty": "أنت وحدك الآن. ادعُ فريقك للعمل معاً.",
+  "error": {
+    "forbidden": "لا يمكنك إجراء هذا التغيير.",
+    "generic": "حدث خطأ. حاول مرة أخرى."
+  },
   "invite": "دعوة أعضاء",
   "invite.alreadyMember": "{email} عضو بالفعل.",
   "invite.emails": "عناوين البريد",
@@ -10,14 +14,19 @@
   "lastOwner": "يجب أن يكون لمساحة العمل مالك واحد على الأقل.",
   "remove": "إزالة من مساحة العمل",
   "remove.confirm": "إزالة {name} من {workspace}؟ سيفقد الوصول فوراً.",
+  "removeConfirm": "نعم، أزل العضو",
   "resend": "إعادة إرسال الدعوة",
   "revoke": "إلغاء الدعوة",
   "role": {
-    "changed": "أصبح {name} الآن بدور {role}."
+    "changed": "أصبح {name} الآن بدور {role}.",
+    "label": "الدور",
+    "update": "تحديث الدور"
   },
   "status": {
     "active": "نشط",
     "invited": "مدعو · تنتهي {date}"
   },
-  "title": "الأعضاء"
+  "title": "الأعضاء",
+  "unnamed": "عضو بلا اسم",
+  "you": "أنت"
 }
