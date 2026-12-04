@@ -146,7 +146,15 @@ After login the user goes to `/<locale>/onboarding`: a create-workspace form (se
 
 Open items: the workspace screens still hard-code `role="owner"` from the mocks (must read the real role before any write action); no rate limit on workspace creation (T0.12); new onboarding Arabic copy needs native review.
 
-NEXT TASK (so a bare "continue" works): T0.11 step 5. Pass the real role from the membership to the workspace screens (remove the hard-coded `role="owner"`), then the dashboard credits balance from the T0.7 ledger (read only, via the tenant guard), then settings (profile, sessions with logout-all, language, members from `listMembers`). Security review `docs/security-reviews/t0-11-settings.md` with cross-tenant and role-too-low negative tests.
+(Step 5a replaced this line, see the step 5a section.)
+
+## T0.11 step 5a: real role on the workspace pages (branch t0-11-settings, in review)
+
+The five `/w/[ws]` pages read the signed-in user's real role through `getWorkspaceContext`; the `?role=` query parameter is gone and the hard-coded credits `12` was removed. Security review: `docs/security-reviews/t0-11-roles.md`.
+
+Open items: layout and pages each read the workspace list; `?scenario=` preview still read on these pages; settings and members are still display-only.
+
+NEXT TASK (so a bare "continue" works): T0.11 step 5b. Credits balance read: add `@seo-geo/credits` to web (its relative imports use `.js` for `.ts` files, so rewrite them to `.ts` as was done for auth, with `allowImportingTsExtensions`), call `Ledger.balance(workspaceId)` only after `getWorkspaceContext`, show the real balance on credits and today. Then 5c: settings (profile, sessions with logout-all, language) and members from `listMembers`. Security review `docs/security-reviews/t0-11-settings.md` with cross-tenant and role-too-low negative tests.
 
 ## Pending approvals
 
