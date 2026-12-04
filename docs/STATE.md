@@ -120,6 +120,10 @@ The T0.5 handlers are mounted at `/api/auth/<action>` (signup, verify-email, log
 
 Open items: forms still use mocks; client IP header and the shared throttle store (T0.12); real email provider is an owner decision; no session read in the app layout yet.
 
+- docs/specs/search-visibility-spec.md = مرجع SEO/GEO/AEO بعد P0
+
+Search-visibility spec (post-P0): an aggregate reference for the SEO, GEO and AEO modules, uploaded by Othman on 2026-12-04. It does not replace `docs/p0-spec.md`, the ADRs or earlier decisions; on any conflict the older decision wins and the conflict is listed here as a decision needed from Othman. Do not build these modules during P0. Future tables for them start with `sv_`; no P0 table is changed. Limits and weights come from config; only the 7-day trial length is confirmed, the rest are TO VERIFY. No conflicts with accepted ADRs have been recorded yet (not checked line by line). The file is kept verbatim and excluded from Prettier.
+
 ## Pending approvals
 
 ADR-004 and ADR-005 are accepted by the docs PR on branch `docs/adr-004-005-accept`. ADR-007 is proposed. Password minimum 12 is still TO VERIFY.

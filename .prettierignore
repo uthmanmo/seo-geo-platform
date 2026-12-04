@@ -15,3 +15,5 @@ docs/architecture/
 docs/security/
 docs/build/
 docs/instinct-next-prompt.md
+# Owner-approved aggregate spec for post-P0 SEO/GEO/AEO modules, kept verbatim.
+docs/specs/search-visibility-spec.md
