@@ -194,7 +194,13 @@ Middleware adds CSP with a per-request nonce, HSTS (production), nosniff, referr
 
 Open items: style-src still allows unsafe-inline; no CSP report endpoint; browser check belongs to T0.15 E2E.
 
-NEXT TASK (so a bare "continue" works): T0.12 part 2: rate limiting (auth throttle store shared in the database or a single store, workspace creation limit, settings and members actions), then part 3: audit rows for profile and session changes, one shared pg pool. Tests: rate-limit test and audit rows verified.
+## T0.12 part 2: shared rate limits, one pool (branch t0-12-ratelimit, in review)
+
+Migration 0008 (`rate_limits` table, `rate_limit_hit` definer function, 28 definer functions, 8 migrations). `PgRateLimiter` in `@seo-geo/auth`. Limits on workspace create, profile save, session revoke, role change and remove (fail closed). Auth, tenancy, credits and the limiter share one pg pool. The restore drill now computes the RLS table count from the source. 3 new catalog keys (567). Security review: `docs/security-reviews/t0-12-ratelimit.md`.
+
+Open items: the login/reset throttle is still in memory (sync interface); no cleanup job for old counters; no limits on invites or email sending yet; limit numbers TO VERIFY; Arabic copy native review.
+
+NEXT TASK (so a bare "continue" works): T0.12 part 3: audit rows for profile change, session revoke (and login, logout, password change if the service can write them) through a definer function or the existing audit path, with tests that read the rows back. Then T0.13 (observability: logging redaction, health endpoints /healthz and /readyz that fails when the DB is down).
 
 ## Pending approvals
 

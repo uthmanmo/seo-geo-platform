@@ -18,6 +18,7 @@ export {
 } from "./http.ts";
 export { createProviderMailer, type AuthMailer, type MailTarget } from "./mailer.ts";
 export { PgAuthStore } from "./pg-store.ts";
+export { PgRateLimiter, type RateLimiter, type RateResult, type RateRule } from "./rate-limit.ts";
 export type {
   AuthStore,
   EmailTokenPurpose,

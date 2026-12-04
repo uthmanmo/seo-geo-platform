@@ -7,14 +7,20 @@ export interface OnboardingLabels {
   slug: string;
   slugHint: string;
   submit: string;
-  errors: { invalid: string; slugTaken: string; unverified: string; generic: string };
+  errors: {
+    invalid: string;
+    slugTaken: string;
+    unverified: string;
+    generic: string;
+    rateLimited: string;
+  };
 }
 
 type Pending = Promise<State>;
 type OnboardingAction = (previous: State, form: FormData) => Pending;
 
 interface State {
-  error: "invalid" | "slugTaken" | "unverified" | "generic" | null;
+  error: "invalid" | "slugTaken" | "unverified" | "generic" | "rateLimited" | null;
 }
 
 export function OnboardingForm({

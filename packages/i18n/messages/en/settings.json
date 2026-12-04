@@ -19,12 +19,12 @@
     "dateFormat": "Date format",
     "interface": "Interface language",
     "numerals": "Numbers",
+    "numeralsArabicIndic": "Arabic-Indic (٠١٢٣)",
+    "numeralsWestern": "Western (0123)",
     "preview": "Preview",
     "timeZone": "Time zone",
     "title": "Language and region",
-    "weekStart": "Week starts on",
-    "numeralsWestern": "Western (0123)",
-    "numeralsArabicIndic": "Arabic-Indic (٠١٢٣)"
+    "weekStart": "Week starts on"
   },
   "language.calendar.gregorian": "Gregorian",
   "language.calendar.hijri": "Hijri (Umm al-Qura)",
@@ -91,28 +91,29 @@
     "avatar": "Profile photo",
     "email": "Email",
     "emailChange": "We'll send a link to {email} to confirm the change.",
+    "error": {
+      "generic": "We couldn't load or save your settings. Try again.",
+      "invalid": "Check the name (1 to 100 characters) and try again.",
+      "rateLimited": "You're making changes too fast. Wait a moment and try again."
+    },
     "name": "Name",
     "save": "Save changes",
     "saved": "Saved",
     "timeZone": "Time zone",
-    "title": "Profile",
-    "error": {
-      "invalid": "Check the name (1 to 100 characters) and try again.",
-      "generic": "We couldn't load or save your settings. Try again."
-    }
+    "title": "Profile"
   },
   "profile.avatar.change": "Change photo",
   "profile.avatar.tooLarge": "This image is too large. Use one under {size}.",
   "sessions": {
     "current": "This device",
     "lastActive": "Active {relativeTime}",
+    "lastSeen": "Last active",
     "location": "Near {place}",
     "locationNote": "Location is approximate, based on network address.",
     "revoke": "Sign out",
     "revokeAll": "Sign out of all other sessions",
     "revoked": "Session signed out.",
     "title": "Active sessions",
-    "lastSeen": "Last active",
     "unknownDevice": "Unknown device"
   },
   "sessions.revokeAll.confirm": "You'll stay signed in here. Everyone else using your account will be signed out.",

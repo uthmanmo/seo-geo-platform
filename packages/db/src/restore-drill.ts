@@ -114,6 +114,11 @@ async function main(): Promise<void> {
     src,
     "select count(*)::text as v from pg_policies where schemaname = 'public'",
   );
+  const rlsBefore = await scalar(
+    src,
+    `select count(*)::text as v from pg_class c join pg_namespace n on n.oid = c.relnamespace
+       where n.nspname = 'public' and c.relkind = 'r' and c.relrowsecurity and c.relforcerowsecurity`,
+  );
   const countsBefore = await scalar(src, countsSql);
   await src.end();
 
@@ -145,8 +150,8 @@ async function main(): Promise<void> {
       dst,
       `select count(*)::text as v from pg_class c join pg_namespace n on n.oid = c.relnamespace
        where n.nspname = 'public' and c.relkind = 'r' and c.relrowsecurity and c.relforcerowsecurity`,
-    )) === "9",
-    "RLS enabled and forced on all nine RLS tables",
+    )) === rlsBefore,
+    `RLS enabled and forced on all ${rlsBefore} RLS tables of the source`,
   );
   check(
     (await scalar(

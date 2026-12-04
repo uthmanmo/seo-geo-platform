@@ -40,6 +40,7 @@ export default async function OnboardingPage({
             slugTaken: translate(lang, "onboarding.workspace.error.slugTaken"),
             unverified: translate(lang, "onboarding.workspace.error.unverified"),
             generic: translate(lang, "onboarding.workspace.error.generic"),
+            rateLimited: translate(lang, "onboarding.workspace.error.rateLimited"),
           },
         }}
       />

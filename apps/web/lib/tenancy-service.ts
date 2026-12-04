@@ -1,6 +1,6 @@
-import pg from "pg";
 import { WorkspaceService, createProviderInviteMailer } from "@seo-geo/tenancy";
 import { loadEnv } from "@seo-geo/core";
+import { getPool } from "./db-pool";
 import { FileEmailProvider } from "@seo-geo/providers";
 
 let service: WorkspaceService | undefined;
@@ -10,7 +10,7 @@ export function getWorkspaceService(): WorkspaceService {
   if (service === undefined) {
     const env = loadEnv();
     service = new WorkspaceService({
-      pool: new pg.Pool({ connectionString: env.DATABASE_URL, max: 4 }),
+      pool: getPool(),
       mailer: createProviderInviteMailer(
         new FileEmailProvider({ dir: "tmp/mail", from: env.EMAIL_FROM }),
         env.APP_URL,

@@ -2,7 +2,8 @@
   "empty": "It's just you for now. Invite your team to work together.",
   "error": {
     "forbidden": "You can't make that change.",
-    "generic": "Something went wrong. Try again."
+    "generic": "Something went wrong. Try again.",
+    "rateLimited": "You're making changes too fast. Wait a moment and try again."
   },
   "invite": "Invite members",
   "invite.alreadyMember": "{email} is already a member.",
