@@ -31,10 +31,16 @@ const AUTH_FUNCTIONS = [
   "auth_create_email_token",
   "auth_create_session",
   "auth_create_user",
+  "auth_find_oauth_account",
   "auth_find_session",
   "auth_find_user_by_email",
+  "auth_find_user_by_id",
+  "auth_link_oauth_account",
+  "auth_mark_email_verified",
   "auth_revoke_all_sessions",
   "auth_revoke_session",
+  "auth_set_password",
+  "auth_touch_session",
 ];
 
 let cluster: TestCluster;
@@ -103,6 +109,7 @@ describe("migrations", () => {
       "0000_roles_and_schema.sql",
       "0001_ledger_integrity.sql",
       "0002_rls_grants_auth_functions.sql",
+      "0003_auth_functions_flows.sql",
     ]);
     expect(files.some((f) => /down|rollback|revert/i.test(f.name))).toBe(false);
     const again = await withClient(db.admin, (c) => migrate(c));

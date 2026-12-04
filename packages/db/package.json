@@ -16,5 +16,9 @@
   },
   "dependencies": {
     "drizzle-orm": "0.45.4"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./test-db": "./src/test-db.ts"
   }
 }

@@ -1,0 +1,432 @@
+import { z } from "zod";
+import { loginBody, signupBody } from "@seo-geo/core/contracts/auth";
+import type { AuthConfig } from "./config.js";
+import type { AuthMailer, MailTarget } from "./mailer.js";
+import type { OAuthProfile } from "./oauth.js";
+import {
+  checkPassword,
+  type BreachedPasswordChecker,
+  type PasswordHasher,
+  type PasswordProblem,
+} from "./password.js";
+import type { AuthStore, EmailTokenPurpose, Locale, UserRecord } from "./store.js";
+import { Throttle, type ThrottleStore } from "./throttle.js";
+import { generateToken, hashToken, keyedHash, looksLikeToken } from "./tokens.js";
+
+// Auth flows. Pure logic over ports (store, mailer, hasher, clock), so every rule is testable
+// without HTTP. Sessions and tokens are first-party code by the owner's decision (Dec 4 2026, see
+// ADR-008). Hashing and crypto primitives come from libraries.
+
+export interface BotChallenge {
+  verify(token: string | undefined, ip: string | undefined): Promise<boolean>;
+}
+
+export interface AuthDeps {
+  store: AuthStore;
+  mailer: AuthMailer;
+  hasher: PasswordHasher;
+  breached: BreachedPasswordChecker;
+  config: AuthConfig;
+  throttleStore: ThrottleStore;
+  /** Server secret used to hash client IPs. Comes from AUTH_SECRET. */
+  ipHashKey: string;
+  now?: () => Date;
+  bot?: BotChallenge;
+}
+
+export interface RequestInfo {
+  ip?: string | undefined;
+  userAgent?: string | undefined;
+}
+
+export type SignupResult =
+  | { ok: true }
+  | {
+      ok: false;
+      error: "validation";
+      field: "password" | "email" | "name" | "terms" | "bot";
+      problem?: PasswordProblem;
+    }
+  | { ok: false; error: "rate_limited"; retryAfterSeconds: number };
+
+export type LoginResult =
+  | {
+      ok: true;
+      token: string;
+      sessionId: string;
+      userId: string;
+      emailVerified: boolean;
+      expiresAt: Date;
+    }
+  | { ok: false; error: "invalid" }
+  | { ok: false; error: "validation" }
+  | { ok: false; error: "rate_limited"; retryAfterSeconds: number };
+
+export interface SessionInfo {
+  sessionId: string;
+  userId: string;
+  emailVerified: boolean;
+  locale: Locale;
+}
+
+export type SimpleResult =
+  | { ok: true }
+  | {
+      ok: false;
+      error: "invalid" | "validation" | "rate_limited";
+      retryAfterSeconds?: number;
+      problem?: PasswordProblem;
+    };
+
+// Computed once per process: an Argon2 hash of a throwaway string. Verifying against it when the
+// account does not exist makes the unknown-account and wrong-password paths cost the same.
+const DUMMY_PASSWORD = "dummy-password-for-timing-equalisation";
+
+export class AuthService {
+  private readonly now: () => Date;
+  private readonly accountThrottle: Throttle;
+  private readonly ipThrottle: Throttle;
+  private dummyHash: Promise<string> | undefined;
+
+  constructor(private readonly deps: AuthDeps) {
+    this.now = deps.now ?? (() => new Date());
+    const clock = (): number => this.now().getTime();
+    this.accountThrottle = new Throttle(deps.throttleStore, deps.config.throttle, clock);
+    this.ipThrottle = new Throttle(deps.throttleStore, deps.config.ipThrottle, clock);
+  }
+
+  private dummy(): Promise<string> {
+    this.dummyHash ??= this.deps.hasher.hash(DUMMY_PASSWORD);
+    return this.dummyHash;
+  }
+
+  private ipKey(info: RequestInfo): string {
+    return `ip:${keyedHash(this.deps.ipHashKey, info.ip ?? "unknown")}`;
+  }
+
+  private accountKey(scope: string, email: string): string {
+    return `${scope}:${keyedHash(this.deps.ipHashKey, email.toLowerCase())}`;
+  }
+
+  private target(user: Pick<UserRecord, "email" | "displayName" | "locale">): MailTarget {
+    return { email: user.email, name: user.displayName ?? user.email, locale: user.locale };
+  }
+
+  /** Mail problems are swallowed on purpose: a response must not depend on whether the mail provider worked. */
+  private async safely(task: () => Promise<void>): Promise<void> {
+    try {
+      await task();
+    } catch {
+      // Intentionally ignored. Logging with redaction is T0.13.
+    }
+  }
+
+  private async issueEmailToken(
+    user: UserRecord,
+    purpose: EmailTokenPurpose,
+    ttlSeconds: number,
+  ): Promise<string> {
+    const token = generateToken();
+    await this.deps.store.createEmailToken({
+      userId: user.id,
+      email: user.email,
+      purpose,
+      tokenHash: hashToken(token),
+      expiresAt: new Date(this.now().getTime() + ttlSeconds * 1000),
+    });
+    return token;
+  }
+
+  // ---- signup -------------------------------------------------------------------------------
+
+  /** The same result for a new address and a registered one, so the response cannot enumerate accounts. */
+  async signup(input: unknown, info: RequestInfo = {}, botToken?: string): Promise<SignupResult> {
+    const ipCheck = this.ipThrottle.check(this.ipKey(info));
+    if (ipCheck.blocked)
+      return { ok: false, error: "rate_limited", retryAfterSeconds: ipCheck.retryAfterSeconds };
+    const parsed = signupBody.safeParse(input);
+    if (!parsed.success) {
+      const field = String(parsed.error.issues[0]?.path[0] ?? "");
+      return {
+        ok: false,
+        error: "validation",
+        field:
+          field === "password"
+            ? "password"
+            : field === "email"
+              ? "email"
+              : field === "name"
+                ? "name"
+                : "terms",
+      };
+    }
+    if (this.deps.bot !== undefined && !(await this.deps.bot.verify(botToken, info.ip))) {
+      return { ok: false, error: "validation", field: "bot" };
+    }
+    // Signups count against the source address so one client cannot create unlimited accounts.
+    this.ipThrottle.recordFailure(this.ipKey(info));
+    const { email, name, password, locale } = parsed.data;
+    const normalizedEmail = email.trim().toLowerCase();
+    const problem = await checkPassword(
+      password,
+      { email: normalizedEmail },
+      this.deps.config,
+      this.deps.breached,
+    );
+    if (problem !== null) return { ok: false, error: "validation", field: "password", problem };
+
+    // Hash first on both paths so timing does not reveal whether the address exists.
+    const passwordHash = await this.deps.hasher.hash(password);
+    const existing = await this.deps.store.findUserByEmail(normalizedEmail);
+    if (existing !== null) {
+      await this.safely(() => this.deps.mailer.sendSignupExisting(this.target(existing)));
+      return { ok: true };
+    }
+    const userId = await this.deps.store.createUser({
+      email: normalizedEmail,
+      passwordHash,
+      displayName: name,
+      locale,
+    });
+    if (userId === null) {
+      // Lost a race with another signup for the same address: treat as existing.
+      return { ok: true };
+    }
+    const user: UserRecord = {
+      id: userId,
+      email: normalizedEmail,
+      emailVerifiedAt: null,
+      passwordHash,
+      displayName: name,
+      locale,
+      isDisabled: false,
+    };
+    const token = await this.issueEmailToken(
+      user,
+      "verify_email",
+      this.deps.config.verifyTokenTtlSeconds,
+    );
+    await this.safely(() =>
+      this.deps.mailer.sendVerify(this.target(user), token, this.deps.config.verifyTokenTtlSeconds),
+    );
+    return { ok: true };
+  }
+
+  // ---- email verification -------------------------------------------------------------------
+
+  async verifyEmail(token: unknown): Promise<SimpleResult> {
+    if (!looksLikeToken(token)) return { ok: false, error: "invalid" };
+    const consumed = await this.deps.store.consumeEmailToken(hashToken(token), "verify_email");
+    if (consumed === null) return { ok: false, error: "invalid" };
+    const marked = await this.deps.store.markEmailVerified(consumed.userId, consumed.email);
+    return marked ? { ok: true } : { ok: false, error: "invalid" };
+  }
+
+  // ---- login --------------------------------------------------------------------------------
+
+  async login(input: unknown, info: RequestInfo = {}): Promise<LoginResult> {
+    const parsed = loginBody.safeParse(input);
+    if (!parsed.success) return { ok: false, error: "validation" };
+    const email = parsed.data.email.trim().toLowerCase();
+    const accountKey = this.accountKey("login", email);
+    const ipKey = this.ipKey(info);
+    const blocked = [this.accountThrottle.check(accountKey), this.ipThrottle.check(ipKey)].find(
+      (c) => c.blocked,
+    );
+    if (blocked !== undefined)
+      return { ok: false, error: "rate_limited", retryAfterSeconds: blocked.retryAfterSeconds };
+
+    const user = await this.deps.store.findUserByEmail(email);
+    const hashToCheck = user?.passwordHash ?? (await this.dummy());
+    const passwordOk = await this.deps.hasher.verify(hashToCheck, parsed.data.password);
+    const accepted = user !== null && user.passwordHash !== null && passwordOk && !user.isDisabled;
+    if (!accepted) {
+      const account = this.accountThrottle.recordFailure(accountKey);
+      this.ipThrottle.recordFailure(ipKey);
+      if (account.justLocked && user !== null) {
+        await this.safely(() =>
+          this.deps.mailer.sendLockout(this.target(user), account.retryAfterSeconds, this.now()),
+        );
+      }
+      return { ok: false, error: "invalid" };
+    }
+    this.accountThrottle.reset(accountKey);
+    if (this.deps.hasher.needsRehash(user.passwordHash ?? "")) {
+      await this.deps.store.setPassword(user.id, await this.deps.hasher.hash(parsed.data.password));
+    }
+    return this.startSession(user.id, user.emailVerifiedAt !== null, info);
+  }
+
+  /** Always issues a NEW token. A token the client sent is never reused or accepted (session fixation). */
+  private async startSession(
+    userId: string,
+    emailVerified: boolean,
+    info: RequestInfo,
+  ): Promise<LoginResult & { ok: true }> {
+    const token = generateToken();
+    const { sessionIdleSeconds, sessionAbsoluteSeconds } = this.deps.config;
+    const expiresAt = new Date(
+      this.now().getTime() + Math.min(sessionIdleSeconds, sessionAbsoluteSeconds) * 1000,
+    );
+    const sessionId = await this.deps.store.createSession({
+      userId,
+      tokenHash: hashToken(token),
+      userAgent: info.userAgent?.slice(0, 300) ?? null,
+      ipHash: info.ip === undefined ? null : keyedHash(this.deps.ipHashKey, info.ip),
+      expiresAt,
+    });
+    return { ok: true, token, sessionId, userId, emailVerified, expiresAt };
+  }
+
+  // ---- sessions -----------------------------------------------------------------------------
+
+  /** Returns the session for a cookie value, or null. Extends the sliding expiry, capped by the absolute lifetime. */
+  async validateSession(token: unknown): Promise<SessionInfo | null> {
+    if (!looksLikeToken(token)) return null;
+    const tokenHash = hashToken(token);
+    const session = await this.deps.store.findSession(tokenHash);
+    const at = this.now();
+    if (session === null) return null;
+    if (session.revokedAt !== null || session.isDisabled || session.expiresAt <= at) return null;
+    const { sessionIdleSeconds, sessionAbsoluteSeconds, sessionTouchIntervalSeconds } =
+      this.deps.config;
+    if (at.getTime() - session.lastSeenAt.getTime() >= sessionTouchIntervalSeconds * 1000) {
+      const expires = await this.deps.store.touchSession({
+        tokenHash,
+        now: at,
+        idleExpiresAt: new Date(at.getTime() + sessionIdleSeconds * 1000),
+        absoluteSeconds: sessionAbsoluteSeconds,
+      });
+      if (expires === null) return null;
+    }
+    return {
+      sessionId: session.sessionId,
+      userId: session.userId,
+      emailVerified: session.emailVerifiedAt !== null,
+      locale: session.locale,
+    };
+  }
+
+  async logout(token: unknown): Promise<void> {
+    if (!looksLikeToken(token)) return;
+    await this.deps.store.revokeSession(hashToken(token));
+  }
+
+  /** Revokes every session of the user behind this cookie. Needs a valid session. */
+  async logoutAll(token: unknown): Promise<{ ok: true; revoked: number } | { ok: false }> {
+    const session = await this.validateSession(token);
+    if (session === null) return { ok: false };
+    return { ok: true, revoked: await this.deps.store.revokeAllSessions(session.userId) };
+  }
+
+  // ---- password reset -----------------------------------------------------------------------
+
+  /** Same result whether or not the address exists. Throttled per address and per source. */
+  async requestPasswordReset(emailInput: unknown, info: RequestInfo = {}): Promise<SimpleResult> {
+    const parsed = z.email().safeParse(emailInput);
+    if (!parsed.success) return { ok: false, error: "validation" };
+    const email = parsed.data.trim().toLowerCase();
+    const accountKey = this.accountKey("reset", email);
+    const ipKey = this.ipKey(info);
+    const blocked = [this.accountThrottle.check(accountKey), this.ipThrottle.check(ipKey)].find(
+      (c) => c.blocked,
+    );
+    if (blocked !== undefined)
+      return { ok: false, error: "rate_limited", retryAfterSeconds: blocked.retryAfterSeconds };
+    // Every request counts, so mail cannot be used to flood one inbox.
+    this.accountThrottle.recordFailure(accountKey);
+    this.ipThrottle.recordFailure(ipKey);
+    const user = await this.deps.store.findUserByEmail(email);
+    if (user !== null && !user.isDisabled) {
+      const token = await this.issueEmailToken(
+        user,
+        "reset_password",
+        this.deps.config.resetTokenTtlSeconds,
+      );
+      await this.safely(() =>
+        this.deps.mailer.sendReset(this.target(user), token, this.deps.config.resetTokenTtlSeconds),
+      );
+    }
+    return { ok: true };
+  }
+
+  /** Single use. On success every session of the user is revoked, so a stolen session dies with the old password. */
+  async resetPassword(token: unknown, newPassword: unknown): Promise<SimpleResult> {
+    if (!looksLikeToken(token) || typeof newPassword !== "string")
+      return { ok: false, error: "invalid" };
+    // Validate the new password BEFORE consuming the token, so a typo does not burn the link.
+    // The address is not known until the token is consumed, so the "contains your email" rule is not applied here.
+    const problem = await checkPassword(
+      newPassword,
+      { email: "" },
+      this.deps.config,
+      this.deps.breached,
+    );
+    if (problem !== null) return { ok: false, error: "validation", problem };
+    const consumed = await this.deps.store.consumeEmailToken(hashToken(token), "reset_password");
+    if (consumed === null) return { ok: false, error: "invalid" };
+    const passwordHash = await this.deps.hasher.hash(newPassword);
+    if (!(await this.deps.store.setPassword(consumed.userId, passwordHash)))
+      return { ok: false, error: "invalid" };
+    // The link proves control of the address, so it also verifies it (no-op if the address changed meanwhile).
+    await this.deps.store.markEmailVerified(consumed.userId, consumed.email);
+    await this.deps.store.revokeAllSessions(consumed.userId);
+    const user = await this.deps.store.findUserByEmail(consumed.email);
+    if (user !== null)
+      await this.safely(() => this.deps.mailer.sendPasswordChanged(this.target(user), this.now()));
+    return { ok: true };
+  }
+
+  // ---- OAuth (provider interface, mocked IdP in tests) --------------------------------------
+
+  async loginWithOAuth(profile: OAuthProfile, info: RequestInfo = {}): Promise<LoginResult> {
+    if (!profile.emailVerified || profile.providerAccountId === "")
+      return { ok: false, error: "invalid" };
+    const email = profile.email.trim().toLowerCase();
+    const linkedUserId = await this.deps.store.findOAuthAccount(
+      profile.provider,
+      profile.providerAccountId,
+    );
+    if (linkedUserId !== null) {
+      // The link is by provider account id. A disabled user cannot sign in by any route.
+      const linked = await this.deps.store.findUserById(linkedUserId);
+      if (linked === null || linked.isDisabled) return { ok: false, error: "invalid" };
+      return this.startSession(linkedUserId, true, info);
+    }
+    const existing = await this.deps.store.findUserByEmail(email);
+    if (existing !== null) {
+      if (existing.isDisabled) return { ok: false, error: "invalid" };
+      if (existing.emailVerifiedAt === null) {
+        // Pre-hijack defence: someone may have registered this address with their own password before
+        // the real owner proved it. Taking over the account drops that password and every session.
+        await this.deps.store.setPassword(existing.id, null);
+        await this.deps.store.revokeAllSessions(existing.id);
+        await this.deps.store.markEmailVerified(existing.id, existing.email);
+      }
+      if (
+        !(await this.deps.store.linkOAuthAccount(
+          existing.id,
+          profile.provider,
+          profile.providerAccountId,
+        ))
+      ) {
+        return { ok: false, error: "invalid" };
+      }
+      return this.startSession(existing.id, true, info);
+    }
+    const userId = await this.deps.store.createUser({
+      email,
+      passwordHash: null,
+      displayName: profile.name,
+      locale: "ar",
+    });
+    if (userId === null) return { ok: false, error: "invalid" };
+    await this.deps.store.markEmailVerified(userId, email);
+    if (
+      !(await this.deps.store.linkOAuthAccount(userId, profile.provider, profile.providerAccountId))
+    ) {
+      return { ok: false, error: "invalid" };
+    }
+    return this.startSession(userId, true, info);
+  }
+}

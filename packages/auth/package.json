@@ -1,0 +1,23 @@
+{
+  "name": "@seo-geo/auth",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@node-rs/argon2": "2.2.2",
+    "@seo-geo/core": "workspace:*",
+    "@seo-geo/providers": "workspace:*",
+    "pg": "8.23.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@seo-geo/db": "workspace:*"
+  }
+}

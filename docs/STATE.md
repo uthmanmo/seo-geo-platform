@@ -92,6 +92,10 @@ Copy `.env.example` to `.env` for local values (git-ignored). Dev emails are wri
 - Signup and login handlers are mocks. They must not be mounted as the production auth API.
 - Switch time under 300 ms p75 on 4G is TO VERIFY. This task only checks that hover prefetches the other locale.
 
+## T0.5 authentication (branch t0-5-auth, in review)
+
+`packages/auth`: signup, email verification, login, sessions, logout, reset, Google OAuth behind a mocked provider, framework-neutral HTTP handlers. Migration 0003 adds 6 auth functions (14 total). ADR-008 records the sessions/tokens exception to the no hand-rolled auth rule. Security review: `docs/security-reviews/t0-5.md`. Not mounted in Next.js (T0.11). Real Google, real mail, shared throttle store (T0.12) and the breached-password source are UNVERIFIED or deferred.
+
 ## Pending approvals
 
 ADR-004 and ADR-005 are accepted by the docs PR on branch `docs/adr-004-005-accept`. ADR-007 is proposed. Password minimum 12 is still TO VERIFY.
