@@ -248,7 +248,7 @@ Open items: runner never run on a real host; role check runs per readiness call,
 
 `docs/adr/ADR-003-queue-pg-boss.md`, status PROPOSED, in its own PR as the rules require. It records the pg-boss decision already in the code. Acceptance needs the owner's yes.
 
-Open items: nothing calls `installQueues` in a deploy (worker cannot start on a fresh environment; written into ADR-003 and deploy.md); pg-boss errors are still swallowed instead of going to the redacting logger; owner decision on ADR-003, ADR-004/005 acceptance and ADR-007 (see Pending approvals); browser E2E: Chrome is at /usr/bin/google-chrome here, but Playwright is not a dependency. Adding it needs the version table and the 14-day check, and a decision on whether to add a dev dependency. Not started.
+Open items: nothing calls `installQueues` in a deploy (worker cannot start on a fresh environment; written into ADR-003 and deploy.md); pg-boss errors are still swallowed instead of going to the redacting logger; ADR-003 accepted (Dec 4 20:59); ADR-004/005 acceptance and ADR-007 (see Pending approvals); browser E2E: Chrome is at /usr/bin/google-chrome here, but Playwright is not a dependency. Adding it needs the version table and the 14-day check, and a decision on whether to add a dev dependency. Not started.
 
 NEXT TASK (so a bare "continue" works): E2E decision with Main: either add `@playwright/test` as an exact-pinned dev dependency (version table first, 14-day rule) driving the system Chrome, or write the E2E as a Node script with the built-in fetch and `check-locale-html` style server start (no browser). Report the P0 queue as complete except decisions and external items.
 
