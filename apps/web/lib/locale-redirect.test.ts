@@ -44,4 +44,7 @@ describe("locale redirect", () => {
       })?.pathname,
     ).toBe("/ar/pricing");
   });
+  it("never redirects API paths", () => {
+    expect(localeRedirect({ pathname: "/api/auth/login", acceptLanguage: "ar" })).toBeNull();
+  });
 });

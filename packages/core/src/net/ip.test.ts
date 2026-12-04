@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { classifyIp, isBlockedHostname, parseIPv6 } from "./ip.js";
+import { classifyIp, isBlockedHostname, parseIPv6 } from "./ip.ts";
 
 const blocked = (a: string): boolean => !classifyIp(a).allowed;
 

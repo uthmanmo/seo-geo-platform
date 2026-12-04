@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isRouteAllowed, visibleNav, type NavItem } from "./flags.js";
+import { isRouteAllowed, visibleNav, type NavItem } from "./flags.ts";
 
 const items: NavItem[] = [
   { href: "/today" },

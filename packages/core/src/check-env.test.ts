@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { parseEnv } from "./env.js";
+import { parseEnv } from "./env.ts";
 
 const pkgDir = resolve(import.meta.dirname, "..");
 const repoRoot = resolve(pkgDir, "../..");

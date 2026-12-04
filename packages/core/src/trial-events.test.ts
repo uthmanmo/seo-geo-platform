@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { TrialEventError, parseTrialEvent } from "./trial-events.js";
+import { TrialEventError, parseTrialEvent } from "./trial-events.ts";
 
 describe("trial events", () => {
   it("accepts an allowlisted event and rejects personal data", () => {

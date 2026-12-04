@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { z } from "zod";
-import type { EmailMessage, EmailProvider, SendResult } from "./email-provider.js";
+import type { EmailMessage, EmailProvider, SendResult } from "./email-provider.ts";
 
 const recipient = z.email();
 const noLineBreaks = z.string().refine((v) => !/[\r\n]/.test(v), "must not contain line breaks");

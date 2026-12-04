@@ -1,4 +1,4 @@
-import { EmailTemplateError } from "./types.js";
+import { EmailTemplateError } from "./types.ts";
 
 /** Same-origin absolute URL. The path is not included in errors (it may be a secret token). */
 export function absoluteUrl(appUrl: string, path: string): string {

@@ -1,4 +1,4 @@
-export * from "./env.js";
+export * from "./env.ts";
 export {
   flags,
   isFlagEnabled,
@@ -6,11 +6,11 @@ export {
   visibleNav,
   type FlagName,
   type NavItem,
-} from "./flags.js";
+} from "./flags.ts";
 export {
   parseErrorEnvelope,
   publicError,
   retryAfterSeconds,
   type ErrorEnvelope,
   type PublicError,
-} from "./errors.js";
+} from "./errors.ts";

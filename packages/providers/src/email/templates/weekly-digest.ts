@@ -1,8 +1,8 @@
-import { emailCopy } from "../catalog.js";
-import { fill } from "../fill.js";
-import { renderDocument, type StatLine } from "../layout.js";
-import { EmailTemplateError, type Locale, type RenderedEmail } from "../types.js";
-import { absoluteUrl } from "../urls.js";
+import { emailCopy } from "../catalog.ts";
+import { fill } from "../fill.ts";
+import { renderDocument, type StatLine } from "../layout.ts";
+import { EmailTemplateError, type Locale, type RenderedEmail } from "../types.ts";
+import { absoluteUrl } from "../urls.ts";
 
 export interface WeeklyDigestInput {
   locale: Locale;

@@ -8,8 +8,8 @@ import {
   stopCluster,
   uniqueEmail,
   type Harness,
-} from "./harness.js";
-import { readCookie } from "./http.js";
+} from "./harness.ts";
+import { readCookie } from "./http.ts";
 
 let h: Harness;
 beforeAll(async () => {

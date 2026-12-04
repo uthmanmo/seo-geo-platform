@@ -1,10 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { generateToken, hashToken, looksLikeToken } from "@seo-geo/auth";
 import type pg from "pg";
-import { TenantError } from "./errors.js";
-import type { InviteMailer } from "./mailer.js";
-import { isInvitableRole, isRole, type Role } from "./roles.js";
-import { isUuid, setWorkspace, withMember, withUser } from "./tenant.js";
+import { TenantError } from "./errors.ts";
+import type { InviteMailer } from "./mailer.ts";
+import { isInvitableRole, isRole, type Role } from "./roles.ts";
+import { isUuid, setWorkspace, withMember, withUser } from "./tenant.ts";
 
 export interface TenancyConfig {
   /** TO VERIFY with the product owner. */

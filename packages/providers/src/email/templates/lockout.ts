@@ -1,8 +1,8 @@
-import { emailCopy, LOCKOUT_FOOTNOTE } from "../catalog.js";
-import { fill } from "../fill.js";
-import { renderDocument } from "../layout.js";
-import type { Locale, RenderedEmail } from "../types.js";
-import { absoluteUrl } from "../urls.js";
+import { emailCopy, LOCKOUT_FOOTNOTE } from "../catalog.ts";
+import { fill } from "../fill.ts";
+import { renderDocument } from "../layout.ts";
+import type { Locale, RenderedEmail } from "../types.ts";
+import { absoluteUrl } from "../urls.ts";
 
 export interface LockoutInput {
   locale: Locale;

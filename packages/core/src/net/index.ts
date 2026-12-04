@@ -1,4 +1,4 @@
-export { classifyIp, isBlockedHostname, parseIPv4, parseIPv6, type IpVerdict } from "./ip.js";
+export { classifyIp, isBlockedHostname, parseIPv4, parseIPv6, type IpVerdict } from "./ip.ts";
 export {
   SafeFetchError,
   createSafeFetch,
@@ -11,4 +11,4 @@ export {
   type SafeFetchOptions,
   type SafeFetchResult,
   type Transport,
-} from "./safe-fetch.js";
+} from "./safe-fetch.ts";
