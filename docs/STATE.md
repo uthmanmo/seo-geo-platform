@@ -1,6 +1,6 @@
 # Project state
 
-Status: T1.T6 trial emails CI is green (PR #32). T1.T8 trial funnel events are merged (PR #33). All of PR #22 to #33 are merged. `main` was `0880fe0e9954a90c64ed4e4ff9f91ae92f3dfbf3` when T0.3 started. T0.3 (database package) is in review on branch `t0-3-db`. T0.4–T0.8 still wait for approval.
+Status: T1.T6 trial emails CI is green (PR #32). T1.T8 trial funnel events are merged (PR #33). All of PR #22 to #33 are merged. T0.3 (database package) is merged (PR #35, `main` `8dd1d83f302e812d41c1d61a24669179b098c636`). ADR-004 and ADR-005 are accepted on branch `docs/adr-004-005-accept` (docs PR). Next: T0.4.
 
 ## Done
 
@@ -9,7 +9,8 @@ Status: T1.T6 trial emails CI is green (PR #32). T1.T8 trial funnel events are m
 - T0.2: env validation (Zod), `.env.example`, `FileEmailProvider`, embedded Postgres via `pnpm db:dev`, CI PostgreSQL 18.7 service container, ADR-002. Merged PR #2 (`a5106a2`).
 - T-DOCS: documentation set under `docs/`. Index: `docs/README.md`. Merged PR #5 (`1451047`).
 - T0.9: Arabic and English email templates, HTML and text parts, `FileEmailProvider` previews, ADR-006. Merged PR #6 (`98f67d6`).
-- T0.3 (in review, not merged): `packages/db` with Drizzle 0.45.4 and drizzle-kit 0.31.11, migrations 0000 to 0002 (spec section 5 tables, ledger integrity, RLS, roles, eight SECURITY DEFINER auth functions), ledger config in `packages/config/ledger.ts`, ADR-007, restore drill in CI, `docs/runbooks/database-migrations.md`.
+- T0.4 (branch `t0-4-crypto-safefetch`, not merged): `packages/core/src/crypto` (AES-256-GCM, versioned key id, rotation, AAD) and `packages/core/src/net` (safe-fetch, SSRF suite). Security review: `docs/security-reviews/t0-4.md`.
+- T0.3 (merged, PR #35): `packages/db` with Drizzle 0.45.4 and drizzle-kit 0.31.11, migrations 0000 to 0002 (spec section 5 tables, ledger integrity, RLS, roles, eight SECURITY DEFINER auth functions), ledger config in `packages/config/ledger.ts`, ADR-007, restore drill in CI, `docs/runbooks/database-migrations.md`.
 - T0.10.1–T0.10.6: tokens, RTL shell, 541-key catalogs, Arabic normalization, component kit, CSS/canvas motion. Merged PRs #7, #8, #10–#13.
 - T0.11.1–T0.11.5: app frame, command palette, system pages, mocked auth, display-only workspace screens. Merged PRs #14–#18 (`e1c664b`).
 
@@ -59,7 +60,7 @@ Copy `.env.example` to `.env` for local values (git-ignored). Dev emails are wri
 - Git hooks do not run in this environment. Before every push run `pnpm prepush` and paste its output. Never push if it fails. Never write real secrets into any file, log or commit. (AGENTS.md rule 16 and addendum item 9.)
 - Dependencies: exact pins, versions shown to the owner before pinning, none newer than 14 days (no exceptions).
 - Deletions of project files need the owner's approval; every deletion or overwrite is reported.
-- Do not start T0.3. Do not write or change ADR-004, ADR-005, or the credits ledger. Credits UI is display-only from API values.
+- Credits UI stays display-only from API values. T0.3 is merged (PR #35). ADR-004 and ADR-005 are accepted by the docs PR (branch `docs/adr-004-005-accept`); the ledger is built in T0.7.
 - Statements marked TO VERIFY stay unverified. Do not invent prices, quotas, or statistics.
 - Arabic user-facing copy needs native-speaker review before it is treated as final. The imported catalog seed is flagged for that review. This does not block P0.
 
@@ -97,35 +98,35 @@ Copy `.env.example` to `.env` for local values (git-ignored). Dev emails are wri
 
 ## Pending approvals
 
-ADR-004 and ADR-005 stay proposed until a separate PR with a written reason moves them to accepted. T0.4–T0.8 still wait for approval. Password minimum 12 is still TO VERIFY.
+ADR-004 and ADR-005 are accepted by the docs PR on branch `docs/adr-004-005-accept`. ADR-007 is proposed. Password minimum 12 is still TO VERIFY.
 
 ## Next step
 
-After T0.I1 is green, T0.I2 the language switcher. Do not start T0.3–T0.8. Credits stay display-only. Arabic catalog copy still needs native-speaker review.
+After T0.I1 is green, T0.I2 the language switcher. Credits stay display-only. Arabic catalog copy still needs native-speaker review.
 
-After T0.I2 is green, the next unblocked UI is the trial landing or the dashboard shell, both against mocks. Do not start T0.3–T0.8. Credits stay display-only. Arabic catalog copy still needs native-speaker review.
+After T0.I2 is green, the next unblocked UI is the trial landing or the dashboard shell, both against mocks. Credits stay display-only. Arabic catalog copy still needs native-speaker review.
 
-After the free-trial page is green, the next unblocked screen is the dashboard shell against mocks. Do not start T0.3–T0.8. Credits stay display-only. Arabic catalog copy still needs native-speaker review.
+After the free-trial page is green, the next unblocked screen is the dashboard shell against mocks. Credits stay display-only. Arabic catalog copy still needs native-speaker review.
 
-After T1.D1 is green, the next unblocked screen can be the Super-Admin shell against the staff fixture. Do not start T0.3–T0.8. Do not add an audit_log table. Credits stay display-only. Arabic catalog copy still needs native-speaker review.
+After T1.D1 is green, the next unblocked screen can be the Super-Admin shell against the staff fixture. Do not add an audit_log table. Credits stay display-only. Arabic catalog copy still needs native-speaker review.
 
-Do not start T0.3–T0.8. Do not add an audit_log table or a staff SSO flow. Credits stay display-only. Arabic catalog copy still needs native-speaker review. The admin subdomain and the 12-hour staff session are still TO DECIDE.
+Do not add an audit_log table or a staff SSO flow. Credits stay display-only. Arabic catalog copy still needs native-speaker review. The admin subdomain and the 12-hour staff session are still TO DECIDE.
 
-Do not start T0.3–T0.8. Credits stay display-only. Arabic catalog copy still needs native-speaker review. The plans destination and the one-prompt-per-session upgrade rule are only partly covered: the banner can be dismissed for the session, and there is no plans page yet.
+Credits stay display-only. Arabic catalog copy still needs native-speaker review. The plans destination and the one-prompt-per-session upgrade rule are only partly covered: the banner can be dismissed for the session, and there is no plans page yet.
 
 ## Open items (T1.T5 trial banner)
 
 - TO DO: wire the trial banner to real trial data. `apps/web/lib/trial-state.ts` `getTrialState()` returns null, so the banner is hidden for every user. The hard-coded demo values (7 days, 12 credits) were removed from the layout. Task number: T0.11 (dashboard with credits balance) is the first task that can supply real data, and it needs T0.6 (workspaces) and T0.7 (ledger). This assignment is my inference. TO CONFIRM by Othman.
 - OPEN: the web tests log `IntlError: FORMATTING_ERROR` for two strings called without their variables: `trial.banner.daysLeft` ("days") before `fillTrialDays`, and the command palette empty label ("query"). Tests pass. Not fixed here, separate PR.
 
-Do not start T0.3–T0.8. Credits stay display-only. Arabic catalog copy still needs native-speaker review.
+Credits stay display-only. Arabic catalog copy still needs native-speaker review.
 
-Do not start T0.3–T0.8. Do not start a trial record in this task. Credits stay display-only. Arabic catalog copy still needs native-speaker review.
+Do not start a trial record in this task. Credits stay display-only. Arabic catalog copy still needs native-speaker review.
 
-Do not start T0.3–T0.8. Credits stay display-only. Arabic catalog copy still needs native-speaker review. The home page does not invent statistics.
+Credits stay display-only. Arabic catalog copy still needs native-speaker review. The home page does not invent statistics.
 
-Do not start T0.3–T0.8. Do not derive a credit balance from these limits. Credits stay display-only. Arabic catalog copy still needs native-speaker review. Limits other than the 7-day length are still proposed.
+Do not derive a credit balance from these limits. Credits stay display-only. Arabic catalog copy still needs native-speaker review. Limits other than the 7-day length are still proposed.
 
-Do not start T0.3–T0.8. Do not invent trial insights or credit balances in email. Arabic catalog copy still needs native-speaker review.
+Do not invent trial insights or credit balances in email. Arabic catalog copy still needs native-speaker review.
 
-Do not start T0.3–T0.8. Do not send these events to a vendor from this task. Credits stay display-only. Arabic catalog copy still needs native-speaker review.
+Do not send these events to a vendor from this task. Credits stay display-only. Arabic catalog copy still needs native-speaker review.

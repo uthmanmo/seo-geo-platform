@@ -8,11 +8,11 @@ Session state lives in [STATE.md](STATE.md).
 
 ## Foundations (already in the repo)
 
-| Doc                          | Role                                                      |
-| ---------------------------- | --------------------------------------------------------- |
-| [00-master.md](00-master.md) | Blueprint. Wins on conflicts.                             |
-| [p0-spec.md](p0-spec.md)     | P0 task list (T0.1–T0.15). Authoritative task names.      |
-| [adr/](adr/)                 | ADR-001, ADR-002, ADR-004 (proposed), ADR-005 (proposed). |
+| Doc                          | Role                                                               |
+| ---------------------------- | ------------------------------------------------------------------ |
+| [00-master.md](00-master.md) | Blueprint. Wins on conflicts.                                      |
+| [p0-spec.md](p0-spec.md)     | P0 task list (T0.1–T0.15). Authoritative task names.               |
+| [adr/](adr/)                 | ADR-001, ADR-002, ADR-004, ADR-005 (accepted), ADR-007 (proposed). |
 
 ## Product — `docs/product/`
 
