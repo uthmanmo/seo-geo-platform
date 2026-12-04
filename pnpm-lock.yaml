@@ -220,9 +220,15 @@ importers:
       '@seo-geo/auth':
         specifier: workspace:*
         version: link:../../packages/auth
+      '@seo-geo/config':
+        specifier: workspace:*
+        version: link:../../packages/config
       '@seo-geo/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@seo-geo/credits':
+        specifier: workspace:*
+        version: link:../../packages/credits
       '@seo-geo/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n

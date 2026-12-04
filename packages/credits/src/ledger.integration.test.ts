@@ -7,8 +7,8 @@ import {
   type TestCluster,
   type TestDatabase,
 } from "@seo-geo/db/test-db";
-import { LedgerError, type LedgerErrorCode } from "./errors.js";
-import { Ledger } from "./ledger.js";
+import { LedgerError, type LedgerErrorCode } from "./errors.ts";
+import { Ledger } from "./ledger.ts";
 
 let cluster: TestCluster;
 let db: TestDatabase;
