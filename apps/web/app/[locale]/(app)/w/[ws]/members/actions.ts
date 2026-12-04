@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { resolveLocale } from "../../../../../../lib/locale";
 import { memberErrorOf } from "../../../../../../lib/members-data";
+import { RULES, withinLimit } from "../../../../../../lib/rate-limits";
 import { getWorkspaceService } from "../../../../../../lib/tenancy-service";
 import { getWorkspaceContext } from "../../../../../../lib/workspace-context";
 
@@ -18,6 +19,9 @@ export async function changeRoleAction(locale: string, ws: string, form: FormDat
   const { lang, context } = await actor(locale, ws);
   const target = form.get("userId");
   let error: string | null = null;
+  if (!(await withinLimit(RULES.memberChange, context.userId))) {
+    redirect(`/${lang}/w/${ws}/members?error=rateLimited`);
+  }
   try {
     await getWorkspaceService().changeRole(
       context.userId,
@@ -39,6 +43,9 @@ export async function removeMemberAction(
   const { lang, context } = await actor(locale, ws);
   const target = form.get("userId");
   let error: string | null = null;
+  if (!(await withinLimit(RULES.memberChange, context.userId))) {
+    redirect(`/${lang}/w/${ws}/members?error=rateLimited`);
+  }
   try {
     await getWorkspaceService().removeMember(
       context.userId,

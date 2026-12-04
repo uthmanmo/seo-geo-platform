@@ -1,7 +1,7 @@
 import { TenantError, type NamedMemberSummary, type Role } from "@seo-geo/tenancy";
 import { hasRole, isRole } from "@seo-geo/tenancy";
 
-export type MemberError = "forbidden" | "lastOwner" | "generic";
+export type MemberError = "forbidden" | "lastOwner" | "generic" | "rateLimited";
 
 /** Maps a service failure to the three messages the page can show. */
 export function memberErrorOf(error: unknown): MemberError {
@@ -13,7 +13,12 @@ export function memberErrorOf(error: unknown): MemberError {
 }
 
 export function parseMemberError(value: unknown): MemberError | null {
-  return value === "forbidden" || value === "lastOwner" || value === "generic" ? value : null;
+  return value === "forbidden" ||
+    value === "lastOwner" ||
+    value === "generic" ||
+    value === "rateLimited"
+    ? value
+    : null;
 }
 
 export interface MemberRow {

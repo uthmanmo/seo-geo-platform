@@ -23,6 +23,11 @@ vi.mock("next/navigation", () => ({
     throw new Error(`REDIRECT ${to}`);
   },
 }));
+const limit = { ok: true };
+vi.mock("../../../../../../lib/rate-limits", () => ({
+  RULES: { memberChange: { name: "member.change" } },
+  withinLimit: () => Promise.resolve(limit.ok),
+}));
 vi.mock("../../../../../../lib/session", () => ({
   getSession: () => Promise.resolve({ userId: ME, emailVerified: true }),
 }));
@@ -124,6 +129,7 @@ describe("members page", () => {
 
 describe("member actions", () => {
   beforeEach(() => {
+    limit.ok = true;
     state.role = "admin";
     state.slugs = ["acme"];
     state.fail = null;
@@ -168,5 +174,22 @@ describe("member actions", () => {
   it("a missing user id in the form is passed on as an empty string, which the service refuses", async () => {
     await expect(removeMemberAction("en", "acme", new FormData())).rejects.toThrow("REDIRECT");
     expect(state.calls.remove).toEqual([[ME, "id-acme", ""]]);
+  });
+
+  it("over the limit, neither action reaches the service", async () => {
+    limit.ok = false;
+    const form = new FormData();
+    form.set("userId", VIEWER);
+    form.set("role", "admin");
+    await expect(changeRoleAction("en", "acme", form)).rejects.toThrow("?error=rateLimited");
+    await expect(removeMemberAction("en", "acme", form)).rejects.toThrow("?error=rateLimited");
+    expect(state.calls.role).toEqual([]);
+    expect(state.calls.remove).toEqual([]);
+  });
+
+  it("shows the rate limit message from the URL", async () => {
+    const { unmount } = render(await page("acme", "en", "rateLimited"));
+    expect(screen.getByRole("alert").textContent).toContain("too fast");
+    unmount();
   });
 });

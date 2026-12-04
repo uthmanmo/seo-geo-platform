@@ -16,6 +16,14 @@ vi.mock("next/navigation", () => ({
     throw new Error(`REDIRECT ${to}`);
   },
 }));
+const limit = { ok: true, seen: [] as string[] };
+vi.mock("../../../../../../lib/rate-limits", () => ({
+  RULES: { profileSave: { name: "profile.save" }, sessionRevoke: { name: "session.revoke" } },
+  withinLimit: (rule: { name: string }, userId: string) => {
+    limit.seen.push(`${rule.name}:${userId}`);
+    return Promise.resolve(limit.ok);
+  },
+}));
 vi.mock("../../../../../../lib/session", () => ({
   getSession: () => Promise.resolve({ userId: "u1", emailVerified: true }),
 }));
@@ -102,6 +110,8 @@ describe("settings actions", () => {
   beforeEach(() => {
     state.slugs = ["acme"];
     state.calls = { update: [], revoke: [] };
+    limit.ok = true;
+    limit.seen = [];
   });
 
   it("save sends the form to the service and moves to the chosen language", async () => {
@@ -137,5 +147,23 @@ describe("settings actions", () => {
       "REDIRECT /en/w/acme/settings",
     );
     expect(state.calls.revoke).toEqual(["s-old"]);
+  });
+
+  it("over the limit, save changes nothing and says so; revoke goes back with a flag", async () => {
+    limit.ok = false;
+    const { saveProfileAction, revokeSessionAction } = await import("./actions");
+    const form = new FormData();
+    form.set("displayName", "Lina");
+    form.set("locale", "en");
+    form.set("numberingSystem", "latn");
+    expect(await saveProfileAction("en", "acme", { status: "idle" }, form)).toEqual({
+      status: "rateLimited",
+    });
+    form.set("sessionId", "s-old");
+    await expect(revokeSessionAction("en", "acme", form)).rejects.toThrow(
+      "REDIRECT /en/w/acme/settings?error=rateLimited",
+    );
+    expect(state.calls).toEqual({ update: [], revoke: [] });
+    expect(limit.seen).toEqual(["profile.save:u1", "session.revoke:u1"]);
   });
 });

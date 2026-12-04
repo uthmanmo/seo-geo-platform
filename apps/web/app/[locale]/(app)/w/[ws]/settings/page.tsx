@@ -11,7 +11,7 @@ export default async function SettingsPage({
   searchParams,
 }: {
   params: Promise<{ locale: string; ws: string }>;
-  searchParams?: Promise<{ saved?: string }>;
+  searchParams?: Promise<{ saved?: string; error?: string }>;
 }): Promise<React.ReactNode> {
   const { locale, ws } = await params;
   const resolved = resolveLocale(locale);
@@ -36,6 +36,9 @@ export default async function SettingsPage({
   return (
     <main id="main">
       <h1>{t("nav.settings")}</h1>
+      {query.error === "rateLimited" ? (
+        <p role="alert">{t("settings.profile.error.rateLimited")}</p>
+      ) : null}
       <section aria-labelledby="profile-title">
         <h2 id="profile-title">{t("settings.profile.title")}</h2>
         <ProfileForm
@@ -58,6 +61,7 @@ export default async function SettingsPage({
             saved: t("settings.profile.saved"),
             invalid: t("settings.profile.error.invalid"),
             failed: t("settings.profile.error.generic"),
+            rateLimited: t("settings.profile.error.rateLimited"),
           }}
         />
       </section>

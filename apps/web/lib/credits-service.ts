@@ -1,13 +1,10 @@
-import pg from "pg";
 import { Ledger } from "@seo-geo/credits";
-import { loadEnv } from "@seo-geo/core";
+import { getPool } from "./db-pool";
 
 let ledger: Ledger | undefined;
 
 /** Process-wide ledger, built lazily so a build or prerender never opens the database. */
 export function getLedger(): Ledger {
-  ledger ??= new Ledger({
-    pool: new pg.Pool({ connectionString: loadEnv().DATABASE_URL, max: 4 }),
-  });
+  ledger ??= new Ledger({ pool: getPool() });
   return ledger;
 }

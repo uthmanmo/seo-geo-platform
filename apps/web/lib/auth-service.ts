@@ -1,4 +1,3 @@
-import pg from "pg";
 import {
   AuthService,
   InMemoryThrottleStore,
@@ -11,6 +10,7 @@ import {
 } from "@seo-geo/auth";
 import { loadEnv, type Env } from "@seo-geo/core";
 import { FileEmailProvider } from "@seo-geo/providers";
+import { getPool } from "./db-pool";
 
 export interface AuthServer {
   handlers: ReturnType<typeof createAuthHandlers>;
@@ -29,9 +29,8 @@ export function createAuthServer(env: Env): AuthServer {
   const config = createAuthConfig({
     cookie: secure ? { name: "__Host-session", secure: true } : { name: "session", secure: false },
   });
-  const pool = new pg.Pool({ connectionString: env.DATABASE_URL, max: 4 });
   const service = new AuthService({
-    store: new PgAuthStore(pool),
+    store: new PgAuthStore(getPool()),
     mailer: createProviderMailer(
       new FileEmailProvider({ dir: "tmp/mail", from: env.EMAIL_FROM }),
       env.APP_URL,

@@ -4,10 +4,11 @@ import { redirect } from "next/navigation";
 import { getAuthServer } from "../../../../../../lib/auth-service";
 import { resolveLocale } from "../../../../../../lib/locale";
 import { getWorkspaceContext } from "../../../../../../lib/workspace-context";
+import { RULES, withinLimit } from "../../../../../../lib/rate-limits";
 import { readSessionToken } from "../../../../../../lib/settings-data";
 
 export interface ProfileState {
-  status: "idle" | "saved" | "invalid" | "failed";
+  status: "idle" | "saved" | "invalid" | "failed" | "rateLimited";
 }
 
 /** The workspace slug must be one the user belongs to, so a forged form cannot reach another tenant. */
@@ -19,9 +20,10 @@ export async function saveProfileAction(
 ): Promise<ProfileState> {
   const resolved = resolveLocale(locale);
   if (resolved === null) redirect("/ar/login");
-  await getWorkspaceContext(ws);
+  const context = await getWorkspaceContext(ws);
   const token = await readSessionToken();
   if (token === undefined) redirect(`/${resolved.lang}/login`);
+  if (!(await withinLimit(RULES.profileSave, context.userId))) return { status: "rateLimited" };
   let result;
   try {
     result = await getAuthServer().service.updateProfile(token, {
@@ -47,9 +49,12 @@ export async function revokeSessionAction(
 ): Promise<void> {
   const resolved = resolveLocale(locale);
   if (resolved === null) redirect("/ar/login");
-  await getWorkspaceContext(ws);
+  const context = await getWorkspaceContext(ws);
   const token = await readSessionToken();
   if (token === undefined) redirect(`/${resolved.lang}/login`);
+  if (!(await withinLimit(RULES.sessionRevoke, context.userId))) {
+    redirect(`/${resolved.lang}/w/${ws}/settings?error=rateLimited`);
+  }
   try {
     await getAuthServer().service.revokeSessionById(token, form.get("sessionId"));
   } catch {

@@ -14,10 +14,11 @@ export interface ProfileLabels {
   saved: string;
   invalid: string;
   failed: string;
+  rateLimited: string;
 }
 
 interface ProfileState {
-  status: "idle" | "saved" | "invalid" | "failed";
+  status: "idle" | "saved" | "invalid" | "failed" | "rateLimited";
 }
 type Pending = Promise<ProfileState>;
 type ProfileAction = (previous: ProfileState, form: FormData) => Pending;
@@ -62,6 +63,7 @@ export function ProfileForm({
       {state.status === "saved" ? <p role="status">{labels.saved}</p> : null}
       {state.status === "invalid" ? <p role="alert">{labels.invalid}</p> : null}
       {state.status === "failed" ? <p role="alert">{labels.failed}</p> : null}
+      {state.status === "rateLimited" ? <p role="alert">{labels.rateLimited}</p> : null}
     </form>
   );
 }

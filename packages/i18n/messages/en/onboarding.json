@@ -37,6 +37,7 @@
     "error": {
       "generic": "We could not create the workspace. Try again.",
       "invalid": "Check the name and the address.",
+      "rateLimited": "You've created several workspaces in a short time. Wait a while and try again.",
       "slugTaken": "That address is already taken. Try another.",
       "unverified": "Verify your email first."
     },

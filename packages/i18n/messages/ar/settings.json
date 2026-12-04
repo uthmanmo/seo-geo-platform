@@ -19,12 +19,12 @@
     "dateFormat": "تنسيق التاريخ",
     "interface": "لغة الواجهة",
     "numerals": "الأرقام",
+    "numeralsArabicIndic": "هندية عربية (٠١٢٣)",
+    "numeralsWestern": "غربية (0123)",
     "preview": "معاينة",
     "timeZone": "المنطقة الزمنية",
     "title": "اللغة والمنطقة",
-    "weekStart": "يبدأ الأسبوع يوم",
-    "numeralsWestern": "غربية (0123)",
-    "numeralsArabicIndic": "هندية عربية (٠١٢٣)"
+    "weekStart": "يبدأ الأسبوع يوم"
   },
   "language.calendar.gregorian": "ميلادي",
   "language.calendar.hijri": "هجري (أم القرى)",
@@ -91,28 +91,29 @@
     "avatar": "الصورة الشخصية",
     "email": "البريد الإلكتروني",
     "emailChange": "سنرسل رابطاً إلى {email} لتأكيد التغيير.",
+    "error": {
+      "generic": "تعذّر تحميل إعداداتك أو حفظها. حاول مرة أخرى.",
+      "invalid": "تحقق من الاسم (من 1 إلى 100 حرف) وحاول مرة أخرى.",
+      "rateLimited": "تجري تغييرات بسرعة كبيرة. انتظر قليلًا ثم حاول مرة أخرى."
+    },
     "name": "الاسم",
     "save": "حفظ التغييرات",
     "saved": "تم الحفظ",
     "timeZone": "المنطقة الزمنية",
-    "title": "الملف الشخصي",
-    "error": {
-      "invalid": "تحقق من الاسم (من 1 إلى 100 حرف) وحاول مرة أخرى.",
-      "generic": "تعذّر تحميل إعداداتك أو حفظها. حاول مرة أخرى."
-    }
+    "title": "الملف الشخصي"
   },
   "profile.avatar.change": "تغيير الصورة",
   "profile.avatar.tooLarge": "الصورة كبيرة جداً. استخدم صورة أصغر من {size}.",
   "sessions": {
     "current": "هذا الجهاز",
     "lastActive": "نشط {relativeTime}",
+    "lastSeen": "آخر نشاط",
     "location": "بالقرب من {place}",
     "locationNote": "الموقع تقريبي، بناءً على عنوان الشبكة.",
     "revoke": "تسجيل الخروج",
     "revokeAll": "الخروج من كل الجلسات الأخرى",
     "revoked": "تم إنهاء الجلسة.",
     "title": "الجلسات النشطة",
-    "lastSeen": "آخر نشاط",
     "unknownDevice": "جهاز غير معروف"
   },
   "sessions.revokeAll.confirm": "ستبقى متصلاً هنا، وسيُسجَّل الخروج من كل الأجهزة الأخرى.",

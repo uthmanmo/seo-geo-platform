@@ -1,0 +1,35 @@
+import { PgRateLimiter, type RateLimiter, type RateRule } from "@seo-geo/auth";
+import { getPool } from "./db-pool";
+
+/**
+ * Limits for actions a signed-in user can repeat. The numbers are starting values, TO VERIFY with
+ * real use. Each is counted per user id.
+ */
+export const RULES = {
+  workspaceCreate: { name: "workspace.create", windowSeconds: 3600, max: 5 },
+  profileSave: { name: "profile.save", windowSeconds: 600, max: 20 },
+  sessionRevoke: { name: "session.revoke", windowSeconds: 600, max: 30 },
+  memberChange: { name: "member.change", windowSeconds: 600, max: 60 },
+} as const satisfies Record<string, RateRule>;
+
+let limiter: RateLimiter | undefined;
+function getLimiter(): RateLimiter {
+  limiter ??= new PgRateLimiter(getPool());
+  return limiter;
+}
+
+/**
+ * True when the user is within the limit. When the counter cannot be read (database error) the
+ * answer is false: a sensitive action is refused rather than allowed without a count.
+ */
+export async function withinLimit(
+  rule: RateRule,
+  userId: string,
+  limiter: RateLimiter = getLimiter(),
+): Promise<boolean> {
+  try {
+    return (await limiter.hit(rule, userId)).allowed;
+  } catch {
+    return false;
+  }
+}

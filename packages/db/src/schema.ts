@@ -183,6 +183,12 @@ export const featureFlags = pgTable("feature_flags", {
     .default(sql`'{}'::uuid[]`),
 });
 
+export const rateLimits = pgTable("rate_limits", {
+  key: text("key").primaryKey(),
+  windowStart: timestamp("window_start", { withTimezone: true }).notNull(),
+  hits: integer("hits").notNull(),
+});
+
 export const SCHEMA_TABLES = {
   users,
   oauth_accounts: oauthAccounts,
@@ -194,4 +200,5 @@ export const SCHEMA_TABLES = {
   credit_ledger: creditLedger,
   audit_log: auditLog,
   feature_flags: featureFlags,
+  rate_limits: rateLimits,
 } as const;

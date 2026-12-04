@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { cp, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import pg from "pg";
 import { getTableConfig } from "drizzle-orm/pg-core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { MIGRATIONS_DIR, migrate, readMigrations } from "./migrate.js";
@@ -49,6 +50,7 @@ const AUTH_FUNCTIONS = [
   "current_member_role",
   "ledger_expired_reservations",
   "memberships_keep_owner",
+  "rate_limit_hit",
   "workspace_invite_accept",
   "workspace_invite_create",
   "workspace_invite_list",
@@ -127,6 +129,7 @@ describe("migrations", () => {
       "0005_ledger_expiry_candidates.sql",
       "0006_queue_schema.sql",
       "0007_settings_profile_sessions_members.sql",
+      "0008_rate_limits.sql",
     ]);
     expect(files.some((f) => /down|rollback|revert/i.test(f.name))).toBe(false);
     const again = await withClient(db.admin, (c) => migrate(c));
@@ -782,6 +785,96 @@ describe("settings functions (migration 0007)", () => {
       expect(await code(c.query("select * from workspace_member_names($1)", [ids.wsA]))).toBe(
         "42501",
       );
+    });
+  });
+});
+
+describe("rate limit counters (migration 0008)", () => {
+  const hit = (c: pg.Client, key: string, windowSeconds: number, max: number) =>
+    c.query<{ allowed: boolean; retry_after_seconds: number }>(
+      "select * from rate_limit_hit($1, $2, $3)",
+      [key, windowSeconds, max],
+    );
+
+  it("allows up to the limit, then refuses, and reports a wait inside the window", async () => {
+    await withClient(db.user, async (c) => {
+      const key = `t:${randomUUID()}`;
+      const seen: boolean[] = [];
+      for (let i = 0; i < 4; i += 1) seen.push((await hit(c, key, 60, 3)).rows[0]?.allowed ?? true);
+      expect(seen).toEqual([true, true, true, false]);
+      const refused = (await hit(c, key, 60, 3)).rows[0];
+      expect(refused?.allowed).toBe(false);
+      expect(refused?.retry_after_seconds).toBeGreaterThan(0);
+      expect(refused?.retry_after_seconds).toBeLessThanOrEqual(60);
+    });
+  });
+
+  it("keeps keys apart", async () => {
+    await withClient(db.user, async (c) => {
+      const a = `t:${randomUUID()}`;
+      const b = `t:${randomUUID()}`;
+      await hit(c, a, 60, 1);
+      expect((await hit(c, a, 60, 1)).rows[0]?.allowed).toBe(false);
+      expect((await hit(c, b, 60, 1)).rows[0]?.allowed).toBe(true);
+    });
+  });
+
+  it("starts a new window once the old one has run out", async () => {
+    const key = `t:${randomUUID()}`;
+    await withClient(db.user, async (c) => {
+      await hit(c, key, 60, 1);
+      expect((await hit(c, key, 60, 1)).rows[0]?.allowed).toBe(false);
+    });
+    await withClient(db.admin, (c) =>
+      c.query("update rate_limits set window_start = now() - interval '2 minutes' where key = $1", [
+        key,
+      ]),
+    );
+    await withClient(db.user, async (c) => {
+      expect((await hit(c, key, 60, 1)).rows[0]?.allowed).toBe(true);
+    });
+  });
+
+  it("counts parallel callers exactly: only max of 20 are let in", async () => {
+    const key = `t:${randomUUID()}`;
+    const pool = new pg.Pool({ ...db.user, max: 10 });
+    try {
+      const results = await Promise.all(
+        Array.from({ length: 20 }, async () => {
+          const r = await pool.query<{ allowed: boolean }>(
+            "select * from rate_limit_hit($1, 60, 5)",
+            [key],
+          );
+          return r.rows[0]?.allowed ?? false;
+        }),
+      );
+      expect(results.filter(Boolean)).toHaveLength(5);
+    } finally {
+      await pool.end();
+    }
+  });
+
+  it("refuses bad arguments", async () => {
+    await withClient(db.user, async (c) => {
+      for (const args of [
+        ["", 60, 1],
+        ["x".repeat(201), 60, 1],
+        ["k", 0, 1],
+        ["k", 86401, 1],
+        ["k", 60, 0],
+        ["k", 60, 100001],
+      ] as const) {
+        expect(await code(hit(c, args[0], args[1], args[2]))).toBe("22023");
+      }
+    });
+  });
+
+  it("app_user cannot read or write the table directly", async () => {
+    await withClient(db.user, async (c) => {
+      expect(await code(c.query("select * from rate_limits"))).toBe("42501");
+      expect(await code(c.query("insert into rate_limits values ('x', now(), 0)"))).toBe("42501");
+      expect(await code(c.query("update rate_limits set hits = 0"))).toBe("42501");
+      expect(await code(c.query("delete from rate_limits"))).toBe("42501");
     });
   });
 });
