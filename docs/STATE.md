@@ -200,7 +200,15 @@ Migration 0008 (`rate_limits` table, `rate_limit_hit` definer function, 28 defin
 
 Open items: the login/reset throttle is still in memory (sync interface); no cleanup job for old counters; no limits on invites or email sending yet; limit numbers TO VERIFY; Arabic copy native review.
 
-NEXT TASK (so a bare "continue" works): T0.12 part 3: audit rows for profile change, session revoke (and login, logout, password change if the service can write them) through a definer function or the existing audit path, with tests that read the rows back. Then T0.13 (observability: logging redaction, health endpoints /healthz and /readyz that fails when the DB is down).
+(Part 3 started below; part 2 merged in #56.)
+
+## T0.12 part 3: audit rows for profile change and session revoke (branch t0-12-audit, in review)
+
+Migration 0009: `auth_update_profile` and `auth_revoke_session_by_id` write a null-workspace `audit_log` row in the same statement; app_owner gets an INSERT-only policy, app_user gets nothing new (28 definer functions, 9 migrations). Tests read the rows back and prove app_user cannot read or forge them. Security review: `docs/security-reviews/t0-12-audit.md`.
+
+Open items: login, logout, password change and reset are not audited yet; no reader for user-level rows; no `ip_hash` on these rows.
+
+NEXT TASK (so a bare "continue" works): T0.13 (observability: logging redaction, Sentry, `/healthz` and `/readyz` that fails when the DB is down). Then T0.14, T0.15. Auth-event audit rows (login, logout, password change) can be a small T0.12 part 3b first.
 
 ## Pending approvals
 
