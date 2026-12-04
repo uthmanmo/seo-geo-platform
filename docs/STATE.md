@@ -224,7 +224,17 @@ Open items: Sentry (optional, disabled by default; no account or DSN may be crea
 
 Open items: workflow scope or manual apply of docs/ci-pending-workflow.md (user decision); 1 moderate esbuild advisory via drizzle-kit (dev only); preview and staging deploys and uptime check need an external account (user decision, not built); required-status branch protection is a GitHub setting TO VERIFY.
 
-NEXT TASK (so a bare "continue" works): T0.15 (docs, threat model, runbooks, restore drill, E2E). Read the T0.15 row in docs/p0-spec.md and check which docs exist. Stop for anything that needs an external account or sending.
+(T0.14 part 1 merged in #59.)
+
+## T0.15 part 1: docs (branch t0-15-docs, in review)
+
+New: `docs/security/threat-model.md` (STRIDE for the P0 surface), `docs/data-dictionary.md`, runbooks `deploy.md`, `rollback.md`, `restore.md`, `rotate-secrets.md`. Docs only, no code.
+
+Findings written into the docs, none of them fixed yet: (1) `NODE_ENV=production` cannot boot until a production email provider exists; (2) no production migration runner exists (only tests and the drill call `migrate()`); (3) no Dockerfile or host config, hosting TO DECIDE; (4) nothing checks that `DATABASE_URL` logs in as `app_user`; (5) backup schedule, retention and storage TO DECIDE, so no real backup exists; (6) ADR-003 (queue) was never written; ADR-002 is about embedded Postgres, while the spec's suggested ADR-002 (ORM and migrations) is ADR-007.
+
+Open items for T0.15 part 2: browser E2E (sign up, sign in, create workspace, settings, members, language switch, headers in a real browser), a migration runner script, a `DATABASE_URL` role check at boot, ADR-003.
+
+NEXT TASK (so a bare "continue" works): T0.15 part 2: the migration runner script (`packages/db`, runs as app_owner with a checksum check, tested on a throwaway database), then the boot check that `DATABASE_URL` is not a superuser or owner login, then E2E if a browser can run in this sandbox. Stop for anything that needs an external account.
 
 ## Pending approvals
 
