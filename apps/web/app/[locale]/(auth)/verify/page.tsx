@@ -14,7 +14,7 @@ export default async function VerifyPage({
     <AuthScreen
       locale={locale === "en" ? "en" : "ar"}
       mode="verify"
-      scenario={query.scenario ?? "ok"}
+      {...(query.scenario === undefined ? {} : { scenario: query.scenario })}
     />
   );
 }

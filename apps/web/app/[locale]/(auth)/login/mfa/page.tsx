@@ -14,7 +14,7 @@ export default async function MfaPage({
     <AuthScreen
       locale={locale === "en" ? "en" : "ar"}
       mode="mfa"
-      scenario={query.scenario ?? "ok"}
+      {...(query.scenario === undefined ? {} : { scenario: query.scenario })}
     />
   );
 }
