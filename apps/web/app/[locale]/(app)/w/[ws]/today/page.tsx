@@ -1,3 +1,4 @@
+import { getWorkspaceContext, toScreenRole } from "../../../../../../lib/workspace-context";
 import { translate } from "@seo-geo/i18n";
 import { notFound } from "next/navigation";
 import { resolveLocale } from "../../../../../../lib/locale";
@@ -8,10 +9,12 @@ export default async function TodayPage({
   params,
   searchParams,
 }: {
-  params: Promise<{ locale: string }>;
+  params: Promise<{ locale: string; ws: string }>;
   searchParams: Promise<{ scenario?: ScreenScenario }>;
 }): Promise<React.ReactNode> {
-  const { locale } = await params;
+  const { locale, ws } = await params;
+  const workspace = await getWorkspaceContext(ws);
+  const role = toScreenRole(workspace.role);
   const resolved = resolveLocale(locale);
   if (resolved === null) notFound();
   const query = await searchParams;
@@ -20,7 +23,7 @@ export default async function TodayPage({
       locale={resolved.lang}
       title={translate(resolved.lang, "nav.today")}
       scenario={query.scenario ?? "success"}
-      role="owner"
+      role={role}
     />
   );
 }

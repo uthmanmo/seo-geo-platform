@@ -1,3 +1,4 @@
+import { getWorkspaceContext, toScreenRole } from "../../../../../../lib/workspace-context";
 import { translate } from "@seo-geo/i18n";
 import { notFound } from "next/navigation";
 import { AuditTrail, FilterBar } from "../../../../../../../../packages/ui/patterns/data-tools";
@@ -5,7 +6,7 @@ import { SitesTable } from "../../../../../../components/sites-table";
 import { WorkspaceScreen } from "../../../../../../components/workspace-screen";
 import { readFilter, withFilter, withoutFilter } from "../../../../../../lib/filters";
 import { resolveLocale } from "../../../../../../lib/locale";
-import type { ScreenScenario, WorkspaceRole } from "../../../../../../mocks/workspace";
+import type { ScreenScenario } from "../../../../../../mocks/workspace";
 
 const ROWS = [{ id: "site-1", name: "example.com" }] as const;
 
@@ -13,15 +14,16 @@ export default async function SitesPage({
   params,
   searchParams,
 }: {
-  params: Promise<{ locale: string }>;
+  params: Promise<{ locale: string; ws: string }>;
   searchParams: Promise<Record<string, string | undefined>>;
 }): Promise<React.ReactNode> {
-  const { locale } = await params;
+  const { locale, ws } = await params;
+  const workspace = await getWorkspaceContext(ws);
+  const role = toScreenRole(workspace.role);
   const query = await searchParams;
   const resolved = resolveLocale(locale);
   if (resolved === null) notFound();
   const scenario = (query.scenario ?? "success") as ScreenScenario;
-  const role = (query.role ?? "owner") as WorkspaceRole;
   if (scenario !== "success") {
     return <WorkspaceScreen locale={resolved.lang} title="sites" scenario={scenario} role={role} />;
   }
