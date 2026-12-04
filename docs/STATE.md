@@ -252,6 +252,12 @@ Open items: nothing calls `installQueues` in a deploy (worker cannot start on a 
 
 NEXT TASK (so a bare "continue" works): E2E decision with Main: either add `@playwright/test` as an exact-pinned dev dependency (version table first, 14-day rule) driving the system Chrome, or write the E2E as a Node script with the built-in fetch and `check-locale-html` style server start (no browser). Report the P0 queue as complete except decisions and external items.
 
+## T0.15 part 4: HTTP end-to-end script (branch t0-15-e2e, in review)
+
+`pnpm build && pnpm e2e:http` (scripts/e2e-http.ts, no new dependency). It starts a throwaway PostgreSQL (the CI container when CI_DATABASE_URL is set), migrates it, starts the built app and walks over fetch: health and readiness, /ar and /en direction and CSP nonce, signed-out redirect, CSRF (no Origin, foreign Origin, wrong content type), validation, sign-up, mail file token, unverified redirect, verify (single use), wrong password, sign-in cookie flags, session access, sign-out and the dead cookie. 25 checks.
+
+Open items: it does not cover workspace creation, settings, members or the language switch click (server actions need a browser); a real-browser run is still not done. The CI step is not in the workflow yet: it is in docs/ci-pending-workflow.md for Othman to apply by hand. It runs with NODE_ENV=test because the env schema refuses the file email provider in production.
+
 ## Pending approvals
 
 ADR-004 and ADR-005 are accepted by the docs PR on branch `docs/adr-004-005-accept`. ADR-007 is proposed. Password minimum 12 is still TO VERIFY.

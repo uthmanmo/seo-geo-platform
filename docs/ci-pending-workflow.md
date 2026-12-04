@@ -28,3 +28,14 @@ index e28fcc2..e4f38bb 100644
          run: pnpm lint
        - name: Token contrast (WCAG AA)
 ```
+
+Also pending (after the Build step, needs the CI postgres env already present in the job): an end-to-end step.
+
+```diff
+       - name: Build
+         run: pnpm build
++      - name: HTTP end-to-end (sign-up to sign-out against the built app)
++        env:
++          CI_DATABASE_URL: ${{ env.CI_DATABASE_URL }}
++        run: pnpm e2e:http
+```
