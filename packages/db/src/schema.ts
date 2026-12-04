@@ -33,6 +33,7 @@ export const users = pgTable("users", {
   passwordHash: text("password_hash"),
   displayName: text("display_name"),
   locale: text("locale").notNull().default("ar"),
+  numberingSystem: text("numbering_system").notNull().default("latn"),
   isDisabled: boolean("is_disabled").notNull().default(false),
   createdAt: createdAt(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),

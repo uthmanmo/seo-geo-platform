@@ -35,12 +35,16 @@ const AUTH_FUNCTIONS = [
   "auth_find_session",
   "auth_find_user_by_email",
   "auth_find_user_by_id",
+  "auth_get_preferences",
   "auth_link_oauth_account",
+  "auth_list_sessions",
   "auth_mark_email_verified",
   "auth_revoke_all_sessions",
   "auth_revoke_session",
+  "auth_revoke_session_by_id",
   "auth_set_password",
   "auth_touch_session",
+  "auth_update_profile",
   "can_bootstrap_owner",
   "current_member_role",
   "ledger_expired_reservations",
@@ -49,6 +53,7 @@ const AUTH_FUNCTIONS = [
   "workspace_invite_create",
   "workspace_invite_list",
   "workspace_invite_revoke",
+  "workspace_member_names",
 ];
 
 let cluster: TestCluster;
@@ -121,6 +126,7 @@ describe("migrations", () => {
       "0004_workspaces_roles_invites.sql",
       "0005_ledger_expiry_candidates.sql",
       "0006_queue_schema.sql",
+      "0007_settings_profile_sessions_members.sql",
     ]);
     expect(files.some((f) => /down|rollback|revert/i.test(f.name))).toBe(false);
     const again = await withClient(db.admin, (c) => migrate(c));
@@ -662,6 +668,120 @@ describe("credit ledger integrity (ADR-005)", () => {
     await withClient(db.user, async (c) => {
       const r = await c.query<{ b: string }>("select credit_balance($1) as b", [ids.wsA]);
       expect(r.rows[0]?.b).toBe("0");
+    });
+  });
+});
+
+describe("settings functions (migration 0007)", () => {
+  const sessionA = randomUUID();
+  const sessionB = randomUUID();
+  const sessionOldA = randomUUID();
+
+  beforeAll(async () => {
+    await withClient(db.admin, async (c) => {
+      await c.query(
+        `insert into sessions (id, user_id, token_hash, user_agent, ip_hash, expires_at, revoked_at) values
+          ($1, $4, 'th-a', 'UA-A', 'iph-a', now() + interval '1 day', null),
+          ($2, $5, 'th-b', 'UA-B', 'iph-b', now() + interval '1 day', null),
+          ($3, $4, 'th-old', 'UA-OLD', 'iph-old', now() + interval '1 day', now())`,
+        [sessionA, sessionB, sessionOldA, ids.userA, ids.userB],
+      );
+      await c.query("update users set display_name = 'Alice' where id = $1", [ids.userA]);
+      await c.query("update users set display_name = 'Bob' where id = $1", [ids.userB]);
+    });
+  });
+
+  it("lists only the caller's active sessions and never the token or ip hash", async () => {
+    await withClient(db.user, async (c) => {
+      const res = await c.query<Record<string, unknown>>("select * from auth_list_sessions($1)", [
+        ids.userA,
+      ]);
+      expect(res.rows.map((r) => r.session_id)).toEqual([sessionA]);
+      expect(Object.keys(res.rows[0] ?? {}).sort()).toEqual([
+        "created_at",
+        "expires_at",
+        "last_seen_at",
+        "session_id",
+        "user_agent",
+      ]);
+    });
+  });
+
+  it("revokes a session only for its owner, with the same answer for someone else's and a missing one", async () => {
+    await withClient(db.user, async (c) => {
+      const other = await c.query<{ r: boolean }>("select auth_revoke_session_by_id($1, $2) as r", [
+        ids.userA,
+        sessionB,
+      ]);
+      const missing = await c.query<{ r: boolean }>(
+        "select auth_revoke_session_by_id($1, $2) as r",
+        [ids.userA, randomUUID()],
+      );
+      expect(other.rows[0]?.r).toBe(false);
+      expect(missing.rows[0]?.r).toBe(false);
+      const still = await c.query("select 1 from auth_list_sessions($1)", [ids.userB]);
+      expect(still.rowCount).toBe(1);
+      const own = await c.query<{ r: boolean }>("select auth_revoke_session_by_id($1, $2) as r", [
+        ids.userA,
+        sessionA,
+      ]);
+      expect(own.rows[0]?.r).toBe(true);
+      const gone = await c.query("select 1 from auth_list_sessions($1)", [ids.userA]);
+      expect(gone.rowCount).toBe(0);
+    });
+  });
+
+  it("updates only the named user's profile and rejects bad values at the table", async () => {
+    await withClient(db.user, async (c) => {
+      const ok = await c.query<{ r: boolean }>(
+        "select auth_update_profile($1, 'Alice Z', 'en', 'arab') as r",
+        [ids.userA],
+      );
+      expect(ok.rows[0]?.r).toBe(true);
+      const mine = await c.query("select * from auth_get_preferences($1)", [ids.userA]);
+      expect(mine.rows[0]).toEqual({
+        display_name: "Alice Z",
+        locale: "en",
+        numbering_system: "arab",
+      });
+      const theirs = await c.query("select * from auth_get_preferences($1)", [ids.userB]);
+      expect(theirs.rows[0]).toEqual({
+        display_name: "Bob",
+        locale: "ar",
+        numbering_system: "latn",
+      });
+      expect(
+        await code(c.query("select auth_update_profile($1, 'x', 'fr', 'latn')", [ids.userA])),
+      ).toBe("23514");
+      expect(
+        await code(c.query("select auth_update_profile($1, 'x', 'ar', 'deva')", [ids.userA])),
+      ).toBe("23514");
+      const none = await c.query<{ r: boolean }>(
+        "select auth_update_profile($1, 'x', 'ar', 'latn') as r",
+        [randomUUID()],
+      );
+      expect(none.rows[0]?.r).toBe(false);
+    });
+  });
+
+  it("gives member names to a member of that workspace only", async () => {
+    await withClient(db.user, async (c) => {
+      const mine = await inTenant(c, { userId: ids.userA }, () =>
+        c.query("select user_id, display_name from workspace_member_names($1)", [ids.wsA]),
+      );
+      expect(mine.rows).toEqual([{ user_id: ids.userA, display_name: "Alice Z" }]);
+      // userA is not a member of wsB: refused, whatever the workspace id says.
+      expect(
+        await code(
+          inTenant(c, { userId: ids.userA }, () =>
+            c.query("select * from workspace_member_names($1)", [ids.wsB]),
+          ),
+        ),
+      ).toBe("42501");
+      // No user context at all: refused.
+      expect(await code(c.query("select * from workspace_member_names($1)", [ids.wsA]))).toBe(
+        "42501",
+      );
     });
   });
 });

@@ -162,7 +162,15 @@ The credits and today pages show the real ledger balance (`Ledger.balance`, read
 
 Open items: three pg pools in the web process (auth, tenancy, ledger), sizing is T0.12/T0.14; digits default to Latin until the settings page adds the user choice; held credits not shown.
 
-NEXT TASK (so a bare "continue" works): T0.11 step 5c. Settings: profile (name), language, digit choice (Latin or Arabic-Indic), sessions list with logout-all (`/api/auth/logout-all`), and members from `WorkspaceService.listMembers` (viewer may read; role changes and invites need admin via `withMember`). Check which of these the auth and tenancy services already expose before adding any migration; if a profile or preferences column is missing, stop and report (schema change needs the owner). Security review `docs/security-reviews/t0-11-settings.md` with cross-tenant and role-too-low negative tests.
+(Step 5c-1 replaced this line, see the step 5c-1 section.)
+
+## T0.11 step 5c-1: migration 0007 for settings (branch t0-11-settings-db, in review)
+
+Adds `users.numbering_system` and five definer functions (preferences get/update, active session list, revoke own session by id, member names). Security review: `docs/security-reviews/t0-11-settings-db.md`. Nothing in the web or services uses them yet.
+
+Open items: no audit rows for profile or session changes (T0.12); the update function does not validate the name length (the service must).
+
+NEXT TASK (so a bare "continue" works): T0.11 step 5c-2. Add `getPreferences`, `updateProfile` (name 1 to 100 characters, locale ar or en, digits latn or arab), `listSessions`, `revokeSessionById` to `AuthService` and `PgAuthStore` (user id always from the validated session), and a `members` read in the web app that joins `listMembers` with `workspace_member_names`. Then the settings page UI (profile form, language, digits, sessions list with revoke and logout-all) and the members list; digits preference feeds `readBalanceLabel`. Security review `docs/security-reviews/t0-11-settings.md` with negative tests (revoke someone else's session, viewer cannot change roles, cross-tenant member list).
 
 ## Pending approvals
 
