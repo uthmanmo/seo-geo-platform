@@ -10,7 +10,7 @@
     "pnpm": "12.22.0"
   },
   "scripts": {
-    "lint": "eslint . && prettier --check . && pnpm --filter @seo-geo/ui contrast && node scripts/token-lint.mjs && node scripts/logical-css.mjs && pnpm --filter @seo-geo/i18n catalog-check && node scripts/no-literal-jsx.mjs",
+    "lint": "eslint . && prettier --check . && pnpm --filter @seo-geo/ui contrast && node scripts/token-lint.mjs && node scripts/logical-css.mjs && pnpm --filter @seo-geo/i18n catalog-check && node scripts/no-literal-jsx.mjs && node scripts/migration-lint.mjs --all",
     "build": "pnpm --filter @seo-geo/ui build:tokens && pnpm --filter @seo-geo/web build && node scripts/check-locale-html.mjs",
     "format": "prettier --write .",
     "typecheck": "turbo run typecheck && tsc --noEmit -p scripts/tsconfig.json",

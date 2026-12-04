@@ -216,7 +216,15 @@ Open items: login, logout, password change and reset are not audited yet; no rea
 
 Open items: Sentry (optional, disabled by default; no account or DSN may be created without asking the user) and an uptime monitor are not built; request ids not wired into the logger; readyz has no rate limit.
 
-NEXT TASK (so a bare "continue" works): T0.14 (CI pipeline, preview and staging deploys, secret scan, audit, migration lint). Check what `.github/workflows` already has first. Staging deploys need an external account: stop and ask before creating one. T0.13 part 2 (Sentry adapter behind a flag, request ids) waits for the user's decision on Sentry.
+(T0.13 part 1 merged in #58.)
+
+## T0.14 part 1: migration lint and dependency audit in CI (branch t0-14-migration-lint, in review)
+
+`scripts/migration-lint.mjs` (immutable migrations, destructive statements need `-- allow-destructive: <reason>`), migration lint in `pnpm lint` (`--all`). The range check and `pnpm audit` CI steps are NOT live: the token has no `workflow` scope, patch in `docs/ci-pending-workflow.md`. Security review: `docs/security-reviews/t0-14-ci-gates.md`.
+
+Open items: workflow scope or manual apply of docs/ci-pending-workflow.md (user decision); 1 moderate esbuild advisory via drizzle-kit (dev only); preview and staging deploys and uptime check need an external account (user decision, not built); required-status branch protection is a GitHub setting TO VERIFY.
+
+NEXT TASK (so a bare "continue" works): T0.15 (docs, threat model, runbooks, restore drill, E2E). Read the T0.15 row in docs/p0-spec.md and check which docs exist. Stop for anything that needs an external account or sending.
 
 ## Pending approvals
 
