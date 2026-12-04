@@ -22,7 +22,9 @@
     "preview": "Preview",
     "timeZone": "Time zone",
     "title": "Language and region",
-    "weekStart": "Week starts on"
+    "weekStart": "Week starts on",
+    "numeralsWestern": "Western (0123)",
+    "numeralsArabicIndic": "Arabic-Indic (٠١٢٣)"
   },
   "language.calendar.gregorian": "Gregorian",
   "language.calendar.hijri": "Hijri (Umm al-Qura)",
@@ -93,7 +95,11 @@
     "save": "Save changes",
     "saved": "Saved",
     "timeZone": "Time zone",
-    "title": "Profile"
+    "title": "Profile",
+    "error": {
+      "invalid": "Check the name (1 to 100 characters) and try again.",
+      "generic": "We couldn't load or save your settings. Try again."
+    }
   },
   "profile.avatar.change": "Change photo",
   "profile.avatar.tooLarge": "This image is too large. Use one under {size}.",
@@ -105,7 +111,9 @@
     "revoke": "Sign out",
     "revokeAll": "Sign out of all other sessions",
     "revoked": "Session signed out.",
-    "title": "Active sessions"
+    "title": "Active sessions",
+    "lastSeen": "Last active",
+    "unknownDevice": "Unknown device"
   },
   "sessions.revokeAll.confirm": "You'll stay signed in here. Everyone else using your account will be signed out.",
   "theme": {

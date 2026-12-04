@@ -176,7 +176,13 @@ Open items: no audit rows for profile or session changes (T0.12); the update fun
 
 Open items: no audit rows or rate limit for these (T0.12); profile locale change does not set the locale cookie yet.
 
-NEXT TASK (so a bare "continue" works): T0.11 step 5c-2b. Settings page UI: profile form, language, digits, sessions list with revoke and logout-all, and the members list (join `listMembers` with `workspace_member_names`, through `withMember`; a viewer cannot change roles). The digits preference feeds `readBalanceLabel`. New keys in both ar and en catalogs; update the key count in `packages/i18n/src/i18n.test.ts`. Arabic copy needs native review.
+## T0.11 step 5c-2b: settings page (branch t0-11-settings-page, in review)
+
+Settings page now has a real profile form (name, language, digits) and the active sessions list with revoke, via server actions. The digits preference feeds the balance label on today and credits. 6 new catalog keys in ar and en (557 total). Security review: `docs/security-reviews/t0-11-settings-page.md`.
+
+Open items: members list and role changes (next), sign-out-of-all-others, audit rows and rate limits (T0.12), locale cookie not updated on language change, Arabic copy needs native review.
+
+NEXT TASK (so a bare "continue" works): T0.11 step 5c-3. Members page: list members by joining `listMembers` with `workspace_member_names`, role change through `withMember` (a viewer cannot change roles; owner rules from tenancy), real negative tests (viewer, cross-tenant), security review `docs/security-reviews/t0-11-members.md`. Then T0.12.
 
 ## Pending approvals
 

@@ -1,0 +1,141 @@
+import { render, screen } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import SettingsPage from "./page";
+
+const state: {
+  slugs: string[];
+  data: unknown;
+  calls: { update: unknown[]; revoke: unknown[] };
+} = { slugs: ["acme"], data: null, calls: { update: [], revoke: [] } };
+
+vi.mock("next/navigation", () => ({
+  notFound: () => {
+    throw new Error("NEXT_NOT_FOUND");
+  },
+  redirect: (to: string) => {
+    throw new Error(`REDIRECT ${to}`);
+  },
+}));
+vi.mock("../../../../../../lib/session", () => ({
+  getSession: () => Promise.resolve({ userId: "u1", emailVerified: true }),
+}));
+vi.mock("../../../../../../lib/tenancy-service", () => ({
+  getWorkspaceService: () => ({
+    listWorkspaces: () =>
+      Promise.resolve(
+        state.slugs.map((slug) => ({ id: `id-${slug}`, name: slug, slug, role: "member" })),
+      ),
+  }),
+}));
+vi.mock("../../../../../../lib/settings-data", () => ({
+  loadSettings: () => Promise.resolve(state.data),
+  readSessionToken: () => Promise.resolve("tok"),
+}));
+vi.mock("../../../../../../lib/auth-service", () => ({
+  getAuthServer: () => ({
+    service: {
+      updateProfile: (_t: string, input: unknown) => {
+        state.calls.update.push(input);
+        return Promise.resolve({ ok: true });
+      },
+      revokeSessionById: (_t: string, id: unknown) => {
+        state.calls.revoke.push(id);
+        return Promise.resolve(true);
+      },
+    },
+  }),
+}));
+
+const data = {
+  preferences: { displayName: "Sara", locale: "en", numberingSystem: "latn" },
+  sessions: [
+    {
+      sessionId: "s-now",
+      userAgent: "Firefox",
+      lastSeenAt: new Date("2026-12-04T10:00:00Z"),
+      current: true,
+    },
+    {
+      sessionId: "s-old",
+      userAgent: null,
+      lastSeenAt: new Date("2026-12-01T10:00:00Z"),
+      current: false,
+    },
+  ],
+};
+
+describe("settings page", () => {
+  beforeEach(() => {
+    state.slugs = ["acme"];
+    state.data = data;
+    state.calls = { update: [], revoke: [] };
+  });
+
+  it("shows the profile form filled in and a revoke button only for other sessions", async () => {
+    render(await SettingsPage({ params: Promise.resolve({ locale: "en", ws: "acme" }) }));
+    expect(screen.getByDisplayValue("Sara")).toBeTruthy();
+    expect(screen.getAllByRole("button", { name: "Sign out" })).toHaveLength(1);
+    expect(screen.getByText("This device")).toBeTruthy();
+    expect(screen.getByText("Unknown device")).toBeTruthy();
+  });
+
+  it("is a 404 for a workspace the user does not belong to", async () => {
+    await expect(
+      SettingsPage({ params: Promise.resolve({ locale: "en", ws: "other" }) }),
+    ).rejects.toThrow("NEXT_NOT_FOUND");
+  });
+
+  it("shows an error, not an empty form, when settings cannot be read", async () => {
+    state.data = null;
+    render(await SettingsPage({ params: Promise.resolve({ locale: "en", ws: "acme" }) }));
+    expect(screen.getByRole("alert")).toBeTruthy();
+    expect(screen.queryByRole("textbox")).toBeNull();
+  });
+
+  it("renders Arabic with Arabic copy", async () => {
+    render(await SettingsPage({ params: Promise.resolve({ locale: "ar", ws: "acme" }) }));
+    expect(screen.getAllByText("آخر نشاط", { exact: false }).length).toBeGreaterThan(0);
+  });
+});
+
+describe("settings actions", () => {
+  beforeEach(() => {
+    state.slugs = ["acme"];
+    state.calls = { update: [], revoke: [] };
+  });
+
+  it("save sends the form to the service and moves to the chosen language", async () => {
+    const { saveProfileAction } = await import("./actions");
+    const form = new FormData();
+    form.set("displayName", "Lina");
+    form.set("locale", "ar");
+    form.set("numberingSystem", "arab");
+    await expect(saveProfileAction("en", "acme", { status: "idle" }, form)).rejects.toThrow(
+      "REDIRECT /ar/w/acme/settings?saved=1",
+    );
+    expect(state.calls.update).toEqual([
+      { displayName: "Lina", locale: "ar", numberingSystem: "arab" },
+    ]);
+  });
+
+  it("neither action reaches the service for a workspace the user is not in", async () => {
+    const { saveProfileAction, revokeSessionAction } = await import("./actions");
+    const form = new FormData();
+    form.set("sessionId", "s-old");
+    await expect(saveProfileAction("en", "other", { status: "idle" }, form)).rejects.toThrow(
+      "NEXT_NOT_FOUND",
+    );
+    await expect(revokeSessionAction("en", "other", form)).rejects.toThrow("NEXT_NOT_FOUND");
+    expect(state.calls).toEqual({ update: [], revoke: [] });
+  });
+
+  it("revoke passes the session id from the form and returns to the page", async () => {
+    const { revokeSessionAction } = await import("./actions");
+    const form = new FormData();
+    form.set("sessionId", "s-old");
+    await expect(revokeSessionAction("en", "acme", form)).rejects.toThrow(
+      "REDIRECT /en/w/acme/settings",
+    );
+    expect(state.calls.revoke).toEqual(["s-old"]);
+  });
+});
