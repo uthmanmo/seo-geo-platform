@@ -4,6 +4,7 @@
 import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
+import { setTimeout as sleep } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -31,17 +32,17 @@ child.on("error", (error) => {
 async function waitUntilUp() {
   for (let i = 0; i < 60; i += 1) {
     try {
-      await fetch(`${base}/ar`, { redirect: "manual" });
+      await globalThis.fetch(`${base}/ar`, { redirect: "manual" });
       return;
     } catch {
-      await new Promise((resolve) => setTimeout(resolve, 500));
+      await sleep(500);
     }
   }
   fail("the server did not start within 30 seconds");
 }
 
 async function page(path) {
-  const response = await fetch(`${base}${path}`);
+  const response = await globalThis.fetch(`${base}${path}`);
   return { html: await response.text(), headers: response.headers, status: response.status };
 }
 
