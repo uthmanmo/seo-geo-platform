@@ -102,6 +102,12 @@ Copy `.env.example` to `.env` for local values (git-ignored). Dev emails are wri
 
 Open items: no route-level lint that every tenant route calls the guard (no routes exist yet, T0.11); member list has user ids only, no names (needs a definer function); pending invite cap 50, invite TTL 7 days and reserved slugs are TO VERIFY; ADR-004 text still describes the older memberships policies (needs its own ADR PR); no per-user workspace limit; no rate limit on invite accepts or invites per actor; invite mail locale defaults to Arabic and the Arabic copy still needs native review.
 
+## T0.7 credits ledger service (branch t0-7-ledger, in review)
+
+`packages/credits`: `Ledger` with grant, purchase, adjust (positive only, reason required), reserve, commit (partial commits release the difference), release, expire, `expireStale` (the expiry job body), refund (capped by the charge), balance and reservedTotal. One transaction per operation, serialized per workspace with `pg_advisory_xact_lock`, idempotency keys with a stored fingerprint (replay returns the original, a different request with the same key is a conflict). Migration 0005 adds `ledger_expired_reservations(limit)` (ids only) for the job. `withSystemWorkspace` was added to `@seo-geo/tenancy` for system actors. Security review: `docs/security-reviews/t0-7.md`.
+
+Open items: nothing schedules `expireStale` yet (T0.8 worker, every 5 minutes per ADR-005); who may call grant/purchase/adjust (platform staff role) is a T0.11/T0.12 decision, the service only requires an actor id and writes an audit row; `ledger_expired_reservations` lets any app_user session list overdue reservation ids across workspaces (ids only); balance is a sum, no cached balance; no per-workspace rate limit on reserves.
+
 ## Pending approvals
 
 ADR-004 and ADR-005 are accepted by the docs PR on branch `docs/adr-004-005-accept`. ADR-007 is proposed. Password minimum 12 is still TO VERIFY.

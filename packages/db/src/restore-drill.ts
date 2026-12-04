@@ -132,7 +132,7 @@ async function main(): Promise<void> {
   );
   check(
     (await scalar(dst, "select count(*)::text as v from migrations_meta.schema_migrations")) ===
-      "5",
+      "6",
     "migration history restored",
   );
   check(
@@ -154,8 +154,8 @@ async function main(): Promise<void> {
     (await scalar(
       dst,
       "select count(*)::text as v from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.prosecdef",
-    )) === "21",
-    "twenty-one SECURITY DEFINER functions restored",
+    )) === "22",
+    "twenty-two SECURITY DEFINER functions restored",
   );
   check(
     (await scalar(dst, "select has_table_privilege('app_user', 'users', 'SELECT')::text as v")) ===

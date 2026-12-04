@@ -81,3 +81,19 @@ export async function requireMember(
 ): Promise<Role> {
   return withMember(pool, userId, workspaceId, minRole, (_client, role) => Promise.resolve(role));
 }
+
+/**
+ * For system actors with no user (job workers, the reservation expiry job): runs fn with only
+ * the workspace set. Never call this from request handling. User work goes through withMember.
+ */
+export async function withSystemWorkspace<T>(
+  pool: pg.Pool,
+  workspaceId: string,
+  fn: (client: pg.PoolClient) => Promise<T>,
+): Promise<T> {
+  if (!isUuid(workspaceId)) throw new TenantError("forbidden");
+  return withTransaction(pool, async (client) => {
+    await setWorkspace(client, workspaceId);
+    return fn(client);
+  });
+}
