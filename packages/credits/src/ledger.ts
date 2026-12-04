@@ -6,7 +6,7 @@ import {
 } from "@seo-geo/config/ledger";
 import { isUuid, withSystemWorkspace } from "@seo-geo/tenancy";
 import type pg from "pg";
-import { LedgerError } from "./errors.js";
+import { LedgerError } from "./errors.ts";
 
 /** Keys are 1 to 190 characters from a safe set. "#" is reserved for keys the ledger derives itself. */
 const KEY = /^[A-Za-z0-9:_.-]{1,190}$/;

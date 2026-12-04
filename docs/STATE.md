@@ -154,7 +154,15 @@ The five `/w/[ws]` pages read the signed-in user's real role through `getWorkspa
 
 Open items: layout and pages each read the workspace list; `?scenario=` preview still read on these pages; settings and members are still display-only.
 
-NEXT TASK (so a bare "continue" works): T0.11 step 5b. Credits balance read: add `@seo-geo/credits` to web (its relative imports use `.js` for `.ts` files, so rewrite them to `.ts` as was done for auth, with `allowImportingTsExtensions`), call `Ledger.balance(workspaceId)` only after `getWorkspaceContext`, show the real balance on credits and today. Then 5c: settings (profile, sessions with logout-all, language) and members from `listMembers`. Security review `docs/security-reviews/t0-11-settings.md` with cross-tenant and role-too-low negative tests.
+(Step 5b replaced this line, see the step 5b section.)
+
+## T0.11 step 5b: real credits balance (branch t0-11-credits-balance, in review)
+
+The credits and today pages show the real ledger balance (`Ledger.balance`, read-only, only after the membership check). A failed read shows no number. Web depends on `@seo-geo/credits` and `@seo-geo/config`; credits imports now use `.ts`. Security review: `docs/security-reviews/t0-11-credits-balance.md`.
+
+Open items: three pg pools in the web process (auth, tenancy, ledger), sizing is T0.12/T0.14; digits default to Latin until the settings page adds the user choice; held credits not shown.
+
+NEXT TASK (so a bare "continue" works): T0.11 step 5c. Settings: profile (name), language, digit choice (Latin or Arabic-Indic), sessions list with logout-all (`/api/auth/logout-all`), and members from `WorkspaceService.listMembers` (viewer may read; role changes and invites need admin via `withMember`). Check which of these the auth and tenancy services already expose before adding any migration; if a profile or preferences column is missing, stop and report (schema change needs the owner). Security review `docs/security-reviews/t0-11-settings.md` with cross-tenant and role-too-low negative tests.
 
 ## Pending approvals
 
