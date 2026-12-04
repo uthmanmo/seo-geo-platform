@@ -5,7 +5,7 @@ Scope: `packages/db/migrations/0007_settings_profile_sessions_members.sql`, the 
 ## What it adds
 
 - `users.numbering_system` (`latn` or `arab`, default `latn`), with a CHECK constraint.
-- Five SECURITY DEFINER functions, owned by `app_owner`, fixed `search_path`, EXECUTE for `app_user` only (the catalog test now lists them, 19 definer functions in total):
+- Five SECURITY DEFINER functions, owned by `app_owner`, fixed `search_path`, EXECUTE for `app_user` only (the catalog test now lists them, 27 definer functions in total):
   - `auth_get_preferences(user)`: name, locale, digits. Disabled users return nothing.
   - `auth_update_profile(user, name, locale, digits)`: updates one user row, false if none.
   - `auth_list_sessions(user)`: active sessions only. Returns id, user agent, created, last seen, expires. It does not return the token hash or the ip hash.
