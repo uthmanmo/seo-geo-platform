@@ -208,7 +208,15 @@ Migration 0009: `auth_update_profile` and `auth_revoke_session_by_id` write a nu
 
 Open items: login, logout, password change and reset are not audited yet; no reader for user-level rows; no `ip_hash` on these rows.
 
-NEXT TASK (so a bare "continue" works): T0.13 (observability: logging redaction, Sentry, `/healthz` and `/readyz` that fails when the DB is down). Then T0.14, T0.15. Auth-event audit rows (login, logout, password change) can be a small T0.12 part 3b first.
+(Part 3 merged in #57.)
+
+## T0.13 part 1: log redaction and health endpoints (branch t0-13-observability, in review)
+
+`createLogger` with key and value redaction in `@seo-geo/core`, the web logger, `/api/healthz` (no DB) and `/api/readyz` (503 when the DB is down or slow). No new dependency. Security review: `docs/security-reviews/t0-13-observability.md`.
+
+Open items: Sentry (optional, disabled by default; no account or DSN may be created without asking the user) and an uptime monitor are not built; request ids not wired into the logger; readyz has no rate limit.
+
+NEXT TASK (so a bare "continue" works): T0.14 (CI pipeline, preview and staging deploys, secret scan, audit, migration lint). Check what `.github/workflows` already has first. Staging deploys need an external account: stop and ask before creating one. T0.13 part 2 (Sentry adapter behind a flag, request ids) waits for the user's decision on Sentry.
 
 ## Pending approvals
 
