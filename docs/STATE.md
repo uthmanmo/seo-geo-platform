@@ -188,7 +188,13 @@ Open items: members list and role changes (next), sign-out-of-all-others, audit 
 
 Open items: invites UI (invite accept and resend are mocks), confirm text without the member name, audit and rate limit on actions (T0.12), Arabic copy native review.
 
-NEXT TASK (so a bare "continue" works): T0.12. Read `docs/p0-spec.md` section 12 for the exact list: security headers, rate limiting (including workspace creation and the auth throttle store), audit log writes for profile and session changes, one shared pg pool. Start with the security headers.
+## T0.12 part 1: security headers and CSP (branch t0-12-headers, in review)
+
+Middleware adds CSP with a per-request nonce, HSTS (production), nosniff, referrer, permissions, opener and frame headers to every response. The locale layout calls `connection()` so every page renders per request. Checked on a real `next start`: 17 of 17 scripts carry the nonce. Security review: `docs/security-reviews/t0-12-headers.md`.
+
+Open items: style-src still allows unsafe-inline; no CSP report endpoint; browser check belongs to T0.15 E2E.
+
+NEXT TASK (so a bare "continue" works): T0.12 part 2: rate limiting (auth throttle store shared in the database or a single store, workspace creation limit, settings and members actions), then part 3: audit rows for profile and session changes, one shared pg pool. Tests: rate-limit test and audit rows verified.
 
 ## Pending approvals
 

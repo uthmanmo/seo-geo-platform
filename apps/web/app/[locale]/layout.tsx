@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { translate } from "@seo-geo/i18n";
 import localFont from "next/font/local";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { BilingualLockup } from "../../components/bilingual-lockup";
 import { LocaleSuggest } from "../../components/locale-suggest";
 import { LocaleSwitcher } from "../../components/locale-switcher";
@@ -30,6 +31,9 @@ export default async function LocaleLayout({
   children: ReactNode;
   params: Promise<{ locale: string }>;
 }): Promise<ReactNode> {
+  // Opt every page into per-request rendering. The script nonce in the CSP changes on each
+  // request, so a prerendered page would carry no nonce and its scripts would be blocked.
+  await connection();
   const { locale } = await params;
   const resolved = resolveLocale(locale);
   if (resolved === null) {
