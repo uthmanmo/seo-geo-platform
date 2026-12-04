@@ -1,3 +1,4 @@
+import { readNumbering } from "../../../../../../lib/settings-data";
 import { readBalanceLabel } from "../../../../../../lib/credits-balance";
 import { getLedger } from "../../../../../../lib/credits-service";
 import { getWorkspaceContext, toScreenRole } from "../../../../../../lib/workspace-context";
@@ -18,8 +19,12 @@ export default async function TodayPage({
   const workspace = await getWorkspaceContext(ws);
   const role = toScreenRole(workspace.role);
   const lang = locale === "en" ? "en" : "ar";
-  const credits = await readBalanceLabel(workspace.workspaceId, lang, (id) =>
-    getLedger().balance(id),
+  const digits = await readNumbering();
+  const credits = await readBalanceLabel(
+    workspace.workspaceId,
+    lang,
+    (id) => getLedger().balance(id),
+    digits,
   );
   const resolved = resolveLocale(locale);
   if (resolved === null) notFound();
