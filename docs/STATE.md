@@ -9,6 +9,7 @@ Status: T1.T6 trial emails CI is green (PR #32). T1.T8 trial funnel events are m
 - T0.2: env validation (Zod), `.env.example`, `FileEmailProvider`, embedded Postgres via `pnpm db:dev`, CI PostgreSQL 18.7 service container, ADR-002. Merged PR #2 (`a5106a2`).
 - T-DOCS: documentation set under `docs/`. Index: `docs/README.md`. Merged PR #5 (`1451047`).
 - T0.9: Arabic and English email templates, HTML and text parts, `FileEmailProvider` previews, ADR-006. Merged PR #6 (`98f67d6`).
+- T0.4 (branch `t0-4-crypto-safefetch`, not merged): `packages/core/src/crypto` (AES-256-GCM, versioned key id, rotation, AAD) and `packages/core/src/net` (safe-fetch, SSRF suite). Security review: `docs/security-reviews/t0-4.md`.
 - T0.3 (merged, PR #35): `packages/db` with Drizzle 0.45.4 and drizzle-kit 0.31.11, migrations 0000 to 0002 (spec section 5 tables, ledger integrity, RLS, roles, eight SECURITY DEFINER auth functions), ledger config in `packages/config/ledger.ts`, ADR-007, restore drill in CI, `docs/runbooks/database-migrations.md`.
 - T0.10.1–T0.10.6: tokens, RTL shell, 541-key catalogs, Arabic normalization, component kit, CSS/canvas motion. Merged PRs #7, #8, #10–#13.
 - T0.11.1–T0.11.5: app frame, command palette, system pages, mocked auth, display-only workspace screens. Merged PRs #14–#18 (`e1c664b`).
