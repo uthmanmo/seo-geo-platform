@@ -7,6 +7,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
     "db:dev": "tsx src/dev.ts",
+    "db:migrate": "tsx src/migrate-cli.ts",
     "db:restore-drill": "tsx src/restore-drill.ts"
   },
   "devDependencies": {

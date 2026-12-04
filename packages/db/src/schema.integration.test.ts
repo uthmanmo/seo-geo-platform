@@ -817,6 +817,23 @@ describe("settings functions (migration 0007)", () => {
     expect(JSON.stringify(rows.rows)).not.toContain("Secret Name");
   });
 
+  it("tells a safe runtime login from an unsafe one with the statement the web readiness check runs", async () => {
+    const modulePath = new URL("../../../apps/web/lib/db-role.ts", import.meta.url).href;
+    const mod = (await import(modulePath)) as {
+      ROLE_FACTS_SQL: string;
+      unsafeRuntimeRole: (f: unknown) => string | null;
+    };
+    const verdict = async (config: typeof db.user) =>
+      withClient(config, async (c) => {
+        const r = await c.query(mod.ROLE_FACTS_SQL);
+        expect(r.rows).toHaveLength(1);
+        return mod.unsafeRuntimeRole(r.rows[0]);
+      });
+    expect(await verdict(db.user)).toBeNull();
+    expect(await verdict(db.owner)).toMatch(/app_owner/);
+    expect(await verdict(db.admin)).toMatch(/superuser/);
+  });
+
   it("gives member names to a member of that workspace only", async () => {
     await withClient(db.user, async (c) => {
       const mine = await inTenant(c, { userId: ids.userA }, () =>

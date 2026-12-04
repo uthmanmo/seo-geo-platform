@@ -234,7 +234,15 @@ Findings written into the docs, none of them fixed yet: (1) `NODE_ENV=production
 
 Open items for T0.15 part 2: browser E2E (sign up, sign in, create workspace, settings, members, language switch, headers in a real browser), a migration runner script, a `DATABASE_URL` role check at boot, ADR-003.
 
-NEXT TASK (so a bare "continue" works): T0.15 part 2: the migration runner script (`packages/db`, runs as app_owner with a checksum check, tested on a throwaway database), then the boot check that `DATABASE_URL` is not a superuser or owner login, then E2E if a browser can run in this sandbox. Stop for anything that needs an external account.
+(T0.15 part 1 merged in #60.)
+
+## T0.15 part 2: migration runner and runtime role check (branch t0-15-migrate-cli, in review)
+
+`pnpm --filter @seo-geo/db db:migrate` (reads `MIGRATE_DATABASE_URL` or `DATABASE_URL_DIRECT`, never prints the URL). `/api/readyz` returns 503 in production when the DB login is a superuser, has BYPASSRLS or is in `app_owner`. Tests: 5 for the CLI (real database, exit codes, no secret in output), 8 for the role logic, 1 integration test running the real SQL against `app_user`, `app_owner` and the superuser. Deploy runbook and threat model updated.
+
+Open items: runner never run on a real host; role check runs per readiness call, not at boot; production email provider, Dockerfile and hosting still missing (deploy blockers 1, 3, 5); ADR-003 (queue) still unwritten, ADRs go in their own PR; browser E2E not done.
+
+NEXT TASK (so a bare "continue" works): ADR-003 (queue, pg-boss, in its own PR, proposed status), then E2E if a browser can run in this sandbox (check `npx playwright --version` first, no new dependency without the version table and the 14-day rule). Then report that the P0 queue is done except the decisions and external items listed above.
 
 ## Pending approvals
 
