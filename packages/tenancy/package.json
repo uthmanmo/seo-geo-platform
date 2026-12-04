@@ -1,0 +1,21 @@
+{
+  "name": "@seo-geo/tenancy",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@seo-geo/auth": "workspace:*",
+    "@seo-geo/providers": "workspace:*",
+    "pg": "8.23.1"
+  },
+  "devDependencies": {
+    "@seo-geo/db": "workspace:*"
+  }
+}

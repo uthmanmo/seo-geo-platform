@@ -96,6 +96,12 @@ Copy `.env.example` to `.env` for local values (git-ignored). Dev emails are wri
 
 `packages/auth`: signup, email verification, login, sessions, logout, reset, Google OAuth behind a mocked provider, framework-neutral HTTP handlers. Migration 0003 adds 6 auth functions (14 total). ADR-008 records the sessions/tokens exception to the no hand-rolled auth rule. Security review: `docs/security-reviews/t0-5.md`. Not mounted in Next.js (T0.11). Real Google, real mail, shared throttle store (T0.12) and the breached-password source are UNVERIFIED or deferred.
 
+## T0.6 workspaces, roles, invites (branch t0-6-workspaces, in review)
+
+`packages/tenancy`: `withMember`/`requireMember` guard (one transaction: set user, read own membership, check role, set workspace), `WorkspaceService` (create, list, members, role change, remove/leave, invite, accept, revoke). Migration 0004 enforces roles in the database: memberships write policies by role, only the role column updatable, last-owner trigger with a workspace row lock, invite functions (create, list, revoke, accept), and the generic token functions no longer touch invites. Workspace insert uses an app-supplied id and no RETURNING. Security review: `docs/security-reviews/t0-6.md`.
+
+Open items: no route-level lint that every tenant route calls the guard (no routes exist yet, T0.11); member list has user ids only, no names (needs a definer function); pending invite cap 50, invite TTL 7 days and reserved slugs are TO VERIFY; ADR-004 text still describes the older memberships policies (needs its own ADR PR); no per-user workspace limit; no rate limit on invite accepts or invites per actor; invite mail locale defaults to Arabic and the Arabic copy still needs native review.
+
 ## Pending approvals
 
 ADR-004 and ADR-005 are accepted by the docs PR on branch `docs/adr-004-005-accept`. ADR-007 is proposed. Password minimum 12 is still TO VERIFY.

@@ -41,6 +41,13 @@ const AUTH_FUNCTIONS = [
   "auth_revoke_session",
   "auth_set_password",
   "auth_touch_session",
+  "can_bootstrap_owner",
+  "current_member_role",
+  "memberships_keep_owner",
+  "workspace_invite_accept",
+  "workspace_invite_create",
+  "workspace_invite_list",
+  "workspace_invite_revoke",
 ];
 
 let cluster: TestCluster;
@@ -110,6 +117,7 @@ describe("migrations", () => {
       "0001_ledger_integrity.sql",
       "0002_rls_grants_auth_functions.sql",
       "0003_auth_functions_flows.sql",
+      "0004_workspaces_roles_invites.sql",
     ]);
     expect(files.some((f) => /down|rollback|revert/i.test(f.name))).toBe(false);
     const again = await withClient(db.admin, (c) => migrate(c));
