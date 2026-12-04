@@ -14,6 +14,7 @@ export {
   defaultTenancyConfig,
   type InviteSummary,
   type MemberSummary,
+  type NamedMemberSummary,
   type TenancyConfig,
   type TenancyDeps,
   type WorkspaceSummary,

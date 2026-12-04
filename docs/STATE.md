@@ -182,7 +182,13 @@ Settings page now has a real profile form (name, language, digits) and the activ
 
 Open items: members list and role changes (next), sign-out-of-all-others, audit rows and rate limits (T0.12), locale cookie not updated on language change, Arabic copy needs native review.
 
-NEXT TASK (so a bare "continue" works): T0.11 step 5c-3. Members page: list members by joining `listMembers` with `workspace_member_names`, role change through `withMember` (a viewer cannot change roles; owner rules from tenancy), real negative tests (viewer, cross-tenant), security review `docs/security-reviews/t0-11-members.md`. Then T0.12.
+## T0.11 step 5c-3: members page (branch t0-11-members, in review)
+
+`WorkspaceService.listMembersNamed` (names via `workspace_member_names`), a real members page (list for all, role change and remove for admin and owner), server actions that take actor and workspace from the session and slug. 7 new catalog keys (564). Security review: `docs/security-reviews/t0-11-members.md`.
+
+Open items: invites UI (invite accept and resend are mocks), confirm text without the member name, audit and rate limit on actions (T0.12), Arabic copy native review.
+
+NEXT TASK (so a bare "continue" works): T0.12. Read `docs/p0-spec.md` section 12 for the exact list: security headers, rate limiting (including workspace creation and the auth throttle store), audit log writes for profile and session changes, one shared pg pool. Start with the security headers.
 
 ## Pending approvals
 

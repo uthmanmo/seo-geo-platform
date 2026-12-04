@@ -36,6 +36,9 @@ export interface MemberSummary {
   role: Role;
   joinedAt: Date;
 }
+export interface NamedMemberSummary extends MemberSummary {
+  displayName: string | null;
+}
 export interface InviteSummary {
   id: string;
   email: string;
@@ -153,6 +156,39 @@ export class WorkspaceService {
       );
       return res.rows.flatMap((r) =>
         isRole(r.role) ? [{ userId: r.user_id, role: r.role, joinedAt: r.created_at }] : [],
+      );
+    });
+  }
+
+  /**
+   * Members with their display names (no email). Any member may read it. The name lookup checks
+   * membership again inside the database function, so it does not rely on this guard alone.
+   */
+  async listMembersNamed(userId: string, workspaceId: string): Promise<NamedMemberSummary[]> {
+    return withMember(this.deps.pool, userId, workspaceId, "viewer", async (client) => {
+      const res = await client.query<{
+        user_id: string;
+        display_name: string | null;
+        role: string;
+        created_at: Date;
+      }>(
+        `select n.user_id, n.display_name, m.role, m.created_at
+           from workspace_member_names($1) n
+           join memberships m on m.workspace_id = $1 and m.user_id = n.user_id
+          order by m.created_at, m.user_id`,
+        [workspaceId],
+      );
+      return res.rows.flatMap((r) =>
+        isRole(r.role)
+          ? [
+              {
+                userId: r.user_id,
+                displayName: r.display_name,
+                role: r.role,
+                joinedAt: r.created_at,
+              },
+            ]
+          : [],
       );
     });
   }
