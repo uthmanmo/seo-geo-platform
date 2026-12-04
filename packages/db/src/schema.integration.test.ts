@@ -130,6 +130,7 @@ describe("migrations", () => {
       "0006_queue_schema.sql",
       "0007_settings_profile_sessions_members.sql",
       "0008_rate_limits.sql",
+      "0009_audit_user_events.sql",
     ]);
     expect(files.some((f) => /down|rollback|revert/i.test(f.name))).toBe(false);
     const again = await withClient(db.admin, (c) => migrate(c));
@@ -765,6 +766,55 @@ describe("settings functions (migration 0007)", () => {
       );
       expect(none.rows[0]?.r).toBe(false);
     });
+  });
+
+  it("writes a user-level audit row with each profile change and session revoke, and nothing else can", async () => {
+    const actor = randomUUID();
+    const target = randomUUID();
+    await withClient(db.admin, async (a) => {
+      await a.query("insert into users (id, email, display_name) values ($1, $2, 'Audit Actor')", [
+        actor,
+        `audit-${actor}@example.test`,
+      ]);
+      await a.query(
+        "insert into sessions (id, user_id, token_hash, expires_at) values ($1, $2, $3, now() + interval '1 day')",
+        [target, actor, `hash-${target}`],
+      );
+    });
+    await withClient(db.user, async (c) => {
+      await c.query("select auth_update_profile($1, 'Secret Name', 'en', 'arab')", [actor]);
+      await c.query("select auth_revoke_session_by_id($1, $2)", [actor, target]);
+      // no change made, so no row: wrong owner and unknown user
+      await c.query("select auth_revoke_session_by_id($1, $2)", [ids.userB, target]);
+      await c.query("select auth_update_profile($1, 'x', 'ar', 'latn')", [randomUUID()]);
+      // app_user cannot read, write or forge a null-workspace row directly
+      const visible = await c.query("select 1 from audit_log where actor_user_id = $1", [actor]);
+      expect(visible.rowCount).toBe(0);
+      expect(
+        await code(
+          c.query(
+            "insert into audit_log (workspace_id, actor_user_id, action) values (null, $1, 'profile.update')",
+            [actor],
+          ),
+        ),
+      ).toBe("42501");
+    });
+    const rows = await withClient(db.admin, (a) =>
+      a.query<{ action: string; workspace_id: string | null; target_id: string; meta: unknown }>(
+        "select action, workspace_id, target_id, meta from audit_log where actor_user_id = $1 order by id",
+        [actor],
+      ),
+    );
+    expect(rows.rows).toEqual([
+      {
+        action: "profile.update",
+        workspace_id: null,
+        target_id: actor,
+        meta: { locale: "en", numbering_system: "arab" },
+      },
+      { action: "session.revoke", workspace_id: null, target_id: target, meta: {} },
+    ]);
+    expect(JSON.stringify(rows.rows)).not.toContain("Secret Name");
   });
 
   it("gives member names to a member of that workspace only", async () => {
