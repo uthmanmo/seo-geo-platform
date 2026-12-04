@@ -202,7 +202,7 @@ export function AuthScreen({
     const r = await postAuth("login", input);
     setBusy(false);
     if (r.status === 200) {
-      window.location.assign(r.next === "verify" ? `/${locale}/verify` : `/${locale}`);
+      window.location.assign(r.next === "verify" ? `/${locale}/verify` : `/${locale}/onboarding`);
     } else if (r.status === 429) setMessage(rateText(r));
     else setMessage(copy.login.error.invalid);
   };

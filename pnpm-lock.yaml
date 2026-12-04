@@ -232,6 +232,9 @@ importers:
       '@seo-geo/providers':
         specifier: workspace:*
         version: link:../../packages/providers
+      '@seo-geo/tenancy':
+        specifier: workspace:*
+        version: link:../../packages/tenancy
       next:
         specifier: 16.4.6
         version: 16.4.6(@opentelemetry/api@1.10.0)(@types/node@22.20.5)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)

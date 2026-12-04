@@ -34,7 +34,21 @@
     "workspace": "Workspace"
   },
   "workspace": {
+    "error": {
+      "generic": "We could not create the workspace. Try again.",
+      "invalid": "Check the name and the address.",
+      "slugTaken": "That address is already taken. Try another.",
+      "unverified": "Verify your email first."
+    },
     "hint": "Usually your company or agency name. You can change it later.",
+    "name": {
+      "label": "Workspace name"
+    },
+    "slug": {
+      "hint": "Lowercase letters, digits and hyphens, 3 to 40 characters. It appears in your workspace address.",
+      "label": "Workspace address"
+    },
+    "submit": "Create workspace",
     "title": "Name your workspace"
   }
 }
