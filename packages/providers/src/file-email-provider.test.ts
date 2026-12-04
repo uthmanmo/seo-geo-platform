@@ -2,7 +2,7 @@ import { mkdtemp, readFile, readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { FileEmailProvider } from "./file-email-provider.js";
+import { FileEmailProvider } from "./file-email-provider.ts";
 
 let dir: string;
 beforeEach(async () => {

@@ -1,6 +1,6 @@
 import { createCipheriv, randomBytes } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { CryptoError, createKeyring, keyIdOf, sealWithNonce } from "./index.js";
+import { CryptoError, createKeyring, keyIdOf, sealWithNonce } from "./index.ts";
 
 const keyA = Buffer.alloc(32, 1).toString("base64");
 const keyB = Buffer.alloc(32, 2).toString("base64");

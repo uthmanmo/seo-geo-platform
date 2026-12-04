@@ -1,4 +1,4 @@
-export { createAuthConfig, defaultAuthConfig, type AuthConfig } from "./config.js";
+export { createAuthConfig, defaultAuthConfig, type AuthConfig } from "./config.ts";
 export {
   AuthService,
   type AuthDeps,
@@ -8,17 +8,17 @@ export {
   type SessionInfo,
   type SignupResult,
   type SimpleResult,
-} from "./service.js";
+} from "./service.ts";
 export {
   createAuthHandlers,
   readCookie,
   serializeSessionCookie,
   type AuthHandlerOptions,
-} from "./http.js";
-export { createProviderMailer, type AuthMailer, type MailTarget } from "./mailer.js";
-export { PgAuthStore } from "./pg-store.js";
-export type { AuthStore, EmailTokenPurpose, Locale, SessionRecord, UserRecord } from "./store.js";
-export { InMemoryThrottleStore, Throttle, type ThrottleStore } from "./throttle.js";
+} from "./http.ts";
+export { createProviderMailer, type AuthMailer, type MailTarget } from "./mailer.ts";
+export { PgAuthStore } from "./pg-store.ts";
+export type { AuthStore, EmailTokenPurpose, Locale, SessionRecord, UserRecord } from "./store.ts";
+export { InMemoryThrottleStore, Throttle, type ThrottleStore } from "./throttle.ts";
 export {
   LocalListBreachedChecker,
   checkPassword,
@@ -26,12 +26,12 @@ export {
   type BreachedPasswordChecker,
   type PasswordHasher,
   type PasswordProblem,
-} from "./password.js";
+} from "./password.ts";
 export {
   createOAuthRequest,
   stateMatches,
   type OAuthProfile,
   type OAuthProvider,
   type OAuthRequest,
-} from "./oauth.js";
-export { generateToken, hashToken, keyedHash, looksLikeToken } from "./tokens.js";
+} from "./oauth.ts";
+export { generateToken, hashToken, keyedHash, looksLikeToken } from "./tokens.ts";

@@ -7,7 +7,7 @@ import {
   type EmailProvider,
   type RenderedEmail,
 } from "@seo-geo/providers";
-import type { Locale } from "./store.js";
+import type { Locale } from "./store.ts";
 
 export interface MailTarget {
   email: string;

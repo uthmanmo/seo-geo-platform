@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import type { OAuthProfile } from "./oauth.js";
-import { generateToken, hashToken } from "./tokens.js";
+import type { OAuthProfile } from "./oauth.ts";
+import { generateToken, hashToken } from "./tokens.ts";
 import {
   STRONG,
   createHarness,
@@ -11,7 +11,7 @@ import {
   stopCluster,
   uniqueEmail,
   type Harness,
-} from "./harness.js";
+} from "./harness.ts";
 
 let h: Harness;
 beforeAll(async () => {

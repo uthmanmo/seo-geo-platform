@@ -6,13 +6,13 @@ import {
   type TestCluster,
   type TestDatabase,
 } from "@seo-geo/db/test-db";
-import { createAuthConfig, type AuthConfig } from "./config.js";
-import { createAuthHandlers } from "./http.js";
-import type { AuthMailer, MailTarget } from "./mailer.js";
-import { LocalListBreachedChecker, createArgon2Hasher, type PasswordHasher } from "./password.js";
-import { PgAuthStore } from "./pg-store.js";
-import { AuthService, type BotChallenge } from "./service.js";
-import { InMemoryThrottleStore } from "./throttle.js";
+import { createAuthConfig, type AuthConfig } from "./config.ts";
+import { createAuthHandlers } from "./http.ts";
+import type { AuthMailer, MailTarget } from "./mailer.ts";
+import { LocalListBreachedChecker, createArgon2Hasher, type PasswordHasher } from "./password.ts";
+import { PgAuthStore } from "./pg-store.ts";
+import { AuthService, type BotChallenge } from "./service.ts";
+import { InMemoryThrottleStore } from "./throttle.ts";
 
 export interface SentMail {
   kind: "verify" | "signup-existing" | "reset" | "lockout" | "password-changed";

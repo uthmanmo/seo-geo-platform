@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
-import { safeEqual } from "./tokens.js";
+import { safeEqual } from "./tokens.ts";
 
 // OAuth building blocks. The real Google exchange needs client credentials, which this project
 // does not have (no sign-ups in P0), so it is NOT implemented: UNVERIFIED. The provider is an

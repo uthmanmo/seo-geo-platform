@@ -2,7 +2,7 @@ import { hash, verify, type Algorithm } from "@node-rs/argon2";
 
 // Algorithm is an ambient const enum, unusable under verbatimModuleSyntax. 2 is Argon2id (PHC string id "argon2id").
 const ARGON2ID = 2 as unknown as Algorithm;
-import type { AuthConfig } from "./config.js";
+import type { AuthConfig } from "./config.ts";
 
 // Password hashing uses @node-rs/argon2 (Argon2id). No hashing code is written here: this file only
 // picks parameters and normalises input.

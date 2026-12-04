@@ -1,4 +1,4 @@
-import { EnvValidationError, loadEnv } from "./env.js";
+import { EnvValidationError, loadEnv } from "./env.ts";
 
 // App boot guard: exits 1 with variable names only when the environment is invalid.
 try {

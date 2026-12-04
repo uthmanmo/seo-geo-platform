@@ -2,15 +2,15 @@ import { mkdtemp, readFile, readdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { assertEmailCatalogParity, emailCopy } from "./catalog.js";
-import { writeEmailPreviews } from "./preview.js";
-import { renderInvite } from "./templates/invite.js";
-import { renderVerify } from "./templates/verify.js";
-import { renderTrialEmail } from "./templates/trial.js";
-import { renderWeeklyDigest } from "./templates/weekly-digest.js";
-import { EmailTemplateError, LOCALES, TEMPLATE_IDS } from "./types.js";
-import { absoluteUrl } from "./urls.js";
-import { sampleEmail } from "./preview.js";
+import { assertEmailCatalogParity, emailCopy } from "./catalog.ts";
+import { writeEmailPreviews } from "./preview.ts";
+import { renderInvite } from "./templates/invite.ts";
+import { renderVerify } from "./templates/verify.ts";
+import { renderTrialEmail } from "./templates/trial.ts";
+import { renderWeeklyDigest } from "./templates/weekly-digest.ts";
+import { EmailTemplateError, LOCALES, TEMPLATE_IDS } from "./types.ts";
+import { absoluteUrl } from "./urls.ts";
+import { sampleEmail } from "./preview.ts";
 
 describe("email templates", () => {
   it("keeps Arabic and English email catalogs aligned", () => {
