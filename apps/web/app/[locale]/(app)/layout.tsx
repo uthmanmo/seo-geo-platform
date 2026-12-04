@@ -8,7 +8,9 @@ import { LocaleSwitcher } from "../../../components/locale-switcher";
 import { resolveLocale } from "../../../lib/locale";
 import { fillTrialDays } from "../../../lib/trial-banner";
 import { getTrialState } from "../../../lib/trial-state";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { LogoutButton } from "../../../components/logout-button";
+import { getSession, sessionRedirect } from "../../../lib/session";
 
 const NAV: NavItem[] = [
   { href: "/today" },
@@ -35,6 +37,8 @@ export default async function AppLayout({
   const resolved = resolveLocale(locale);
   if (resolved === null) notFound();
   const lang = resolved.lang;
+  const target = sessionRedirect(lang, await getSession());
+  if (target !== null) redirect(target);
   const trial = await getTrialState();
   const items = visibleNav(NAV).map((item) => ({
     href: `/${lang}${item.href}`,
@@ -68,7 +72,12 @@ export default async function AppLayout({
           collapse: translate(lang, "nav.collapseSidebar"),
           expand: translate(lang, "nav.expandSidebar"),
         }}
-        switcher={<LocaleSwitcher locale={lang} label={translate(lang, "i18n.switcher.label")} />}
+        switcher={
+          <>
+            <LocaleSwitcher locale={lang} label={translate(lang, "i18n.switcher.label")} />
+            <LogoutButton label={translate(lang, "nav.logout")} loginHref={`/${lang}/login`} />
+          </>
+        }
       >
         {children}
       </AppFrame>

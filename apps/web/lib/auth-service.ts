@@ -15,6 +15,8 @@ import { FileEmailProvider } from "@seo-geo/providers";
 export interface AuthServer {
   handlers: ReturnType<typeof createAuthHandlers>;
   service: AuthService;
+  /** Name of the session cookie, so server code can read it without re-deriving the config. */
+  cookieName: string;
 }
 
 /**
@@ -48,7 +50,7 @@ export function createAuthServer(env: Env): AuthServer {
     // development there is no proxy: take the first forwarded entry, else the shared bucket.
     getClientIp: (request) => request.headers.get("x-forwarded-for")?.split(",")[0]?.trim(),
   });
-  return { handlers, service };
+  return { handlers, service, cookieName: config.cookie.name };
 }
 
 let server: AuthServer | undefined;

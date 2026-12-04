@@ -130,7 +130,15 @@ Signup, login, verify (token), forgot and reset now call `/api/auth/<action>` th
 
 Open items: no session read in the app layout yet, so login ends at `/<locale>`; MFA, invite accept and resend-verification are still mocks; no bot-check token on signup (provider TO DECIDE); Arabic copy needs native review.
 
-NEXT TASK (so a bare "continue" works): T0.11 step 3. Read the session in the `(app)` layout from the cookie via the auth service (redirect to login when absent, `returnTo` allow-listed to same-origin paths), show the real user in the app frame, wire logout to `/api/auth/logout`, add negative tests and a security review `docs/security-reviews/t0-11-session-layout.md`.
+(Step 3 replaced this line, see the step 3 section.)
+
+## T0.11 step 3: session read in the app layout, logout (branch t0-11-session-layout, in review)
+
+The `(app)` layout reads the session cookie on the server and redirects to login (no session) or verify (unverified email). A Log out button posts to `/api/auth/logout`. Security review: `docs/security-reviews/t0-11-session-layout.md`.
+
+Open items: no workspace membership or role check on `/w/[ws]` routes in the UI yet; `?staff=1` admin fixture still not a real staff check (T0.12); no `returnTo` after login (deliberate, no open redirect); screens now need a signed-in user, so local preview needs `pnpm db:dev` plus a signup (mail files land in `tmp/mail`).
+
+NEXT TASK (so a bare "continue" works): T0.11 step 4. Onboarding: after verify, a "create workspace" page that calls the T0.6 workspace service (slug rules and reserved slugs from the service), then redirects to `/<locale>/w/<slug>/today`; the `/w/[ws]` layout checks membership through the tenant guard and shows 404 for non-members. Then the dashboard credits balance from the T0.7 ledger (read only), then settings (profile, sessions, language, members). Security review `docs/security-reviews/t0-11-onboarding.md` with cross-tenant negative tests.
 
 ## Pending approvals
 

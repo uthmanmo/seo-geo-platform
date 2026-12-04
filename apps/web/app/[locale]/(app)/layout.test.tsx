@@ -4,7 +4,18 @@ import { AdminFrame } from "../../../components/admin-frame";
 import type { TrialApiView } from "../../../lib/trial-banner";
 import AppLayout from "./layout";
 
+const session: { value: { userId: string; emailVerified: boolean } | null } = {
+  value: { userId: "u1", emailVerified: true },
+};
+vi.mock("../../../lib/session", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../../lib/session")>()),
+  getSession: () => Promise.resolve(session.value),
+}));
+
 vi.mock("next/navigation", () => ({
+  redirect: (to: string) => {
+    throw new Error(`NEXT_REDIRECT:${to}`);
+  },
   notFound: () => {
     throw new Error("NEXT_NOT_FOUND");
   },
@@ -35,6 +46,22 @@ async function renderLayout(staff: string | undefined) {
 describe("app layout", () => {
   beforeEach(() => {
     state.trial = null;
+    session.value = { userId: "u1", emailVerified: true };
+  });
+
+  it("redirects a signed-out visitor to login and never renders the page", async () => {
+    session.value = null;
+    await expect(renderLayout("1")).rejects.toThrow("NEXT_REDIRECT:/en/login");
+  });
+
+  it("redirects an unverified user to the verify page", async () => {
+    session.value = { userId: "u1", emailVerified: false };
+    await expect(renderLayout("1")).rejects.toThrow("NEXT_REDIRECT:/en/verify");
+  });
+
+  it("shows a log out button to a signed-in user", async () => {
+    await renderLayout("1");
+    expect(screen.getByRole("button", { name: "Log out" })).toBeInTheDocument();
   });
 
   it("hides the trial banner when there is no trial data, admin shell still renders", async () => {
