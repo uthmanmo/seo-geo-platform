@@ -1,5 +1,13 @@
 import type { Pool } from "pg";
-import type { AuthStore, Locale, SessionRecord, UserRecord } from "./store.ts";
+import type {
+  AuthStore,
+  Locale,
+  NumberingSystem,
+  Preferences,
+  SessionRecord,
+  SessionSummary,
+  UserRecord,
+} from "./store.ts";
 
 // The only database access auth has. Every call is a SECURITY DEFINER function; the app role has no
 // direct table access (ADR-004). Values are always passed as parameters.
@@ -126,6 +134,59 @@ export class PgAuthStore implements AuthStore {
       userId,
     ]);
     return r.rows[0]?.n ?? 0;
+  }
+
+  async getPreferences(userId: string): Promise<Preferences | null> {
+    const r = await this.pool.query<{
+      display_name: string | null;
+      locale: Locale;
+      numbering_system: NumberingSystem;
+    }>("select * from auth_get_preferences($1)", [userId]);
+    const row = r.rows[0];
+    if (row === undefined) return null;
+    return {
+      displayName: row.display_name,
+      locale: row.locale,
+      numberingSystem: row.numbering_system,
+    };
+  }
+
+  async updateProfile(input: {
+    userId: string;
+    displayName: string | null;
+    locale: Locale;
+    numberingSystem: NumberingSystem;
+  }): Promise<boolean> {
+    const r = await this.pool.query<{ ok: boolean }>(
+      "select auth_update_profile($1, $2, $3, $4) as ok",
+      [input.userId, input.displayName, input.locale, input.numberingSystem],
+    );
+    return r.rows[0]?.ok ?? false;
+  }
+
+  async listSessions(userId: string): Promise<SessionSummary[]> {
+    const r = await this.pool.query<{
+      session_id: string;
+      user_agent: string | null;
+      created_at: Date;
+      last_seen_at: Date;
+      expires_at: Date;
+    }>("select * from auth_list_sessions($1)", [userId]);
+    return r.rows.map((row) => ({
+      sessionId: row.session_id,
+      userAgent: row.user_agent,
+      createdAt: row.created_at,
+      lastSeenAt: row.last_seen_at,
+      expiresAt: row.expires_at,
+    }));
+  }
+
+  async revokeSessionById(userId: string, sessionId: string): Promise<boolean> {
+    const r = await this.pool.query<{ ok: boolean }>(
+      "select auth_revoke_session_by_id($1, $2) as ok",
+      [userId, sessionId],
+    );
+    return r.rows[0]?.ok ?? false;
   }
 
   async createEmailToken(input: {
