@@ -17,6 +17,7 @@ Pages must render per request or their scripts carry no nonce and are blocked. T
 ## Evidence
 
 - Unit tests: policy text, no unsafe-inline or unsafe-eval in production script-src, nonce differs per request, headers on a normal response and on a redirect, forged request headers do not reach the response or the page.
+- `scripts/check-locale-html.mjs` (part of `pnpm build`, so CI) now starts the built app, fetches `/ar` and `/en`, and fails unless lang and dir are right, every header is present, script-src has no unsafe code, every `<script>` carries the nonce from that response's CSP, and two requests get different nonces.
 - Real server check (`next build`, `next start`, curl): `/en/login` returned all headers; 17 of 17 `<script>` tags carried the nonce from that response's CSP; `/` redirect (302) carried the headers.
 
 ## Known gaps
