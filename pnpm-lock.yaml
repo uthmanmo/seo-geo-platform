@@ -314,6 +314,22 @@ importers:
         specifier: 4.6.7
         version: 4.6.7
 
+  packages/tenancy:
+    dependencies:
+      '@seo-geo/auth':
+        specifier: workspace:*
+        version: link:../auth
+      '@seo-geo/providers':
+        specifier: workspace:*
+        version: link:../providers
+      pg:
+        specifier: 8.23.1
+        version: 8.23.1
+    devDependencies:
+      '@seo-geo/db':
+        specifier: workspace:*
+        version: link:../db
+
   packages/ui:
     dependencies:
       react:
