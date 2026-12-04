@@ -9,6 +9,7 @@ Status: **a reviewer cannot deploy from these docs alone yet.** The blockers are
 3. No Dockerfile and no host configuration. `next.config.ts` sets `output: "standalone"`, so the build gives `apps/web/.next/standalone/server.js`.
 4. Database logins: `app_owner` and `app_user` are NOLOGIN. Production logins and passwords must be created outside the repository (`alter role ... login password ...`, typed in the client).
 5. Preview and staging deploys are not built (need a hosting account).
+6. Nothing calls `installQueues` (`packages/jobs`), so a fresh environment has the `pgboss` schema but no queues and the worker (`apps/worker`) refuses to start. A deploy step that runs it with the owner login is needed (ADR-003 open items).
 
 ## What the app needs
 

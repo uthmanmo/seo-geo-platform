@@ -242,7 +242,15 @@ Open items for T0.15 part 2: browser E2E (sign up, sign in, create workspace, se
 
 Open items: runner never run on a real host; role check runs per readiness call, not at boot; production email provider, Dockerfile and hosting still missing (deploy blockers 1, 3, 5); ADR-003 (queue) still unwritten, ADRs go in their own PR; browser E2E not done.
 
-NEXT TASK (so a bare "continue" works): ADR-003 (queue, pg-boss, in its own PR, proposed status), then E2E if a browser can run in this sandbox (check `npx playwright --version` first, no new dependency without the version table and the 14-day rule). Then report that the P0 queue is done except the decisions and external items listed above.
+(T0.15 part 2 merged in #61.)
+
+## T0.15 part 3: ADR-003 (branch t0-15-adr-003, in review)
+
+`docs/adr/ADR-003-queue-pg-boss.md`, status PROPOSED, in its own PR as the rules require. It records the pg-boss decision already in the code. Acceptance needs the owner's yes.
+
+Open items: nothing calls `installQueues` in a deploy (worker cannot start on a fresh environment; written into ADR-003 and deploy.md); pg-boss errors are still swallowed instead of going to the redacting logger; owner decision on ADR-003, ADR-004/005 acceptance and ADR-007 (see Pending approvals); browser E2E: Chrome is at /usr/bin/google-chrome here, but Playwright is not a dependency. Adding it needs the version table and the 14-day check, and a decision on whether to add a dev dependency. Not started.
+
+NEXT TASK (so a bare "continue" works): E2E decision with Main: either add `@playwright/test` as an exact-pinned dev dependency (version table first, 14-day rule) driving the system Chrome, or write the E2E as a Node script with the built-in fetch and `check-locale-html` style server start (no browser). Report the P0 queue as complete except decisions and external items.
 
 ## Pending approvals
 
