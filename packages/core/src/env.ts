@@ -59,6 +59,17 @@ const schema = shape.superRefine((v, ctx) => {
     }
   }
   if (v.NODE_ENV === "production") {
+    // .env.example ships an all-zero placeholder key. It must never run in production.
+    for (const name of ["ENCRYPTION_KEY_CURRENT", "ENCRYPTION_KEY_PREVIOUS"] as const) {
+      const value = v[name];
+      if (value !== undefined && Buffer.from(value, "base64").every((b) => b === 0)) {
+        ctx.addIssue({
+          code: "custom",
+          path: [name],
+          message: "must not be the all-zero placeholder key in production",
+        });
+      }
+    }
     ctx.addIssue({
       code: "custom",
       path: ["EMAIL_PROVIDER"],
