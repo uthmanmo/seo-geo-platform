@@ -158,3 +158,18 @@ describe("session list and revoke", () => {
     expect(await h.service.listSessions(r1.token)).toHaveLength(1);
   });
 });
+
+describe("auth audit rows through the service", () => {
+  it("records login and logout, and no secret", async () => {
+    const email = await registerVerified(h);
+    const r = await h.service.login({ email, password: STRONG });
+    if (!r.ok) throw new Error("login failed");
+    await h.service.logout(r.token);
+    const rows = await h.admin.query<{ action: string; meta: unknown }>(
+      "select action, meta from audit_log where actor_user_id = $1 order by id",
+      [r.userId],
+    );
+    expect(rows.rows.map((x) => x.action)).toEqual(["auth.login", "auth.logout"]);
+    expect(JSON.stringify(rows.rows)).not.toContain(STRONG);
+  });
+});

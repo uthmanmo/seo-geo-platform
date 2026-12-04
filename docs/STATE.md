@@ -258,6 +258,12 @@ NEXT TASK (so a bare "continue" works): E2E decision with Main: either add `@pla
 
 Open items: it does not cover workspace creation, settings, members or the language switch click (server actions need a browser); a real-browser run is still not done. The CI step is not in the workflow yet: it is in docs/ci-pending-workflow.md for Othman to apply by hand. It runs with NODE_ENV=test because the env schema refuses the file email provider in production.
 
+## T0.12 part 4: auth audit rows (branch t0-12-audit-auth, in review)
+
+Migration 0010 audits login, logout, logout-all and password set or remove in the same statement as the change (docs/security-reviews/t0-12-audit-auth.md). Open items: failed logins, sign-up, verification, reset requests and OAuth linking are not audited; no view reads these rows.
+
+Open item for Othman (not built, a STOP case because it deletes data): the `rate_limits` cleanup job and any retention job for `audit_log`. Needs his decision on how long to keep rows and whether a job may delete them.
+
 ## Pending approvals
 
 ADR-004 and ADR-005 are accepted by the docs PR on branch `docs/adr-004-005-accept`. ADR-007 is proposed. Password minimum 12 is still TO VERIFY.

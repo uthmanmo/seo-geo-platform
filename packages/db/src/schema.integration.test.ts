@@ -131,6 +131,7 @@ describe("migrations", () => {
       "0007_settings_profile_sessions_members.sql",
       "0008_rate_limits.sql",
       "0009_audit_user_events.sql",
+      "0010_audit_auth_events.sql",
     ]);
     expect(files.some((f) => /down|rollback|revert/i.test(f.name))).toBe(false);
     const again = await withClient(db.admin, (c) => migrate(c));
@@ -815,6 +816,81 @@ describe("settings functions (migration 0007)", () => {
       { action: "session.revoke", workspace_id: null, target_id: target, meta: {} },
     ]);
     expect(JSON.stringify(rows.rows)).not.toContain("Secret Name");
+  });
+
+  it("audits sign-in, sign-out, sign-out-all and password changes without storing secrets", async () => {
+    const actor = randomUUID();
+    const other = randomUUID();
+    const secretHash = "argon2id$SECRET-HASH-VALUE";
+    const tokenHash = `tok-${randomUUID()}`;
+    await withClient(db.admin, async (a) => {
+      for (const id of [actor, other]) {
+        await a.query("insert into users (id, email, display_name) values ($1, $2, 'Auth Audit')", [
+          id,
+          `auth-audit-${id}@example.test`,
+        ]);
+      }
+    });
+    let sessionId = "";
+    await withClient(db.user, async (c) => {
+      const made = await c.query<{ id: string }>(
+        "select auth_create_session($1, $2, 'ua', 'iphash-1', now() + interval '1 day') as id",
+        [actor, tokenHash],
+      );
+      sessionId = made.rows[0]?.id ?? "";
+      await c.query(
+        "select auth_create_session($1, $2, 'ua', 'iphash-2', now() + interval '1 day')",
+        [actor, `tok-${randomUUID()}`],
+      );
+      await c.query("select auth_set_password($1, $2)", [actor, secretHash]);
+      await c.query("select auth_set_password($1, null)", [actor]);
+      // nothing changed, so no row: unknown token, unknown user, already-revoked token
+      await c.query("select auth_set_password($1, $2)", [randomUUID(), secretHash]);
+      await c.query("select auth_revoke_session('no-such-token')");
+      await c.query("select auth_revoke_all_sessions($1)", [other]);
+      await c.query("select auth_revoke_session($1)", [tokenHash]);
+      await c.query("select auth_revoke_session($1)", [tokenHash]);
+      await c.query("select auth_revoke_all_sessions($1)", [actor]);
+      await c.query("select auth_revoke_all_sessions($1)", [actor]);
+      // app_user cannot read or forge these rows
+      expect(
+        (await c.query("select 1 from audit_log where actor_user_id = $1", [actor])).rowCount,
+      ).toBe(0);
+      expect(
+        await code(
+          c.query(
+            "insert into audit_log (workspace_id, actor_user_id, action) values (null, $1, 'auth.login')",
+            [actor],
+          ),
+        ),
+      ).toBe("42501");
+    });
+    const rows = await withClient(db.admin, (a) =>
+      a.query<{
+        action: string;
+        actor_user_id: string;
+        target_id: string;
+        ip_hash: string | null;
+        meta: unknown;
+      }>(
+        "select action, actor_user_id, target_id, ip_hash, meta from audit_log where actor_user_id in ($1, $2) order by id",
+        [actor, other],
+      ),
+    );
+    expect(rows.rows.map((r) => [r.action, r.actor_user_id])).toEqual([
+      ["auth.login", actor],
+      ["auth.login", actor],
+      ["auth.password_set", actor],
+      ["auth.password_remove", actor],
+      ["auth.logout", actor],
+      ["auth.logout_all", actor],
+    ]);
+    expect(rows.rows[0]).toMatchObject({ target_id: sessionId, ip_hash: "iphash-1" });
+    expect(rows.rows[4]).toMatchObject({ target_id: sessionId, ip_hash: null });
+    expect(rows.rows[5]?.meta).toEqual({ revoked: 1 });
+    const dump = JSON.stringify(rows.rows);
+    expect(dump).not.toContain(secretHash);
+    expect(dump).not.toContain(tokenHash);
   });
 
   it("tells a safe runtime login from an unsafe one with the statement the web readiness check runs", async () => {
