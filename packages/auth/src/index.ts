@@ -5,6 +5,7 @@ export {
   type BotChallenge,
   type LoginResult,
   type RequestInfo,
+  type ProfileResult,
   type SessionInfo,
   type SignupResult,
   type SimpleResult,
@@ -17,7 +18,16 @@ export {
 } from "./http.ts";
 export { createProviderMailer, type AuthMailer, type MailTarget } from "./mailer.ts";
 export { PgAuthStore } from "./pg-store.ts";
-export type { AuthStore, EmailTokenPurpose, Locale, SessionRecord, UserRecord } from "./store.ts";
+export type {
+  AuthStore,
+  EmailTokenPurpose,
+  Locale,
+  NumberingSystem,
+  Preferences,
+  SessionRecord,
+  SessionSummary,
+  UserRecord,
+} from "./store.ts";
 export { InMemoryThrottleStore, Throttle, type ThrottleStore } from "./throttle.ts";
 export {
   LocalListBreachedChecker,

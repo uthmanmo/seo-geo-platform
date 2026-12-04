@@ -170,7 +170,13 @@ Adds `users.numbering_system` and five definer functions (preferences get/update
 
 Open items: no audit rows for profile or session changes (T0.12); the update function does not validate the name length (the service must).
 
-NEXT TASK (so a bare "continue" works): T0.11 step 5c-2. Add `getPreferences`, `updateProfile` (name 1 to 100 characters, locale ar or en, digits latn or arab), `listSessions`, `revokeSessionById` to `AuthService` and `PgAuthStore` (user id always from the validated session), and a `members` read in the web app that joins `listMembers` with `workspace_member_names`. Then the settings page UI (profile form, language, digits, sessions list with revoke and logout-all) and the members list; digits preference feeds `readBalanceLabel`. Security review `docs/security-reviews/t0-11-settings.md` with negative tests (revoke someone else's session, viewer cannot change roles, cross-tenant member list).
+## T0.11 step 5c-2a: settings methods in the auth service (branch t0-11-settings-ui, in review)
+
+`AuthService` and `PgAuthStore` now have `getPreferences`, `updateProfile`, `listSessions`, `revokeSessionById`. The user id always comes from the validated session. 10 new integration tests (auth package: 80 tests). Security review: `docs/security-reviews/t0-11-settings.md`. No route, no UI yet.
+
+Open items: no audit rows or rate limit for these (T0.12); profile locale change does not set the locale cookie yet.
+
+NEXT TASK (so a bare "continue" works): T0.11 step 5c-2b. Settings page UI: profile form, language, digits, sessions list with revoke and logout-all, and the members list (join `listMembers` with `workspace_member_names`, through `withMember`; a viewer cannot change roles). The digits preference feeds `readBalanceLabel`. New keys in both ar and en catalogs; update the key count in `packages/i18n/src/i18n.test.ts`. Arabic copy needs native review.
 
 ## Pending approvals
 

@@ -9,7 +9,14 @@ import {
   type PasswordHasher,
   type PasswordProblem,
 } from "./password.ts";
-import type { AuthStore, EmailTokenPurpose, Locale, UserRecord } from "./store.ts";
+import type {
+  AuthStore,
+  EmailTokenPurpose,
+  Locale,
+  Preferences,
+  SessionSummary,
+  UserRecord,
+} from "./store.ts";
 import { Throttle, type ThrottleStore } from "./throttle.ts";
 import { generateToken, hashToken, keyedHash, looksLikeToken } from "./tokens.ts";
 
@@ -77,6 +84,13 @@ export type SimpleResult =
       retryAfterSeconds?: number;
       problem?: PasswordProblem;
     };
+
+export type ProfileResult =
+  | { ok: true }
+  | { ok: false; error: "unauthenticated" }
+  | { ok: false; error: "validation"; field: "displayName" | "locale" | "numberingSystem" };
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // Computed once per process: an Argon2 hash of a throwaway string. Verifying against it when the
 // account does not exist makes the unknown-account and wrong-password paths cost the same.
@@ -317,6 +331,52 @@ export class AuthService {
     const session = await this.validateSession(token);
     if (session === null) return { ok: false };
     return { ok: true, revoked: await this.deps.store.revokeAllSessions(session.userId) };
+  }
+
+  // ---- settings ------------------------------------------------------------------------------
+  // Every method takes the session cookie value and finds the user from it. A user id is never
+  // accepted from the caller, so one user cannot act on another's profile or sessions.
+
+  async getPreferences(token: unknown): Promise<Preferences | null> {
+    const session = await this.validateSession(token);
+    if (session === null) return null;
+    return this.deps.store.getPreferences(session.userId);
+  }
+
+  async updateProfile(token: unknown, input: unknown): Promise<ProfileResult> {
+    const session = await this.validateSession(token);
+    if (session === null) return { ok: false, error: "unauthenticated" };
+    const body =
+      typeof input === "object" && input !== null ? (input as Record<string, unknown>) : {};
+    const name = typeof body.displayName === "string" ? body.displayName.trim() : "";
+    if (name.length < 1 || name.length > 100)
+      return { ok: false, error: "validation", field: "displayName" };
+    if (body.locale !== "ar" && body.locale !== "en")
+      return { ok: false, error: "validation", field: "locale" };
+    if (body.numberingSystem !== "latn" && body.numberingSystem !== "arab")
+      return { ok: false, error: "validation", field: "numberingSystem" };
+    const saved = await this.deps.store.updateProfile({
+      userId: session.userId,
+      displayName: name,
+      locale: body.locale,
+      numberingSystem: body.numberingSystem,
+    });
+    return saved ? { ok: true } : { ok: false, error: "unauthenticated" };
+  }
+
+  /** Active sessions of the signed-in user. `current` marks the one behind this cookie. */
+  async listSessions(token: unknown): Promise<(SessionSummary & { current: boolean })[] | null> {
+    const session = await this.validateSession(token);
+    if (session === null) return null;
+    const rows = await this.deps.store.listSessions(session.userId);
+    return rows.map((row) => ({ ...row, current: row.sessionId === session.sessionId }));
+  }
+
+  /** Same answer (false) for a session that is not yours and one that does not exist. */
+  async revokeSessionById(token: unknown, sessionId: unknown): Promise<boolean> {
+    const session = await this.validateSession(token);
+    if (session === null || typeof sessionId !== "string" || !UUID.test(sessionId)) return false;
+    return this.deps.store.revokeSessionById(session.userId, sessionId);
   }
 
   // ---- password reset -----------------------------------------------------------------------
