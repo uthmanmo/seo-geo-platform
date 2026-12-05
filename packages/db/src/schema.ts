@@ -362,6 +362,22 @@ export const svScoreConfigs = pgTable(
   (t) => [unique().on(t.scoreKey, t.version)],
 );
 
+export const svProviderPolicies = pgTable(
+  "sv_provider_policies",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    category: text("category").notNull(),
+    triggerKey: text("trigger_key").notNull(),
+    threshold: numeric("threshold", { precision: 18, scale: 4 }),
+    unit: text("unit"),
+    provisional: boolean("provisional").notNull().default(true),
+    setBy: text("set_by").notNull().default("unset"),
+    notifyOnly: boolean("notify_only").notNull().default(true),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [unique().on(t.category, t.triggerKey)],
+);
+
 export const SCHEMA_TABLES = {
   users,
   oauth_accounts: oauthAccounts,
@@ -383,4 +399,5 @@ export const SCHEMA_TABLES = {
   sv_source_licenses: svSourceLicenses,
   sv_data_provenance: svDataProvenance,
   sv_score_configs: svScoreConfigs,
+  sv_provider_policies: svProviderPolicies,
 } as const;
