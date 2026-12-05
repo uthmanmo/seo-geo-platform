@@ -56,6 +56,19 @@ jobs:
           else
             node scripts/secret-scan.mjs --all
           fi
+      - name: Migration lint (forward-only, destructive statements need a reason)
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            node scripts/migration-lint.mjs --range "$BASE_SHA..$HEAD_SHA"
+          else
+            node scripts/migration-lint.mjs --all
+          fi
+      - name: Dependency audit (high and critical block the merge)
+        run: pnpm audit --audit-level high
       - name: Lint
         run: pnpm lint
       - name: Token contrast (WCAG AA)
@@ -79,3 +92,5 @@ jobs:
         run: pnpm --filter @seo-geo/db db:restore-drill
       - name: Build
         run: pnpm build
+      - name: HTTP end-to-end (sign-up to sign-out against the built app)
+        run: pnpm e2e:http
