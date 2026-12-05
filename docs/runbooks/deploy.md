@@ -6,10 +6,10 @@ Status: **a reviewer cannot deploy from these docs alone yet.** The blockers are
 
 1. ~~No production email provider~~ Added: SMTP adapter, driven by `EMAIL_PROVIDER=smtp` and `EMAIL_SMTP_*` (see `email-setup.md`). `NODE_ENV=production` still refuses to boot until those are set, which is intended. It has never sent a real message: the first real send is the proof, with `pnpm email:test-send`.
 2. ~~No migration runner~~ Added: `pnpm --filter @seo-geo/db db:migrate` (see below). It has only been run against throwaway databases, never against a real host.
-3. No Dockerfile and no host configuration. `next.config.ts` sets `output: "standalone"`, so the build gives `apps/web/.next/standalone/server.js`.
+3. ~~No Dockerfile~~ Added: `Dockerfile` (one image, commands `web`, `worker`, `release`). The image has never been built (no Docker in the dev sandbox): the first build on a real host is the test. Hosting is still TO DECIDE.
 4. Database logins: `app_owner` and `app_user` are NOLOGIN. Production logins and passwords must be created outside the repository (`alter role ... login password ...`, typed in the client).
 5. Preview and staging deploys are not built (need a hosting account).
-6. Nothing calls `installQueues` (`packages/jobs`), so a fresh environment has the `pgboss` schema but no queues and the worker (`apps/worker`) refuses to start. A deploy step that runs it with the owner login is needed (ADR-003 open items).
+6. ~~Nothing calls `installQueues`~~ Added: `pnpm --filter @seo-geo/jobs jobs:install`, run by `pnpm deploy:prepare` (the container command `release`) right after the migrations. It runs as `app_owner`, is safe to repeat, and never prints the URL.
 
 ## What the app needs
 
