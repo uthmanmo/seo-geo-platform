@@ -6,6 +6,10 @@
     "title": null,
     "url": null
   },
+  "addForm": {
+    "hint": null,
+    "submit": null
+  },
   "added": null,
   "archive": {
     "confirm": null,
@@ -17,18 +21,68 @@
     "site": null,
     "status": null
   },
+  "detail": {
+    "archive": null,
+    "archiveNote": null,
+    "back": null
+  },
   "duplicate": null,
   "empty": {
     "body": null,
     "title": null
   },
+  "error": {
+    "forbidden": null,
+    "generic": null,
+    "invalid": null,
+    "rateLimited": null
+  },
   "limit": null,
   "noResults": null,
+  "open": null,
   "restored": null,
   "search": null,
   "status": {
-    "pending": null
+    "archived": null,
+    "pending": null,
+    "unverified": null,
+    "verified": null
   },
   "title": null,
+  "verify": {
+    "check": null,
+    "expires": null,
+    "failure": {
+      "bad_domain": null,
+      "bad_status": null,
+      "dns_failed": null,
+      "expired": null,
+      "fetch_blocked": null,
+      "fetch_failed": null,
+      "mismatch": null,
+      "not_found": null,
+      "page_too_large": null,
+      "redirect_off_domain": null
+    },
+    "intro": null,
+    "lastResult": null,
+    "method": {
+      "dns_txt": null,
+      "html_file": null,
+      "meta_tag": null
+    },
+    "noneYet": null,
+    "result": {
+      "domain_already_verified": null,
+      "expired": null,
+      "failed": null,
+      "verified": null
+    },
+    "reverify": null,
+    "start": null,
+    "title": null,
+    "value": null,
+    "where": null
+  },
   "viewerHint": null
 }

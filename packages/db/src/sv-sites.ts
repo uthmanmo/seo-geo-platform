@@ -141,7 +141,10 @@ export async function latestVerification(
      order by created_at desc limit 1`,
     [siteId, workspaceId],
   );
-  const row = r.rows[0];
+  return toVerification(r.rows[0]);
+}
+
+function toVerification(row: Record<string, unknown> | undefined): VerificationRow | null {
   if (row === undefined) return null;
   return {
     id: String(row.id),
@@ -154,4 +157,17 @@ export async function latestVerification(
     failureCode: typeof row.failure_code === "string" ? row.failure_code : null,
     createdAt: mustDate(row.created_at),
   };
+}
+/** One ownership check by id, or null. Same row shape as latestVerification. */
+export async function getVerification(
+  db: Queryable,
+  workspaceId: string,
+  verificationId: string,
+): Promise<VerificationRow | null> {
+  const r = await db.query(
+    `select id, site_id, method, token, status, expires_at, checked_at, failure_code, created_at
+     from sv_site_verifications where id = $1 and workspace_id = $2`,
+    [verificationId, workspaceId],
+  );
+  return toVerification(r.rows[0]);
 }

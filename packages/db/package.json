@@ -20,6 +20,7 @@
   },
   "exports": {
     ".": "./src/index.ts",
+    "./sites": "./src/sites-entry.ts",
     "./test-db": "./src/test-db.ts"
   }
 }

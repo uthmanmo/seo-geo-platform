@@ -10,6 +10,9 @@ export const RULES = {
   profileSave: { name: "profile.save", windowSeconds: 600, max: 20 },
   sessionRevoke: { name: "session.revoke", windowSeconds: 600, max: 30 },
   memberChange: { name: "member.change", windowSeconds: 600, max: 60 },
+  siteChange: { name: "site.change", windowSeconds: 600, max: 30 },
+  // Each check makes network requests to the user's own site, so it is limited harder.
+  siteCheck: { name: "site.check", windowSeconds: 600, max: 15 },
 } as const satisfies Record<string, RateRule>;
 
 let limiter: RateLimiter | undefined;
