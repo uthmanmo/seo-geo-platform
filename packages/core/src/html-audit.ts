@@ -232,3 +232,14 @@ export function auditHtml(
   }
   return { facts, findings: out };
 }
+
+/** href values of <a> tags in document order (raw, not resolved). Bounded by the scan limits. */
+export function extractLinks(html: string): string[] {
+  const out: string[] = [];
+  for (const t of scan(html).tags) {
+    if (t.closing || t.name !== "a") continue;
+    const href = decodeEntities(t.attrs.href ?? "").trim();
+    if (href !== "" && !href.startsWith("#")) out.push(href);
+  }
+  return out;
+}
