@@ -336,6 +336,13 @@ Migration 0015: `sv_provider_policies`, one row per (category, TRG-CLIENTS/MRR/U
 
 Decision for Othman: either keep triggers unset until he sends numbers, or approve proposed numbers (to be written by a later PR, labelled assistant_proposal). Open: nothing evaluates triggers yet, and the switch log and shadow tables are not built. This closes Z0 (Z0.1 to Z0.6).
 
+## Z0.7: proposed TRG values (branch z0-7-trg-defaults, in review)
+
+- packages/config/trg.defaults.json holds the five trigger values: TRG-CLIENTS 20, TRG-MRR 500 USD, TRG-USAGE 80 percent for 7 days, TRG-QUALITY 20 percent NO_DATA, TRG-RISK 1 event.
+- Every value is labelled assistant_proposal, provisional and notify-only. They are my assumptions, not owner numbers. Main approved them as provisional on 2026-12-05 under the owner's delegation. The owner can change them by a written message.
+- trg.ts loads and validates the file. It refuses notifyOnly false, and refuses a final value that is not set by the owner.
+- Open: nothing evaluates the triggers yet. The sv_provider_policies thresholds are still NULL, so no migration was edited.
+
 ## Pending approvals
 
 ADR-004, ADR-005 and ADR-007 are accepted (ADR-004 and ADR-005 on Dec 3 by the docs PR, ADR-007 on Dec 5 08:06). Password minimum 12 is still TO VERIFY.
