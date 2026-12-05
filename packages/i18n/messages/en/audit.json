@@ -26,7 +26,13 @@
     "start_disallowed": "The robots.txt file blocks the home page, so nothing was checked.",
     "http_status": "The page answered with an error status.",
     "fetch_failed": "The page could not be fetched.",
-    "unknown": "A finding without a description yet."
+    "unknown": "A finding without a description yet.",
+    "jsonld_invalid": "A structured data block (JSON-LD) cannot be read.",
+    "jsonld_no_type": "A structured data block has no type.",
+    "jsonld_missing_property": "A structured data item is missing a property its type usually needs.",
+    "jsonld_faq_not_visible": "A question in the structured data does not appear in the visible page text.",
+    "jsonld_org_no_id": "The Organization data has no @id.",
+    "jsonld_org_no_sameas": "The Organization data has no sameAs links."
   },
   "severity": {
     "high": "High",

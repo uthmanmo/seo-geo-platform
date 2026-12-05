@@ -4,6 +4,8 @@
 // body tags, and ignores anything it cannot read. Findings state facts (missing, empty, duplicated,
 // invalid). They do not score and they do not use length thresholds: no number here is invented.
 
+import { auditStructuredData, type StructuredFindingCode } from "./structured-data.js";
+
 export const HTML_LIMITS = { maxBytes: 2_000_000, maxTags: 50_000, maxAttrChars: 4_000 } as const;
 
 export interface Tag {
@@ -153,7 +155,8 @@ export type FindingCode =
   | "hreflang_invalid"
   | "hreflang_duplicate"
   | "hreflang_no_self"
-  | "hreflang_no_x_default";
+  | "hreflang_no_x_default"
+  | StructuredFindingCode;
 
 export interface Finding {
   code: FindingCode;
@@ -230,6 +233,7 @@ export function auditHtml(
     if (!selfLinked) add("hreflang_no_self");
     if (!seen.has("x-default")) add("hreflang_no_x_default");
   }
+  for (const f of auditStructuredData(html)) out.push(f);
   return { facts, findings: out };
 }
 

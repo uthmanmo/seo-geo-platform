@@ -515,3 +515,12 @@ Do not send these events to a vendor from this task. Credits stay display-only. 
 - Security review: `docs/security-reviews/z3-3-audit-results.md`.
 - Open: no way to create a queued run (needs the start endpoint, the crawl switch and the owner items); severity labels provisional; Arabic seed needs native review; no browser check; no trend between runs.
 - Next: Z3 per `docs/specs/search-visibility-execution-plan.md` (AEO plus B5/C7/C8, crawler-only items; read the plan first).
+
+## Z3.4 structured data checks (PR open)
+
+- New pure module `packages/core/src/structured-data.ts` (C2 first slice, B5 entity signals): reads `<script type="application/ld+json">` blocks and returns facts as findings: `jsonld_invalid`, `jsonld_no_type`, `jsonld_missing_property` (detail `Type.prop`), `jsonld_faq_not_visible`, `jsonld_org_no_id`, `jsonld_org_no_sameas`. Wired into `auditHtml`; pages with no JSON-LD produce no new findings.
+- Bounds: 50 blocks, 200,000 chars per block, 500 nodes. No network, no eval, JSON.parse only.
+- `RULES` is a data table (Article, NewsArticle, BlogPosting, Organization, BreadcrumbList, FAQPage, Question, Answer) set by the assistant and NOT checked against current schema.org or Google documentation (TO VERIFY). Nothing claims a rich result.
+- i18n: 6 new `audit.finding.*` keys (English and Arabic seed, other locales null). Key count 662 to 668. Severity labels provisional.
+- Open: Microdata and RDFa not read; no HowTo, QAPage, Speakable or schema generation; C1 answer-length range, B5 robots/AI crawler list and llms.txt, C7 and C8 still to do; rule table needs verification.
+- Next: Z3.5 B5 robots.txt AI-crawler access report (crawler list as config, TO VERIFY) and the no-JavaScript readability check, then C1.
