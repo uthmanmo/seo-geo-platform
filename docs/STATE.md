@@ -451,3 +451,9 @@ Do not send these events to a vendor from this task. Credits stay display-only. 
 - `packages/core/src/html-audit.ts` (export `./html-audit`): bounded tokenizer (2 MB, 50k tags; skips comments, script, style, template) and `auditHtml(html, pageUrl)` returning facts plus findings: title, meta description, canonical (missing, multiple, invalid, other origin), h1, heading skips, noindex, html lang, viewport, hreflang (shape, duplicates, self link, x-default). Facts only: no scoring, no length thresholds (no number invented).
 - Open: not a full HTML5 parser (no implied tags, no `<base>`, no X-Robots-Tag header, no JS-rendered content); hreflang check is shape only (RFC 5646 subset), return-link reciprocity needs several pages; length guidance for titles and descriptions needs a verified source before any threshold; Arabic message text for findings needs native review; nothing feeds this from a crawl yet.
 - Next: Z2.3 audit result model (tables or JSON contract for findings per page, tenant-scoped, archive-only).
+
+## Z2.3 audit result model (PR open)
+
+- Migration 0018: `sv_audit_runs` (verified site only, queued to running to completed/failed/canceled, forward only) and `sv_audit_findings` (job-only insert, open runs only, codes and short facts, no page copies). RLS, no delete. Review: docs/security-reviews/z2-3-audit-results.md.
+- Open: no job creates runs or writes findings; no crawler wired; no retention rule for old runs (owner decision, ADR-009 says retention column only, none added here); findings detail must be escaped by the UI; per-plan run quotas not enforced.
+- Next: Z2.4 audit runner that glues crawl-plan, html-audit and cwv-budgets over an injected fetcher and writes findings through a DB interface (tested with fakes and Postgres, no live crawl).
