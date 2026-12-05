@@ -11,7 +11,7 @@ The migration side is in `database-migrations.md`. This page is the procedure an
 1. Stop writes (take the app out of traffic or scale it to zero).
 2. Create a new empty database on the same PostgreSQL major version.
 3. `pg_restore --exit-on-error -d <new database> <dump file>`, using a client of the same or newer version than the server.
-4. Check row counts, `credit_balance` for a few workspaces, that RLS is enabled and forced on the 10 tables that have it, and that `app_user` cannot select from `users` or `sessions`. The drill's checks are the list.
+4. Check row counts, `credit_balance` for a few workspaces, that RLS is enabled and forced on every table that has it, and that `app_user` cannot select from `users` or `sessions`. The drill's checks are the list.
 5. Repoint `DATABASE_URL` (and `DATABASE_URL_DIRECT`), start the app, wait for `/api/readyz` to return 200.
 
 ## Scripts (T0.17 part 3)

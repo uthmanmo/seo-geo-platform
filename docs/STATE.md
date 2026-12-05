@@ -296,6 +296,12 @@ New file `docs/specs/search-visibility-execution-plan.md`: one ordered plan merg
 
 `scripts/ops/backup.sh` and `scripts/ops/restore.sh` (new files, never overwrite or delete), guard tests, restore.md updated. UNVERIFIED: round trip needs a pg_dump 18 client (skipped here and in CI; the CI restore drill covers it through the pinned image). Retention, schedule, storage, encryption stay TO DECIDE.
 
+## Z0.1: sv_sites and ownership challenges (branch z0-1-sv-sites, in review)
+
+Migration 0011 adds `sv_sites` and `sv_site_verifications` (workspace_id tenancy, RLS enabled and forced, no DELETE grant, archive only, archived is final). Domain is a bare host checked by regex. One live row per domain per workspace, and one verified owner per domain across all workspaces. Review: docs/security-reviews/z0-1-sv-sites.md.
+
+Open items: nothing checks DNS, a file or a meta tag yet (the check itself is a later Z0 task, no network call is built here). A domain hijack via a stale verified row is not handled: there is no expiry or re-check of verified sites.
+
 ## ADR-009 (branch docs/adr-009-owner-decisions, in review)
 
 Records how the owner's open decisions are settled for now (his instruction Dec 5 09:09: order them, decide, execute): plan order confirmed, retention column only, provisional TRG-* defaults that never spend or switch, no marketing claims, no paid provider, Google approvals not submitted, email and hosting left to him with `docs/runbooks/provider-options.md` (read Dec 5, UNVERIFIED rows marked). Z0 starts next.
