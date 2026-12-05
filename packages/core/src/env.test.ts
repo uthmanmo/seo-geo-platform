@@ -84,6 +84,53 @@ describe("parseEnv", () => {
     expect(() => parseEnv({ ...valid, NODE_ENV: "production" })).toThrow(EnvValidationError);
   });
 
+  describe("smtp email provider", () => {
+    const smtp = {
+      ...valid,
+      EMAIL_PROVIDER: "smtp",
+      EMAIL_SMTP_HOST: "smtp.example.test",
+      EMAIL_SMTP_PORT: "587",
+      EMAIL_SMTP_SECURITY: "starttls",
+    };
+    const paths = (e: Record<string, string>): string[] => {
+      try {
+        parseEnv(e);
+        return [];
+      } catch (error) {
+        return (error as EnvValidationError).issues.map((i) => i.path);
+      }
+    };
+
+    it("accepts a full smtp setup and turns the port into a number", () => {
+      const env = parseEnv({ ...smtp, EMAIL_SMTP_USER: "u", EMAIL_SMTP_PASSWORD: "p" });
+      expect(env.EMAIL_SMTP_PORT).toBe(587);
+    });
+
+    it("names each missing smtp variable and never a value", () => {
+      expect(paths({ ...valid, EMAIL_PROVIDER: "smtp" }).sort()).toEqual([
+        "EMAIL_SMTP_HOST",
+        "EMAIL_SMTP_PORT",
+        "EMAIL_SMTP_SECURITY",
+      ]);
+    });
+
+    it("needs the user and password together", () => {
+      expect(paths({ ...smtp, EMAIL_SMTP_USER: "u" })).toEqual(["EMAIL_SMTP_PASSWORD"]);
+      expect(paths({ ...smtp, EMAIL_SMTP_PASSWORD: "p" })).toEqual(["EMAIL_SMTP_USER"]);
+    });
+
+    it("boots in production with smtp, but not with plaintext smtp or the file provider", () => {
+      const prod = {
+        ...smtp,
+        NODE_ENV: "production",
+        ENCRYPTION_KEY_CURRENT: "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE=",
+      };
+      expect(paths(prod)).toEqual([]);
+      expect(paths({ ...prod, EMAIL_SMTP_SECURITY: "none" })).toEqual(["EMAIL_SMTP_SECURITY"]);
+      expect(paths({ ...prod, EMAIL_PROVIDER: "file" })).toContain("EMAIL_PROVIDER");
+    });
+  });
+
   it("never puts values in the error message", () => {
     const secret = "super-secret-value-that-must-not-leak"; // secret-scan:allow fake test fixture
     try {

@@ -9,7 +9,7 @@ import {
   createProviderMailer,
 } from "@seo-geo/auth";
 import { loadEnv, type Env } from "@seo-geo/core";
-import { FileEmailProvider } from "@seo-geo/providers";
+import { createEmailProvider } from "./email-provider";
 import { getPool } from "./db-pool";
 
 export interface AuthServer {
@@ -20,8 +20,8 @@ export interface AuthServer {
 }
 
 /**
- * Builds the auth service and its HTTP handlers from the environment. The email provider is the
- * file adapter: the env schema already refuses to boot in production while that is the only one.
+ * Builds the auth service and its HTTP handlers from the environment. The email provider comes from
+ * EMAIL_PROVIDER: the env schema refuses to boot in production unless it is smtp.
  * The throttle store is in memory, so limits reset on restart and do not span instances (T0.12).
  */
 export function createAuthServer(env: Env): AuthServer {
@@ -31,10 +31,7 @@ export function createAuthServer(env: Env): AuthServer {
   });
   const service = new AuthService({
     store: new PgAuthStore(getPool()),
-    mailer: createProviderMailer(
-      new FileEmailProvider({ dir: "tmp/mail", from: env.EMAIL_FROM }),
-      env.APP_URL,
-    ),
+    mailer: createProviderMailer(createEmailProvider(env), env.APP_URL),
     hasher: createArgon2Hasher(config.argon2),
     breached: new LocalListBreachedChecker(),
     config,

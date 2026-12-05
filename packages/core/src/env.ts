@@ -29,8 +29,14 @@ const shape = z.object({
   AUTH_SECRET: z.string().min(32, "must be at least 32 characters"),
   ENCRYPTION_KEY_CURRENT: key32,
   ENCRYPTION_KEY_PREVIOUS: optional(key32),
-  EMAIL_PROVIDER: z.preprocess(emptyToUndefined, z.enum(["file"]).default("file")),
+  EMAIL_PROVIDER: z.preprocess(emptyToUndefined, z.enum(["file", "smtp"]).default("file")),
   EMAIL_API_KEY: optional(z.string().min(1)),
+  // SMTP settings, used only when EMAIL_PROVIDER=smtp. The password is a secret: never log it.
+  EMAIL_SMTP_HOST: optional(z.string().min(1)),
+  EMAIL_SMTP_PORT: optional(z.coerce.number().int().min(1).max(65535)),
+  EMAIL_SMTP_SECURITY: optional(z.enum(["tls", "starttls", "none"])),
+  EMAIL_SMTP_USER: optional(z.string().min(1)),
+  EMAIL_SMTP_PASSWORD: optional(z.string().min(1)),
   EMAIL_FROM: z.email(),
   LOG_LEVEL: z.preprocess(
     emptyToUndefined,
@@ -58,6 +64,24 @@ const schema = shape.superRefine((v, ctx) => {
       });
     }
   }
+  if (v.EMAIL_PROVIDER === "smtp") {
+    for (const name of ["EMAIL_SMTP_HOST", "EMAIL_SMTP_PORT", "EMAIL_SMTP_SECURITY"] as const) {
+      if (v[name] === undefined) {
+        ctx.addIssue({
+          code: "custom",
+          path: [name],
+          message: "required when EMAIL_PROVIDER=smtp",
+        });
+      }
+    }
+    if ((v.EMAIL_SMTP_USER === undefined) !== (v.EMAIL_SMTP_PASSWORD === undefined)) {
+      ctx.addIssue({
+        code: "custom",
+        path: [v.EMAIL_SMTP_USER === undefined ? "EMAIL_SMTP_USER" : "EMAIL_SMTP_PASSWORD"],
+        message: "EMAIL_SMTP_USER and EMAIL_SMTP_PASSWORD must be set together",
+      });
+    }
+  }
   if (v.NODE_ENV === "production") {
     // .env.example ships an all-zero placeholder key. It must never run in production.
     for (const name of ["ENCRYPTION_KEY_CURRENT", "ENCRYPTION_KEY_PREVIOUS"] as const) {
@@ -70,11 +94,21 @@ const schema = shape.superRefine((v, ctx) => {
         });
       }
     }
-    ctx.addIssue({
-      code: "custom",
-      path: ["EMAIL_PROVIDER"],
-      message: "no production email provider exists yet; the file provider is for development only",
-    });
+    if (v.EMAIL_PROVIDER !== "smtp") {
+      ctx.addIssue({
+        code: "custom",
+        path: ["EMAIL_PROVIDER"],
+        message:
+          "production needs a real email provider: set EMAIL_PROVIDER=smtp and the EMAIL_SMTP_* variables (the file provider is for development only)",
+      });
+    }
+    if (v.EMAIL_SMTP_SECURITY === "none") {
+      ctx.addIssue({
+        code: "custom",
+        path: ["EMAIL_SMTP_SECURITY"],
+        message: "plaintext SMTP is not allowed in production (use tls or starttls)",
+      });
+    }
   }
 });
 
