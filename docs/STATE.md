@@ -270,7 +270,7 @@ CI on main at fa06c0e failed once at the credits tests: all 25 passed, then an u
 
 ## Pending approvals
 
-ADR-004 and ADR-005 are accepted by the docs PR on branch `docs/adr-004-005-accept`. ADR-007 is proposed. Password minimum 12 is still TO VERIFY.
+ADR-004, ADR-005 and ADR-007 are accepted (ADR-004 and ADR-005 on Dec 3 by the docs PR, ADR-007 on Dec 5 08:06). Password minimum 12 is still TO VERIFY.
 
 ## Next step
 
