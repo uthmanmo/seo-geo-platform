@@ -490,3 +490,10 @@ Do not send these events to a vendor from this task. Credits stay display-only. 
 - Ships OFF: the worker default passes `AUDIT_CRAWL_ENABLED` (false), empty token, so no subscription exists and queued jobs wait. Tests inject a fake fetcher and the placeholder token `TestOnlyPlaceholderBot`.
 - Open: nothing creates queued runs or sends jobs yet (no endpoint, no UI); no env switch (still a code constant); real crawl needs host, crawler name, go-live decision, per-plan limits (owner items unchanged).
 - Next: Z3.1 sites screens (add site, ownership check, audit results) from docs/design/ui-ux-p1-product-screens.md, with the endpoint layer they need.
+
+## Z3.1 sites service (PR open)
+
+- `packages/db/src/sv-sites.ts`: tenant-scoped reads and writes for sv_sites (list, get, create, archive, latestVerification). Nothing new is granted: RLS policies decide (read any member, write owner/admin or the job; a member's archive silently changes no rows). A live duplicate domain maps the 23505 to DomainTakenError; an archived domain can be added again; archived stays archived. No DELETE anywhere.
+- Integration tests (6): member reads, member cannot write, duplicate-then-archive-then-re-add, bad domains refused by the check constraint, latest verification, archived listed last.
+- Open: no web screens yet (Z3.2); no rename; verification TTL stays an open product decision (the check needs a number, tests use 72 h).
+- Next: Z3.2 web screens (sites list with real data, add-site, verification flow) from docs/design/ui-ux-p1-product-screens.md plus server actions and i18n keys.
