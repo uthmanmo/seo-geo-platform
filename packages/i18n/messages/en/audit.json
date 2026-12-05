@@ -46,7 +46,9 @@
     "eeat_no_policy_link": "The home page has no link to a privacy or terms page.",
     "voice_no_speakable": "This article has no Speakable markup. Support for it varies, so this is for information.",
     "voice_local_missing_property": "The local business data is missing a detail a voice answer for 'near me' would use (phone, address or opening hours).",
-    "chunk_no_subheadings": "This page has paragraphs but no h2 or h3 headings, so it has no natural sections."
+    "chunk_no_subheadings": "This page has paragraphs but no h2 or h3 headings, so it has no natural sections.",
+    "aeo_definition_not_first": "A 'what is' question is not answered with a definition in its first sentence.",
+    "eeat_no_modified_date": "This article shows no last-updated date."
   },
   "severity": {
     "high": "High",

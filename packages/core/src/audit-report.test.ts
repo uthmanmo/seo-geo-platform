@@ -115,6 +115,8 @@ describe("metaFor", () => {
       "voice_no_speakable",
       "voice_local_missing_property",
       "chunk_no_subheadings",
+      "aeo_definition_not_first",
+      "eeat_no_modified_date",
     ];
     for (const c of codes) expect(FINDING_META[c], c).toBeDefined();
   });

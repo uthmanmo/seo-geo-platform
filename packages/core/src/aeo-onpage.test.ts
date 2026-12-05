@@ -43,6 +43,30 @@ describe("extractAeoFacts", () => {
   });
 });
 
+describe("definition first", () => {
+  const codesOf = (h: string): string[] => auditAeo(h).map((f) => f.code);
+  it("accepts a definition in the first sentence, English and Arabic", () => {
+    expect(
+      codesOf("<h2>What is SEO?</h2><p>SEO is the practice of improving visibility. More.</p>"),
+    ).toEqual([]);
+    expect(codesOf("<h2>ما هو الفحص؟</h2><p>الفحص هو مراجعة الصفحات. وتفاصيل أخرى.</p>")).toEqual(
+      [],
+    );
+  });
+  it("flags a what-is question whose first sentence does not define", () => {
+    expect(codesOf("<h2>What is SEO?</h2><p>Great question. SEO is a thing.</p>")).toEqual([
+      "aeo_definition_not_first",
+    ]);
+    expect(codesOf("<h2>ما هو الفحص؟</h2><p>سؤال جيد. الفحص مهم.</p>")).toEqual([
+      "aeo_definition_not_first",
+    ]);
+  });
+  it("ignores other questions and list answers", () => {
+    expect(codesOf("<h2>How do I start?</h2><p>Open the page.</p>")).toEqual([]);
+    expect(codesOf("<h2>What is SEO?</h2><ul><li>a</li></ul>")).toEqual([]);
+  });
+});
+
 describe("auditAeo", () => {
   it("reports no question headings only when there are headings", () => {
     expect(auditAeo("<p>text</p>")).toEqual([]);

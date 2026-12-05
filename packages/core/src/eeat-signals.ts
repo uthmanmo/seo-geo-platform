@@ -12,6 +12,7 @@ export type EeatFindingCode =
   | "eeat_no_author"
   | "eeat_no_date"
   | "eeat_date_mismatch"
+  | "eeat_no_modified_date"
   | "eeat_no_about_link"
   | "eeat_no_contact_link"
   | "eeat_no_policy_link";
@@ -112,6 +113,11 @@ export function auditEeat(html: string, pageUrl: string): EeatFinding[] {
       if (d !== null) timeTags.push(d);
     }
     const visible = [...meta, ...timeTags];
+    const hasModified =
+      article.some((n) => typeof n.dateModified === "string" && day(n.dateModified) !== null) ||
+      metaContent(html, "property", "article:modified_time").length > 0 ||
+      metaContent(html, "property", "og:updated_time").length > 0;
+    if (!hasModified) out.push({ code: "eeat_no_modified_date" });
     const first = ld[0];
     const shown = visible[0];
     if (first === undefined && shown === undefined) out.push({ code: "eeat_no_date" });
