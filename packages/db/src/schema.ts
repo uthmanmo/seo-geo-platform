@@ -346,6 +346,22 @@ export const svDataProvenance = pgTable(
   (t) => [index("sv_data_provenance_subject_idx").on(t.workspaceId, t.subjectTable, t.subjectId)],
 );
 
+export const svScoreConfigs = pgTable(
+  "sv_score_configs",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    scoreKey: text("score_key").notNull(),
+    version: integer("version").notNull(),
+    status: text("status").notNull().default("draft"),
+    weights: jsonb("weights").notNull(),
+    formulaNote: text("formula_note").notNull(),
+    provisional: boolean("provisional").notNull().default(true),
+    createdAt: createdAt(),
+    activatedAt: timestamp("activated_at", { withTimezone: true }),
+  },
+  (t) => [unique().on(t.scoreKey, t.version)],
+);
+
 export const SCHEMA_TABLES = {
   users,
   oauth_accounts: oauthAccounts,
@@ -366,4 +382,5 @@ export const SCHEMA_TABLES = {
   sv_provider_usage: svProviderUsage,
   sv_source_licenses: svSourceLicenses,
   sv_data_provenance: svDataProvenance,
+  sv_score_configs: svScoreConfigs,
 } as const;

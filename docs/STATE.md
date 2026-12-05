@@ -324,6 +324,12 @@ Migration 0013: `sv_source_licenses` (global, read-only for app_user, nothing se
 
 Open items: nothing writes provenance rows yet (the registry hook is an interface). The retention period is Othman's to set before any third-party data is stored. License rows need a human reviewer, none exist. Legal review of R1/R2 sources comes before any adapter that depends on them (ADR-009 decision 6).
 
+## Z0.5: score configs (branch z0-5-score-configs, in review)
+
+Migration 0014: `sv_score_configs`, versioned weights per score. Global, read-only for app_user, nothing seeded, provisional by default. Weights must be an object of non-negative numbers. One active version per score. An active or retired version never changes (a trigger refuses it, also for the owner role): a new version is added instead. Review: docs/security-reviews/z0-5-score-configs.md.
+
+Open items: no scoring code reads these rows yet. No weight or formula is chosen: the numbers are Othman's or a later task's to set, and each stays provisional until confirmed. The formula itself is free text in `formula_note`.
+
 ## Pending approvals
 
 ADR-004, ADR-005 and ADR-007 are accepted (ADR-004 and ADR-005 on Dec 3 by the docs PR, ADR-007 on Dec 5 08:06). Password minimum 12 is still TO VERIFY.
