@@ -95,10 +95,23 @@ describe("metaFor", () => {
 
 describe("i18n coverage", () => {
   // Reads the catalog files by relative path (test only): core does not depend on the i18n package.
-  const load = (locale: string): Record<string, string | null> =>
-    JSON.parse(
-      readFileSync(join(__dirname, "../../i18n/messages", locale, "audit.json"), "utf8"),
-    ) as Record<string, string | null>;
+  // The files are nested objects (next-intl cannot read dotted keys inside a file); flatten to paths.
+  const flatten = (value: unknown, path: string, out: Record<string, string | null>): void => {
+    if (typeof value === "object" && value !== null) {
+      for (const [k, v] of Object.entries(value)) flatten(v, path === "" ? k : `${path}.${k}`, out);
+    } else out[path] = value as string | null;
+  };
+  const load = (locale: string): Record<string, string | null> => {
+    const out: Record<string, string | null> = {};
+    flatten(
+      JSON.parse(
+        readFileSync(join(__dirname, "../../i18n/messages", locale, "audit.json"), "utf8"),
+      ),
+      "",
+      out,
+    );
+    return out;
+  };
   it("has a text in English and Arabic for every code, severity and fallback key", () => {
     const keys = [...Object.keys(FINDING_META), "http_status", "fetch_failed", "unknown"].map(
       (c) => `finding.${c}`,
@@ -107,7 +120,12 @@ describe("i18n coverage", () => {
     for (const locale of ["en", "ar"]) {
       const m = load(locale);
       for (const k of keys) expect(typeof m[k], `${locale} ${k}`).toBe("string");
-      expect(Object.keys(m).sort()).toEqual([...keys].sort());
+      // page.* keys belong to the results screen (Z3.3) and are checked by its own tests.
+      expect(
+        Object.keys(m)
+          .filter((k) => !k.startsWith("page."))
+          .sort(),
+      ).toEqual([...keys].sort());
     }
   });
   it("every key a report can name exists in the catalog", () => {

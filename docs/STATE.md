@@ -506,3 +506,12 @@ Do not send these events to a vendor from this task. Credits stay display-only. 
 - Security review: `docs/security-reviews/z3-2-sites-screens.md`.
 - Open: no audit start button and no audit results page (Z3.3: needs an endpoint that creates a queued run, which also needs the crawl flag and owner items); no rename; no loading skeleton file (pages render server side); the Next.js build of the new routes is only checked by CI; no browser check (owner item); verification TTL still 72 h placeholder.
 - Next: Z3.3 audit results page from `buildAuditReport` (read-only, five states, no start button until the flag is on).
+
+## Z3.3 audit results page (PR open)
+
+- Read-only page `sites/[siteId]/audit` with all five states in words: empty (verified or pending site), queued and running (no percentage), failed (reason by fixed key), canceled, completed (pages checked, pages with findings, total, finish time; groups by severity with sample URLs; "no problems found"; a partial note when the run has more than 5000 findings; a provisional-severity note). Link from the site page. No start button.
+- Data: `packages/db/src/sv-audit-read.ts` (`latestRun`, `runFindings`, exported through `@seo-geo/db/sites` for the web app) and `getSiteAudit` in the web service. 24 new i18n keys (`audit.page.*`).
+- Fixed a latent bug from Z2.7: `audit.json` used flat dotted keys, which next-intl cannot resolve, so `audit.finding.*` and `audit.severity.*` would have shown as missing at runtime. The files are now nested objects (same flattened paths, same key count logic); a new test checks that every key the audit screens use resolves to real text in English and Arabic. Key count 638 to 662.
+- Security review: `docs/security-reviews/z3-3-audit-results.md`.
+- Open: no way to create a queued run (needs the start endpoint, the crawl switch and the owner items); severity labels provisional; Arabic seed needs native review; no browser check; no trend between runs.
+- Next: Z3 per `docs/specs/search-visibility-execution-plan.md` (AEO plus B5/C7/C8, crawler-only items; read the plan first).
