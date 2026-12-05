@@ -421,3 +421,9 @@ Do not derive a credit balance from these limits. Credits stay display-only. Ara
 Do not invent trial insights or credit balances in email. Arabic catalog copy still needs native-speaker review.
 
 Do not send these events to a vendor from this task. Credits stay display-only. Arabic catalog copy still needs native-speaker review.
+
+## Z1.4 notify-only TRG evaluator (PR open)
+
+- Migration 0017 `sv_trg_notices` (RLS, job-only insert, owner/admin may acknowledge, no delete). `sv-trg.ts`: pure `evaluateTriggers`, `usageAgainstLimit`, readers and `recordNotices`. Review: docs/security-reviews/z1-4-trg-notices.md.
+- Open: no caller or scheduler runs it; no delivery channel for notices (owner decision); only TRG-USAGE has data; sustained-days values come from config, none set.
+- Next: Z1.5 CSV import path (no OAuth), then Z2 audit/crawler foundations.

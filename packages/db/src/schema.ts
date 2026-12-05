@@ -378,6 +378,27 @@ export const svProviderPolicies = pgTable(
   (t) => [unique().on(t.category, t.triggerKey)],
 );
 
+export const svTrgNotices = pgTable(
+  "sv_trg_notices",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    workspaceId: uuid("workspace_id")
+      .notNull()
+      .references(() => workspaces.id),
+    triggerKey: text("trigger_key").notNull(),
+    category: text("category"),
+    observed: numeric("observed", { precision: 18, scale: 4 }).notNull(),
+    threshold: numeric("threshold", { precision: 18, scale: 4 }).notNull(),
+    unit: text("unit").notNull(),
+    provisional: boolean("provisional").notNull(),
+    setBy: text("set_by").notNull(),
+    noticeDate: date("notice_date").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    acknowledgedAt: timestamp("acknowledged_at", { withTimezone: true }),
+  },
+  (t) => [index("sv_trg_notices_ws_idx").on(t.workspaceId, t.createdAt)],
+);
+
 export const SCHEMA_TABLES = {
   users,
   oauth_accounts: oauthAccounts,
@@ -400,4 +421,5 @@ export const SCHEMA_TABLES = {
   sv_data_provenance: svDataProvenance,
   sv_score_configs: svScoreConfigs,
   sv_provider_policies: svProviderPolicies,
+  sv_trg_notices: svTrgNotices,
 } as const;
