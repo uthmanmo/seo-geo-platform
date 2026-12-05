@@ -220,9 +220,9 @@ Open items: Sentry (optional, disabled by default; no account or DSN may be crea
 
 ## T0.14 part 1: migration lint and dependency audit in CI (branch t0-14-migration-lint, in review)
 
-`scripts/migration-lint.mjs` (immutable migrations, destructive statements need `-- allow-destructive: <reason>`), migration lint in `pnpm lint` (`--all`). The range check and `pnpm audit` CI steps are NOT live: the token has no `workflow` scope, patch in `docs/ci-pending-workflow.md`. Security review: `docs/security-reviews/t0-14-ci-gates.md`.
+`scripts/migration-lint.mjs` (immutable migrations, destructive statements need `-- allow-destructive: <reason>`), migration lint in `pnpm lint` (`--all`). The range check, `pnpm audit` and the HTTP end-to-end steps are live in CI since Othman applied them by hand (PR #67, Dec 5 07:52; CI passed on his branch). Security review: `docs/security-reviews/t0-14-ci-gates.md`.
 
-Open items: workflow scope or manual apply of docs/ci-pending-workflow.md (user decision); 1 moderate esbuild advisory via drizzle-kit (dev only); preview and staging deploys and uptime check need an external account (user decision, not built); required-status branch protection is a GitHub setting TO VERIFY.
+Open items: 1 moderate esbuild advisory via drizzle-kit (dev only); preview and staging deploys and uptime check need an external account (user decision, not built); required-status branch protection is a GitHub setting TO VERIFY.
 
 (T0.14 part 1 merged in #59.)
 
@@ -256,7 +256,7 @@ NEXT TASK (so a bare "continue" works): E2E decision with Main: either add `@pla
 
 `pnpm build && pnpm e2e:http` (scripts/e2e-http.ts, no new dependency). It starts a throwaway PostgreSQL (the CI container when CI_DATABASE_URL is set), migrates it, starts the built app and walks over fetch: health and readiness, /ar and /en direction and CSP nonce, signed-out redirect, CSRF (no Origin, foreign Origin, wrong content type), validation, sign-up, mail file token, unverified redirect, verify (single use), wrong password, sign-in cookie flags, session access, sign-out and the dead cookie. 25 checks.
 
-Open items: it does not cover workspace creation, settings, members or the language switch click (server actions need a browser); a real-browser run is still not done. The CI step is not in the workflow yet: it is in docs/ci-pending-workflow.md for Othman to apply by hand. It runs with NODE_ENV=test because the env schema refuses the file email provider in production.
+Open items: it does not cover workspace creation, settings, members or the language switch click (server actions need a browser); a real-browser run is still not done. The CI step is live (PR #67). It runs with NODE_ENV=test because the env schema refuses the file email provider in production.
 
 ## T0.12 part 4: auth audit rows (branch t0-12-audit-auth, in review)
 
