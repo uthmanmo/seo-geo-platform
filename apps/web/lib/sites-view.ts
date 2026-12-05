@@ -1,5 +1,5 @@
 // Z3.2: pure helpers for the sites screens (message keys only, no text).
-import type { SiteStatus } from "@seo-geo/db";
+import type { SiteStatus } from "@seo-geo/db/sites";
 
 const ERRORS = ["invalid", "duplicate", "forbidden", "generic", "rateLimited"] as const;
 

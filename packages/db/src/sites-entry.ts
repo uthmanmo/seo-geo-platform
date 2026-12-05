@@ -1,0 +1,17 @@
+// Z3.2: the narrow entry the web app imports (`@seo-geo/db/sites`). The full index also pulls in
+// node-only code (embedded test helpers' neighbours, the audit sink) and uses `.js` specifiers that
+// the Next.js bundler does not rewrite; this file uses `.ts` specifiers like the other packages the
+// web app imports, and only exports what the sites screens need.
+export {
+  archiveSite,
+  createSite,
+  DomainTakenError,
+  getSite,
+  getVerification,
+  latestVerification,
+  listSites,
+  type SiteRow,
+  type SiteStatus,
+  type VerificationRow,
+} from "./sv-sites.ts";
+export { recordVerification, startVerification } from "./sv-verification.ts";

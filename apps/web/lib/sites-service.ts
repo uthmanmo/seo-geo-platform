@@ -23,7 +23,7 @@ import {
   startVerification,
   type SiteRow,
   type VerificationRow,
-} from "@seo-geo/db";
+} from "@seo-geo/db/sites";
 import { TenantError, withMember } from "@seo-geo/tenancy";
 import { getPool } from "./db-pool";
 
