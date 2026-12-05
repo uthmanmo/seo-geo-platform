@@ -32,13 +32,13 @@ Written 2026-12-05 from docs/STATE.md and the merged PRs #76 to #114 (refreshed 
 1. Hosting and where the crawler runs (a host is needed for any real crawl).
 2. The crawler name (robots.txt product token and user agent). Tests use a placeholder; nothing ships a default.
 3. When to switch the audit on, and per-plan run and page limits.
-4. Email account and sender (ADR-010 list), backup schedule and storage, retention period, domain and TLS.
+4. Email account and sender (ADR-010 list), backup storage location and key holder, domain and TLS. DECIDED (ADR-011): backups daily, encrypted, off-host, 14 days, monthly restore test; retention 90 days for audit and crawl data.
 5. How verified-site expiry works: never, re-check every N days, or re-check on a signal.
 6. Notice delivery channel for trigger notices (email, in-app, both).
 7. Confirm the provisional severity labels for audit findings (docs/STATE.md Z2.6).
 8. Arabic review by a native speaker: finding texts, CSV headers, all seed copy (ARABIC_NEEDS_NATIVE_REVIEW stays true).
 9. Legal review of the terms and privacy text, and Google OAuth approvals (not started, needs accounts).
-10. Retention and erasure for sv_ data before real customer data (docs/reviews/forward-obstacles.md).
+10. Retention and erasure for sv_ data before real customer data (docs/reviews/forward-obstacles.md). DECIDED (ADR-011): 90 days for audit and crawl data, account data until deletion request, delete-my-data option. Not built: needs a host, and a reviewed change to the archive-only rule.
 11. Can an agency verify and manage a client's domain (today one verified owner per domain).
 12. Which locales go live first (ten catalogs exist, ar and en are enabled).
 13. Crawl go-live: keep it a code change, or make it an env switch.
