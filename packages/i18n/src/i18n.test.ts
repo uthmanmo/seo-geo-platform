@@ -4,7 +4,7 @@ import { ARABIC_NEEDS_NATIVE_REVIEW, catalogProblems, flattenMessages } from "./
 import { negotiateLocale } from "./negotiate";
 import { arabicPluralCategory, formatPlural } from "./plurals";
 import { pseudoLocalize } from "./pseudo";
-import { translate } from "./translate";
+import { translate, translateRaw } from "./translate";
 
 const ARABIC =
   "{n, plural, zero {لا عناصر} one {عنصر واحد} two {عنصران} few {# عناصر} many {# عنصراً} other {# عنصر}}";
@@ -76,5 +76,15 @@ describe("numerals and pseudo-locales", () => {
   it("builds en-XA and ar-XB from a source string", () => {
     expect(pseudoLocalize("en-XA", "Rasad").length).toBeGreaterThan("Rasad".length);
     expect(pseudoLocalize("ar-XB", "رصد").startsWith("\u061C")).toBe(true);
+  });
+});
+
+describe("translateRaw", () => {
+  it("keeps placeholders that translate would reject", () => {
+    expect(translateRaw("en", "i18n.suggest.title")).toContain("{language}");
+    expect(translateRaw("ar", "i18n.suggest.dismiss")).toContain("{current}");
+  });
+  it("throws for a missing key", () => {
+    expect(() => translateRaw("en", "i18n.no.such.key")).toThrow(/no text/);
   });
 });

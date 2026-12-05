@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { translate } from "@seo-geo/i18n";
+import { translate, translateRaw } from "@seo-geo/i18n";
 import localFont from "next/font/local";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
@@ -54,9 +54,9 @@ export default async function LocaleLayout({
         </header>
         <LocaleSuggest
           locale={resolved.lang}
-          titleTemplate={translate(resolved.lang, "i18n.suggest.title")}
+          titleTemplate={translateRaw(resolved.lang, "i18n.suggest.title")}
           switchLabel={translate(resolved.lang, "i18n.suggest.switch")}
-          stayTemplate={translate(resolved.lang, "i18n.suggest.dismiss")}
+          stayTemplate={translateRaw(resolved.lang, "i18n.suggest.dismiss")}
         />
         {children}
       </body>
