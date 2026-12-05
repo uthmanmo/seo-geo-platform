@@ -122,7 +122,7 @@ describe("runAudit against the local fixture site", () => {
     );
     expect(codesFor(sink, "/missing")).toEqual(["http_status_404"]);
     expect(codesFor(sink, "/redir")).toEqual(["redirect_other_origin"]);
-    expect(codesFor(sink, "/b")).toEqual([]);
+    expect(codesFor(sink, "/b")).toEqual(["eeat_not_https"]); // clean page; the local fixture is plain http
     expect(hits.filter((h) => h.startsWith("/file.pdf"))).toHaveLength(1); // fetched once, not audited
     expect(codesFor(sink, "/file.pdf")).toEqual([]);
   });

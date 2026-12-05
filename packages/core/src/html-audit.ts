@@ -4,6 +4,7 @@
 // body tags, and ignores anything it cannot read. Findings state facts (missing, empty, duplicated,
 // invalid). They do not score and they do not use length thresholds: no number here is invented.
 
+import { auditEeat, type EeatFindingCode } from "./eeat-signals.ts";
 import { auditAeo, type AeoFindingCode } from "./aeo-onpage.ts";
 import { noContentWithoutJs } from "./geo-readiness.ts";
 import { auditStructuredData, type StructuredFindingCode } from "./structured-data.js";
@@ -160,6 +161,7 @@ export type FindingCode =
   | "hreflang_no_x_default"
   | "nojs_no_content"
   | AeoFindingCode
+  | EeatFindingCode
   | StructuredFindingCode;
 
 export interface Finding {
@@ -239,6 +241,7 @@ export function auditHtml(
   }
   if (noContentWithoutJs(html)) add("nojs_no_content");
   for (const f of auditAeo(html)) out.push(f);
+  for (const f of auditEeat(html, pageUrl)) out.push(f);
   for (const f of auditStructuredData(html)) out.push(f);
   return { facts, findings: out };
 }

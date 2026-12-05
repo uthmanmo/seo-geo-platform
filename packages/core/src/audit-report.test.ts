@@ -98,6 +98,13 @@ describe("metaFor", () => {
       "ai_crawler_blocked",
       "aeo_no_question_headings",
       "aeo_question_no_answer",
+      "eeat_not_https",
+      "eeat_no_author",
+      "eeat_no_date",
+      "eeat_date_mismatch",
+      "eeat_no_about_link",
+      "eeat_no_contact_link",
+      "eeat_no_policy_link",
     ];
     for (const c of codes) expect(FINDING_META[c], c).toBeDefined();
   });

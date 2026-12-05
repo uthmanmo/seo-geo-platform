@@ -36,7 +36,14 @@
     "nojs_no_content": "The first HTML of this page shows no text. Its content may need JavaScript to appear.",
     "ai_crawler_blocked": "robots.txt blocks a named AI crawler from the home page. This may be intended.",
     "aeo_no_question_headings": "No section heading on this page is phrased as a question.",
-    "aeo_question_no_answer": "A question heading has no paragraph, list or table right after it."
+    "aeo_question_no_answer": "A question heading has no paragraph, list or table right after it.",
+    "eeat_not_https": "The page is not served over HTTPS.",
+    "eeat_no_author": "This article page shows no author.",
+    "eeat_no_date": "This article page shows no publish date.",
+    "eeat_date_mismatch": "The publish date on the page differs from the one in its structured data.",
+    "eeat_no_about_link": "The home page has no link to an About page.",
+    "eeat_no_contact_link": "The home page has no link to a Contact page.",
+    "eeat_no_policy_link": "The home page has no link to a privacy or terms page."
   },
   "severity": {
     "high": "High",
