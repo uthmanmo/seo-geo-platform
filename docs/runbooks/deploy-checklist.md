@@ -1,6 +1,6 @@
 # Deploy checklist (host-agnostic)
 
-Status: written from the code at `main`. Nothing here has been run on a real host. The image has never been built (no Docker in the dev sandbox), TLS to a real SMTP server has never been tried, and hosting is not chosen (TO DECIDE). The first real deploy is the test of this page. Background: `deploy.md`, `restore.md`, `rollback.md`, `rotate-secrets.md`, `email-setup.md`.
+Status: written from the code at `main`. Nothing here has been run on a real host. The backup and restore round trip is run in CI on every PR (the restore drill, pg_dump and pg_restore from the pinned postgres 18.7 image), but not on a real host. The image is built and started in CI by `scripts/e2e-docker.ts` (see docs/STATE.md, Z0.8 for its status), not on a real host. TLS to a real SMTP server has never been tried, and hosting is not chosen (TO DECIDE). The first real deploy is the test of this page. Background: `deploy.md`, `restore.md`, `rollback.md`, `rotate-secrets.md`, `email-setup.md`.
 
 ## 0. Before anything (owner decisions, nothing the code can do)
 
