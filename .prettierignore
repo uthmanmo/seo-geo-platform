@@ -17,3 +17,5 @@ docs/build/
 docs/instinct-next-prompt.md
 # Owner-approved aggregate spec for post-P0 SEO/GEO/AEO modules, kept verbatim.
 docs/specs/search-visibility-spec.md
+# Owner-approved addendum to the search-visibility spec (coverage matrix, provider interfaces), kept verbatim.
+docs/specs/search-visibility-spec-addendum-coverage-providers.md
