@@ -312,6 +312,12 @@ Migration 0012: `sv_data_providers` and `sv_plan_limits` (global, read-only for 
 
 Open items: no code yet reads or writes these tables (the registry hooks are still interfaces). The TRG policy table, provider health, switch log and shadow comparison tables are not built. Catalog rows come from the owner role only, there is no staff tool.
 
+## Z0.2: provider abstraction (branch z0-2-provider-abstraction, in review)
+
+`packages/providers/src/search-data/`: shared types (addendum ب-1: provenance with required precision, usage, capabilities), `ProviderError` codes (NO_DATA is not zero), a zod binding config (strict, caps default to zero, free mode cannot have a budget, a legal-flagged link cannot be enabled by config), a registry and `resolve()` (skips disabled, shadow, unknown, wrong-category, incapable, over-quota, circuit-open links; free mode never calls a provider with a cost; paid needs a per-run cap; falls back on error). No real provider, no network, no spend. 13 tests with a fake provider.
+
+Open items: the lint rule that bans product code from importing a provider SDK is not written (no SDK exists yet). Shadow runs are not executed. Quota and usage hooks are interfaces: the tables come in the next Z0 PR. Provider config is read from a typed object, no file loader yet.
+
 ## Pending approvals
 
 ADR-004, ADR-005 and ADR-007 are accepted (ADR-004 and ADR-005 on Dec 3 by the docs PR, ADR-007 on Dec 5 08:06). Password minimum 12 is still TO VERIFY.
