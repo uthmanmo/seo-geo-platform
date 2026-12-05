@@ -302,6 +302,10 @@ Migration 0011 adds `sv_sites` and `sv_site_verifications` (workspace_id tenancy
 
 Open items: nothing checks DNS, a file or a meta tag yet (the check itself is a later Z0 task, no network call is built here). A domain hijack via a stale verified row is not handled: there is no expiry or re-check of verified sites.
 
+## ADR-009 (branch docs/adr-009-owner-decisions, in review)
+
+Records how the owner's open decisions are settled for now (his instruction Dec 5 09:09: order them, decide, execute): plan order confirmed, retention column only, provisional TRG-* defaults that never spend or switch, no marketing claims, no paid provider, Google approvals not submitted, email and hosting left to him with `docs/runbooks/provider-options.md` (read Dec 5, UNVERIFIED rows marked). Z0 starts next.
+
 ## Pending approvals
 
 ADR-004, ADR-005 and ADR-007 are accepted (ADR-004 and ADR-005 on Dec 3 by the docs PR, ADR-007 on Dec 5 08:06). Password minimum 12 is still TO VERIFY.
