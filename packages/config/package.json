@@ -5,7 +5,8 @@
   "type": "module",
   "exports": {
     "./trial": "./trial.ts",
-    "./ledger": "./ledger.ts"
+    "./ledger": "./ledger.ts",
+    "./trg": "./trg.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",

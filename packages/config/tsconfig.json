@@ -6,5 +6,5 @@
     "resolveJsonModule": true,
     "allowImportingTsExtensions": true
   },
-  "include": ["trial.ts", "trial.test.ts", "ledger.ts", "ledger.test.ts"]
+  "include": ["trial.ts", "trial.test.ts", "ledger.ts", "ledger.test.ts", "trg.ts", "trg.test.ts"]
 }

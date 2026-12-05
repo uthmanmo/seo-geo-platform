@@ -1,0 +1,34 @@
+{
+  "label": "PROVISIONAL. Assistant proposal, not an owner-set number. Approved as provisional defaults by the owner's delegation of 2026-12-05 (ADR-009 decision 3), relayed by Main. Changeable by a written message. A trigger only notifies the owner: it never switches a provider and never spends.",
+  "setBy": "assistant_proposal",
+  "provisional": true,
+  "notifyOnly": true,
+  "triggers": {
+    "TRG-CLIENTS": {
+      "threshold": 20,
+      "unit": "paying_clients",
+      "meaning": "Paying clients before a paid provider is worth discussing."
+    },
+    "TRG-MRR": {
+      "threshold": 500,
+      "unit": "usd_per_month",
+      "meaning": "Monthly recurring revenue before a paid provider is worth discussing."
+    },
+    "TRG-USAGE": {
+      "threshold": 80,
+      "unit": "percent_of_free_quota",
+      "sustainedDays": 7,
+      "meaning": "Free quota use at or above this share for this many days in a row."
+    },
+    "TRG-QUALITY": {
+      "threshold": 20,
+      "unit": "percent_of_requests_without_data",
+      "meaning": "Share of requests that end in NO_DATA from the free chain."
+    },
+    "TRG-RISK": {
+      "threshold": 1,
+      "unit": "terms_or_legal_events",
+      "meaning": "Any provider terms or legal problem found."
+    }
+  }
+}
