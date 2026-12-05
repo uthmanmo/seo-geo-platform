@@ -29,6 +29,8 @@ export interface QuestionHeading {
   answer: AnswerKind;
   /** Words in the first paragraph answer, else null. */
   answerWords: number | null;
+  /** Start of the first paragraph answer (up to 200 chars), else null. */
+  answerStart: string | null;
 }
 
 export interface AeoFacts {
@@ -63,18 +65,19 @@ export function extractAeoFacts(html: string): AeoFacts {
     // First content tag after the heading.
     let answer: AnswerKind = "none";
     let answerWords: number | null = null;
+    let answerStart: string | null = null;
     for (let j = i + 1; j < tags.length; j += 1) {
       const t = tags[j];
       if (t === undefined || t.closing) continue;
       if (isAnyH(t)) break;
       if (t.name === "p") {
         const end = lower.indexOf("</p", t.end);
-        const n = words(
-          strip(html.slice(t.end, end < 0 ? Math.min(html.length, t.end + 5000) : end)),
-        );
+        const para = strip(html.slice(t.end, end < 0 ? Math.min(html.length, t.end + 5000) : end));
+        const n = words(para);
         if (n === 0) continue; // empty paragraph, keep looking
         answer = "paragraph";
         answerWords = n;
+        answerStart = para.slice(0, 200);
         break;
       }
       if (t.name === "ul" || t.name === "ol") {
@@ -86,17 +89,25 @@ export function extractAeoFacts(html: string): AeoFacts {
         break;
       }
     }
-    facts.questionHeadings.push({ text: text.slice(0, 120), answer, answerWords });
+    facts.questionHeadings.push({ text: text.slice(0, 120), answer, answerWords, answerStart });
   }
   return facts;
 }
 
-export type AeoFindingCode = "aeo_no_question_headings" | "aeo_question_no_answer";
+export type AeoFindingCode =
+  "aeo_no_question_headings" | "aeo_question_no_answer" | "aeo_definition_not_first";
 
 export interface AeoFinding {
   code: AeoFindingCode;
   detail?: string;
 }
+
+/** "What is X" style questions, English and Arabic (ما هو / ما هي / ما معنى). */
+const WHAT_IS =
+  /^(what is|what are|what does .* mean|ما هو|ما هي|ما هم|ما معنى|ماذا يعني)(\s|$|[?؟])/i;
+/** Words that usually mark a definition. A short provisional list; Arabic needs native review. */
+const DEFINES =
+  /\b(is|are|means|refers to|describes|stands for)\b|(^|\s)(هو|هي|هم|يعني|تعني|يُقصد|يقصد|عبارة عن)(\s|$)/i;
 
 export function auditAeo(html: string): AeoFinding[] {
   const f = extractAeoFacts(html);
@@ -106,6 +117,12 @@ export function auditAeo(html: string): AeoFinding[] {
   for (const q of f.questionHeadings) {
     if (q.answer === "none")
       out.push({ code: "aeo_question_no_answer", detail: q.text.slice(0, 60) });
+    // The definition check reads the first sentence only (up to the first full stop).
+    if (q.answer === "paragraph" && q.answerStart !== null && WHAT_IS.test(q.text)) {
+      const first = q.answerStart.split(/[.!?؟。]/)[0] ?? "";
+      if (!DEFINES.test(first))
+        out.push({ code: "aeo_definition_not_first", detail: q.text.slice(0, 60) });
+    }
   }
   return out;
 }

@@ -580,3 +580,10 @@ Do not send these events to a vendor from this task. Credits stay display-only. 
 - i18n: 1 new `audit.finding.*` key (en + ar seed, others null). Count 686 to 687.
 - Open: the section facts are not shown on the results page (no per-page view yet), no definition-first check (C1.5), no last-updated check, no llms.txt check (needs a fetch step, usefulness TO VERIFY).
 - Crawler-only work that needs no account, host or owner decision is now exhausted apart from those polish items. Next: report to Main and wait for direction, or take the owner-decision-free polish above.
+
+## Z3.12 definition-first and last-updated checks (PR open)
+
+- C1.5 `aeo_definition_not_first` (info, AEO): a "what is" question (English or Arabic) whose first answer sentence has no definition marker (is, means, refers to, هو, هي, يعني, عبارة عن). Reads the first sentence only. The word lists are provisional and the Arabic needs native review. `extractAeoFacts` now also returns the start of the first answer paragraph.
+- `eeat_no_modified_date` (info, trust): article page with no dateModified in JSON-LD, no article:modified_time and no og:updated_time.
+- i18n: 2 new `audit.finding.*` keys (en + ar seed, others null). Key count 687 to 689.
+- Open: the definition check ignores question forms outside the list; no check that the modified date is not before the published date; section facts still not shown on the results page (not stored: showing them needs a new table, a migration and a decision on what to list, so it is its own task).
