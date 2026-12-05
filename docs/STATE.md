@@ -483,3 +483,10 @@ Do not send these events to a vendor from this task. Credits stay display-only. 
 - New catalog file `audit.json` in all ten locales: 31 keys (`audit.finding.<code>` for each code, shared texts for HTTP status, fetch failure and unknown codes, and `audit.severity.<level>`). English and Arabic hold text; the other locales hold null and fall back (same as the existing files). `messageKeyFor` in audit-report picks the key. i18n key count test: 567 to 598. A core test checks every code has text in English and Arabic.
 - Open: the Arabic text is a seed and NEEDS native review (ARABIC_NEEDS_NATIVE_REVIEW stays true); the English wording is plain and has not had a brand/voice review; no UI shows these yet.
 - Next: Z2.8 STATE.md/plan roll-up: write the Z-series status and the owner-decision list into one file (docs/z-series-status.md) so Othman can read what is built, what is off, and what waits for him.
+
+## Z3.0 audit queue wired behind the flag (PR open)
+
+- New queue `search.audit-run` (no automatic retry, expiry 1800 s TO VERIFY with real run times) in `packages/jobs`. `registerWorkers` subscribes it only when the injected audit service says `enabled`; a malformed payload fails the job. `apps/worker/src/audit-wiring.ts` builds the service: each database call is its own short transaction with the workspace set and no user (job role); the run is claimed with `loadQueuedRun` (only that run, only while queued). `@seo-geo/db` moved to a runtime dependency of the worker (lockfile edited to match; CI install is the check).
+- Ships OFF: the worker default passes `AUDIT_CRAWL_ENABLED` (false), empty token, so no subscription exists and queued jobs wait. Tests inject a fake fetcher and the placeholder token `TestOnlyPlaceholderBot`.
+- Open: nothing creates queued runs or sends jobs yet (no endpoint, no UI); no env switch (still a code constant); real crawl needs host, crawler name, go-live decision, per-plan limits (owner items unchanged).
+- Next: Z3.1 sites screens (add site, ownership check, audit results) from docs/design/ui-ux-p1-product-screens.md, with the endpoint layer they need.

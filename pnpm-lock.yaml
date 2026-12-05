@@ -281,16 +281,15 @@ importers:
       '@seo-geo/credits':
         specifier: workspace:*
         version: link:../../packages/credits
+      '@seo-geo/db':
+        specifier: workspace:*
+        version: link:../../packages/db
       '@seo-geo/jobs':
         specifier: workspace:*
         version: link:../../packages/jobs
       pg:
         specifier: 8.23.1
         version: 8.23.1
-    devDependencies:
-      '@seo-geo/db':
-        specifier: workspace:*
-        version: link:../../packages/db
 
   packages/auth:
     dependencies:

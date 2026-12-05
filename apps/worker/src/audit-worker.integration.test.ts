@@ -1,0 +1,120 @@
+import { randomUUID } from "node:crypto";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import {
+  createMigratedDatabase,
+  startTestCluster,
+  withClient,
+  type TestCluster,
+  type TestDatabase,
+} from "@seo-geo/db/test-db";
+import { AUDIT_QUEUE, createBoss, installQueues } from "@seo-geo/jobs";
+import { startWorker } from "./worker.js";
+import type { AuditWiring } from "./audit-wiring.js";
+
+// Z3.0: the audit job through a real queue and a real database. The page fetcher is a fake that
+// serves one fixture page; nothing here touches a network. The token is a test placeholder.
+
+let cluster: TestCluster;
+let db: TestDatabase;
+const ids = { owner: randomUUID(), ws: randomUUID(), site: randomUUID() };
+
+const PAGE = "<html lang='en'><head><title>Home</title></head><body><h1>Hi</h1></body></html>";
+const seen: string[] = [];
+const wiring = (enabled: boolean): AuditWiring => ({
+  enabled,
+  productToken: "TestOnlyPlaceholderBot",
+  maxPages: 3,
+  maxDepth: 1,
+  fetchPage: (url) => {
+    seen.push(url);
+    if (url.endsWith("/robots.txt")) {
+      return Promise.resolve({ status: 404, contentType: "text/plain", body: "", url });
+    }
+    return Promise.resolve({ status: 200, contentType: "text/html", body: PAGE, url });
+  },
+});
+
+async function newRun(): Promise<string> {
+  const id = randomUUID();
+  await withClient(db.admin, (c) =>
+    c.query("insert into sv_audit_runs (id, workspace_id, site_id) values ($1,$2,$3)", [
+      id,
+      ids.ws,
+      ids.site,
+    ]),
+  );
+  return id;
+}
+
+async function runStatus(id: string): Promise<string> {
+  return withClient(db.admin, async (c) => {
+    const r = await c.query("select status::text as s from sv_audit_runs where id = $1", [id]);
+    return (r.rows[0] as { s: string }).s;
+  });
+}
+
+async function send(data: unknown): Promise<void> {
+  const producer = createBoss(db.user, { supervise: false });
+  producer.on("error", () => undefined);
+  await producer.start();
+  try {
+    await producer.send(AUDIT_QUEUE.name, data as object);
+  } finally {
+    await producer.stop({ graceful: false, close: true });
+  }
+}
+
+beforeAll(async () => {
+  cluster = await startTestCluster();
+  db = await createMigratedDatabase(cluster);
+  await installQueues(db.owner, "app_user");
+  await withClient(db.admin, async (c) => {
+    await c.query("insert into users (id, email) values ($1,'o@example.test')", [ids.owner]);
+    await c.query(
+      "insert into workspaces (id, name, slug, created_by) values ($1,'A','audit-q',$2)",
+      [ids.ws, ids.owner],
+    );
+    await c.query("insert into memberships (workspace_id, user_id, role) values ($1,$2,'owner')", [
+      ids.ws,
+      ids.owner,
+    ]);
+    await c.query(
+      "insert into sv_sites (id, workspace_id, domain, display_name, created_by, status, verified_at) values ($1,$2,'a.example.test','A',$3,'verified', now())",
+      [ids.site, ids.ws, ids.owner],
+    );
+  });
+}, 120_000);
+afterAll(async () => {
+  await db.drop();
+  await cluster.stop();
+});
+
+describe("audit job", () => {
+  it("shipped default (flag off): a queued job is not picked up", async () => {
+    const run = await newRun();
+    const worker = await startWorker(db.user);
+    try {
+      await send({ workspaceId: ids.ws, runId: run });
+      await new Promise((r) => setTimeout(r, 3000));
+      expect(await runStatus(run)).toBe("queued");
+    } finally {
+      await worker.stop();
+    }
+  }, 60_000);
+
+  it("enabled with an injected fetcher: the run completes and records its pages", async () => {
+    const run = await newRun();
+    const worker = await startWorker(db.user, { audit: wiring(true) });
+    try {
+      await send({ workspaceId: ids.ws, runId: run });
+      const until = Date.now() + 30_000;
+      while ((await runStatus(run)) !== "completed") {
+        if (Date.now() > until) throw new Error(`run ended as ${await runStatus(run)}`);
+        await new Promise((r) => setTimeout(r, 250));
+      }
+      expect(seen.some((u) => u.startsWith("https://a.example.test"))).toBe(true);
+    } finally {
+      await worker.stop();
+    }
+  }, 60_000);
+});

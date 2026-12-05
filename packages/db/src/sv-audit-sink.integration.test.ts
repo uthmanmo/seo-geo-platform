@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { createDbAuditSink, loadNextQueuedRun } from "./sv-audit-sink.js";
+import { createDbAuditSink, loadNextQueuedRun, loadQueuedRun } from "./sv-audit-sink.js";
 import {
   createMigratedDatabase,
   inTenant,
@@ -163,5 +163,32 @@ describe("loadNextQueuedRun", () => {
   });
   it("never returns another workspace's run", async () => {
     expect(await asJob((c) => loadNextQueuedRun(c, randomUUID()))).toBeNull();
+  });
+});
+
+describe("loadQueuedRun", () => {
+  it("returns exactly the named queued run, and null for unknown, other-workspace or non-queued ids", async () => {
+    const q = randomUUID();
+    const site = randomUUID();
+    await withClient(db.admin, (c) =>
+      c.query(
+        "insert into sv_sites (id, workspace_id, domain, display_name, created_by, status, verified_at) values ($1,$2,'b.example.test','B',$3,'verified', now())",
+        [site, ids.ws, ids.owner],
+      ),
+    );
+    await asJob((c) =>
+      c.query("insert into sv_audit_runs (id, workspace_id, site_id) values ($1,$2,$3)", [
+        q,
+        ids.ws,
+        site,
+      ]),
+    );
+    expect(await asJob((c) => loadQueuedRun(c, ids.ws, q))).toMatchObject({ runId: q });
+    expect(await asJob((c) => loadQueuedRun(c, ids.ws, randomUUID()))).toBeNull();
+    expect(await asJob((c) => loadQueuedRun(c, randomUUID(), q))).toBeNull();
+    await asJob((c) =>
+      c.query("update sv_audit_runs set status='canceled', finished_at=now() where id=$1", [q]),
+    );
+    expect(await asJob((c) => loadQueuedRun(c, ids.ws, q))).toBeNull();
   });
 });
