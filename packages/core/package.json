@@ -11,7 +11,8 @@
     "./trial-events": "./src/trial-events.ts",
     "./crypto": "./src/crypto/index.ts",
     "./net": "./src/net/index.ts",
-    "./site-verification": "./src/site-verification.ts"
+    "./site-verification": "./src/site-verification.ts",
+    "./csv-import": "./src/csv-import.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",
