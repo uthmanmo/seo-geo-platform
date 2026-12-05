@@ -1,5 +1,7 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { FINDING_META, buildAuditReport, metaFor } from "./audit-report.js";
+import { FINDING_META, buildAuditReport, messageKeyFor, metaFor } from "./audit-report.js";
 
 const rows = [
   { url: "https://a.test/1", code: "title_missing" },
@@ -26,6 +28,8 @@ describe("buildAuditReport", () => {
     expect(r.bySeverity).toEqual({ high: 3, medium: 1, low: 1, info: 1 });
     expect(r.severityProvisional).toBe(true);
     expect(r.groups[0]?.messageKey).toBe("audit.finding.title_missing");
+    expect(r.groups.map((g) => g.messageKey)).toContain("audit.finding.http_status");
+    expect(r.groups.map((g) => g.messageKey)).toContain("audit.finding.unknown");
   });
   it("limits and sorts sample URLs, and a zero or negative sample size gives none", () => {
     const many = Array.from({ length: 10 }, (_, i) => ({
@@ -86,5 +90,39 @@ describe("metaFor", () => {
       "hreflang_no_x_default",
     ];
     for (const c of codes) expect(FINDING_META[c], c).toBeDefined();
+  });
+});
+
+describe("i18n coverage", () => {
+  // Reads the catalog files by relative path (test only): core does not depend on the i18n package.
+  const load = (locale: string): Record<string, string | null> =>
+    JSON.parse(
+      readFileSync(join(__dirname, "../../i18n/messages", locale, "audit.json"), "utf8"),
+    ) as Record<string, string | null>;
+  it("has a text in English and Arabic for every code, severity and fallback key", () => {
+    const keys = [...Object.keys(FINDING_META), "http_status", "fetch_failed", "unknown"].map(
+      (c) => `finding.${c}`,
+    );
+    keys.push("severity.high", "severity.medium", "severity.low", "severity.info");
+    for (const locale of ["en", "ar"]) {
+      const m = load(locale);
+      for (const k of keys) expect(typeof m[k], `${locale} ${k}`).toBe("string");
+      expect(Object.keys(m).sort()).toEqual([...keys].sort());
+    }
+  });
+  it("every key a report can name exists in the catalog", () => {
+    const m = load("en");
+    for (const code of [
+      ...Object.keys(FINDING_META),
+      "http_status_404",
+      "fetch_timeout",
+      "weird",
+    ]) {
+      expect(m[messageKeyFor(code).replace("audit.", "")], code).toBeTypeOf("string");
+    }
+  });
+  it("other locales carry the same keys as null so they fall back", () => {
+    expect(Object.keys(load("fr")).sort()).toEqual(Object.keys(load("en")).sort());
+    expect(Object.values(load("fr")).every((v) => v === null)).toBe(true);
   });
 });

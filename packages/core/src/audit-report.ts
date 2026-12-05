@@ -61,6 +61,14 @@ export function metaFor(code: string): FindingMeta {
   return DEFAULT_META;
 }
 
+/** i18n key for a finding code. Status and fetch codes share one text each; unknown codes get a fallback. */
+export function messageKeyFor(code: string): string {
+  if (FINDING_META[code] !== undefined) return `audit.finding.${code}`;
+  if (/^http_status_\d{3}$/.test(code)) return "audit.finding.http_status";
+  if (code.startsWith("fetch_")) return "audit.finding.fetch_failed";
+  return "audit.finding.unknown";
+}
+
 export interface FindingRow {
   url: string;
   code: string;
@@ -114,7 +122,7 @@ export function buildAuditReport(
       severity: meta.severity,
       category: meta.category,
       pages: urls.size,
-      messageKey: `audit.finding.${code}`,
+      messageKey: messageKeyFor(code),
       sampleUrls: [...urls].sort().slice(0, sample),
     });
   }
