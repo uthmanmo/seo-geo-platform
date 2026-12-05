@@ -296,6 +296,10 @@ New file `docs/specs/search-visibility-execution-plan.md`: one ordered plan merg
 
 `scripts/ops/backup.sh` and `scripts/ops/restore.sh` (new files, never overwrite or delete), guard tests, restore.md updated. UNVERIFIED: round trip needs a pg_dump 18 client (skipped here and in CI; the CI restore drill covers it through the pinned image). Retention, schedule, storage, encryption stay TO DECIDE.
 
+## ADR-009 (branch docs/adr-009-owner-decisions, in review)
+
+Records how the owner's open decisions are settled for now (his instruction Dec 5 09:09: order them, decide, execute): plan order confirmed, retention column only, provisional TRG-* defaults that never spend or switch, no marketing claims, no paid provider, Google approvals not submitted, email and hosting left to him with `docs/runbooks/provider-options.md` (read Dec 5, UNVERIFIED rows marked). Z0 starts next.
+
 ## Pending approvals
 
 ADR-004, ADR-005 and ADR-007 are accepted (ADR-004 and ADR-005 on Dec 3 by the docs PR, ADR-007 on Dec 5 08:06). Password minimum 12 is still TO VERIFY.
