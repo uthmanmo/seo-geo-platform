@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { createDbAuditSink } from "./sv-audit-sink.js";
+import { createDbAuditSink, loadNextQueuedRun } from "./sv-audit-sink.js";
 import {
   createMigratedDatabase,
   inTenant,
@@ -131,5 +131,37 @@ describe("createDbAuditSink", () => {
         ),
       ),
     ).rejects.toMatchObject({ code: "42501" });
+  });
+});
+
+describe("loadNextQueuedRun", () => {
+  it("returns the oldest queued run with the site's live status, and nothing once none is queued", async () => {
+    const a = randomUUID();
+    const b = randomUUID();
+    await asJob((c) =>
+      c.query(
+        "insert into sv_audit_runs (id, workspace_id, site_id, created_at) values ($1,$3,$4,'2026-01-01T00:00:00Z'), ($2,$3,$4,'2026-01-02T00:00:00Z')",
+        [a, b, ids.ws, ids.site],
+      ),
+    );
+    // run3 from the earlier tests is still queued and was created later than 2026-01-02: not first.
+    const first = await asJob((c) => loadNextQueuedRun(c, ids.ws));
+    expect(first).toEqual({ runId: a, domain: "a.example.test", siteVerified: true });
+    await withClient(db.admin, (c) =>
+      c.query("update sv_sites set status='archived', archived_at=now() where id=$1", [ids.site]),
+    );
+    const after = await asJob((c) => loadNextQueuedRun(c, ids.ws));
+    expect(after).toMatchObject({ runId: a, siteVerified: false });
+    await asJob(async (c) => {
+      for (const id of [a, b, ids.run3]) {
+        await c.query("update sv_audit_runs set status='canceled', finished_at=now() where id=$1", [
+          id,
+        ]);
+      }
+    });
+    expect(await asJob((c) => loadNextQueuedRun(c, ids.ws))).toBeNull();
+  });
+  it("never returns another workspace's run", async () => {
+    expect(await asJob((c) => loadNextQueuedRun(c, randomUUID()))).toBeNull();
   });
 });
