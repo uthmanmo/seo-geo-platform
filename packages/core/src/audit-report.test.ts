@@ -88,6 +88,12 @@ describe("metaFor", () => {
       "hreflang_duplicate",
       "hreflang_no_self",
       "hreflang_no_x_default",
+      "jsonld_invalid",
+      "jsonld_no_type",
+      "jsonld_missing_property",
+      "jsonld_faq_not_visible",
+      "jsonld_org_no_id",
+      "jsonld_org_no_sameas",
     ];
     for (const c of codes) expect(FINDING_META[c], c).toBeDefined();
   });

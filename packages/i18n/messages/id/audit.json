@@ -26,7 +26,13 @@
     "start_disallowed": null,
     "http_status": null,
     "fetch_failed": null,
-    "unknown": null
+    "unknown": null,
+    "jsonld_invalid": null,
+    "jsonld_no_type": null,
+    "jsonld_missing_property": null,
+    "jsonld_faq_not_visible": null,
+    "jsonld_org_no_id": null,
+    "jsonld_org_no_sameas": null
   },
   "severity": {
     "high": null,

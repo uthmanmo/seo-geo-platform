@@ -42,6 +42,12 @@ export const FINDING_META: Readonly<Record<string, FindingMeta>> = {
   redirect_other_origin: { severity: "info", category: "crawl" },
   robots_unreachable: { severity: "high", category: "crawl" },
   start_disallowed: { severity: "high", category: "crawl" },
+  jsonld_invalid: { severity: "medium", category: "structure" },
+  jsonld_no_type: { severity: "low", category: "structure" },
+  jsonld_missing_property: { severity: "medium", category: "structure" },
+  jsonld_faq_not_visible: { severity: "medium", category: "content" },
+  jsonld_org_no_id: { severity: "info", category: "structure" },
+  jsonld_org_no_sameas: { severity: "info", category: "structure" },
 };
 
 const DEFAULT_META: FindingMeta = { severity: "info", category: "technical" };
