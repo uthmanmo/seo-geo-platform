@@ -276,6 +276,10 @@ Base image `node:22.23.5-bookworm-slim` pinned by index digest. Node 22.23.5 is 
 
 UNVERIFIED: `docker build` and the HEALTHCHECK (no Docker here). Checked instead: the entrypoint runs `web` (healthz 200), `release` (refuses without a URL), and an unknown command exits 64. `next start` prints a warning with `output: standalone`; it works, switching to the standalone server is an open item.
 
+## Search-visibility addendum (branch docs/search-visibility-addendum, in review)
+
+Saved verbatim from Othman's WhatsApp message of Dec 5 08:17 as `docs/specs/search-visibility-spec-addendum-coverage-providers.md` (a new file; `search-visibility-spec.md` is untouched). It adds a coverage matrix, provider interface design, free-first build order Z0-Z8 and a TO VERIFY list. Post-P0 reference only: nothing from it is built yet. Both files are in `.prettierignore`.
+
 ## T0.17 part 1: SMTP email adapter (branch t0-17-smtp-email, in review)
 
 `SmtpEmailProvider` (no new dependency), `EMAIL_PROVIDER=smtp` with `EMAIL_SMTP_*`, production boots only with it, `pnpm email:test-send`, runbook `docs/runbooks/email-setup.md`, review `docs/security-reviews/t0-17-smtp-email.md`. Deploy blocker 1 is closed in code. Open items: never sent through a real provider (TLS and STARTTLS untested against a real server); no retry or queue; provider, account and DNS are the owner's.
