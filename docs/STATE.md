@@ -433,3 +433,9 @@ Do not send these events to a vendor from this task. Credits stay display-only. 
 - `packages/core/src/csv-import.ts` (export `./csv-import`): RFC 4180 parser with hard limits (bytes, rows, columns, cell length, NUL refused), header mapping (English or Arabic names), per-row errors by line, formula-character neutralising, domain and email column parsers. Pure: no network, no database, no OAuth. Limits are engineering limits for hostile input, not product numbers.
 - Open: no upload endpoint, no storage of imported rows, no column spec for real client tables yet (needs the Z1 client data model). Other encodings (UTF-16, Windows-1256) are not detected: only UTF-8 text. `;` delimiters (common in Arabic-locale Excel) are not supported yet. Arabic header names need native review.
 - Next: Z2 audit/crawler foundations (CWV budgets from the standards doc).
+
+## Z2.0 CWV budgets (PR open)
+
+- `packages/core/src/cwv-budgets.ts` (export `./cwv-budgets`): LCP 2500 ms, INP 200 ms, CLS 0.1 as config with the source URL, and a pure `checkCwv` (lab vs field labelled; field only comparable at p75). CLS value now VERIFIED from https://web.dev/articles/vitals (read 2026-12-05); the standards doc line updated (docs-only edit, not an ADR).
+- Open: nothing measures anything (no crawler, no Lighthouse run, no field data); lab runs need a host or CI job decision. Budgets are Google's thresholds, not a promise to users: no marketing claim.
+- Next: Z2.1 crawl planning (robots.txt parser and URL frontier, pure, SSRF via safeFetch only).

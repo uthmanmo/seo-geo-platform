@@ -12,7 +12,8 @@
     "./crypto": "./src/crypto/index.ts",
     "./net": "./src/net/index.ts",
     "./site-verification": "./src/site-verification.ts",
-    "./csv-import": "./src/csv-import.ts"
+    "./csv-import": "./src/csv-import.ts",
+    "./cwv-budgets": "./src/cwv-budgets.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",
