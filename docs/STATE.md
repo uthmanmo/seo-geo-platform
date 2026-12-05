@@ -477,3 +477,9 @@ Do not send these events to a vendor from this task. Credits stay display-only. 
 - `packages/core/src/audit-report.ts` (export `./audit-report`): `buildAuditReport(findings, { sampleSize })` groups findings by code, counts distinct pages, keeps sorted sample URLs, and adds severity and category from `FINDING_META`. No score, no invented number. Severity labels are an assistant proposal (provisional, `severityProvisional` is always true) for the owner to confirm. User text is looked up by key `audit.finding.<code>` (not yet added to i18n).
 - Open: i18n strings (English and Arabic, Arabic needs native review) for each key; owner to confirm severity labels; no UI, no endpoint, no PDF/export; no trend between runs.
 - Next: Z2.7 i18n keys for finding codes (English text, Arabic marked needs-review) plus a test that every code in FINDING_META has a key in both locales.
+
+## Z2.7 audit finding texts (PR open)
+
+- New catalog file `audit.json` in all ten locales: 31 keys (`audit.finding.<code>` for each code, shared texts for HTTP status, fetch failure and unknown codes, and `audit.severity.<level>`). English and Arabic hold text; the other locales hold null and fall back (same as the existing files). `messageKeyFor` in audit-report picks the key. i18n key count test: 567 to 598. A core test checks every code has text in English and Arabic.
+- Open: the Arabic text is a seed and NEEDS native review (ARABIC_NEEDS_NATIVE_REVIEW stays true); the English wording is plain and has not had a brand/voice review; no UI shows these yet.
+- Next: Z2.8 STATE.md/plan roll-up: write the Z-series status and the owner-decision list into one file (docs/z-series-status.md) so Othman can read what is built, what is off, and what waits for him.
