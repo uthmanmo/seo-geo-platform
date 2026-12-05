@@ -69,3 +69,32 @@ export function createDbAuditSink(
     },
   };
 }
+
+export interface QueuedRunRow {
+  runId: string;
+  domain: string;
+  siteVerified: boolean;
+}
+
+/**
+ * Oldest queued run of this workspace with its site, or null. The site status is read NOW, so a
+ * site archived after the run was queued comes back with siteVerified false. Same shape as
+ * `QueuedRun` in packages/core/src/audit-job.ts. Does not change anything: the sink's start() moves it.
+ */
+export async function loadNextQueuedRun(
+  db: Queryable,
+  workspaceId: string,
+): Promise<QueuedRunRow | null> {
+  const r = await db.query(
+    `select r.id, s.domain::text as domain, (s.status = 'verified') as verified
+       from sv_audit_runs r
+       join sv_sites s on s.id = r.site_id and s.workspace_id = r.workspace_id
+      where r.workspace_id = $1 and r.status = 'queued'
+      order by r.created_at, r.id
+      limit 1`,
+    [workspaceId],
+  );
+  const row = r.rows[0];
+  if (row === undefined) return null;
+  return { runId: String(row.id), domain: String(row.domain), siteVerified: row.verified === true };
+}

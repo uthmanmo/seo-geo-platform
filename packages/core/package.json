@@ -16,7 +16,8 @@
     "./cwv-budgets": "./src/cwv-budgets.ts",
     "./crawl-plan": "./src/crawl-plan.ts",
     "./html-audit": "./src/html-audit.ts",
-    "./audit-runner": "./src/audit-runner.ts"
+    "./audit-runner": "./src/audit-runner.ts",
+    "./audit-job": "./src/audit-job.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",
