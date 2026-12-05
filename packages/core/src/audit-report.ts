@@ -63,6 +63,37 @@ export const FINDING_META: Readonly<Record<string, FindingMeta>> = {
   jsonld_org_no_sameas: { severity: "info", category: "structure" },
 };
 
+export type Area = "seo" | "geo" | "aeo" | "voice" | "trust";
+export const AREAS: readonly Area[] = ["seo", "geo", "aeo", "voice", "trust"];
+
+/** Which product area a finding code belongs to. A label only: there is no score per area (the
+ * score is an owner decision). Codes not listed here are SEO. */
+const AREA_BY_CODE: Readonly<Record<string, Area>> = {
+  ai_crawler_blocked: "geo",
+  nojs_no_content: "geo",
+  jsonld_org_no_id: "geo",
+  jsonld_org_no_sameas: "geo",
+  jsonld_invalid: "aeo",
+  jsonld_no_type: "aeo",
+  jsonld_missing_property: "aeo",
+  jsonld_faq_not_visible: "aeo",
+  aeo_no_question_headings: "aeo",
+  aeo_question_no_answer: "aeo",
+  voice_no_speakable: "voice",
+  voice_local_missing_property: "voice",
+  eeat_not_https: "trust",
+  eeat_no_author: "trust",
+  eeat_no_date: "trust",
+  eeat_date_mismatch: "trust",
+  eeat_no_about_link: "trust",
+  eeat_no_contact_link: "trust",
+  eeat_no_policy_link: "trust",
+};
+
+export function areaFor(code: string): Area {
+  return AREA_BY_CODE[code] ?? "seo";
+}
+
 const DEFAULT_META: FindingMeta = { severity: "info", category: "technical" };
 
 /** http_status_404 and fetch_timeout style codes get a class-level meta. */
@@ -97,6 +128,7 @@ export interface ReportGroup {
   code: string;
   severity: Severity;
   category: Category;
+  area: Area;
   /** Distinct pages with this finding. */
   pages: number;
   /** i18n key for the user text. */
@@ -140,6 +172,7 @@ export function buildAuditReport(
       code,
       severity: meta.severity,
       category: meta.category,
+      area: areaFor(code),
       pages: urls.size,
       messageKey: messageKeyFor(code),
       sampleUrls: [...urls].sort().slice(0, sample),

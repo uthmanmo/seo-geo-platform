@@ -1,20 +1,23 @@
 # Z-series status (search visibility build)
 
-Written 2026-12-05 from docs/STATE.md and the merged PRs #76 to #102. This is a roll-up, not a new source of truth: STATE.md and the ADRs win if they differ.
+Written 2026-12-05 from docs/STATE.md and the merged PRs #76 to #114 (refreshed 2026-12-05 after Z3). This is a roll-up, not a new source of truth: STATE.md and the ADRs win if they differ.
 
 ## Built and merged (all tested, none running in production)
 
-| Area            | What exists                                                                                                                                       | PRs           |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
-| Decisions       | ADR-009 (owner decisions), ADR-010 (database and deploy)                                                                                          | #76, #86      |
-| Data model      | Sites and ownership challenges, providers, plan limits, bindings, usage log, source licences, provenance labels, score configs, provider policies | #77 to #83    |
-| Switch triggers | Proposed TRG values (provisional), notify-only evaluator and notices table                                                                        | #84, #93      |
-| CI checks       | Docker end-to-end, pooler mode, SMTP TLS                                                                                                          | #85, #90, #88 |
-| Cost control    | Quota gate and usage recorder (free mode has zero caps)                                                                                           | #89           |
-| Ownership       | Site ownership check logic (DNS, file, meta tag) with injected lookups                                                                            | #91           |
-| Guard rails     | Lint rule: provider SDKs only inside packages/providers                                                                                           | #92           |
-| Client data     | CSV import parser and validator (no OAuth)                                                                                                        | #94           |
-| Audit           | CWV budgets, robots.txt and URL frontier, HTML checks, run and finding tables, runner, job entry point, report model, finding texts               | #95 to #102   |
+| Area                          | What exists                                                                                                                                                                                                                                  | PRs           |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| Decisions                     | ADR-009 (owner decisions), ADR-010 (database and deploy)                                                                                                                                                                                     | #76, #86      |
+| Data model                    | Sites and ownership challenges, providers, plan limits, bindings, usage log, source licences, provenance labels, score configs, provider policies                                                                                            | #77 to #83    |
+| Switch triggers               | Proposed TRG values (provisional), notify-only evaluator and notices table                                                                                                                                                                   | #84, #93      |
+| CI checks                     | Docker end-to-end, pooler mode, SMTP TLS                                                                                                                                                                                                     | #85, #90, #88 |
+| Cost control                  | Quota gate and usage recorder (free mode has zero caps)                                                                                                                                                                                      | #89           |
+| Ownership                     | Site ownership check logic (DNS, file, meta tag) with injected lookups                                                                                                                                                                       | #91           |
+| Guard rails                   | Lint rule: provider SDKs only inside packages/providers                                                                                                                                                                                      | #92           |
+| Client data                   | CSV import parser and validator (no OAuth)                                                                                                                                                                                                   | #94           |
+| Sites and audit screens       | Sites service (tenant-scoped), sites list with add-site and ownership check, read-only audit results page with five states, job wired into pg-boss behind the flag                                                                           | #104 to #107  |
+| GEO, AEO, voice, trust checks | JSON-LD checks (C2), AI crawler access and no-JS content (B5), question headings and answer facts (C1), E-E-A-T supporting signals (C8), voice readiness (C7), area labels on the results page. Facts and labels only: no score, no LLM call | #108 to #114  |
+| Review                        | Forward obstacle review (docs/reviews/forward-obstacles.md)                                                                                                                                                                                  | #111          |
+| Audit                         | CWV budgets, robots.txt and URL frontier, HTML checks, run and finding tables, runner, job entry point, report model, finding texts                                                                                                          | #95 to #102   |
 
 ## What is OFF
 
@@ -35,7 +38,12 @@ Written 2026-12-05 from docs/STATE.md and the merged PRs #76 to #102. This is a 
 7. Confirm the provisional severity labels for audit findings (docs/STATE.md Z2.6).
 8. Arabic review by a native speaker: finding texts, CSV headers, all seed copy (ARABIC_NEEDS_NATIVE_REVIEW stays true).
 9. Legal review of the terms and privacy text, and Google OAuth approvals (not started, needs accounts).
-10. A real-browser check of the app (he said not now).
+10. Retention and erasure for sv_ data before real customer data (docs/reviews/forward-obstacles.md).
+11. Can an agency verify and manage a client's domain (today one verified owner per domain).
+12. Which locales go live first (ten catalogs exist, ar and en are enabled).
+13. Crawl go-live: keep it a code change, or make it an env switch.
+14. Confirm the answer-length range and the D1 score design before any score is shown.
+15. A real-browser check of the app (he said not now).
 
 ## Engineering gaps recorded (no owner needed)
 
@@ -43,7 +51,9 @@ Written 2026-12-05 from docs/STATE.md and the merged PRs #76 to #102. This is a 
 - No CWV measurement: needs a browser or lab host.
 - Jobs has no dependency on core yet; wiring the job into pg-boss is a separate PR.
 - Login throttle is in memory; failed login, sign-up and reset write no audit rows; pg-boss errors are swallowed; esbuild moderate advisory (dev only); `style-src unsafe-inline`.
-- Several screens still show fixtures (sites page, trial banner data).
+- Several screens still show fixtures (trial banner data). The sites page and audit results page read real data.
+- Z3 checks are first slices. Rule and word tables (JSON-LD required properties, AI crawler tokens, question words, link words, local business types) are assistant proposals and TO VERIFY against schema.org, Google and provider documentation. No answer-length range, no score (D1) and no per-bot display yet.
+- No way to create a queued audit run (needs the start endpoint, the crawl switch and the owner items above).
 
 ## Safety rules held throughout
 

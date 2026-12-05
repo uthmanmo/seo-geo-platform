@@ -1,3 +1,4 @@
+import { AREAS } from "@seo-geo/core/audit-report";
 import { translate } from "@seo-geo/i18n";
 import { isUuid } from "@seo-geo/tenancy";
 import Link from "next/link";
@@ -81,28 +82,37 @@ export default async function AuditPage({
           ) : (
             <>
               {audit.truncated ? <p role="status">{t("audit.page.partial")}</p> : null}
-              <ul>
-                {report.groups.map((g) => (
-                  <li key={g.code}>
-                    <strong>{t(`audit.severity.${g.severity}`)}</strong> {t(g.messageKey)}{" "}
-                    <span>
-                      {t("audit.page.pagesAffected")}: {g.pages}
-                    </span>
-                    {g.sampleUrls.length === 0 ? null : (
-                      <details>
-                        <summary>{t("audit.page.examples")}</summary>
-                        <ul>
-                          {g.sampleUrls.map((u) => (
-                            <li key={u} dir="ltr">
-                              {u}
-                            </li>
-                          ))}
-                        </ul>
-                      </details>
-                    )}
-                  </li>
-                ))}
-              </ul>
+              {AREAS.map((area) => {
+                const inArea = report.groups.filter((g) => g.area === area);
+                if (inArea.length === 0) return null;
+                return (
+                  <section key={area} aria-labelledby={`area-${area}`}>
+                    <h3 id={`area-${area}`}>{t(`audit.area.${area}`)}</h3>
+                    <ul>
+                      {inArea.map((g) => (
+                        <li key={g.code}>
+                          <strong>{t(`audit.severity.${g.severity}`)}</strong> {t(g.messageKey)}{" "}
+                          <span>
+                            {t("audit.page.pagesAffected")}: {g.pages}
+                          </span>
+                          {g.sampleUrls.length === 0 ? null : (
+                            <details>
+                              <summary>{t("audit.page.examples")}</summary>
+                              <ul>
+                                {g.sampleUrls.map((u) => (
+                                  <li key={u} dir="ltr">
+                                    {u}
+                                  </li>
+                                ))}
+                              </ul>
+                            </details>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                );
+              })}
               {report.severityProvisional ? <p>{t("audit.page.provisional")}</p> : null}
             </>
           )}

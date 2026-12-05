@@ -97,6 +97,7 @@ describe("audit results page states", () => {
             code: "title_missing",
             severity: "medium",
             category: "content",
+            area: "seo",
             pages: 2,
             messageKey: "audit.finding.title_missing",
             sampleUrls: ["https://a.example.test/x"],
@@ -110,6 +111,7 @@ describe("audit results page states", () => {
     expect(screen.getByText("9000")).toBeTruthy();
     expect(screen.getByText(/Only the first findings/)).toBeTruthy();
     expect(screen.getByText(/first proposal/)).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Search (SEO)" })).toBeTruthy();
     expect(screen.getByText("https://a.example.test/x")).toBeTruthy();
   });
   it("completed with none: says no problems; Arabic renders", async () => {
