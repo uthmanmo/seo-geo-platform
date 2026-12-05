@@ -13,6 +13,7 @@
     "@seo-geo/config": "workspace:*",
     "@seo-geo/core": "workspace:*",
     "@seo-geo/credits": "workspace:*",
+    "@seo-geo/db": "workspace:*",
     "@seo-geo/i18n": "workspace:*",
     "@seo-geo/jobs": "workspace:*",
     "@seo-geo/providers": "workspace:*",

@@ -229,6 +229,9 @@ importers:
       '@seo-geo/credits':
         specifier: workspace:*
         version: link:../../packages/credits
+      '@seo-geo/db':
+        specifier: workspace:*
+        version: link:../../packages/db
       '@seo-geo/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n

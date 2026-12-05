@@ -30,6 +30,7 @@ export {
   createSite,
   DomainTakenError,
   getSite,
+  getVerification,
   latestVerification,
   listSites,
   type SiteRow,
