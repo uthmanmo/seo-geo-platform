@@ -43,7 +43,9 @@
     "eeat_date_mismatch": "The publish date on the page differs from the one in its structured data.",
     "eeat_no_about_link": "The home page has no link to an About page.",
     "eeat_no_contact_link": "The home page has no link to a Contact page.",
-    "eeat_no_policy_link": "The home page has no link to a privacy or terms page."
+    "eeat_no_policy_link": "The home page has no link to a privacy or terms page.",
+    "voice_no_speakable": "This article has no Speakable markup. Support for it varies, so this is for information.",
+    "voice_local_missing_property": "The local business data is missing a detail a voice answer for 'near me' would use (phone, address or opening hours)."
   },
   "severity": {
     "high": "High",
