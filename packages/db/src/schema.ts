@@ -399,6 +399,42 @@ export const svTrgNotices = pgTable(
   (t) => [index("sv_trg_notices_ws_idx").on(t.workspaceId, t.createdAt)],
 );
 
+export const svAuditRuns = pgTable(
+  "sv_audit_runs",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    workspaceId: uuid("workspace_id")
+      .notNull()
+      .references(() => workspaces.id),
+    siteId: uuid("site_id").notNull(),
+    status: text("status").notNull().default("queued"),
+    requestedBy: uuid("requested_by").references(() => users.id),
+    pagesFound: integer("pages_found").notNull().default(0),
+    failureCode: text("failure_code"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    startedAt: timestamp("started_at", { withTimezone: true }),
+    finishedAt: timestamp("finished_at", { withTimezone: true }),
+  },
+  (t) => [index("sv_audit_runs_site_idx").on(t.siteId, t.createdAt)],
+);
+
+export const svAuditFindings = pgTable(
+  "sv_audit_findings",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    workspaceId: uuid("workspace_id")
+      .notNull()
+      .references(() => workspaces.id),
+    runId: uuid("run_id").notNull(),
+    url: text("url").notNull(),
+    source: text("source").notNull(),
+    code: text("code").notNull(),
+    detail: text("detail"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("sv_audit_findings_run_idx").on(t.runId, t.createdAt)],
+);
+
 export const SCHEMA_TABLES = {
   users,
   oauth_accounts: oauthAccounts,
@@ -422,4 +458,6 @@ export const SCHEMA_TABLES = {
   sv_score_configs: svScoreConfigs,
   sv_provider_policies: svProviderPolicies,
   sv_trg_notices: svTrgNotices,
+  sv_audit_runs: svAuditRuns,
+  sv_audit_findings: svAuditFindings,
 } as const;
