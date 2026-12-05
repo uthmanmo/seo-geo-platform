@@ -276,9 +276,13 @@ Base image `node:22.23.5-bookworm-slim` pinned by index digest. Node 22.23.5 is 
 
 UNVERIFIED: `docker build` and the HEALTHCHECK (no Docker here). Checked instead: the entrypoint runs `web` (healthz 200), `release` (refuses without a URL), and an unknown command exits 64. `next start` prints a warning with `output: standalone`; it works, switching to the standalone server is an open item.
 
+## T0.17 part 1: SMTP email adapter (branch t0-17-smtp-email, in review)
+
+`SmtpEmailProvider` (no new dependency), `EMAIL_PROVIDER=smtp` with `EMAIL_SMTP_*`, production boots only with it, `pnpm email:test-send`, runbook `docs/runbooks/email-setup.md`, review `docs/security-reviews/t0-17-smtp-email.md`. Deploy blocker 1 is closed in code. Open items: never sent through a real provider (TLS and STARTTLS untested against a real server); no retry or queue; provider, account and DNS are the owner's.
+
 ## Pending approvals
 
-ADR-004 and ADR-005 are accepted by the docs PR on branch `docs/adr-004-005-accept`. ADR-007 is proposed. Password minimum 12 is still TO VERIFY.
+ADR-004, ADR-005 and ADR-007 are accepted (ADR-004 and ADR-005 on Dec 3 by the docs PR, ADR-007 on Dec 5 08:06). Password minimum 12 is still TO VERIFY.
 
 ## Next step
 

@@ -4,7 +4,7 @@ Status: **a reviewer cannot deploy from these docs alone yet.** The blockers are
 
 ## Blockers (state at commit 32c514f)
 
-1. `NODE_ENV=production` refuses to boot: the env check rejects production while the only email provider is the development file writer (`packages/core/src/env.ts`). A real provider is a product and account decision.
+1. ~~No production email provider~~ Added: SMTP adapter, driven by `EMAIL_PROVIDER=smtp` and `EMAIL_SMTP_*` (see `email-setup.md`). `NODE_ENV=production` still refuses to boot until those are set, which is intended. It has never sent a real message: the first real send is the proof, with `pnpm email:test-send`.
 2. ~~No migration runner~~ Added: `pnpm --filter @seo-geo/db db:migrate` (see below). It has only been run against throwaway databases, never against a real host.
 3. ~~No Dockerfile~~ Added: `Dockerfile` (one image, commands `web`, `worker`, `release`). The image has never been built (no Docker in the dev sandbox): the first build on a real host is the test. Hosting is still TO DECIDE.
 4. Database logins: `app_owner` and `app_user` are NOLOGIN. Production logins and passwords must be created outside the repository (`alter role ... login password ...`, typed in the client).

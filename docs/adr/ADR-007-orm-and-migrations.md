@@ -1,6 +1,6 @@
 # ADR-007: ORM and migrations
 
-Status: PROPOSED. Written for T0.3. Acceptance needs a separate PR with a written reason.
+Status: ACCEPTED (2026-12-05). Written for T0.3. Reason for the change: the owner answered "اقبل" (accept) to the ADR-007 summary on WhatsApp on Dec 5 2026 at 08:06 (wamid.HBgMOTY2NTY3NzY0Njk0FQIAEhgUM0IzMzRENkY1OUY4RENFNjg1N0YA). The decision has been in use since T0.3 (PR #35): drizzle-orm queries, hand-written forward-only SQL migrations, the checksum-checked runner, and the production runner `db:migrate` (PR #61). The restore path is tested in CI by the restore drill. The known risk (dev-only esbuild advisory via drizzle-kit) is unchanged and stays listed below.
 
 ## Context
 
