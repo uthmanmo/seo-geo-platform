@@ -608,3 +608,8 @@ Do not send these events to a vendor from this task. Credits stay display-only. 
 
 - `docs/reviews/full-project-inventory.md`: packages and sizes, routes, migrations and tables, jobs, all 46 finding codes, i18n counts, docs and ADRs, CI, PRs #70 to #120 by theme, built vs stubbed vs missing, owner decisions with recommendations, gap list. Counts were made by script on main `ec9a90d`; unchecked items are marked UNVERIFIED in the file.
 - Open (new, high): admin pages are gated only by `?staff=1` (`apps/web/lib/admin-shell.ts`, a fixture). A signed-in user who adds the parameter can open `/admin/jobs` and see queue counts. Needs a real staff role check, negative test and a security review file. Listed as G1 in the inventory.
+
+## G1 staff gate (PR open)
+
+- Migration 0019: `staff_members` (RLS forced, no access for `app_user`) and `auth_is_staff(uuid)`. The `?staff=1` fixture is gone: all six `/admin/*` pages call `currentUserIsStaff()` (`apps/web/lib/staff.ts`) and return 404 unless the signed-in, verified user is listed. Staff is added by hand: `docs/runbooks/staff-access.md`. Security review: `docs/security-reviews/g1-staff-gate.md`.
+- Open: no audit row for staff changes; no second factor or short session for staff; no staff roles; `/admin/jobs` stays unavailable in production until the queue-read rights are checked. Next free migration: 0020. The earlier note that admin was gated by `?staff=1` is now resolved.

@@ -45,6 +45,7 @@ const AUTH_FUNCTIONS = [
   "auth_find_user_by_email",
   "auth_find_user_by_id",
   "auth_get_preferences",
+  "auth_is_staff",
   "auth_link_oauth_account",
   "auth_list_sessions",
   "auth_mark_email_verified",
@@ -148,6 +149,7 @@ describe("migrations", () => {
       "0016_sv_verification_hardening.sql",
       "0017_sv_trg_notices.sql",
       "0018_sv_audit_results.sql",
+      "0019_staff_members.sql",
     ]);
     expect(files.some((f) => /down|rollback|revert/i.test(f.name))).toBe(false);
     const again = await withClient(db.admin, (c) => migrate(c));

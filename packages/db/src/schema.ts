@@ -191,6 +191,14 @@ export const rateLimits = pgTable("rate_limits", {
   hits: integer("hits").notNull(),
 });
 
+export const staffMembers = pgTable("staff_members", {
+  userId: uuid("user_id")
+    .primaryKey()
+    .references(() => users.id, { onDelete: "restrict" }),
+  grantedAt: timestamp("granted_at", { withTimezone: true }).notNull().defaultNow(),
+  note: text("note").notNull(),
+});
+
 export const svSites = pgTable(
   "sv_sites",
   {
@@ -447,6 +455,7 @@ export const SCHEMA_TABLES = {
   audit_log: auditLog,
   feature_flags: featureFlags,
   rate_limits: rateLimits,
+  staff_members: staffMembers,
   sv_sites: svSites,
   sv_site_verifications: svSiteVerifications,
   sv_data_providers: svDataProviders,

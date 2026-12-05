@@ -31,7 +31,7 @@ vi.mock("../../../lib/trial-state", () => ({
 const MARK = "admin-content";
 const BANNER = 'a[href="/en/free-trial"]';
 
-async function renderLayout(staff: string | undefined) {
+async function renderLayout(staff: boolean) {
   const tree = await AppLayout({
     params: Promise.resolve({ locale: "en" }),
     children: (
@@ -51,21 +51,21 @@ describe("app layout", () => {
 
   it("redirects a signed-out visitor to login and never renders the page", async () => {
     session.value = null;
-    await expect(renderLayout("1")).rejects.toThrow("NEXT_REDIRECT:/en/login");
+    await expect(renderLayout(true)).rejects.toThrow("NEXT_REDIRECT:/en/login");
   });
 
   it("redirects an unverified user to the verify page", async () => {
     session.value = { userId: "u1", emailVerified: false };
-    await expect(renderLayout("1")).rejects.toThrow("NEXT_REDIRECT:/en/verify");
+    await expect(renderLayout(true)).rejects.toThrow("NEXT_REDIRECT:/en/verify");
   });
 
   it("shows a log out button to a signed-in user", async () => {
-    await renderLayout("1");
+    await renderLayout(true);
     expect(screen.getByRole("button", { name: "Log out" })).toBeInTheDocument();
   });
 
   it("hides the trial banner when there is no trial data, admin shell still renders", async () => {
-    const { container } = await renderLayout("1");
+    const { container } = await renderLayout(true);
     expect(container.querySelector(BANNER)).toBeNull();
     expect(screen.getByText(MARK)).toBeInTheDocument();
     expect(container.querySelector('a[href^="/en/admin"]')).not.toBeNull();
@@ -73,13 +73,13 @@ describe("app layout", () => {
 
   it("shows the banner with explicit test data and the admin shell together", async () => {
     state.trial = { daysLeft: 3, remainingLabel: "TEST-LABEL", ended: false, limited: false };
-    const { container } = await renderLayout("1");
+    const { container } = await renderLayout(true);
     expect(container.querySelector(BANNER)).not.toBeNull();
     expect(screen.getByText(MARK)).toBeInTheDocument();
     expect(container.querySelector('a[href^="/en/admin"]')).not.toBeNull();
   });
 
   it("keeps the staff boundary: a non-staff admin frame still 404s", async () => {
-    await expect(renderLayout(undefined)).rejects.toThrow("NEXT_NOT_FOUND");
+    await expect(renderLayout(false)).rejects.toThrow("NEXT_NOT_FOUND");
   });
 });
