@@ -4,6 +4,7 @@
 // body tags, and ignores anything it cannot read. Findings state facts (missing, empty, duplicated,
 // invalid). They do not score and they do not use length thresholds: no number here is invented.
 
+import { auditChunks, type ChunkFindingCode } from "./chunk-facts.ts";
 import { auditVoice, type VoiceFindingCode } from "./voice-readiness.ts";
 import { auditEeat, type EeatFindingCode } from "./eeat-signals.ts";
 import { auditAeo, type AeoFindingCode } from "./aeo-onpage.ts";
@@ -164,6 +165,7 @@ export type FindingCode =
   | AeoFindingCode
   | EeatFindingCode
   | VoiceFindingCode
+  | ChunkFindingCode
   | StructuredFindingCode;
 
 export interface Finding {
@@ -245,6 +247,7 @@ export function auditHtml(
   for (const f of auditAeo(html)) out.push(f);
   for (const f of auditEeat(html, pageUrl)) out.push(f);
   for (const f of auditVoice(html)) out.push(f);
+  for (const f of auditChunks(html)) out.push(f);
   for (const f of auditStructuredData(html)) out.push(f);
   return { facts, findings: out };
 }

@@ -572,3 +572,11 @@ Do not send these events to a vendor from this task. Credits stay display-only. 
 - `docs/z-series-status.md` refreshed (built list, gaps, owner decisions 10 to 15).
 - Open: area mapping is an assistant proposal (e.g. JSON-LD is shown under AEO, nojs under GEO); no area summary counts; no per-area filter.
 - Next: nothing crawler-only is left that needs no account or host except polish. Candidates: llms.txt check as an optional fetch (usefulness TO VERIFY), chunkability facts (B5.4), definition-first check (C1.5). Pick chunkability facts next unless Main redirects.
+
+## Z3.11 chunkability facts (PR open)
+
+- New pure module `packages/core/src/chunk-facts.ts` (B5.4, no network, no LLM). `extractChunkFacts` splits a page at h2/h3 and reports, per section, the word count and whether it holds a list or table. Numbers are reported only: no good length, no score (range is an open decision, TO VERIFY with real data).
+- One finding, `chunk_no_subheadings` (info, area GEO): the page has paragraphs and no h2/h3 at all. It needs no number.
+- i18n: 1 new `audit.finding.*` key (en + ar seed, others null). Count 686 to 687.
+- Open: the section facts are not shown on the results page (no per-page view yet), no definition-first check (C1.5), no last-updated check, no llms.txt check (needs a fetch step, usefulness TO VERIFY).
+- Crawler-only work that needs no account, host or owner decision is now exhausted apart from those polish items. Next: report to Main and wait for direction, or take the owner-decision-free polish above.
