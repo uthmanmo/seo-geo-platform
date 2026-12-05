@@ -533,3 +533,11 @@ Do not send these events to a vendor from this task. Credits stay display-only. 
 - i18n: 2 new `audit.finding.*` keys (en + ar seed, others null). Count 668 to 670. Severity labels provisional.
 - Open: no llms.txt check (usefulness TO VERIFY, needs a fetch step), no WAF/CDN user-agent test (needs real requests), no chunkability score, no per-bot "allowed" display on the results page.
 - Next: Z3.6 C1 on-page AEO checks (question headings, list/table presence, first answer paragraph length reported as a number with no verdict until a range is decided).
+
+## Z3.6 on-page AEO facts (PR open)
+
+- New pure module `packages/core/src/aeo-onpage.ts` (C1 first slice, no network, no LLM). Finds h2/h3 question headings (English and Arabic question words or a question mark) and reads what follows each: paragraph, list, table or nothing before the next heading. `extractAeoFacts` also returns the word count of the first answer paragraph as a NUMBER. There is no ideal range and no score: the range is an open product decision (needs real snippet data, TO VERIFY).
+- Findings in `auditHtml`: `aeo_no_question_headings` (info, only when the page has h2/h3 headings) and `aeo_question_no_answer` (low). Existing fixture in html-audit.test.ts got a question heading so "complete page" still has no findings.
+- i18n: 2 new `audit.finding.*` keys (en + ar seed, others null). Count 670 to 672. Arabic question patterns need native review (dialects differ).
+- Open: no answer-length verdict, no definition-first check, no H2/H3 question ratio shown, no rendered-DOM variant, severity provisional.
+- Next: Z3.7 C8 E-E-A-T supporting signals (author byline, dates in page vs schema, About/Contact/policy links, HTTPS), reported as facts, no "E-E-A-T score".

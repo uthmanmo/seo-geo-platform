@@ -96,6 +96,8 @@ describe("metaFor", () => {
       "jsonld_org_no_sameas",
       "nojs_no_content",
       "ai_crawler_blocked",
+      "aeo_no_question_headings",
+      "aeo_question_no_answer",
     ];
     for (const c of codes) expect(FINDING_META[c], c).toBeDefined();
   });
