@@ -343,6 +343,12 @@ Decision for Othman: either keep triggers unset until he sends numbers, or appro
 - trg.ts loads and validates the file. It refuses notifyOnly false, and refuses a final value that is not set by the owner.
 - Open: nothing evaluates the triggers yet. The sv_provider_policies thresholds are still NULL, so no migration was edited.
 
+## ADR-010: database and deploy architecture (branch adr-010-database-deploy, in review)
+
+- New ADR-010 (own PR, new file only): PostgreSQL 18 plain SQL, one host-agnostic image, self-hosted container as the portable default, managed Postgres as a later two-variable swap, obstacles table, owner decisions list.
+- Vendor facts are read from the pages cited in the ADR on 2026-12-05. Anything not read is marked UNVERIFIED.
+- Open: pooler-mode CI test, SMTP TLS test, quota gate and usage recorder (planned, in this order).
+
 ## Pending approvals
 
 ADR-004, ADR-005 and ADR-007 are accepted (ADR-004 and ADR-005 on Dec 3 by the docs PR, ADR-007 on Dec 5 08:06). Password minimum 12 is still TO VERIFY.
