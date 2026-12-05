@@ -8,6 +8,7 @@
   "include": [
     "render-emails.ts",
     "e2e-http.ts",
+    "e2e-docker.ts",
     "email-test-send.ts",
     "../packages/providers/src/email/**/*.ts",
     "../packages/providers/src/file-email-provider.ts",

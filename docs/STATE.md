@@ -343,6 +343,12 @@ Decision for Othman: either keep triggers unset until he sends numbers, or appro
 - trg.ts loads and validates the file. It refuses notifyOnly false, and refuses a final value that is not set by the owner.
 - Open: nothing evaluates the triggers yet. The sv_provider_policies thresholds are still NULL, so no migration was edited.
 
+## Z0.8: container check in CI (branch z0-8-docker-e2e, in review)
+
+- New `scripts/e2e-docker.ts`, run after the HTTP check by `pnpm e2e:http` (no workflow edit needed, the workflow already runs that command). It builds the image, checks an unknown command exits 64, runs `release` twice on a fresh database on the CI Postgres, checks the Z0 tables exist, starts `web` and `worker`, and checks /api/healthz, /api/readyz (as app_user) and a page. Without docker or CI_DATABASE_URL it skips and exits 0.
+- Docs fix: the deploy checklist header no longer says the backup round trip is unverified. CI's restore drill covers it on postgres 18.7. Not run on a real host.
+- UNVERIFIED until CI runs it: the docker script has never run (no Docker locally).
+
 ## Pending approvals
 
 ADR-004, ADR-005 and ADR-007 are accepted (ADR-004 and ADR-005 on Dec 3 by the docs PR, ADR-007 on Dec 5 08:06). Password minimum 12 is still TO VERIFY.
