@@ -355,6 +355,13 @@ Decision for Othman: either keep triggers unset until he sends numbers, or appro
 - Docs fix: the deploy checklist header no longer says the backup round trip is unverified. CI's restore drill covers it on postgres 18.7. Not run on a real host.
 - UNVERIFIED until CI runs it: the docker script has never run (no Docker locally).
 
+## Z0.9: SMTP TLS and AUTH test (branch z0-9b-smtp-tls, in review)
+
+- New `packages/providers/src/smtp-tls.test.ts`: in-process server, certificates made at test time with openssl in a temp folder (removed after, nothing committed). Covers implicit TLS, STARTTLS, credentials sent only after encryption, refusal of an untrusted certificate (both modes), refusal of a trusted certificate for another host name, STARTTLS not offered, and no credential in the error text.
+- No provider code changed. Finding: connecting to an IP address makes Node print a deprecation warning about the TLS server name (RFC 6066). Hosts are names in production, so this affects tests on loopback only.
+- The first branch (z0-9-smtp-tls, PR 87) failed the history secret scan on the fake test password. Pushed commits are not rewritten, so the same test moved to this new branch with the fixture marker. PR 87 is closed unmerged, its branch is kept.
+- UNVERIFIED: a real provider's TLS (needs the owner's email account), certificate chains from public authorities.
+
 ## Pending approvals
 
 ADR-004, ADR-005 and ADR-007 are accepted (ADR-004 and ADR-005 on Dec 3 by the docs PR, ADR-007 on Dec 5 08:06). Password minimum 12 is still TO VERIFY.
