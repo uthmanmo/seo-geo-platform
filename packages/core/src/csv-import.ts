@@ -68,7 +68,7 @@ export function parseCsv(input: string, limits: CsvLimits = DEFAULT_CSV_LIMITS):
     row = [];
   };
   for (let i = 0; i < text.length; i += 1) {
-    const ch = text[i]!;
+    const ch = text.charAt(i);
     sawAny = true;
     if (inQuotes) {
       if (ch === '"') {
@@ -135,7 +135,7 @@ export function importCsv(
   limits: CsvLimits = DEFAULT_CSV_LIMITS,
 ): ImportResult {
   const table = parseCsv(input, limits);
-  const header = table[0]!.map(norm);
+  const header = (table[0] ?? []).map(norm);
   const seen = new Set<string>();
   for (const h of header) {
     if (h !== "" && seen.has(h)) throw new CsvError("duplicate_column", "duplicate column");
