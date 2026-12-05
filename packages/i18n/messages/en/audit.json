@@ -84,5 +84,12 @@
     "examples": "Example pages",
     "partial": "Only the first findings of this run are used for the groups below. The totals above are complete.",
     "provisional": "Severity labels are a first proposal and may change."
+  },
+  "area": {
+    "seo": "Search (SEO)",
+    "geo": "AI readiness (GEO)",
+    "aeo": "Answers and structured data (AEO)",
+    "voice": "Voice readiness",
+    "trust": "Trust signals"
   }
 }

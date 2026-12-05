@@ -564,3 +564,11 @@ Do not send these events to a vendor from this task. Credits stay display-only. 
 - i18n: 2 new `audit.finding.*` keys (en + ar seed, others null). Count 679 to 681. Arabic needs native review.
 - Open: no conversational-phrasing or pronounceability check, no per-assistant claims (TO VERIFY each), no speed check (needs real measurement, A2).
 - Z3 crawler-only items (C1, C2, B5, C7, C8 first slices) are now all in. Next: wire the results page to group findings by area (SEO, GEO, AEO, voice, trust) as labels only, no score (D1 score stays an owner decision), then re-read docs/z-series-status.md and update it.
+
+## Z3.10 area labels on audit results (PR open)
+
+- `areaFor(code)` and `AREAS` in `packages/core/src/audit-report.ts`: each finding code maps to seo, geo, aeo, voice or trust (default seo). Each report group carries `area`. The results page lists findings under an area heading; severity order inside each area is unchanged. Labels only, no score per area (D1 is an owner decision).
+- i18n: 5 new `audit.area.*` keys (en + ar seed, others null). Count 681 to 686. The core i18n coverage test now includes them.
+- `docs/z-series-status.md` refreshed (built list, gaps, owner decisions 10 to 15).
+- Open: area mapping is an assistant proposal (e.g. JSON-LD is shown under AEO, nojs under GEO); no area summary counts; no per-area filter.
+- Next: nothing crawler-only is left that needs no account or host except polish. Candidates: llms.txt check as an optional fetch (usefulness TO VERIFY), chunkability facts (B5.4), definition-first check (C1.5). Pick chunkability facts next unless Main redirects.

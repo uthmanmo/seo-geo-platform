@@ -1,7 +1,14 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { FINDING_META, buildAuditReport, messageKeyFor, metaFor } from "./audit-report.js";
+import {
+  AREAS,
+  FINDING_META,
+  areaFor,
+  buildAuditReport,
+  messageKeyFor,
+  metaFor,
+} from "./audit-report.js";
 
 const rows = [
   { url: "https://a.test/1", code: "title_missing" },
@@ -136,6 +143,7 @@ describe("i18n coverage", () => {
       (c) => `finding.${c}`,
     );
     keys.push("severity.high", "severity.medium", "severity.low", "severity.info");
+    for (const a of AREAS) keys.push(`area.${a}`);
     for (const locale of ["en", "ar"]) {
       const m = load(locale);
       for (const k of keys) expect(typeof m[k], `${locale} ${k}`).toBe("string");
@@ -161,5 +169,30 @@ describe("i18n coverage", () => {
   it("other locales carry the same keys as null so they fall back", () => {
     expect(Object.keys(load("fr")).sort()).toEqual(Object.keys(load("en")).sort());
     expect(Object.values(load("fr")).every((v) => v === null)).toBe(true);
+  });
+});
+
+describe("areaFor", () => {
+  it("maps every known code to an area, defaulting to seo, and never invents one", () => {
+    expect(areaFor("title_missing")).toBe("seo");
+    expect(areaFor("http_status_404")).toBe("seo");
+    expect(areaFor("ai_crawler_blocked")).toBe("geo");
+    expect(areaFor("jsonld_invalid")).toBe("aeo");
+    expect(areaFor("voice_no_speakable")).toBe("voice");
+    expect(areaFor("eeat_no_author")).toBe("trust");
+    for (const c of Object.keys(FINDING_META)) expect(AREAS).toContain(areaFor(c));
+  });
+  it("puts the area on each report group", () => {
+    const r = buildAuditReport(
+      [
+        { url: "https://a.test/", code: "eeat_no_author" },
+        { url: "https://a.test/", code: "title_missing" },
+      ],
+      { sampleSize: 1 },
+    );
+    expect(r.groups.map((g) => [g.code, g.area]).sort()).toEqual([
+      ["eeat_no_author", "trust"],
+      ["title_missing", "seo"],
+    ]);
   });
 });
