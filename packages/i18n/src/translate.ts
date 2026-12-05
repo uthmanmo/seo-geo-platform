@@ -1,5 +1,5 @@
 import { createTranslator } from "next-intl";
-import { loadMessages, type Locale } from "./messages";
+import { flattenMessages, loadMessages, type Locale } from "./messages";
 
 const cache = new Map<Locale, (key: string) => string>();
 
@@ -18,4 +18,22 @@ export function translate(locale: Locale, key: string): string {
     cache.set(locale, read);
   }
   return read(key);
+}
+
+const rawCache = new Map<Locale, Map<string, string | null>>();
+
+/**
+ * The message text exactly as written, with placeholders like {language} left in place. For
+ * templates the client fills in later. `translate` would throw a formatting error for them.
+ * Throws if the key is missing or empty, so a typo is not silent.
+ */
+export function translateRaw(locale: Locale, key: string): string {
+  let flat = rawCache.get(locale);
+  if (flat === undefined) {
+    flat = flattenMessages(locale);
+    rawCache.set(locale, flat);
+  }
+  const value = flat.get(key);
+  if (typeof value !== "string") throw new Error(`i18n: no text for key ${key} in ${locale}`);
+  return value;
 }

@@ -594,3 +594,12 @@ Do not send these events to a vendor from this task. Credits stay display-only. 
 - `docs/reviews/run-locally.md` (plain steps) and `docs/reviews/screenshots/` (19 headless Chrome screenshots, Arabic and English, from a build on a throwaway local database). Taken by a script: not a substitute for the owner's real-browser check. The audit results page was not captured (crawl off, no data).
 - Open: `app/[locale]/layout.tsx` passes the language-suggestion templates (`i18n.suggest.title`, `i18n.suggest.dismiss`) through `translate` without their `{language}` and `{current}` values. The dev server logs a FORMATTING_ERROR on every page. The pages still render. Needs a raw-template helper.
 - Open: no terms or privacy page, no billing, no robots.txt or sitemap, `/login/mfa` is a preview mock, no real email sender, no monitoring wired (see the report to the owner of Dec 5).
+
+## Suggest-template fix, robots.txt, sitemap, icon (Dec 5)
+
+- `translateRaw` in `@seo-geo/i18n` returns a message with its `{placeholders}` untouched. The locale layout uses it for the language-suggestion templates, which the client fills in. The FORMATTING_ERROR in the dev log is gone and the page text is unchanged.
+- `/robots.txt`: allows `/ar`, `/en` and the free-trial pages; disallows `/api/`, `/w/`, `/admin` and `/onboarding` in both languages; points at the sitemap. It names no crawler and does not touch the audit crawl (still OFF).
+- `/sitemap.xml`: four public URLs (landing and free-trial, ar and en) with hreflang alternates. Built from `APP_URL` at request time. Nothing behind sign-in is listed.
+- `/icon.svg`: a plain placeholder mark, not a brand decision.
+- Middleware matcher now skips `icon.svg`, `robots.txt` and `sitemap.xml` so they are not redirected to a locale.
+- Open: robots disallow is advice, not access control. The owner's crawler token and the real domain are not set. Per-page metadata (titles, descriptions, canonical, Open Graph) is not checked or added here.
