@@ -9,3 +9,11 @@ export {
   type SvHooksOptions,
   type WithTenant,
 } from "./sv-usage.js";
+export {
+  recordVerification,
+  startVerification,
+  type Outcome as VerificationOutcome,
+  type Recorded as VerificationRecorded,
+  type StartedVerification,
+  type StartInput as StartVerificationInput,
+} from "./sv-verification.js";

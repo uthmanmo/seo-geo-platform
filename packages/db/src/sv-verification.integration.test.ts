@@ -1,0 +1,277 @@
+import { randomBytes, randomUUID } from "node:crypto";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import {
+  recordVerification,
+  startVerification,
+  type VerificationMethod,
+} from "./sv-verification.js";
+import {
+  createMigratedDatabase,
+  inTenant,
+  startTestCluster,
+  withClient,
+  type TestCluster,
+  type TestDatabase,
+} from "./test-db.js";
+
+// Z1.2: recording the state of a site ownership check, as app_user, on real PostgreSQL.
+
+let cluster: TestCluster;
+let db: TestDatabase;
+const ids = {
+  ownerA: randomUUID(),
+  member: randomUUID(),
+  ownerB: randomUUID(),
+  wsA: randomUUID(),
+  wsB: randomUUID(),
+  siteA: randomUUID(),
+  siteB: randomUUID(),
+  siteA2: randomUUID(),
+};
+const NOW = new Date("2026-12-05T10:00:00Z");
+const token = () => randomBytes(32).toString("base64url");
+
+beforeAll(async () => {
+  cluster = await startTestCluster();
+  db = await createMigratedDatabase(cluster);
+  await withClient(db.admin, async (c) => {
+    await c.query(
+      "insert into users (id, email) values ($1,'oa@example.test'), ($2,'m@example.test'), ($3,'ob@example.test')",
+      [ids.ownerA, ids.member, ids.ownerB],
+    );
+    await c.query(
+      "insert into workspaces (id, name, slug, created_by) values ($1,'A','ver-a',$3), ($2,'B','ver-b',$4)",
+      [ids.wsA, ids.wsB, ids.ownerA, ids.ownerB],
+    );
+    await c.query(
+      "insert into memberships (workspace_id, user_id, role) values ($1,$3,'owner'), ($1,$4,'member'), ($2,$5,'owner')",
+      [ids.wsA, ids.wsB, ids.ownerA, ids.member, ids.ownerB],
+    );
+    await c.query(
+      `insert into sv_sites (id, workspace_id, domain, display_name, created_by) values
+       ($1,$4,'shared.example.test','A',$6), ($2,$5,'shared.example.test','B',$7), ($3,$4,'second.example.test','A2',$6)`,
+      [ids.siteA, ids.siteB, ids.siteA2, ids.wsA, ids.wsB, ids.ownerA, ids.ownerB],
+    );
+  });
+}, 120_000);
+afterAll(async () => {
+  await db.drop();
+  await cluster.stop();
+});
+
+interface Who {
+  ws: string;
+  user?: string;
+}
+const run = <T>(
+  who: Who,
+  fn: (q: Parameters<typeof startVerification>[0]) => Promise<T>,
+): Promise<T> =>
+  withClient(db.user, (c) =>
+    inTenant(
+      c,
+      who.user === undefined ? { workspaceId: who.ws } : { workspaceId: who.ws, userId: who.user },
+      () => fn(c),
+    ),
+  );
+const A = { ws: ids.wsA, user: ids.ownerA };
+const B = { ws: ids.wsB, user: ids.ownerB };
+const M = { ws: ids.wsA, user: ids.member };
+const JOB = { ws: ids.wsA };
+
+const start = (who: Who, siteId: string, method: VerificationMethod = "dns_txt", ttlHours = 168) =>
+  run(who, (q) =>
+    startVerification(q, {
+      workspaceId: who.ws,
+      siteId,
+      method,
+      token: token(),
+      ttlHours,
+      now: NOW,
+    }),
+  );
+const record = (
+  who: Who,
+  verificationId: string,
+  outcome: { ok: true } | { ok: false; code: string },
+) => run(who, (q) => recordVerification(q, { verificationId, outcome, now: NOW }));
+const state = (siteId: string) =>
+  withClient(db.admin, async (c) => {
+    const r = await c.query<{ status: string; verified_at: Date | null }>(
+      "select status, verified_at from sv_sites where id = $1",
+      [siteId],
+    );
+    return r.rows[0];
+  });
+async function code(promise: Promise<unknown>): Promise<string> {
+  try {
+    await promise;
+    return "ok";
+  } catch (error) {
+    return (error as { code?: string }).code ?? (error as Error).message;
+  }
+}
+
+describe("start", () => {
+  it("stores the token, the method and an expiry of now plus the ttl", async () => {
+    const v = await start(A, ids.siteA, "html_file", 24);
+    expect(v.expiresAt.toISOString()).toBe("2026-12-06T10:00:00.000Z");
+    const row = await withClient(
+      db.admin,
+      async (c) =>
+        (
+          await c.query<{ status: string; method: string }>(
+            "select status, method from sv_site_verifications where id=$1",
+            [v.id],
+          )
+        ).rows[0],
+    );
+    expect(row?.status).toBe("pending");
+    expect(row?.method).toBe("html_file");
+  });
+  it("refuses a bad ttl, a bad token, a member, and a site of another workspace", async () => {
+    await expect(start(A, ids.siteA, "dns_txt", 0)).rejects.toThrow(/ttl/);
+    expect(
+      await code(
+        run(A, (q) =>
+          startVerification(q, {
+            workspaceId: ids.wsA,
+            siteId: ids.siteA,
+            method: "dns_txt",
+            token: "short",
+            ttlHours: 1,
+            now: NOW,
+          }),
+        ),
+      ),
+    ).toBe("23514");
+    expect(await code(start(M, ids.siteA))).toBe("42501");
+    expect(await code(start(A, ids.siteB))).toBe("23503");
+  });
+});
+
+describe("record", () => {
+  it("success marks the verification and the site verified", async () => {
+    const v = await start(A, ids.siteA2);
+    expect(await record(A, v.id, { ok: true })).toBe("verified");
+    const s = await state(ids.siteA2);
+    expect(s?.status).toBe("verified");
+    expect(s?.verified_at?.toISOString()).toBe(NOW.toISOString());
+  });
+
+  it("a failure is recorded with its code, the site stays pending, and a final row cannot be recorded again", async () => {
+    const site = randomUUID();
+    await withClient(db.admin, (c) =>
+      c.query(
+        "insert into sv_sites (id, workspace_id, domain, display_name, created_by) values ($1,$2,'fail.example.test','F',$3)",
+        [site, ids.wsA, ids.ownerA],
+      ),
+    );
+    const v = await start(A, site);
+    expect(await record(A, v.id, { ok: false, code: "mismatch" })).toBe("failed");
+    expect((await state(site))?.status).toBe("pending");
+    await expect(record(A, v.id, { ok: true })).rejects.toThrow(/final/);
+    const row = await withClient(
+      db.admin,
+      async (c) =>
+        (
+          await c.query<{ status: string; failure_code: string }>(
+            "select status, failure_code from sv_site_verifications where id=$1",
+            [v.id],
+          )
+        ).rows[0],
+    );
+    expect(row).toEqual({ status: "failed", failure_code: "mismatch" });
+  });
+
+  it("an expired outcome sets status expired", async () => {
+    const site = randomUUID();
+    await withClient(db.admin, (c) =>
+      c.query(
+        "insert into sv_sites (id, workspace_id, domain, display_name, created_by) values ($1,$2,'exp.example.test','E',$3)",
+        [site, ids.wsA, ids.ownerA],
+      ),
+    );
+    const v = await start(A, site);
+    expect(await record(A, v.id, { ok: false, code: "expired" })).toBe("expired");
+  });
+
+  it("another workspace cannot verify the same domain once one has: recorded as domain_already_verified", async () => {
+    const first = await start(A, ids.siteA);
+    expect(await record(A, first.id, { ok: true })).toBe("verified");
+    const second = await start(B, ids.siteB);
+    expect(await record(B, second.id, { ok: true })).toBe("domain_already_verified");
+    expect((await state(ids.siteB))?.status).toBe("pending");
+    const row = await withClient(
+      db.admin,
+      async (c) =>
+        (
+          await c.query<{ status: string; failure_code: string }>(
+            "select status, failure_code from sv_site_verifications where id=$1",
+            [second.id],
+          )
+        ).rows[0],
+    );
+    expect(row).toEqual({ status: "failed", failure_code: "domain_already_verified" });
+  });
+
+  it("a plain member cannot record a result, and cannot flip a row to verified by SQL", async () => {
+    const site = randomUUID();
+    await withClient(db.admin, (c) =>
+      c.query(
+        "insert into sv_sites (id, workspace_id, domain, display_name, created_by) values ($1,$2,'mem.example.test','M',$3)",
+        [site, ids.wsA, ids.ownerA],
+      ),
+    );
+    const v = await start(A, site);
+    await expect(record(M, v.id, { ok: true })).rejects.toThrow();
+    const direct = await run(M, (q) =>
+      q.query("update sv_site_verifications set status='verified', verified_at=now() where id=$1", [
+        v.id,
+      ]),
+    );
+    expect(direct.rowCount).toBe(0);
+    const row = await withClient(
+      db.admin,
+      async (c) =>
+        (
+          await c.query<{ status: string }>(
+            "select status from sv_site_verifications where id=$1",
+            [v.id],
+          )
+        ).rows[0],
+    );
+    expect(row?.status).toBe("pending");
+  });
+
+  it("another workspace cannot record a verification it does not own; the job can", async () => {
+    const site = randomUUID();
+    await withClient(db.admin, (c) =>
+      c.query(
+        "insert into sv_sites (id, workspace_id, domain, display_name, created_by) values ($1,$2,'job.example.test','J',$3)",
+        [site, ids.wsA, ids.ownerA],
+      ),
+    );
+    const v = await start(A, site);
+    await expect(record(B, v.id, { ok: true })).rejects.toThrow(/not found/);
+    expect(await record(JOB, v.id, { ok: true })).toBe("verified");
+  });
+});
+
+describe("migration 0016 rules", () => {
+  it("a site cannot be an IP address", async () => {
+    for (const domain of ["127.0.0.1", "10.0.0.1", "a.b.123"]) {
+      expect(
+        await code(
+          withClient(db.admin, (c) =>
+            c.query(
+              "insert into sv_sites (workspace_id, domain, display_name, created_by) values ($1,$2,'ip',$3)",
+              [ids.wsA, domain, ids.ownerA],
+            ),
+          ),
+        ),
+        domain,
+      ).toBe("23514");
+    }
+  });
+});

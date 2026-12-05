@@ -368,6 +368,13 @@ Decision for Othman: either keep triggers unset until he sends numbers, or appro
 - The first branch (z0-9-smtp-tls, PR 87) failed the history secret scan on the fake test password. Pushed commits are not rewritten, so the same test moved to this new branch with the fixture marker. PR 87 is closed unmerged, its branch is kept.
 - UNVERIFIED: a real provider's TLS (needs the owner's email account), certificate chains from public authorities.
 
+## Z1.2: site ownership check (branch z1-2-site-ownership, in review)
+
+- `packages/core/src/site-verification.ts`: token, challenge text, verifier for DNS TXT, file and meta tag with injected lookups (fakes in tests, no network). Same-site redirect rule, exact-match rule, head-only meta rule.
+- `packages/db/src/sv-verification.ts`: start and record, inside the tenant transaction. Migration 0016: only job/owner/admin may update a verification row, and a site domain cannot be an IP address.
+- Security review: docs/security-reviews/z1-2-site-ownership.md.
+- Open: no live lookup wired; verified-site expiry undecided (never expire, re-check every N days, or re-check on a signal); challenge TTL has no default; nothing calls the verifier yet.
+
 ## Z1.1: pooler-mode check in CI (branch z1-1-pooler-test, in review)
 
 - New `scripts/e2e-pooler.ts`, run after the container check by `pnpm e2e:http` (no workflow edit). PgBouncer in transaction mode with ONE server connection sits between app_user and the CI Postgres. 40 concurrent clients, half per workspace, each see only their own workspace; clients with no context see zero rows; the pooler used at most one server connection. This closes the "pooler test planned" row of ADR-010 (ADR not edited, it has its own PR rule).
