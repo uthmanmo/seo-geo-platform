@@ -572,3 +572,10 @@ Do not send these events to a vendor from this task. Credits stay display-only. 
 - `docs/z-series-status.md` refreshed (built list, gaps, owner decisions 10 to 15).
 - Open: area mapping is an assistant proposal (e.g. JSON-LD is shown under AEO, nojs under GEO); no area summary counts; no per-area filter.
 - Next: nothing crawler-only is left that needs no account or host except polish. Candidates: llms.txt check as an optional fetch (usefulness TO VERIFY), chunkability facts (B5.4), definition-first check (C1.5). Pick chunkability facts next unless Main redirects.
+
+## Z3.12 definition-first and last-updated checks (PR open)
+
+- C1.5 `aeo_definition_not_first` (info, AEO): a "what is" question (English or Arabic) whose first answer sentence has no definition marker (is, means, refers to, هو, هي, يعني, عبارة عن). Reads the first sentence only. The word lists are provisional and the Arabic needs native review. `extractAeoFacts` now also returns the start of the first answer paragraph.
+- `eeat_no_modified_date` (info, trust): article page with no dateModified in JSON-LD, no article:modified_time and no og:updated_time.
+- i18n: 2 new `audit.finding.*` keys (en + ar seed, others null). The key count test was 686 on main and is 688 here.
+- Open: the definition check ignores question forms outside the list; no check that the modified date is not before the published date; section facts still not shown on the results page (they are not stored: showing them needs a new table, a migration and a decision on how many pages to list, so it is its own task).

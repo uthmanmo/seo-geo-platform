@@ -45,7 +45,9 @@
     "eeat_no_contact_link": null,
     "eeat_no_policy_link": null,
     "voice_no_speakable": null,
-    "voice_local_missing_property": null
+    "voice_local_missing_property": null,
+    "aeo_definition_not_first": null,
+    "eeat_no_modified_date": null
   },
   "severity": {
     "high": null,
