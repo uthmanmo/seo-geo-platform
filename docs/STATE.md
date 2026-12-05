@@ -375,6 +375,12 @@ Decision for Othman: either keep triggers unset until he sends numbers, or appro
 - Security review: docs/security-reviews/z1-2-site-ownership.md.
 - Open: no live lookup wired; verified-site expiry undecided (never expire, re-check every N days, or re-check on a signal); challenge TTL has no default; nothing calls the verifier yet.
 
+## Z1.1: pooler-mode check in CI (branch z1-1-pooler-test, in review)
+
+- New `scripts/e2e-pooler.ts`, run after the container check by `pnpm e2e:http` (no workflow edit). PgBouncer in transaction mode with ONE server connection sits between app_user and the CI Postgres. 40 concurrent clients, half per workspace, each see only their own workspace; clients with no context see zero rows; the pooler used at most one server connection. This closes the "pooler test planned" row of ADR-010 (ADR not edited, it has its own PR rule).
+- The image is third-party (edoburu/pgbouncer v1.26.1-p0, pushed 2026-10-19), pinned by index digest. Publisher trust is UNVERIFIED. It is used in CI only.
+- UNVERIFIED until CI runs it: the script never ran (no Docker locally). A real managed pooler (host's own) is not covered.
+
 ## Pending approvals
 
 ADR-004, ADR-005 and ADR-007 are accepted (ADR-004 and ADR-005 on Dec 3 by the docs PR, ADR-007 on Dec 5 08:06). Password minimum 12 is still TO VERIFY.
