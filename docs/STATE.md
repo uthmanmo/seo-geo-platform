@@ -368,6 +368,13 @@ Decision for Othman: either keep triggers unset until he sends numbers, or appro
 - The first branch (z0-9-smtp-tls, PR 87) failed the history secret scan on the fake test password. Pushed commits are not rewritten, so the same test moved to this new branch with the fixture marker. PR 87 is closed unmerged, its branch is kept.
 - UNVERIFIED: a real provider's TLS (needs the owner's email account), certificate chains from public authorities.
 
+## Z1.2: site ownership check (branch z1-2-site-ownership, in review)
+
+- `packages/core/src/site-verification.ts`: token, challenge text, verifier for DNS TXT, file and meta tag with injected lookups (fakes in tests, no network). Same-site redirect rule, exact-match rule, head-only meta rule.
+- `packages/db/src/sv-verification.ts`: start and record, inside the tenant transaction. Migration 0016: only job/owner/admin may update a verification row, and a site domain cannot be an IP address.
+- Security review: docs/security-reviews/z1-2-site-ownership.md.
+- Open: no live lookup wired; verified-site expiry undecided (never expire, re-check every N days, or re-check on a signal); challenge TTL has no default; nothing calls the verifier yet.
+
 ## Pending approvals
 
 ADR-004, ADR-005 and ADR-007 are accepted (ADR-004 and ADR-005 on Dec 3 by the docs PR, ADR-007 on Dec 5 08:06). Password minimum 12 is still TO VERIFY.
