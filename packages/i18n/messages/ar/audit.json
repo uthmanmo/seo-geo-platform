@@ -32,7 +32,9 @@
     "jsonld_missing_property": "عنصر بيانات منظمة ينقصه حقل يحتاجه نوعه عادةً.",
     "jsonld_faq_not_visible": "سؤال في البيانات المنظمة لا يظهر في نص الصفحة المرئي.",
     "jsonld_org_no_id": "بيانات المنظمة (Organization) بلا معرّف @id.",
-    "jsonld_org_no_sameas": "بيانات المنظمة (Organization) بلا روابط sameAs."
+    "jsonld_org_no_sameas": "بيانات المنظمة (Organization) بلا روابط sameAs.",
+    "nojs_no_content": "لا يظهر أي نص في أول HTML للصفحة. قد يحتاج المحتوى إلى JavaScript ليظهر.",
+    "ai_crawler_blocked": "ملف robots.txt يمنع زاحف ذكاء اصطناعي مسمّى من الصفحة الرئيسية. قد يكون ذلك مقصودًا."
   },
   "severity": {
     "high": "مرتفعة",

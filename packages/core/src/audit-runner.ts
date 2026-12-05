@@ -4,6 +4,7 @@
 // ports, credentials, oversize bodies and too many redirects are refused there). The runner only
 // crawls one origin, the one the caller passes, and the caller must pass a VERIFIED site (the
 // database refuses a run for an unverified one). No live crawl is wired anywhere yet.
+import { blockedAiCrawlers } from "./geo-readiness.ts";
 import { auditHtml, extractLinks, HtmlLimitError } from "./html-audit.ts";
 import {
   Frontier,
@@ -106,9 +107,12 @@ export async function runAudit(o: RunnerOptions): Promise<RunSummary> {
   try {
     // 1. robots.txt, fetched through the same injected fetcher.
     let robots: RobotsPolicy;
+    let robotsBody: string | null = null;
     const robotsUrl = `${origin}/robots.txt`;
     try {
       const r = await o.fetchPage(robotsUrl);
+      if (new URL(r.url).origin === origin && r.status >= 200 && r.status < 300)
+        robotsBody = r.body;
       robots =
         new URL(r.url).origin !== origin
           ? policyFromFetch({ kind: "status", status: 404 }, o.productToken) // redirected away: treat as unavailable
@@ -134,6 +138,18 @@ export async function runAudit(o: RunnerOptions): Promise<RunSummary> {
     if (!isAllowed(robots, start)) {
       await emit([{ url: start, source: "robots", code: "start_disallowed" }]);
       return await finish("completed");
+    }
+    if (robotsBody !== null) {
+      const blocked = blockedAiCrawlers(robotsBody, start);
+      if (blocked.length > 0)
+        await emit(
+          blocked.map((token) => ({
+            url: robotsUrl,
+            source: "robots" as const,
+            code: "ai_crawler_blocked",
+            detail: token,
+          })),
+        );
     }
     frontier.add(start, start, 0);
     // 2. Breadth-first crawl.

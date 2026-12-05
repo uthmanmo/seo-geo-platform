@@ -524,3 +524,12 @@ Do not send these events to a vendor from this task. Credits stay display-only. 
 - i18n: 6 new `audit.finding.*` keys (English and Arabic seed, other locales null). Key count 662 to 668. Severity labels provisional.
 - Open: Microdata and RDFa not read; no HowTo, QAPage, Speakable or schema generation; C1 answer-length range, B5 robots/AI crawler list and llms.txt, C7 and C8 still to do; rule table needs verification.
 - Next: Z3.5 B5 robots.txt AI-crawler access report (crawler list as config, TO VERIFY) and the no-JavaScript readability check, then C1.
+
+## Z3.5 GEO readiness: AI crawler access and no-JS check (PR open)
+
+- New pure module `packages/core/src/geo-readiness.ts` (B5, crawler-only, no LLM call). `blockedAiCrawlers` reads robots.txt and lists the AI crawler tokens that a group names and blocks from the home page. The audit runner emits `ai_crawler_blocked` (info level, detail is the token) and keeps crawling. Tokens blocked only through `*` are not repeated (the normal crawl check reports them).
+- `nojs_no_content` (in `auditHtml`): the first HTML has no visible words but loads a script. It says content may need JavaScript, not that the page is broken.
+- `AI_CRAWLERS` is a data table (GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot, PerplexityBot, Google-Extended, Applebot-Extended, CCBot) set by the assistant and NOT checked against each provider's current docs (TO VERIFY). No text says that opening access increases mentions in AI answers; blocking may be a deliberate rights decision.
+- i18n: 2 new `audit.finding.*` keys (en + ar seed, others null). Count 668 to 670. Severity labels provisional.
+- Open: no llms.txt check (usefulness TO VERIFY, needs a fetch step), no WAF/CDN user-agent test (needs real requests), no chunkability score, no per-bot "allowed" display on the results page.
+- Next: Z3.6 C1 on-page AEO checks (question headings, list/table presence, first answer paragraph length reported as a number with no verdict until a range is decided).
