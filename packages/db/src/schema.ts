@@ -3,6 +3,7 @@ import {
   bigint,
   boolean,
   customType,
+  date,
   index,
   integer,
   jsonb,
@@ -302,6 +303,49 @@ export const svProviderUsage = pgTable(
   (t) => [index("sv_provider_usage_window_idx").on(t.workspaceId, t.providerId, t.occurredAt)],
 );
 
+export const svSourceLicenses = pgTable("sv_source_licenses", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  sourceKey: text("source_key").notNull().unique(),
+  displayName: text("display_name").notNull(),
+  licenseName: text("license_name"),
+  commercialUse: text("commercial_use").notNull().default("unknown"),
+  attributionRequired: boolean("attribution_required").notNull().default(true),
+  termsUrl: text("terms_url"),
+  risk: text("risk").notNull().default("R3"),
+  lastVerifiedAt: date("last_verified_at"),
+  reviewer: text("reviewer"),
+  createdAt: createdAt(),
+});
+
+export const svDataProvenance = pgTable(
+  "sv_data_provenance",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    workspaceId: uuid("workspace_id")
+      .notNull()
+      .references(() => workspaces.id),
+    siteId: uuid("site_id"),
+    providerId: text("provider_id")
+      .notNull()
+      .references(() => svDataProviders.id),
+    sourceLicenseId: uuid("source_license_id").references(() => svSourceLicenses.id),
+    subjectTable: text("subject_table").notNull(),
+    subjectId: uuid("subject_id").notNull(),
+    method: text("method").notNull(),
+    freeTier: text("free_tier").notNull(),
+    precision: text("precision").notNull(),
+    fetchedAt: timestamp("fetched_at", { withTimezone: true }).notNull(),
+    dataAsOf: timestamp("data_as_of", { withTimezone: true }),
+    notes: text("notes")
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    retentionUntil: timestamp("retention_until", { withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [index("sv_data_provenance_subject_idx").on(t.workspaceId, t.subjectTable, t.subjectId)],
+);
+
 export const SCHEMA_TABLES = {
   users,
   oauth_accounts: oauthAccounts,
@@ -320,4 +364,6 @@ export const SCHEMA_TABLES = {
   sv_plan_limits: svPlanLimits,
   sv_provider_bindings: svProviderBindings,
   sv_provider_usage: svProviderUsage,
+  sv_source_licenses: svSourceLicenses,
+  sv_data_provenance: svDataProvenance,
 } as const;

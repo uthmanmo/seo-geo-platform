@@ -318,6 +318,12 @@ Open items: no code yet reads or writes these tables (the registry hooks are sti
 
 Open items: the lint rule that bans product code from importing a provider SDK is not written (no SDK exists yet). Shadow runs are not executed. Quota and usage hooks are interfaces: the tables come in the next Z0 PR. Provider config is read from a typed object, no file loader yet.
 
+## Z0.4: provenance labels and source license register (branch z0-4-provenance, in review)
+
+Migration 0013: `sv_source_licenses` (global, read-only for app_user, nothing seeded, risk defaults to R3 and commercial use to unknown, allowed or R0 needs a reviewer and a date, terms URL must be https) and `sv_data_provenance` (workspace RLS, append-only, precision required, `retention_until` column only: no deletion job, per ADR-009 decision 2). Review: docs/security-reviews/z0-4-provenance.md.
+
+Open items: nothing writes provenance rows yet (the registry hook is an interface). The retention period is Othman's to set before any third-party data is stored. License rows need a human reviewer, none exist. Legal review of R1/R2 sources comes before any adapter that depends on them (ADR-009 decision 6).
+
 ## Pending approvals
 
 ADR-004, ADR-005 and ADR-007 are accepted (ADR-004 and ADR-005 on Dec 3 by the docs PR, ADR-007 on Dec 5 08:06). Password minimum 12 is still TO VERIFY.
