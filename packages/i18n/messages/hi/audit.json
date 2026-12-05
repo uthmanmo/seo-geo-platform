@@ -34,7 +34,9 @@
     "jsonld_org_no_id": null,
     "jsonld_org_no_sameas": null,
     "nojs_no_content": null,
-    "ai_crawler_blocked": null
+    "ai_crawler_blocked": null,
+    "aeo_no_question_headings": null,
+    "aeo_question_no_answer": null
   },
   "severity": {
     "high": null,

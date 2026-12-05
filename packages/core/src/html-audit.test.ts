@@ -6,7 +6,7 @@ const codes = (html: string) => auditHtml(html, URL1).findings.map((f) => f.code
 const good = `<!doctype html><html lang="ar" dir="rtl"><head><title> مرحبا &amp; أهلا </title>
 <meta name="description" content="وصف"><meta name="viewport" content="width=device-width">
 <link rel="canonical" href="/page"><link rel="alternate" hreflang="ar" href="https://a.com/page">
-<link rel="alternate" hreflang="x-default" href="https://a.com/page"></head><body><h1>عنوان</h1><h2>x</h2></body></html>`;
+<link rel="alternate" hreflang="x-default" href="https://a.com/page"></head><body><h1>عنوان</h1><h2>ما هو x؟</h2><p>جواب</p></body></html>`;
 
 describe("auditHtml", () => {
   it("a complete page has no findings and facts are decoded", () => {

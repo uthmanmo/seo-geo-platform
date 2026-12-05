@@ -34,7 +34,9 @@
     "jsonld_org_no_id": "The Organization data has no @id.",
     "jsonld_org_no_sameas": "The Organization data has no sameAs links.",
     "nojs_no_content": "The first HTML of this page shows no text. Its content may need JavaScript to appear.",
-    "ai_crawler_blocked": "robots.txt blocks a named AI crawler from the home page. This may be intended."
+    "ai_crawler_blocked": "robots.txt blocks a named AI crawler from the home page. This may be intended.",
+    "aeo_no_question_headings": "No section heading on this page is phrased as a question.",
+    "aeo_question_no_answer": "A question heading has no paragraph, list or table right after it."
   },
   "severity": {
     "high": "High",

@@ -44,6 +44,8 @@ export const FINDING_META: Readonly<Record<string, FindingMeta>> = {
   start_disallowed: { severity: "high", category: "crawl" },
   nojs_no_content: { severity: "high", category: "content" },
   ai_crawler_blocked: { severity: "info", category: "crawl" },
+  aeo_no_question_headings: { severity: "info", category: "content" },
+  aeo_question_no_answer: { severity: "low", category: "content" },
   jsonld_invalid: { severity: "medium", category: "structure" },
   jsonld_no_type: { severity: "low", category: "structure" },
   jsonld_missing_property: { severity: "medium", category: "structure" },
