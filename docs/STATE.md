@@ -427,3 +427,9 @@ Do not send these events to a vendor from this task. Credits stay display-only. 
 - Migration 0017 `sv_trg_notices` (RLS, job-only insert, owner/admin may acknowledge, no delete). `sv-trg.ts`: pure `evaluateTriggers`, `usageAgainstLimit`, readers and `recordNotices`. Review: docs/security-reviews/z1-4-trg-notices.md.
 - Open: no caller or scheduler runs it; no delivery channel for notices (owner decision); only TRG-USAGE has data; sustained-days values come from config, none set.
 - Next: Z1.5 CSV import path (no OAuth), then Z2 audit/crawler foundations.
+
+## Z1.5 CSV import for client data (PR open)
+
+- `packages/core/src/csv-import.ts` (export `./csv-import`): RFC 4180 parser with hard limits (bytes, rows, columns, cell length, NUL refused), header mapping (English or Arabic names), per-row errors by line, formula-character neutralising, domain and email column parsers. Pure: no network, no database, no OAuth. Limits are engineering limits for hostile input, not product numbers.
+- Open: no upload endpoint, no storage of imported rows, no column spec for real client tables yet (needs the Z1 client data model). Other encodings (UTF-16, Windows-1256) are not detected: only UTF-8 text. `;` delimiters (common in Arabic-locale Excel) are not supported yet. Arabic header names need native review.
+- Next: Z2 audit/crawler foundations (CWV budgets from the standards doc).
