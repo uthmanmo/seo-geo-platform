@@ -189,6 +189,50 @@ export const rateLimits = pgTable("rate_limits", {
   hits: integer("hits").notNull(),
 });
 
+export const svSites = pgTable(
+  "sv_sites",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    workspaceId: uuid("workspace_id")
+      .notNull()
+      .references(() => workspaces.id),
+    domain: citext("domain").notNull(),
+    displayName: text("display_name").notNull(),
+    status: text("status").notNull().default("pending"),
+    verifiedAt: timestamp("verified_at", { withTimezone: true }),
+    archivedAt: timestamp("archived_at", { withTimezone: true }),
+    createdBy: uuid("created_by")
+      .notNull()
+      .references(() => users.id),
+    createdAt: createdAt(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    unique().on(t.id, t.workspaceId),
+    index("sv_sites_workspace_idx").on(t.workspaceId, t.createdAt),
+  ],
+);
+
+export const svSiteVerifications = pgTable(
+  "sv_site_verifications",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    workspaceId: uuid("workspace_id")
+      .notNull()
+      .references(() => workspaces.id),
+    siteId: uuid("site_id").notNull(),
+    method: text("method").notNull(),
+    token: text("token").notNull(),
+    status: text("status").notNull().default("pending"),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    checkedAt: timestamp("checked_at", { withTimezone: true }),
+    verifiedAt: timestamp("verified_at", { withTimezone: true }),
+    failureCode: text("failure_code"),
+    createdAt: createdAt(),
+  },
+  (t) => [index("sv_site_verifications_site_idx").on(t.siteId, t.createdAt)],
+);
+
 export const SCHEMA_TABLES = {
   users,
   oauth_accounts: oauthAccounts,
@@ -201,4 +245,6 @@ export const SCHEMA_TABLES = {
   audit_log: auditLog,
   feature_flags: featureFlags,
   rate_limits: rateLimits,
+  sv_sites: svSites,
+  sv_site_verifications: svSiteVerifications,
 } as const;
