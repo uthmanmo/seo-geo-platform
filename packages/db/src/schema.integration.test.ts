@@ -140,6 +140,7 @@ describe("migrations", () => {
       "0011_sv_sites.sql",
       "0012_sv_providers_usage_limits.sql",
       "0013_sv_provenance_licenses.sql",
+      "0014_sv_score_configs.sql",
     ]);
     expect(files.some((f) => /down|rollback|revert/i.test(f.name))).toBe(false);
     const again = await withClient(db.admin, (c) => migrate(c));
