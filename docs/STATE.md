@@ -471,3 +471,9 @@ Do not send these events to a vendor from this task. Credits stay display-only. 
 - Open: nothing schedules the job and nothing creates queued runs (no endpoint, no UI, no pg-boss queue; adding a queue touches packages/jobs and needs the go-live decision); `@seo-geo/jobs` has no dependency on core (a new workspace edge changes the lockfile, left for the wiring PR); the switch is a constant, not an env flag (a deliberate code change plus review to turn on).
 - Owner items before any real crawl: host, crawler name, go-live decision, per-plan run and page limits.
 - Next: Z2.6 report model from findings (group by code and severity labels as config, no scoring numbers), pure.
+
+## Z2.6 audit report model (PR open)
+
+- `packages/core/src/audit-report.ts` (export `./audit-report`): `buildAuditReport(findings, { sampleSize })` groups findings by code, counts distinct pages, keeps sorted sample URLs, and adds severity and category from `FINDING_META`. No score, no invented number. Severity labels are an assistant proposal (provisional, `severityProvisional` is always true) for the owner to confirm. User text is looked up by key `audit.finding.<code>` (not yet added to i18n).
+- Open: i18n strings (English and Arabic, Arabic needs native review) for each key; owner to confirm severity labels; no UI, no endpoint, no PDF/export; no trend between runs.
+- Next: Z2.7 i18n keys for finding codes (English text, Arabic marked needs-review) plus a test that every code in FINDING_META has a key in both locales.

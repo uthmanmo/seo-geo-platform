@@ -1,0 +1,90 @@
+import { describe, expect, it } from "vitest";
+import { FINDING_META, buildAuditReport, metaFor } from "./audit-report.js";
+
+const rows = [
+  { url: "https://a.test/1", code: "title_missing" },
+  { url: "https://a.test/2", code: "title_missing" },
+  { url: "https://a.test/2", code: "title_missing" }, // duplicate row, same page
+  { url: "https://a.test/1", code: "description_missing" },
+  { url: "https://a.test/3", code: "noindex" },
+  { url: "https://a.test/4", code: "http_status_404" },
+  { url: "https://a.test/5", code: "something_new" },
+];
+
+describe("buildAuditReport", () => {
+  it("counts pages not rows, sorts by severity then pages, and labels as provisional", () => {
+    const r = buildAuditReport(rows, { sampleSize: 5 });
+    expect(r.totalFindings).toBe(7);
+    expect(r.pagesWithFindings).toBe(5);
+    expect(r.groups.map((g) => [g.code, g.pages])).toEqual([
+      ["title_missing", 2],
+      ["noindex", 1],
+      ["http_status_404", 1],
+      ["description_missing", 1],
+      ["something_new", 1],
+    ]);
+    expect(r.bySeverity).toEqual({ high: 3, medium: 1, low: 1, info: 1 });
+    expect(r.severityProvisional).toBe(true);
+    expect(r.groups[0]?.messageKey).toBe("audit.finding.title_missing");
+  });
+  it("limits and sorts sample URLs, and a zero or negative sample size gives none", () => {
+    const many = Array.from({ length: 10 }, (_, i) => ({
+      url: `https://a.test/${String(9 - i)}`,
+      code: "h1_missing",
+    }));
+    expect(buildAuditReport(many, { sampleSize: 3 }).groups[0]?.sampleUrls).toEqual([
+      "https://a.test/0",
+      "https://a.test/1",
+      "https://a.test/2",
+    ]);
+    expect(buildAuditReport(many, { sampleSize: 0 }).groups[0]?.sampleUrls).toEqual([]);
+    expect(buildAuditReport(many, { sampleSize: -4 }).groups[0]?.sampleUrls).toEqual([]);
+  });
+  it("an empty input is an empty report, not an error", () => {
+    expect(buildAuditReport([], { sampleSize: 3 })).toMatchObject({
+      totalFindings: 0,
+      pagesWithFindings: 0,
+      groups: [],
+    });
+  });
+  it("does not mutate its input", () => {
+    const copy = structuredClone(rows);
+    buildAuditReport(rows, { sampleSize: 2 });
+    expect(rows).toEqual(copy);
+  });
+});
+
+describe("metaFor", () => {
+  it("classes status codes and fetch failures, and falls back safely", () => {
+    expect(metaFor("http_status_503").severity).toBe("high");
+    expect(metaFor("http_status_404").severity).toBe("medium");
+    expect(metaFor("http_status_204").severity).toBe("info");
+    expect(metaFor("fetch_timeout")).toEqual({ severity: "medium", category: "crawl" });
+    expect(metaFor("unknown")).toEqual({ severity: "info", category: "technical" });
+  });
+  it("covers every finding code the HTML audit can produce", () => {
+    const codes = [
+      "title_missing",
+      "title_empty",
+      "title_multiple",
+      "description_missing",
+      "description_empty",
+      "description_multiple",
+      "canonical_missing",
+      "canonical_multiple",
+      "canonical_invalid",
+      "canonical_other_origin",
+      "h1_missing",
+      "h1_multiple",
+      "heading_skip",
+      "noindex",
+      "html_lang_missing",
+      "viewport_missing",
+      "hreflang_invalid",
+      "hreflang_duplicate",
+      "hreflang_no_self",
+      "hreflang_no_x_default",
+    ];
+    for (const c of codes) expect(FINDING_META[c], c).toBeDefined();
+  });
+});
