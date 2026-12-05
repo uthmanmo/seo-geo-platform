@@ -1,41 +1,5 @@
-# Pending CI workflow change (needs a token with the workflow scope)
+# CI workflow change: applied
 
-The agent token cannot push changes to `.github/workflows/` (GitHub refuses without the `workflow` scope). Two CI steps are ready but not applied. Apply this diff to `.github/workflows/ci.yml`, or give the token the `workflow` scope and the agent will push it. Until then CI runs the migration lint in `--all` mode through `pnpm lint` (destructive-statement rule only; the immutability check needs the range step), and nothing runs `pnpm audit`.
+Applied by Othman by hand in PR #67 (merged Dec 5, 2026, 07:52 Riyadh): migration lint in `--range` mode on pull requests, `pnpm audit --audit-level high`, and the HTTP end-to-end step (`pnpm e2e:http`) after Build. CI passed on the PR branch with all three steps.
 
-```diff
-diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
-index e28fcc2..e4f38bb 100644
---- a/.github/workflows/ci.yml
-+++ b/.github/workflows/ci.yml
-@@ -56,6 +56,19 @@ jobs:
-           else
-             node scripts/secret-scan.mjs --all
-           fi
-+      - name: Migration lint (forward-only, destructive statements need a reason)
-+        env:
-+          EVENT_NAME: ${{ github.event_name }}
-+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-+        run: |
-+          if [ "$EVENT_NAME" = "pull_request" ]; then
-+            node scripts/migration-lint.mjs --range "$BASE_SHA..$HEAD_SHA"
-+          else
-+            node scripts/migration-lint.mjs --all
-+          fi
-+      - name: Dependency audit (high and critical block the merge)
-+        run: pnpm audit --audit-level high
-       - name: Lint
-         run: pnpm lint
-       - name: Token contrast (WCAG AA)
-```
-
-Also pending (after the Build step, needs the CI postgres env already present in the job): an end-to-end step.
-
-```diff
-       - name: Build
-         run: pnpm build
-+      - name: HTTP end-to-end (sign-up to sign-out against the built app)
-+        env:
-+          CI_DATABASE_URL: ${{ env.CI_DATABASE_URL }}
-+        run: pnpm e2e:http
-```
+This file stays as a record. The agent token still has no `workflow` scope, so any future change to `.github/workflows/` is applied by hand the same way.
