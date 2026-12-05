@@ -541,3 +541,9 @@ Do not send these events to a vendor from this task. Credits stay display-only. 
 - i18n: 2 new `audit.finding.*` keys (en + ar seed, others null). Count 670 to 672. Arabic question patterns need native review (dialects differ).
 - Open: no answer-length verdict, no definition-first check, no H2/H3 question ratio shown, no rendered-DOM variant, severity provisional.
 - Next: Z3.7 C8 E-E-A-T supporting signals (author byline, dates in page vs schema, About/Contact/policy links, HTTPS), reported as facts, no "E-E-A-T score".
+
+## Z3.7 forward obstacle review (PR open, docs only)
+
+- `docs/reviews/forward-obstacles.md`: what is hard to change later (schema, constants, locales, provider coupling, tooling), with owner questions. No code changed: every item is one constant, one table or an owner decision.
+- Owner questions: retention/erasure for sv_ data, agency model for domains, first locales, crawl go-live as code change or env switch.
+- Next: Z3.8 C8 E-E-A-T supporting signals as facts (author byline, dates page vs schema, About/Contact/policy links), no "E-E-A-T score".
