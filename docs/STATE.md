@@ -349,6 +349,12 @@ Decision for Othman: either keep triggers unset until he sends numbers, or appro
 - Docs fix: the deploy checklist header no longer says the backup round trip is unverified. CI's restore drill covers it on postgres 18.7. Not run on a real host.
 - UNVERIFIED until CI runs it: the docker script has never run (no Docker locally).
 
+## Z1.0: quota gate, usage recorder, provenance writer (branch z1-0-usage-gate, in review)
+
+- `packages/db/src/sv-usage.ts` (`createSvHooks`): deny-by-default gate over bindings and the usage log, recorder for sv_provider_usage, writer for sv_data_provenance. Structural types match the registry Hooks. No migration, no network, no spend.
+- 13 Postgres tests as app_user. Security review: docs/security-reviews/z1-0-usage-gate.md.
+- Open: not wired into any route or job; gate and recorder are separate transactions (guard rail, not a lock); UTC calendar-month windows; no SDK-import lint rule.
+
 ## Pending approvals
 
 ADR-004, ADR-005 and ADR-007 are accepted (ADR-004 and ADR-005 on Dec 3 by the docs PR, ADR-007 on Dec 5 08:06). Password minimum 12 is still TO VERIFY.
