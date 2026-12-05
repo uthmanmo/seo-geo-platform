@@ -613,3 +613,9 @@ Do not send these events to a vendor from this task. Credits stay display-only. 
 
 - Migration 0019: `staff_members` (RLS forced, no access for `app_user`) and `auth_is_staff(uuid)`. The `?staff=1` fixture is gone: all six `/admin/*` pages call `currentUserIsStaff()` (`apps/web/lib/staff.ts`) and return 404 unless the signed-in, verified user is listed. Staff is added by hand: `docs/runbooks/staff-access.md`. Security review: `docs/security-reviews/g1-staff-gate.md`.
 - Open: no audit row for staff changes; no second factor or short session for staff; no staff roles; `/admin/jobs` stays unavailable in production until the queue-read rights are checked. Next free migration: 0020. The earlier note that admin was gated by `?staff=1` is now resolved.
+
+## G2: auth audit rows (migration 0020)
+
+Sign-up, verification request and first verification, reset request, OAuth link, failed login (one per user per minute, existing accounts only) and staff changes are audited. See `docs/security-reviews/g2-auth-audit-rows.md`.
+
+Open items: no cleanup job for audit rows (ADR-011 sets 90 days, deferred); no off-host log shipping; the staff trigger records a database login, not a person.

@@ -66,6 +66,8 @@ export interface AuthStore {
   }): Promise<Date | null>;
   revokeSession(tokenHash: string): Promise<boolean>;
   revokeAllSessions(userId: string): Promise<number>;
+  /** Audit row for one failed sign-in of an existing account (at most one per minute per user). */
+  recordLoginFailure(userId: string, ipHash: string | null): Promise<void>;
   getPreferences(userId: string): Promise<Preferences | null>;
   /** False when the user does not exist or is disabled. */
   updateProfile(input: {
