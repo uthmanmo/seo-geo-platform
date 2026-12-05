@@ -343,6 +343,12 @@ Decision for Othman: either keep triggers unset until he sends numbers, or appro
 - trg.ts loads and validates the file. It refuses notifyOnly false, and refuses a final value that is not set by the owner.
 - Open: nothing evaluates the triggers yet. The sv_provider_policies thresholds are still NULL, so no migration was edited.
 
+## ADR-010: database and deploy architecture (branch adr-010-database-deploy, in review)
+
+- New ADR-010 (own PR, new file only): PostgreSQL 18 plain SQL, one host-agnostic image, self-hosted container as the portable default, managed Postgres as a later two-variable swap, obstacles table, owner decisions list.
+- Vendor facts are read from the pages cited in the ADR on 2026-12-05. Anything not read is marked UNVERIFIED.
+- Open: pooler-mode CI test, SMTP TLS test, quota gate and usage recorder (planned, in this order).
+
 ## Z0.8: container check in CI (branch z0-8-docker-e2e, in review)
 
 - New `scripts/e2e-docker.ts`, run after the HTTP check by `pnpm e2e:http` (no workflow edit needed, the workflow already runs that command). It builds the image, checks an unknown command exits 64, runs `release` twice on a fresh database on the CI Postgres, checks the Z0 tables exist, starts `web` and `worker`, and checks /api/healthz, /api/readyz (as app_user) and a page. Without docker or CI_DATABASE_URL it skips and exits 0.
