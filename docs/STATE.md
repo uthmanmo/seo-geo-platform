@@ -288,6 +288,10 @@ Saved verbatim from Othman's WhatsApp message of Dec 5 08:17 as `docs/specs/sear
 
 New `docs/runbooks/deploy-checklist.md`: exact environment variable table (read from `packages/core/src/env.ts` and `.env.example`), one-time database login step, ordered deploy steps, known gaps. Owner-only steps are marked TO DECIDE. Not run on a real host.
 
+## Search-visibility execution plan (branch docs/search-visibility-execution-plan, in review)
+
+New file `docs/specs/search-visibility-execution-plan.md`: one ordered plan merging S0-S8 (first spec) and Z0-Z8 (addendum), three order decisions (free-first SERP timing, B5/C7/C8 in Z3, free A6/A7 in Z7), a table of overlaps with proposed resolutions, and the decisions only Othman can make (Google approvals, legal review, TRG values, retention, spend, marketing wording). Plan only, nothing built. Neither source spec was edited.
+
 ## T0.17 part 3: backup and restore scripts (branch t0-17-backup-restore, in review)
 
 `scripts/ops/backup.sh` and `scripts/ops/restore.sh` (new files, never overwrite or delete), guard tests, restore.md updated. UNVERIFIED: round trip needs a pg_dump 18 client (skipped here and in CI; the CI restore drill covers it through the pinned image). Retention, schedule, storage, encryption stay TO DECIDE.
