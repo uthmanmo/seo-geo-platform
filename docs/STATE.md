@@ -355,6 +355,12 @@ Decision for Othman: either keep triggers unset until he sends numbers, or appro
 - Docs fix: the deploy checklist header no longer says the backup round trip is unverified. CI's restore drill covers it on postgres 18.7. Not run on a real host.
 - UNVERIFIED until CI runs it: the docker script has never run (no Docker locally).
 
+## Z1.0: quota gate, usage recorder, provenance writer (branch z1-0-usage-gate, in review)
+
+- `packages/db/src/sv-usage.ts` (`createSvHooks`): deny-by-default gate over bindings and the usage log, recorder for sv_provider_usage, writer for sv_data_provenance. Structural types match the registry Hooks. No migration, no network, no spend.
+- 13 Postgres tests as app_user. Security review: docs/security-reviews/z1-0-usage-gate.md.
+- Open: not wired into any route or job; gate and recorder are separate transactions (guard rail, not a lock); UTC calendar-month windows; no SDK-import lint rule.
+
 ## Z0.9: SMTP TLS and AUTH test (branch z0-9b-smtp-tls, in review)
 
 - New `packages/providers/src/smtp-tls.test.ts`: in-process server, certificates made at test time with openssl in a temp folder (removed after, nothing committed). Covers implicit TLS, STARTTLS, credentials sent only after encryption, refusal of an untrusted certificate (both modes), refusal of a trusted certificate for another host name, STARTTLS not offered, and no credential in the error text.
