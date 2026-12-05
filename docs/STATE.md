@@ -603,3 +603,8 @@ Do not send these events to a vendor from this task. Credits stay display-only. 
 - `/icon.svg`: a plain placeholder mark, not a brand decision.
 - Middleware matcher now skips `icon.svg`, `robots.txt` and `sitemap.xml` so they are not redirected to a locale.
 - Open: robots disallow is advice, not access control. The owner's crawler token and the real domain are not set. Per-page metadata (titles, descriptions, canonical, Open Graph) is not checked or added here.
+
+## Full project inventory (Dec 5)
+
+- `docs/reviews/full-project-inventory.md`: packages and sizes, routes, migrations and tables, jobs, all 46 finding codes, i18n counts, docs and ADRs, CI, PRs #70 to #120 by theme, built vs stubbed vs missing, owner decisions with recommendations, gap list. Counts were made by script on main `ec9a90d`; unchecked items are marked UNVERIFIED in the file.
+- Open (new, high): admin pages are gated only by `?staff=1` (`apps/web/lib/admin-shell.ts`, a fixture). A signed-in user who adds the parameter can open `/admin/jobs` and see queue counts. Needs a real staff role check, negative test and a security review file. Listed as G1 in the inventory.
