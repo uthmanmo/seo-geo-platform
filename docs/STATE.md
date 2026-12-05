@@ -374,6 +374,12 @@ Decision for Othman: either keep triggers unset until he sends numbers, or appro
 - The image is third-party (edoburu/pgbouncer v1.26.1-p0, pushed 2026-10-19), pinned by index digest. Publisher trust is UNVERIFIED. It is used in CI only.
 - UNVERIFIED until CI runs it: the script never ran (no Docker locally). A real managed pooler (host's own) is not covered.
 
+## Z1.3: provider SDK import rule (branch z1-3-sdk-import-rule, in review)
+
+- `packages/providers/src/sdk-import-rule.ts` and a test that runs under `pnpm test` (no workflow edit): no source file outside packages/providers/src imports a denied provider SDK package (openai, @anthropic-ai/sdk, googleapis, @aws-sdk/*, and others in the list), and no other package.json lists one. Scanner covers import, side-effect import, dynamic import and require.
+- Sentry is deliberately not on the list: it stays an optional, disabled-by-default dependency (older rule), decided when an account exists.
+- Open: the list is names only and grows when a provider is chosen; it is a test, not an ESLint rule, so editors do not underline a violation (CI does).
+
 ## Pending approvals
 
 ADR-004, ADR-005 and ADR-007 are accepted (ADR-004 and ADR-005 on Dec 3 by the docs PR, ADR-007 on Dec 5 08:06). Password minimum 12 is still TO VERIFY.
