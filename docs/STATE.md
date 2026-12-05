@@ -268,6 +268,10 @@ Open item for Othman (not built, a STOP case because it deletes data): the `rate
 
 CI on main at fa06c0e failed once at the credits tests: all 25 passed, then an unhandled 57P01 ("terminating connection due to administrator command") from a pool client still closing when `drop database ... with (force)` ran. Fix: the test helper waits for the database's sessions to end before dropping. Not reproduced locally (3 clean runs each of db, credits, auth, tenancy). Open item: `cluster.stop()` has the same kind of race in principle; not seen in practice.
 
+## T0.17 part 1: SMTP email adapter (branch t0-17-smtp-email, in review)
+
+`SmtpEmailProvider` (no new dependency), `EMAIL_PROVIDER=smtp` with `EMAIL_SMTP_*`, production boots only with it, `pnpm email:test-send`, runbook `docs/runbooks/email-setup.md`, review `docs/security-reviews/t0-17-smtp-email.md`. Deploy blocker 1 is closed in code. Open items: never sent through a real provider (TLS and STARTTLS untested against a real server); no retry or queue; provider, account and DNS are the owner's.
+
 ## Pending approvals
 
 ADR-004, ADR-005 and ADR-007 are accepted (ADR-004 and ADR-005 on Dec 3 by the docs PR, ADR-007 on Dec 5 08:06). Password minimum 12 is still TO VERIFY.

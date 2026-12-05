@@ -1,5 +1,12 @@
 export type { EmailMessage, EmailProvider, SendResult } from "./email-provider.ts";
 export { FileEmailProvider, type FileEmailProviderOptions } from "./file-email-provider.ts";
+export {
+  SmtpEmailProvider,
+  SmtpError,
+  buildMime,
+  type SmtpEmailProviderOptions,
+  type SmtpSecurity,
+} from "./smtp-email-provider.ts";
 export { assertEmailCatalogParity, emailCopy, LOCKOUT_FOOTNOTE } from "./email/catalog.ts";
 export { writeEmailPreviews, sampleEmail, sampleEmails } from "./email/preview.ts";
 export { renderEmailChanged } from "./email/templates/email-changed.ts";
