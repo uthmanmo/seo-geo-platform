@@ -284,6 +284,10 @@ Saved verbatim from Othman's WhatsApp message of Dec 5 08:17 as `docs/specs/sear
 
 `SmtpEmailProvider` (no new dependency), `EMAIL_PROVIDER=smtp` with `EMAIL_SMTP_*`, production boots only with it, `pnpm email:test-send`, runbook `docs/runbooks/email-setup.md`, review `docs/security-reviews/t0-17-smtp-email.md`. Deploy blocker 1 is closed in code. Open items: never sent through a real provider (TLS and STARTTLS untested against a real server); no retry or queue; provider, account and DNS are the owner's.
 
+## T0.17 part 4: deploy checklist (branch docs/deploy-checklist, in review)
+
+New `docs/runbooks/deploy-checklist.md`: exact environment variable table (read from `packages/core/src/env.ts` and `.env.example`), one-time database login step, ordered deploy steps, known gaps. Owner-only steps are marked TO DECIDE. Not run on a real host.
+
 ## Pending approvals
 
 ADR-004, ADR-005 and ADR-007 are accepted (ADR-004 and ADR-005 on Dec 3 by the docs PR, ADR-007 on Dec 5 08:06). Password minimum 12 is still TO VERIFY.
