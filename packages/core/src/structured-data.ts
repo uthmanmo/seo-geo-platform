@@ -143,3 +143,19 @@ export function auditStructuredData(html: string): StructuredFinding[] {
   }
   return out;
 }
+
+/** Every object node from the page's parseable JSON-LD blocks. Unreadable blocks are skipped. */
+export function jsonLdNodes(html: string): Record<string, unknown>[] {
+  const nodes: Record<string, Json>[] = [];
+  for (const raw of jsonLdBlocks(html)) {
+    if (raw.length > STRUCTURED_DATA_LIMITS.maxBlockChars) continue;
+    try {
+      collectNodes(JSON.parse(raw) as Json, nodes);
+    } catch {
+      // a block that does not parse is reported by auditStructuredData
+    }
+  }
+  return nodes;
+}
+
+export const nodeTypes = typesOf;

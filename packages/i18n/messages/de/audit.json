@@ -36,7 +36,14 @@
     "nojs_no_content": null,
     "ai_crawler_blocked": null,
     "aeo_no_question_headings": null,
-    "aeo_question_no_answer": null
+    "aeo_question_no_answer": null,
+    "eeat_not_https": null,
+    "eeat_no_author": null,
+    "eeat_no_date": null,
+    "eeat_date_mismatch": null,
+    "eeat_no_about_link": null,
+    "eeat_no_contact_link": null,
+    "eeat_no_policy_link": null
   },
   "severity": {
     "high": null,

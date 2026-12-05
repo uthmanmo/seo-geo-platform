@@ -547,3 +547,12 @@ Do not send these events to a vendor from this task. Credits stay display-only. 
 - `docs/reviews/forward-obstacles.md`: what is hard to change later (schema, constants, locales, provider coupling, tooling), with owner questions. No code changed: every item is one constant, one table or an owner decision.
 - Owner questions: retention/erasure for sv_ data, agency model for domains, first locales, crawl go-live as code change or env switch.
 - Next: Z3.8 C8 E-E-A-T supporting signals as facts (author byline, dates page vs schema, About/Contact/policy links), no "E-E-A-T score".
+
+## Z3.8 E-E-A-T supporting signals (PR open)
+
+- New pure module `packages/core/src/eeat-signals.ts` (C8 first slice, no network, no LLM). Facts only, NOT a score and no claim that Google ranks by it. Wired into `auditHtml`: `eeat_not_https` (from the URL), on article pages (Article/NewsArticle/BlogPosting JSON-LD or og:type article) `eeat_no_author`, `eeat_no_date`, `eeat_date_mismatch` (JSON-LD datePublished vs meta/`<time>` by day), and on the home page only `eeat_no_about_link`, `eeat_no_contact_link`, `eeat_no_policy_link`.
+- `structured-data.ts` now also exports `jsonLdNodes` and `nodeTypes`.
+- The runner fixture site is plain http, so a clean page there now reports `eeat_not_https`; the audit-runner test says so.
+- i18n: 7 new `audit.finding.*` keys (en + ar seed, others null). Count 672 to 679. Link-word lists and Arabic text need native review. Severity provisional (info/low).
+- Open: no author page or credentials check, no sources/citations check, no YMYL flag, no site-level (crawl-wide) aggregation of About/Contact links beyond the home page, no review/award checks.
+- Next: Z3.9 C7 voice-readiness facts from existing signals (Speakable present, NAP/opening hours in JSON-LD, mobile viewport), labelled "readiness" only, no assistant-specific claims.
