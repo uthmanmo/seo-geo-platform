@@ -65,6 +65,9 @@ export default async function SiteDetailPage({
       </p>
       <h1 dir="ltr">{site.domain}</h1>
       <p>{t(statusKey(site.status))}</p>
+      <p>
+        <Link href={`/${lang}/w/${ws}/sites/${site.id}/audit`}>{t("audit.page.link")}</Link>
+      </p>
       {errorKey === null ? null : <p role="alert">{t(errorKey)}</p>}
       {result === null ? null : (
         <p role={result === "verified" ? "status" : "alert"}>

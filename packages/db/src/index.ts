@@ -37,3 +37,10 @@ export {
   type SiteStatus,
   type VerificationRow,
 } from "./sv-sites.js";
+export {
+  latestRun,
+  runFindings,
+  type AuditRunRow,
+  type RunFindings,
+  type RunStatus,
+} from "./sv-audit-read.js";

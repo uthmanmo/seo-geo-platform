@@ -17,13 +17,17 @@ import {
   DomainTakenError,
   getSite,
   getVerification,
+  latestRun,
   latestVerification,
   listSites,
   recordVerification,
+  runFindings,
   startVerification,
+  type AuditRunRow,
   type SiteRow,
   type VerificationRow,
 } from "@seo-geo/db/sites";
+import { buildAuditReport, type AuditReport } from "@seo-geo/core/audit-report";
 import { TenantError, withMember } from "@seo-geo/tenancy";
 import { getPool } from "./db-pool";
 
@@ -229,4 +233,41 @@ export async function runSiteCheck(
     if (error instanceof TenantError) return { ok: false as const, error: "forbidden" as const };
     return { ok: false as const, error: "generic" as const };
   }
+}
+
+/** Findings read for one report. A run past this many is shown from the first ones; totals stay complete. */
+export const FINDINGS_CAP = 5000;
+export const SAMPLE_URLS = 3;
+
+export interface SiteAudit {
+  site: SiteRow;
+  run: AuditRunRow | null;
+  report: AuditReport | null;
+  /** Findings in the run, all of them. */
+  total: number;
+  truncated: boolean;
+}
+
+/** The newest audit of a site with its grouped report (completed runs only). Null: no such site. */
+export async function getSiteAudit(
+  userId: string,
+  workspaceId: string,
+  siteId: string,
+): Promise<SiteAudit | null> {
+  return withMember(getPool(), userId, workspaceId, "viewer", async (client) => {
+    const site = await getSite(client, workspaceId, siteId);
+    if (site === null) return null;
+    const run = await latestRun(client, workspaceId, siteId);
+    if (run?.status !== "completed") {
+      return { site, run, report: null, total: 0, truncated: false };
+    }
+    const found = await runFindings(client, workspaceId, run.id, FINDINGS_CAP);
+    return {
+      site,
+      run,
+      report: buildAuditReport(found.rows, { sampleSize: SAMPLE_URLS }),
+      total: found.total,
+      truncated: found.total > found.rows.length,
+    };
+  });
 }

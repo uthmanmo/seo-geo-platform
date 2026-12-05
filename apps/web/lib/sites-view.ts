@@ -43,3 +43,17 @@ export function failureKey(value: unknown): string | null {
   const found = CODES.find((c) => c === value);
   return found === undefined ? null : `sites.verify.failure.${found}`;
 }
+
+const RUN_FAILURES = [
+  "site_not_verified",
+  "bad_domain",
+  "robots_unreachable",
+  "start_disallowed",
+  "runner_error",
+] as const;
+
+/** Message key for a run's failure code; unknown codes get the generic text. */
+export function runFailureKey(code: string | null): string {
+  const found = RUN_FAILURES.find((c) => c === code);
+  return `audit.page.failure.${found ?? "unknown"}`;
+}

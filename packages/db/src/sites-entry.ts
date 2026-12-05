@@ -15,3 +15,10 @@ export {
   type VerificationRow,
 } from "./sv-sites.ts";
 export { recordVerification, startVerification } from "./sv-verification.ts";
+export {
+  latestRun,
+  runFindings,
+  type AuditRunRow,
+  type RunFindings,
+  type RunStatus,
+} from "./sv-audit-read.ts";
