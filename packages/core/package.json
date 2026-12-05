@@ -13,7 +13,8 @@
     "./net": "./src/net/index.ts",
     "./site-verification": "./src/site-verification.ts",
     "./csv-import": "./src/csv-import.ts",
-    "./cwv-budgets": "./src/cwv-budgets.ts"
+    "./cwv-budgets": "./src/cwv-budgets.ts",
+    "./crawl-plan": "./src/crawl-plan.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",

@@ -439,3 +439,9 @@ Do not send these events to a vendor from this task. Credits stay display-only. 
 - `packages/core/src/cwv-budgets.ts` (export `./cwv-budgets`): LCP 2500 ms, INP 200 ms, CLS 0.1 as config with the source URL, and a pure `checkCwv` (lab vs field labelled; field only comparable at p75). CLS value now VERIFIED from https://web.dev/articles/vitals (read 2026-12-05); the standards doc line updated (docs-only edit, not an ADR).
 - Open: nothing measures anything (no crawler, no Lighthouse run, no field data); lab runs need a host or CI job decision. Budgets are Google's thresholds, not a promise to users: no marketing claim.
 - Next: Z2.1 crawl planning (robots.txt parser and URL frontier, pure, SSRF via safeFetch only).
+
+## Z2.1 crawl planning (PR open)
+
+- `packages/core/src/crawl-plan.ts` (export `./crawl-plan`): robots.txt per RFC 9309 (source https://www.rfc-editor.org/rfc/rfc9309.html, read 2026-12-05: product-token groups, longest match, allow wins ties, `*` and `$`, 500 KiB limit, 4xx allow all, 5xx/network disallow all) and a same-origin URL frontier with page and depth caps and skip reasons. Pure, no network.
+- Open: no fetcher wired (must use safeFetch, which already blocks private addresses); robots cache (24 h max per RFC) not built; redirect-following for robots.txt (max 5) is the fetcher's job; crawl-delay and sitemap parsing not built; page and depth caps are caller arguments with no default (plan limits come from config, none invented); product token name not chosen (owner/brand decision).
+- Next: Z2.2 HTML audit checks (title, meta description, canonical, headings, hreflang) as pure functions over parsed HTML, with a bounded parser.
