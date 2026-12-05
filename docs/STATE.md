@@ -306,6 +306,12 @@ Open items: nothing checks DNS, a file or a meta tag yet (the check itself is a 
 
 Records how the owner's open decisions are settled for now (his instruction Dec 5 09:09: order them, decide, execute): plan order confirmed, retention column only, provisional TRG-* defaults that never spend or switch, no marketing claims, no paid provider, Google approvals not submitted, email and hosting left to him with `docs/runbooks/provider-options.md` (read Dec 5, UNVERIFIED rows marked). Z0 starts next.
 
+## Z0.2: provider abstraction (branch z0-2-provider-abstraction, in review)
+
+`packages/providers/src/search-data/`: shared types (addendum ب-1: provenance with required precision, usage, capabilities), `ProviderError` codes (NO_DATA is not zero), a zod binding config (strict, caps default to zero, free mode cannot have a budget, a legal-flagged link cannot be enabled by config), a registry and `resolve()` (skips disabled, shadow, unknown, wrong-category, incapable, over-quota, circuit-open links; free mode never calls a provider with a cost; paid needs a per-run cap; falls back on error). No real provider, no network, no spend. 13 tests with a fake provider.
+
+Open items: the lint rule that bans product code from importing a provider SDK is not written (no SDK exists yet). Shadow runs are not executed. Quota and usage hooks are interfaces: the tables come in the next Z0 PR. Provider config is read from a typed object, no file loader yet.
+
 ## Pending approvals
 
 ADR-004, ADR-005 and ADR-007 are accepted (ADR-004 and ADR-005 on Dec 3 by the docs PR, ADR-007 on Dec 5 08:06). Password minimum 12 is still TO VERIFY.
