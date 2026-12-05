@@ -136,6 +136,10 @@ export class PgAuthStore implements AuthStore {
     return r.rows[0]?.n ?? 0;
   }
 
+  async recordLoginFailure(userId: string, ipHash: string | null): Promise<void> {
+    await this.pool.query("select auth_record_login_failure($1, $2)", [userId, ipHash]);
+  }
+
   async getPreferences(userId: string): Promise<Preferences | null> {
     const r = await this.pool.query<{
       display_name: string | null;

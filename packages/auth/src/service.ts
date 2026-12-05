@@ -257,6 +257,12 @@ export class AuthService {
     if (!accepted) {
       const account = this.accountThrottle.recordFailure(accountKey);
       this.ipThrottle.recordFailure(ipKey);
+      if (user !== null) {
+        // Only an existing account gets a row, so unknown addresses are not recorded. A failure to
+        // write the row never changes the answer the caller sees.
+        const ipHash = info.ip === undefined ? null : keyedHash(this.deps.ipHashKey, info.ip);
+        await this.safely(() => this.deps.store.recordLoginFailure(user.id, ipHash));
+      }
       if (account.justLocked && user !== null) {
         await this.safely(() =>
           this.deps.mailer.sendLockout(this.target(user), account.retryAfterSeconds, this.now()),

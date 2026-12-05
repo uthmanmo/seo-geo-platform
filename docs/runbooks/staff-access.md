@@ -34,3 +34,13 @@ As `app_user`: `select auth_is_staff('<user id>')` returns true or false. It ans
 - No admin screen edits staff. There is no audit row for a grant or a removal, so write it in your own log (G2 in `docs/reviews/full-project-inventory.md`).
 - No second factor for staff and no short staff session yet (owner decision 17 in the inventory).
 - The admin screens other than `/admin/jobs` still show fixture data.
+
+## Audit trail (G2)
+
+Every grant, update and revoke on `staff_members` now writes an audit row (`staff.grant`, `staff.update`, `staff.revoke`, `staff.truncate`), also for manual SQL. Read them as the database owner:
+
+```sql
+select created_at, action, target_id, meta from audit_log where action like 'staff.%' order by id desc;
+```
+
+`meta.db_login` is the database login that made the change. The note is not copied into the row.

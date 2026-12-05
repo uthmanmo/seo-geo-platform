@@ -166,7 +166,7 @@ describe("auth audit rows through the service", () => {
     if (!r.ok) throw new Error("login failed");
     await h.service.logout(r.token);
     const rows = await h.admin.query<{ action: string; meta: unknown }>(
-      "select action, meta from audit_log where actor_user_id = $1 order by id",
+      "select action, meta from audit_log where actor_user_id = $1 and action in ('auth.login', 'auth.logout') order by id",
       [r.userId],
     );
     expect(rows.rows.map((x) => x.action)).toEqual(["auth.login", "auth.logout"]);
