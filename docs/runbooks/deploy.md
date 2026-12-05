@@ -11,6 +11,8 @@ Status: **a reviewer cannot deploy from these docs alone yet.** The blockers are
 5. Preview and staging deploys are not built (need a hosting account).
 6. ~~Nothing calls `installQueues`~~ Added: `pnpm --filter @seo-geo/jobs jobs:install`, run by `pnpm deploy:prepare` (the container command `release`) right after the migrations. It runs as `app_owner`, is safe to repeat, and never prints the URL.
 
+The exact environment variable table and the ordered deploy steps are in `deploy-checklist.md`. This page keeps the background and the blocker history.
+
 ## What the app needs
 
 - Node 22 (`.nvmrc`), pnpm 12.22.0 through corepack, PostgreSQL 18 with the `citext`, `pg_trgm`, `pgcrypto` and `uuid-ossp` extensions available and ICU locale support. CI uses `postgres:18.7`.
