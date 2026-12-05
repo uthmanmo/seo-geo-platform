@@ -25,6 +25,8 @@ const TENANT_TABLES = [
   "credit_ledger",
   "credit_reservations",
   "audit_log",
+  "sv_sites",
+  "sv_site_verifications",
 ] as const;
 const AUTH_TABLES = ["users", "oauth_accounts", "sessions", "email_tokens"] as const;
 const AUTH_FUNCTIONS = [
@@ -132,6 +134,7 @@ describe("migrations", () => {
       "0008_rate_limits.sql",
       "0009_audit_user_events.sql",
       "0010_audit_auth_events.sql",
+      "0011_sv_sites.sql",
     ]);
     expect(files.some((f) => /down|rollback|revert/i.test(f.name))).toBe(false);
     const again = await withClient(db.admin, (c) => migrate(c));
@@ -249,6 +252,8 @@ describe("catalog checks", () => {
         "credit_reservations",
         "email_tokens",
         "memberships",
+        "sv_site_verifications",
+        "sv_sites",
         "workspaces",
       ]
         .filter((n) => n !== "workspaces")
