@@ -21,7 +21,8 @@
     "test": "turbo run test",
     "secret-scan:history": "node scripts/secret-scan.mjs --all",
     "prepush": "node scripts/secret-scan.mjs --staged && node scripts/secret-scan.mjs --all",
-    "db:dev": "pnpm --filter @seo-geo/db db:dev"
+    "db:dev": "pnpm --filter @seo-geo/db db:dev",
+    "deploy:prepare": "pnpm --filter @seo-geo/db db:migrate && pnpm --filter @seo-geo/jobs jobs:install"
   },
   "lint-staged": {
     "*.{ts,tsx,js,mjs,cjs}": [

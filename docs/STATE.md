@@ -268,6 +268,14 @@ Open item for Othman (not built, a STOP case because it deletes data): the `rate
 
 CI on main at fa06c0e failed once at the credits tests: all 25 passed, then an unhandled 57P01 ("terminating connection due to administrator command") from a pool client still closing when `drop database ... with (force)` ran. Fix: the test helper waits for the database's sessions to end before dropping. Not reproduced locally (3 clean runs each of db, credits, auth, tenancy). Open item: `cluster.stop()` has the same kind of race in principle; not seen in practice.
 
+## T0.17 part 2: release step and container (branch t0-17-deploy-prepare, in review)
+
+Added `packages/jobs/src/install-cli.ts` (`jobs:install`), root `deploy:prepare` (migrate, then install queues), `Dockerfile`, `docker-entrypoint.sh`, `.dockerignore`. Integration test proves: queue schema and tables owned by `app_owner` even from a superuser login, safe to run twice, runtime login can read but not create there, errors never print the URL, host, user or password.
+
+Base image `node:22.23.5-bookworm-slim` pinned by index digest. Node 22.23.5 is dated 2026-11-11 (over 14 days), but the Docker tag was re-pushed 2026-11-24 (11 days ago): an OS-layer rebuild, not a new Node version. TO VERIFY by Othman before first deploy, or wait until 2026-12-08.
+
+UNVERIFIED: `docker build` and the HEALTHCHECK (no Docker here). Checked instead: the entrypoint runs `web` (healthz 200), `release` (refuses without a URL), and an unknown command exits 64. `next start` prints a warning with `output: standalone`; it works, switching to the standalone server is an open item.
+
 ## Pending approvals
 
 ADR-004 and ADR-005 are accepted by the docs PR on branch `docs/adr-004-005-accept`. ADR-007 is proposed. Password minimum 12 is still TO VERIFY.
