@@ -357,7 +357,7 @@ Severity here is my judgement. "Owner" means it needs an owner decision or accou
 
 ### Security and trust
 
-- **G1 (high, no owner needed).** Admin pages are protected only by `?staff=1` in the URL (`apps/web/lib/admin-shell.ts`, labelled a fixture). Any signed-in user who adds `?staff=1` can open `/admin/jobs` and see real queue counts (counts only, no payloads), and the other admin screens (fixtures). Fix before any real user: a real staff role check, in the database, with a negative test and a security review file.
+- **G1 (high, no owner needed). FIXED in the PR after this inventory (migration 0019, `staff_members`, `auth_is_staff`; see `docs/security-reviews/g1-staff-gate.md`). Text below describes the state at `ec9a90d`.** Admin pages are protected only by `?staff=1` in the URL (`apps/web/lib/admin-shell.ts`, labelled a fixture). Any signed-in user who adds `?staff=1` can open `/admin/jobs` and see real queue counts (counts only, no payloads), and the other admin screens (fixtures). Fix before any real user: a real staff role check, in the database, with a negative test and a security review file.
 - G2 (medium). No real MFA; login throttle is in memory (resets on restart, not shared between instances); failed login, sign-up and reset write no audit rows; `style-src` allows inline styles; pg-boss errors are swallowed. All listed in `z-series-status.md`.
 - G3 (medium, owner). No bot protection on sign-up (Turnstile slot unused). No email verification of real delivery since no sender exists.
 - G4 (medium). No dependency review beyond `pnpm audit`; one moderate advisory (esbuild, dev only); an embedded-postgres beta package (dev only).

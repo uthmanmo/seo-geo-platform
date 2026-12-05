@@ -6,8 +6,9 @@ export type JobOverviewResult = { kind: "ok"; rows: QueueOverview[] } | { kind: 
 let pool: pg.Pool | undefined;
 
 /**
- * Staff access is a screen fixture today (admin-shell.ts), not authorization. Until a real staff
- * check exists (T0.11/T0.12) the live queue counts are never read in production.
+ * The page that calls this is staff-only (lib/staff.ts, migration 0019). Reading live queue counts in
+ * production is still switched off here: it needs its own check that the runtime login may read the
+ * queue schema, so it is a separate task.
  */
 export async function loadJobOverview(
   env: { NODE_ENV?: string | undefined; DATABASE_URL?: string | undefined } = process.env,

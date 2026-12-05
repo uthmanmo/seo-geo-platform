@@ -1,0 +1,34 @@
+import { getPool } from "./db-pool";
+import { getSession } from "./session";
+
+export type StaffQuery = (userId: string) => Promise<boolean>;
+
+/**
+ * Pure part. Staff means a verified session whose user is listed in staff_members (migration 0019).
+ * No session, an unverified email, a database error, or anything but exactly `true` is "not staff".
+ * Nothing in the URL, a cookie other than the session, or a header can make anyone staff.
+ */
+export async function resolveStaff(
+  session: { userId: string; emailVerified: boolean } | null,
+  query: StaffQuery,
+): Promise<boolean> {
+  if (!session?.emailVerified) return false;
+  try {
+    const answer: unknown = await query(session.userId);
+    return answer === true;
+  } catch {
+    return false;
+  }
+}
+
+async function queryAuthIsStaff(userId: string): Promise<boolean> {
+  const result = await getPool().query<{ staff: boolean }>("select auth_is_staff($1) as staff", [
+    userId,
+  ]);
+  return result.rows[0]?.staff === true;
+}
+
+/** True only for the signed-in user of this request when the database says they are staff. */
+export async function currentUserIsStaff(): Promise<boolean> {
+  return resolveStaff(await getSession(), queryAuthIsStaff);
+}

@@ -198,6 +198,17 @@ try {
     `${String(inside.status)} ${loc}`,
   );
 
+  for (const path of ["/en/admin?staff=1", "/en/admin/jobs?staff=1", "/en/admin/users?staff=1"]) {
+    const res = await get(path, cookie);
+    check(`signed-in non-staff user gets 404 on ${path}`, res.status === 404, String(res.status));
+  }
+  const anonAdmin = await get("/en/admin/jobs?staff=1");
+  check(
+    "signed-out admin request goes to login",
+    anonAdmin.status >= 300 && (anonAdmin.headers.get("location") ?? "").endsWith("/en/login"),
+    String(anonAdmin.status),
+  );
+
   const out = await post("/api/auth/logout", {}, { cookie });
   check("logout 204", out.status === 204);
   const after = await get("/en/today", cookie);
