@@ -6,6 +6,7 @@ import {
   index,
   integer,
   jsonb,
+  numeric,
   pgTable,
   primaryKey,
   text,
@@ -233,6 +234,74 @@ export const svSiteVerifications = pgTable(
   (t) => [index("sv_site_verifications_site_idx").on(t.siteId, t.createdAt)],
 );
 
+export const svDataProviders = pgTable("sv_data_providers", {
+  id: text("id").primaryKey(),
+  category: text("category").notNull(),
+  displayName: text("display_name").notNull(),
+  method: text("method").notNull(),
+  freeTier: text("free_tier").notNull(),
+  defaultPrecision: text("default_precision").notNull(),
+  enabled: boolean("enabled").notNull().default(false),
+  legalFlag: text("legal_flag"),
+  capabilities: jsonb("capabilities")
+    .notNull()
+    .default(sql`'{}'::jsonb`),
+  capabilitiesCheckedAt: timestamp("capabilities_checked_at", { withTimezone: true }),
+  createdAt: createdAt(),
+});
+
+export const svPlanLimits = pgTable(
+  "sv_plan_limits",
+  {
+    planKey: text("plan_key").notNull(),
+    limitKey: text("limit_key").notNull(),
+    value: bigint("value", { mode: "bigint" }).notNull(),
+    provisional: boolean("provisional").notNull().default(true),
+    note: text("note"),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.planKey, t.limitKey] })],
+);
+
+export const svProviderBindings = pgTable(
+  "sv_provider_bindings",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    workspaceId: uuid("workspace_id")
+      .notNull()
+      .references(() => workspaces.id),
+    category: text("category").notNull(),
+    mode: text("mode").notNull().default("free"),
+    chain: jsonb("chain")
+      .notNull()
+      .default(sql`'[]'::jsonb`),
+    monthlyUsdCap: numeric("monthly_usd_cap", { precision: 12, scale: 2 }).notNull().default("0"),
+    perRunUsdCap: numeric("per_run_usd_cap", { precision: 12, scale: 4 }).notNull().default("0"),
+    createdAt: createdAt(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [unique().on(t.workspaceId, t.category)],
+);
+
+export const svProviderUsage = pgTable(
+  "sv_provider_usage",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    workspaceId: uuid("workspace_id")
+      .notNull()
+      .references(() => workspaces.id),
+    siteId: uuid("site_id"),
+    providerId: text("provider_id")
+      .notNull()
+      .references(() => svDataProviders.id),
+    units: numeric("units", { precision: 18, scale: 4 }).notNull(),
+    unit: text("unit").notNull(),
+    estCostUsd: numeric("est_cost_usd", { precision: 12, scale: 6 }),
+    occurredAt: timestamp("occurred_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("sv_provider_usage_window_idx").on(t.workspaceId, t.providerId, t.occurredAt)],
+);
+
 export const SCHEMA_TABLES = {
   users,
   oauth_accounts: oauthAccounts,
@@ -247,4 +316,8 @@ export const SCHEMA_TABLES = {
   rate_limits: rateLimits,
   sv_sites: svSites,
   sv_site_verifications: svSiteVerifications,
+  sv_data_providers: svDataProviders,
+  sv_plan_limits: svPlanLimits,
+  sv_provider_bindings: svProviderBindings,
+  sv_provider_usage: svProviderUsage,
 } as const;

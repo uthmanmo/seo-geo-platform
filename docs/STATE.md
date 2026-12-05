@@ -306,6 +306,12 @@ Open items: nothing checks DNS, a file or a meta tag yet (the check itself is a 
 
 Records how the owner's open decisions are settled for now (his instruction Dec 5 09:09: order them, decide, execute): plan order confirmed, retention column only, provisional TRG-* defaults that never spend or switch, no marketing claims, no paid provider, Google approvals not submitted, email and hosting left to him with `docs/runbooks/provider-options.md` (read Dec 5, UNVERIFIED rows marked). Z0 starts next.
 
+## Z0.3: provider catalog, plan limits, bindings, usage log (branch z0-3-usage-limits, in review)
+
+Migration 0012: `sv_data_providers` and `sv_plan_limits` (global, read-only for app_user, nothing seeded, no number invented), `sv_provider_bindings` and `sv_provider_usage` (workspace tenancy, RLS forced, no delete). Spend rules in the database: free mode has zero caps, only the workspace owner can make a binding paid or hybrid, a job can only write a free binding, usage is append-only. Quota windows are queries over the usage log (P0 rule: no views). Review: docs/security-reviews/z0-3-providers-usage.md.
+
+Open items: no code yet reads or writes these tables (the registry hooks are still interfaces). The TRG policy table, provider health, switch log and shadow comparison tables are not built. Catalog rows come from the owner role only, there is no staff tool.
+
 ## Pending approvals
 
 ADR-004, ADR-005 and ADR-007 are accepted (ADR-004 and ADR-005 on Dec 3 by the docs PR, ADR-007 on Dec 5 08:06). Password minimum 12 is still TO VERIFY.
