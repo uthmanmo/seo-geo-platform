@@ -130,14 +130,15 @@ describe("sv_source_licenses", () => {
   });
 
   it("a source cannot be allowed or R0 without a reviewer and a verification date (admin connection)", async () => {
-    const ins = (key: string, extra: string) =>
+    const ins = (key: string, column: string, value: string) =>
       withClient(db.admin, (c) =>
         c.query(
-          `insert into sv_source_licenses (source_key, display_name, ${extra.split("|")[0]}) values ('${key}','X',${extra.split("|")[1]})`,
+          `insert into sv_source_licenses (source_key, display_name, ${column}) values ($1,'X',$2)`,
+          [key, value],
         ),
       );
-    expect(await code(ins("a_one", "commercial_use|'allowed'"))).toBe("23514");
-    expect(await code(ins("a_two", "risk|'R0'"))).toBe("23514");
+    expect(await code(ins("a_one", "commercial_use", "allowed"))).toBe("23514");
+    expect(await code(ins("a_two", "risk", "R0"))).toBe("23514");
     expect(
       await code(
         withClient(db.admin, (c) =>
@@ -147,8 +148,8 @@ describe("sv_source_licenses", () => {
         ),
       ),
     ).toBe("ok");
-    expect(await code(ins("a_bad_risk", "risk|'R9'"))).toBe("23514");
-    expect(await code(ins("a_http", "terms_url|'http://insecure.example'"))).toBe("23514");
+    expect(await code(ins("a_bad_risk", "risk", "R9"))).toBe("23514");
+    expect(await code(ins("a_http", "terms_url", "http://insecure.example"))).toBe("23514");
   });
 });
 
