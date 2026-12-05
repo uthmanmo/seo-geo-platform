@@ -497,3 +497,12 @@ Do not send these events to a vendor from this task. Credits stay display-only. 
 - Integration tests (6): member reads, member cannot write, duplicate-then-archive-then-re-add, bad domains refused by the check constraint, latest verification, archived listed last.
 - Open: no web screens yet (Z3.2); no rename; verification TTL stays an open product decision (the check needs a number, tests use 72 h).
 - Next: Z3.2 web screens (sites list with real data, add-site, verification flow) from docs/design/ui-ux-p1-product-screens.md plus server actions and i18n keys.
+
+## Z3.2 sites screens (PR open)
+
+- Sites list now reads real data (`apps/web/app/[locale]/(app)/w/[ws]/sites/page.tsx`): add-site form for owner/admin, empty state, error state, status label per site. The old mock rows and `?scenario=` switch are gone from this page. Site page (`sites/[siteId]`): status, ownership challenge (DNS TXT, file or meta tag, from `describeChallenge`), start a new check, "Check now", result and failure reason by fixed message key, archive with a note that it is final.
+- Server actions take actor and workspace from the session and URL slug; rate limits `site.change` and `site.check` (provisional). `apps/web/lib/sites-service.ts` goes through `withMember`; the check does two short transactions around the network call. `@seo-geo/db` added to the web app dependencies (lockfile edited by hand, CI install validates).
+- i18n: 40 new keys under `sites.*` (English and Arabic text, other locales null). Key count test 598 to 638. The Arabic text is a seed and NEEDS native review.
+- Security review: `docs/security-reviews/z3-2-sites-screens.md`.
+- Open: no audit start button and no audit results page (Z3.3: needs an endpoint that creates a queued run, which also needs the crawl flag and owner items); no rename; no loading skeleton file (pages render server side); the Next.js build of the new routes is only checked by CI; no browser check (owner item); verification TTL still 72 h placeholder.
+- Next: Z3.3 audit results page from `buildAuditReport` (read-only, five states, no start button until the flag is on).

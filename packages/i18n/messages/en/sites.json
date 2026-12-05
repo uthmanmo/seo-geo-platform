@@ -6,6 +6,10 @@
     "title": "Add a site",
     "url": "Website address"
   },
+  "addForm": {
+    "hint": "Enter the domain you own, for example example.com.",
+    "submit": "Add site"
+  },
   "added": "{site} added.",
   "archive": {
     "confirm": "Archive {site}? You can restore it from Settings.",
@@ -17,18 +21,68 @@
     "site": "Site",
     "status": "Status"
   },
+  "detail": {
+    "archive": "Archive site",
+    "archiveNote": "An archived site stays in your history and cannot be restored. You can add the domain again later.",
+    "back": "Back to sites"
+  },
   "duplicate": "This site is already in your workspace.",
   "empty": {
     "body": "Add a website and we'll start watching how it shows up in Google and AI answers.",
     "title": "No sites yet"
   },
+  "error": {
+    "forbidden": "Only owners and admins can change sites.",
+    "generic": "Something went wrong. Try again.",
+    "invalid": "That does not look like a domain. Use a name like example.com.",
+    "rateLimited": "Too many tries. Wait a few minutes."
+  },
   "limit": "Your plan includes {count, plural, one {# site} other {# sites}}.",
   "noResults": "No sites match \"{query}\".",
+  "open": "Open",
   "restored": "{site} restored.",
   "search": "Search sites",
   "status": {
-    "pending": "Ready for first audit (coming soon)"
+    "archived": "Archived",
+    "pending": "Ready for first audit (coming soon)",
+    "unverified": "Ownership not verified yet",
+    "verified": "Ownership verified"
   },
   "title": "Sites",
+  "verify": {
+    "check": "Check now",
+    "expires": "Valid until",
+    "failure": {
+      "bad_domain": "This is not a domain we can check.",
+      "bad_status": "Your site answered with an error page when we looked.",
+      "dns_failed": "We could not read the DNS record yet. DNS changes can take time to spread.",
+      "expired": "This check expired. Start a new one.",
+      "fetch_blocked": "We cannot check this address.",
+      "fetch_failed": "We could not reach your site.",
+      "mismatch": "We found a code, but it is not the one shown here.",
+      "not_found": "We did not find the code on your site yet. It can take time to show up.",
+      "page_too_large": "The page is too large for us to read.",
+      "redirect_off_domain": "Your site sends visitors to another domain, so we could not check it."
+    },
+    "intro": "We only check sites you prove you own. Pick one way, publish the value, then press Check now.",
+    "lastResult": "Last check: {status}",
+    "method": {
+      "dns_txt": "DNS record (TXT)",
+      "html_file": "File on your site",
+      "meta_tag": "Meta tag in your home page"
+    },
+    "noneYet": "No check started yet.",
+    "result": {
+      "domain_already_verified": "Another workspace has already verified this domain.",
+      "expired": "This check expired. Start a new one.",
+      "failed": "The check did not pass.",
+      "verified": "Ownership verified."
+    },
+    "reverify": "Verify again",
+    "start": "Start a new check",
+    "title": "Verify ownership",
+    "value": "Value",
+    "where": "Where"
+  },
   "viewerHint": "Ask an admin to add sites."
 }
