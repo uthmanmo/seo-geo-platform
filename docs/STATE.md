@@ -288,6 +288,10 @@ Saved verbatim from Othman's WhatsApp message of Dec 5 08:17 as `docs/specs/sear
 
 New `docs/runbooks/deploy-checklist.md`: exact environment variable table (read from `packages/core/src/env.ts` and `.env.example`), one-time database login step, ordered deploy steps, known gaps. Owner-only steps are marked TO DECIDE. Not run on a real host.
 
+## T0.17 part 3: backup and restore scripts (branch t0-17-backup-restore, in review)
+
+`scripts/ops/backup.sh` and `scripts/ops/restore.sh` (new files, never overwrite or delete), guard tests, restore.md updated. UNVERIFIED: round trip needs a pg_dump 18 client (skipped here and in CI; the CI restore drill covers it through the pinned image). Retention, schedule, storage, encryption stay TO DECIDE.
+
 ## Pending approvals
 
 ADR-004, ADR-005 and ADR-007 are accepted (ADR-004 and ADR-005 on Dec 3 by the docs PR, ADR-007 on Dec 5 08:06). Password minimum 12 is still TO VERIFY.
