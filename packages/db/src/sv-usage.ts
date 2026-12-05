@@ -17,7 +17,10 @@
 // binding's check constraints still force zero caps in free mode.
 
 export interface Queryable {
-  query(sql: string, params?: unknown[]): Promise<{ rows: Record<string, unknown>[] }>;
+  query(
+    sql: string,
+    params?: unknown[],
+  ): Promise<{ rows: Record<string, unknown>[]; rowCount?: number | null }>;
 }
 
 export type WithTenant = <T>(fn: (db: Queryable) => Promise<T>) => Promise<T>;

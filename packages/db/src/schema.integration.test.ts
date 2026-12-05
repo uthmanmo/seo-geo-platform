@@ -143,6 +143,7 @@ describe("migrations", () => {
       "0013_sv_provenance_licenses.sql",
       "0014_sv_score_configs.sql",
       "0015_sv_provider_policies.sql",
+      "0016_sv_verification_hardening.sql",
       "0017_sv_trg_notices.sql",
     ]);
     expect(files.some((f) => /down|rollback|revert/i.test(f.name))).toBe(false);
