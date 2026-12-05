@@ -587,3 +587,10 @@ Do not send these events to a vendor from this task. Credits stay display-only. 
 - `eeat_no_modified_date` (info, trust): article page with no dateModified in JSON-LD, no article:modified_time and no og:updated_time.
 - i18n: 2 new `audit.finding.*` keys (en + ar seed, others null). Key count 687 to 689.
 - Open: the definition check ignores question forms outside the list; no check that the modified date is not before the published date; section facts still not shown on the results page (not stored: showing them needs a new table, a migration and a decision on what to list, so it is its own task).
+
+## Review pack for the owner (docs only, Dec 5)
+
+- `docs/reviews/arabic-review.csv` (740 rows: 689 catalog, 47 email, 4 in code) and `docs/reviews/arabic-review.md` (how to fill it, plus the Arabic word lists copied from `aeo-onpage.ts` and `eeat-signals.ts`). Native review is still pending; `ARABIC_NEEDS_NATIVE_REVIEW` stays true. 423 catalog rows are not used by any screen yet.
+- `docs/reviews/run-locally.md` (plain steps) and `docs/reviews/screenshots/` (19 headless Chrome screenshots, Arabic and English, from a build on a throwaway local database). Taken by a script: not a substitute for the owner's real-browser check. The audit results page was not captured (crawl off, no data).
+- Open: `app/[locale]/layout.tsx` passes the language-suggestion templates (`i18n.suggest.title`, `i18n.suggest.dismiss`) through `translate` without their `{language}` and `{current}` values. The dev server logs a FORMATTING_ERROR on every page. The pages still render. Needs a raw-template helper.
+- Open: no terms or privacy page, no billing, no robots.txt or sitemap, `/login/mfa` is a preview mock, no real email sender, no monitoring wired (see the report to the owner of Dec 5).
