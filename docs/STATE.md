@@ -306,6 +306,12 @@ Open items: nothing checks DNS, a file or a meta tag yet (the check itself is a 
 
 Records how the owner's open decisions are settled for now (his instruction Dec 5 09:09: order them, decide, execute): plan order confirmed, retention column only, provisional TRG-* defaults that never spend or switch, no marketing claims, no paid provider, Google approvals not submitted, email and hosting left to him with `docs/runbooks/provider-options.md` (read Dec 5, UNVERIFIED rows marked). Z0 starts next.
 
+## Z0.3: provider catalog, plan limits, bindings, usage log (branch z0-3-usage-limits, in review)
+
+Migration 0012: `sv_data_providers` and `sv_plan_limits` (global, read-only for app_user, nothing seeded, no number invented), `sv_provider_bindings` and `sv_provider_usage` (workspace tenancy, RLS forced, no delete). Spend rules in the database: free mode has zero caps, only the workspace owner can make a binding paid or hybrid, a job can only write a free binding, usage is append-only. Quota windows are queries over the usage log (P0 rule: no views). Review: docs/security-reviews/z0-3-providers-usage.md.
+
+Open items: no code yet reads or writes these tables (the registry hooks are still interfaces). The TRG policy table, provider health, switch log and shadow comparison tables are not built. Catalog rows come from the owner role only, there is no staff tool.
+
 ## Z0.2: provider abstraction (branch z0-2-provider-abstraction, in review)
 
 `packages/providers/src/search-data/`: shared types (addendum ب-1: provenance with required precision, usage, capabilities), `ProviderError` codes (NO_DATA is not zero), a zod binding config (strict, caps default to zero, free mode cannot have a budget, a legal-flagged link cannot be enabled by config), a registry and `resolve()` (skips disabled, shadow, unknown, wrong-category, incapable, over-quota, circuit-open links; free mode never calls a provider with a cost; paid needs a per-run cap; falls back on error). No real provider, no network, no spend. 13 tests with a fake provider.
