@@ -215,6 +215,22 @@ describe("robots outcomes and failures", () => {
     });
     expect(blocked.findings.map((f) => f.code)).toEqual(["start_disallowed"]);
   });
+  it("a named AI crawler blocked in robots.txt is a finding and the crawl continues", async () => {
+    const sink = new MemorySink();
+    const out = await runAudit({
+      ...base(),
+      origin: "https://a.example.test",
+      sink,
+      fetchPage: fake({
+        "/robots.txt": { body: "User-agent: GPTBot\nDisallow: /\n" },
+        "/": { body: "<html><body>hello</body></html>" },
+      }),
+    });
+    expect(out.status).toBe("completed");
+    const f = sink.findings.find((x) => x.code === "ai_crawler_blocked");
+    expect(f).toMatchObject({ source: "robots", detail: "GPTBot" });
+    expect(sink.findings.some((x) => x.code === "title_missing")).toBe(true);
+  });
   it("a fetch failure on a page is a finding, not a crash", async () => {
     const sink = new MemorySink();
     const out = await runAudit({
