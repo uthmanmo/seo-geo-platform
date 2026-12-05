@@ -268,6 +268,10 @@ Open item for Othman (not built, a STOP case because it deletes data): the `rate
 
 CI on main at fa06c0e failed once at the credits tests: all 25 passed, then an unhandled 57P01 ("terminating connection due to administrator command") from a pool client still closing when `drop database ... with (force)` ran. Fix: the test helper waits for the database's sessions to end before dropping. Not reproduced locally (3 clean runs each of db, credits, auth, tenancy). Open item: `cluster.stop()` has the same kind of race in principle; not seen in practice.
 
+## Search-visibility addendum (branch docs/search-visibility-addendum, in review)
+
+Saved verbatim from Othman's WhatsApp message of Dec 5 08:17 as `docs/specs/search-visibility-spec-addendum-coverage-providers.md` (a new file; `search-visibility-spec.md` is untouched). It adds a coverage matrix, provider interface design, free-first build order Z0-Z8 and a TO VERIFY list. Post-P0 reference only: nothing from it is built yet. Both files are in `.prettierignore`.
+
 ## Pending approvals
 
 ADR-004, ADR-005 and ADR-007 are accepted (ADR-004 and ADR-005 on Dec 3 by the docs PR, ADR-007 on Dec 5 08:06). Password minimum 12 is still TO VERIFY.
