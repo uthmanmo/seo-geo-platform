@@ -2,7 +2,7 @@
 
 Status: requirements only. Nothing here is configured. Every hostname, selector, and policy value is **TO VERIFY** with the domain owner after a domain is chosen. Do not copy sample records from other products into DNS.
 
-P0 development does not send mail. `FileEmailProvider` writes messages to `./tmp/mail`. Preview them with `pnpm email:preview`.
+Development does not send mail: `FileEmailProvider` writes messages to `./tmp/mail` (preview with `pnpm email:preview`). Production sends through SMTP (`EMAIL_PROVIDER=smtp`, see `email-setup.md`).
 
 ## What must exist before a real domain sends mail
 
