@@ -1,0 +1,62 @@
+// Z3.0: builds the audit service that the job queue calls. Off unless `enabled` is true, and the
+// shipped worker passes AUDIT_CRAWL_ENABLED (false). Each database call is its own short
+// transaction with the workspace set and NO user, so the policies treat it as the job and a long
+// crawl never holds a transaction open. Nothing here reads the network except through the
+// injected page fetcher (production: safeFetchPage).
+import type pg from "pg";
+import { createDbAuditSink, loadQueuedRun, type Queryable } from "@seo-geo/db";
+import { runAuditJob } from "@seo-geo/core/audit-job";
+import type { PageFetcher } from "@seo-geo/core/audit-runner";
+import type { AuditService } from "@seo-geo/jobs";
+
+export interface AuditWiring {
+  enabled: boolean;
+  /** Crawler token (owner decision). Required when enabled. */
+  productToken: string;
+  maxPages: number;
+  maxDepth: number;
+  fetchPage: PageFetcher;
+}
+
+/** A Queryable that runs every statement in its own transaction for one workspace (job role, no user). */
+export function jobQueryable(pool: pg.Pool, workspaceId: string): Queryable {
+  return {
+    async query(sql, params) {
+      const client = await pool.connect();
+      try {
+        await client.query("begin");
+        try {
+          await client.query("select set_config('app.workspace_id', $1, true)", [workspaceId]);
+          const r = await client.query(sql, params);
+          await client.query("commit");
+          return { rows: r.rows as Record<string, unknown>[], rowCount: r.rowCount };
+        } catch (e) {
+          await client.query("rollback");
+          throw e;
+        }
+      } finally {
+        client.release();
+      }
+    },
+  };
+}
+
+export function buildAuditService(pool: pg.Pool, w: AuditWiring): AuditService {
+  return {
+    enabled: w.enabled,
+    async run({ workspaceId, runId }) {
+      const db = jobQueryable(pool, workspaceId);
+      const result = await runAuditJob({
+        enabled: w.enabled,
+        // Only this job's own run, and only while it is still queued.
+        claim: () => loadQueuedRun(db, workspaceId, runId),
+        makeSink: () => createDbAuditSink(db, { workspaceId, runId }),
+        fetchPage: w.fetchPage,
+        productToken: w.productToken,
+        maxPages: w.maxPages,
+        maxDepth: w.maxDepth,
+      });
+      if (result.outcome === "bad_settings") throw new Error(`audit settings: ${result.reason}`);
+    },
+  };
+}

@@ -17,3 +17,11 @@ export {
   type StartedVerification,
   type StartInput as StartVerificationInput,
 } from "./sv-verification.js";
+export {
+  createDbAuditSink,
+  loadNextQueuedRun,
+  loadQueuedRun,
+  type DbAuditSink,
+  type QueuedRunRow,
+  type SinkFinding,
+} from "./sv-audit-sink.js";

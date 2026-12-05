@@ -11,10 +11,8 @@
   "dependencies": {
     "@seo-geo/core": "workspace:*",
     "@seo-geo/credits": "workspace:*",
+    "@seo-geo/db": "workspace:*",
     "@seo-geo/jobs": "workspace:*",
     "pg": "8.23.1"
-  },
-  "devDependencies": {
-    "@seo-geo/db": "workspace:*"
   }
 }
