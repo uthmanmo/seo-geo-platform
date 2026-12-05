@@ -330,6 +330,12 @@ Migration 0014: `sv_score_configs`, versioned weights per score. Global, read-on
 
 Open items: no scoring code reads these rows yet. No weight or formula is chosen: the numbers are Othman's or a later task's to set, and each stays provisional until confirmed. The formula itself is free text in `formula_note`.
 
+## Z0.6: provisional switch triggers (branch z0-6-provider-policies, in review)
+
+Migration 0015: `sv_provider_policies`, one row per (category, TRG-CLIENTS/MRR/USAGE/QUALITY/RISK). `notify_only` is forced true, so a trigger can only tell the owner, never switch a provider or spend. ADR-009 decision 3 asks for conservative provisional defaults. The "never invent numbers" rule applies, so no threshold is seeded: NULL means not set, and an unset trigger never fires (the most conservative default). A proposed value must say `assistant_proposal` and stay provisional. Only `owner` can be final. Review: docs/security-reviews/z0-6-provider-policies.md.
+
+Decision for Othman: either keep triggers unset until he sends numbers, or approve proposed numbers (to be written by a later PR, labelled assistant_proposal). Open: nothing evaluates triggers yet, and the switch log and shadow tables are not built. This closes Z0 (Z0.1 to Z0.6).
+
 ## Pending approvals
 
 ADR-004, ADR-005 and ADR-007 are accepted (ADR-004 and ADR-005 on Dec 3 by the docs PR, ADR-007 on Dec 5 08:06). Password minimum 12 is still TO VERIFY.
