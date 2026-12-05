@@ -105,6 +105,8 @@ describe("metaFor", () => {
       "eeat_no_about_link",
       "eeat_no_contact_link",
       "eeat_no_policy_link",
+      "voice_no_speakable",
+      "voice_local_missing_property",
     ];
     for (const c of codes) expect(FINDING_META[c], c).toBeDefined();
   });

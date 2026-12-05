@@ -43,7 +43,9 @@
     "eeat_date_mismatch": null,
     "eeat_no_about_link": null,
     "eeat_no_contact_link": null,
-    "eeat_no_policy_link": null
+    "eeat_no_policy_link": null,
+    "voice_no_speakable": null,
+    "voice_local_missing_property": null
   },
   "severity": {
     "high": null,

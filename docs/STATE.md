@@ -556,3 +556,11 @@ Do not send these events to a vendor from this task. Credits stay display-only. 
 - i18n: 7 new `audit.finding.*` keys (en + ar seed, others null). Count 672 to 679. Link-word lists and Arabic text need native review. Severity provisional (info/low).
 - Open: no author page or credentials check, no sources/citations check, no YMYL flag, no site-level (crawl-wide) aggregation of About/Contact links beyond the home page, no review/award checks.
 - Next: Z3.9 C7 voice-readiness facts from existing signals (Speakable present, NAP/opening hours in JSON-LD, mobile viewport), labelled "readiness" only, no assistant-specific claims.
+
+## Z3.9 voice readiness facts (PR open)
+
+- New pure module `packages/core/src/voice-readiness.ts` (C7 first slice, no network, no LLM). The word is readiness: nothing measures voice search or says an assistant uses these signals. `voice_no_speakable` (info, article pages only; Speakable support varies, TO VERIFY) and `voice_local_missing_property` (low; detail telephone, address or openingHours) for a local business node. Viewport is already `viewport_missing` and is not repeated.
+- The local business type list is a short provisional list; unlisted subtypes are not read.
+- i18n: 2 new `audit.finding.*` keys (en + ar seed, others null). Count 679 to 681. Arabic needs native review.
+- Open: no conversational-phrasing or pronounceability check, no per-assistant claims (TO VERIFY each), no speed check (needs real measurement, A2).
+- Z3 crawler-only items (C1, C2, B5, C7, C8 first slices) are now all in. Next: wire the results page to group findings by area (SEO, GEO, AEO, voice, trust) as labels only, no score (D1 score stays an owner decision), then re-read docs/z-series-status.md and update it.

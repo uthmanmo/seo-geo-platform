@@ -53,6 +53,8 @@ export const FINDING_META: Readonly<Record<string, FindingMeta>> = {
   eeat_no_about_link: { severity: "info", category: "content" },
   eeat_no_contact_link: { severity: "info", category: "content" },
   eeat_no_policy_link: { severity: "info", category: "content" },
+  voice_no_speakable: { severity: "info", category: "content" },
+  voice_local_missing_property: { severity: "low", category: "structure" },
   jsonld_invalid: { severity: "medium", category: "structure" },
   jsonld_no_type: { severity: "low", category: "structure" },
   jsonld_missing_property: { severity: "medium", category: "structure" },
