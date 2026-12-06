@@ -715,3 +715,9 @@ Migration 0024: `sv_job_overview(user)`, staff only, counts only, definer with f
 - Spec colors that fail AA as text (computed): warn #B97A00 on white 3.59, accent-2 #00B8E6 on white 2.33, white on accent-2 2.33. Test pins this: they stay decorative. Gradient buttons with white text fail at the cyan end: needs a design decision before the button component (open).
 - Not done: dark theme (not in v4), shadcn/Motion/Recharts/cmdk/Lucide (held until confirmed), locale routing flip (own PR next), shell, screens.
 - Next migration number: 0026.
+
+## 2026-12-06 P1-W1 dispatch and reaper wired in the worker
+
+- The worker reads `AUDIT_DISPATCH_*` and `AUDIT_REAPER_*` (three variables each, no code defaults). All three of a job or none; none means dormant. Invalid or partial settings stop the worker at start (names only). No migration, no new dependency. Retention is not wired. Crawl flag unchanged (false).
+- Open: the values (cron, min age, margin, limits) are an owner decision and are not recorded; none was invented. Review: docs/security-reviews/p1-w1-workers.md.
+- Next migration number: 0026.

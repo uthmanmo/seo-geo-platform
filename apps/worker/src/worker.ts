@@ -5,6 +5,7 @@ import { safeFetchPage } from "@seo-geo/core/audit-runner";
 import { readCrawlerConfig } from "@seo-geo/core/crawler-config";
 import { createBoss, registerWorkers, type ConnectionConfig } from "@seo-geo/jobs";
 import { buildAuditService, type AuditWiring } from "./audit-wiring.js";
+import { buildJobsConfigs, readJobsSettings } from "./jobs-config.js";
 import { bossErrorListener, defaultWorkerLogger } from "./boss-errors.js";
 import type { Logger } from "@seo-geo/core";
 
@@ -29,6 +30,9 @@ export async function startWorker(
   const wiring =
     options.audit ??
     defaultAuditWiring(options.env ?? process.env, options.crawlEnabled ?? AUDIT_CRAWL_ENABLED);
+  // Dispatch and reaper: dormant unless all of a job's variables are set; invalid settings stop the
+  // worker before it touches the database. Retention is not wired here (owner has not set it).
+  const jobsSettings = readJobsSettings(options.env ?? process.env);
   const pool = new pg.Pool({ ...connection, max: 4 });
   const boss = createBoss(connection);
   boss.on("error", bossErrorListener(options.logger ?? defaultWorkerLogger()));
@@ -37,6 +41,7 @@ export async function startWorker(
     await registerWorkers(boss, {
       ledger: new Ledger({ pool }),
       audit: buildAuditService(pool, wiring),
+      ...buildJobsConfigs(pool, jobsSettings),
     });
   } catch (error) {
     await boss.stop({ graceful: false, close: true }).catch(() => undefined);
