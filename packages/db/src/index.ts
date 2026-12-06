@@ -53,3 +53,4 @@ export {
   type CreateAuditRunInput,
   type CreatedRun,
 } from "./sv-audit-run.js";
+export { listQueuedRunsForDispatch, type DispatchCandidate } from "./sv-audit-dispatch.js";

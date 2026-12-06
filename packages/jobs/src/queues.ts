@@ -9,6 +9,8 @@ export interface QueueSpec {
   retryBackoff: boolean;
   retryDelayMaxSeconds: number;
   expireInSeconds: number;
+  /** pg-boss queue policy. Absent: standard. */
+  policy?: "exclusive";
 }
 
 function spec(name: string, overrides: Partial<QueueSpec> = {}): QueueSpec {
@@ -33,7 +35,22 @@ export const EXPIRY_QUEUE = spec("credits.expire-stale", { retryLimit: 2 });
  * One audit run per job. No automatic retry: a run that fails is closed as failed by the runner, and
  * a retry would add findings twice. Expiry is an engineering number, TO VERIFY with real run times.
  */
-export const AUDIT_QUEUE = spec("search.audit-run", { retryLimit: 0, expireInSeconds: 1800 });
+export const AUDIT_QUEUE = spec("search.audit-run", {
+  retryLimit: 0,
+  expireInSeconds: 1800,
+  // Needed for the dedupe: with the standard policy a singletonKey does NOT stop a second job (found
+  // by the P1-01B test). exclusive allows one queued or active job per singletonKey (the run id).
+  policy: "exclusive",
+});
 
-export const QUEUES: readonly QueueSpec[] = [TEST_QUEUE, EXPIRY_QUEUE, AUDIT_QUEUE];
+/**
+ * Dispatch job (P1-01B): finds queued audit runs that have no job and sends one. No retry: the next
+ * scheduled run does the same work. The schedule itself comes from config, never from this file.
+ */
+export const DISPATCH_QUEUE = spec("search.audit-dispatch", {
+  retryLimit: 0,
+  expireInSeconds: 300,
+});
+
+export const QUEUES: readonly QueueSpec[] = [TEST_QUEUE, EXPIRY_QUEUE, AUDIT_QUEUE, DISPATCH_QUEUE];
 export const EXPIRY_CRON = "*/5 * * * *";

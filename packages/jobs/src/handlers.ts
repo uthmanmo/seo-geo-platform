@@ -1,5 +1,5 @@
 import type { PgBoss } from "pg-boss";
-import { AUDIT_QUEUE, EXPIRY_CRON, EXPIRY_QUEUE, TEST_QUEUE } from "./queues.js";
+import { AUDIT_QUEUE, DISPATCH_QUEUE, EXPIRY_CRON, EXPIRY_QUEUE, TEST_QUEUE } from "./queues.js";
 
 export interface ExpiryService {
   expireStale(limit: number): Promise<{ expired: number; skipped: number }>;
@@ -30,6 +30,64 @@ export function parseAuditJobData(data: unknown): AuditJobData | null {
     : null;
 }
 
+/**
+ * Puts one audit run on the queue. singletonKey = run id, so sending the same run twice never makes
+ * two jobs while the first one still exists. Returns the job id, or null when it was a duplicate.
+ */
+export async function enqueueAuditRun(
+  boss: Pick<PgBoss, "send">,
+  data: AuditJobData,
+): Promise<string | null> {
+  return boss.send(
+    AUDIT_QUEUE.name,
+    { workspaceId: data.workspaceId, runId: data.runId },
+    {
+      singletonKey: data.runId,
+    },
+  );
+}
+
+export interface DispatchConfig {
+  /** Cron expression for the dispatch job. Owner decision: there is no default. */
+  cron: string;
+  /** Only runs queued at least this long are picked up (gives the normal path time first). */
+  minAgeSeconds: number;
+  /** Runs handled per pass. */
+  limit: number;
+  /** Lists queued runs across workspaces (ids only). */
+  list(minAgeSeconds: number, limit: number): Promise<AuditJobData[]>;
+}
+
+export interface DispatchResult {
+  sent: number;
+  duplicates: number;
+  failed: number;
+}
+
+/** One dispatch pass. A failed send is counted and skipped, so one bad run cannot block the rest. */
+export async function dispatchQueuedRuns(
+  boss: Pick<PgBoss, "send">,
+  config: Pick<DispatchConfig, "minAgeSeconds" | "limit" | "list">,
+): Promise<DispatchResult> {
+  const result: DispatchResult = { sent: 0, duplicates: 0, failed: 0 };
+  const candidates = await config.list(config.minAgeSeconds, config.limit);
+  for (const candidate of candidates) {
+    const data = parseAuditJobData(candidate);
+    if (data === null) {
+      result.failed += 1;
+      continue;
+    }
+    try {
+      const id = await enqueueAuditRun(boss, data);
+      if (id === null) result.duplicates += 1;
+      else result.sent += 1;
+    } catch {
+      result.failed += 1;
+    }
+  }
+  return result;
+}
+
 export interface TestJobData {
   /** When true the handler throws, to prove retry and dead-letter. */
   fail?: boolean;
@@ -40,7 +98,7 @@ export const EXPIRY_BATCH = 500;
 /** Subscribes the handlers and the expiry schedule. Handlers log nothing and keep no job state. */
 export async function registerWorkers(
   boss: PgBoss,
-  deps: { ledger: ExpiryService; audit?: AuditService },
+  deps: { ledger: ExpiryService; audit?: AuditService; dispatch?: DispatchConfig },
 ): Promise<void> {
   await boss.work<TestJobData>(TEST_QUEUE.name, (jobs) => {
     const failing = jobs.some((job) => job.data.fail === true);
@@ -59,6 +117,13 @@ export async function registerWorkers(
         await audit.run(data);
       }
     });
+  }
+  const dispatch = deps.dispatch;
+  if (dispatch !== undefined) {
+    await boss.work(DISPATCH_QUEUE.name, () =>
+      dispatchQueuedRuns(boss, dispatch).then(() => undefined),
+    );
+    await boss.schedule(DISPATCH_QUEUE.name, dispatch.cron);
   }
   await boss.schedule(EXPIRY_QUEUE.name, EXPIRY_CRON);
 }

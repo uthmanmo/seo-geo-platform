@@ -17,6 +17,7 @@ function toDatabase(config: ConnectionConfig): DatabaseOptions {
 
 function queueOptions(q: QueueSpec) {
   return {
+    ...(q.policy === undefined ? {} : { policy: q.policy }),
     deadLetter: q.deadLetter,
     retryLimit: q.retryLimit,
     retryDelay: q.retryDelaySeconds,
