@@ -49,6 +49,8 @@ const RUN_FAILURES = [
   "bad_domain",
   "robots_unreachable",
   "start_disallowed",
+  "rate_limited",
+  "time_limit",
   "runner_error",
 ] as const;
 

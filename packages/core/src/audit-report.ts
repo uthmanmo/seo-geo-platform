@@ -41,6 +41,8 @@ export const FINDING_META: Readonly<Record<string, FindingMeta>> = {
   html_too_large: { severity: "medium", category: "technical" },
   redirect_other_origin: { severity: "info", category: "crawl" },
   robots_unreachable: { severity: "high", category: "crawl" },
+  crawl_rate_limited: { severity: "high", category: "crawl" },
+  crawl_time_limit: { severity: "medium", category: "crawl" },
   start_disallowed: { severity: "high", category: "crawl" },
   nojs_no_content: { severity: "high", category: "content" },
   ai_crawler_blocked: { severity: "info", category: "crawl" },

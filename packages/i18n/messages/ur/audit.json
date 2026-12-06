@@ -48,7 +48,9 @@
     "voice_local_missing_property": null,
     "chunk_no_subheadings": null,
     "aeo_definition_not_first": null,
-    "eeat_no_modified_date": null
+    "eeat_no_modified_date": null,
+    "crawl_rate_limited": null,
+    "crawl_time_limit": null
   },
   "severity": {
     "high": null,
@@ -76,7 +78,9 @@
       "robots_unreachable": null,
       "start_disallowed": null,
       "runner_error": null,
-      "unknown": null
+      "unknown": null,
+      "rate_limited": null,
+      "time_limit": null
     },
     "pagesChecked": null,
     "pagesWithFindings": null,
