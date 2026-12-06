@@ -5,6 +5,7 @@ import {
   FetchFailure,
   runAudit,
   safeFetchPage,
+  sameHostRedirect,
   type AuditSink,
   type FindingRecord,
   type PageFetcher,
@@ -310,5 +311,37 @@ describe("production fetcher (safeFetch)", () => {
     const f = safeFetchPage({ userAgent: "x", maxBytes: 1000, timeoutMs: 500, fetch: sf });
     expect((await f("https://public.example.test/")).status).toBe(200);
     expect(typeof safeFetch).toBe("function");
+  });
+  it("safeFetchPage refuses a cross-host redirect before any request to the target", async () => {
+    const seen: string[] = [];
+    const sf = createSafeFetch({
+      resolver: (h) => {
+        seen.push(`dns:${h}`);
+        return Promise.resolve([{ address: "93.184.216.34", family: 4 as const }]);
+      },
+      transport: (req) => {
+        seen.push(`req:${req.url.hostname}`);
+        return Promise.resolve({
+          status: 301,
+          headers: { location: "https://other.example.test/" },
+          body: Buffer.from(""),
+        });
+      },
+    });
+    const f = safeFetchPage({ userAgent: "x", maxBytes: 1000, timeoutMs: 500, fetch: sf });
+    const r = await f("https://a.example.test/");
+    expect(r.refusedRedirect).toBe("https://other.example.test/");
+    expect(seen).toEqual(["dns:a.example.test", "req:a.example.test"]);
+  });
+  it("safeFetchPage follows http to https on the same host", () => {
+    expect(
+      sameHostRedirect(new URL("http://a.example.test/"), new URL("https://a.example.test/x")),
+    ).toBe(true);
+    expect(
+      sameHostRedirect(new URL("https://a.example.test/"), new URL("http://a.example.test/")),
+    ).toBe(false);
+    expect(
+      sameHostRedirect(new URL("https://a.example.test/"), new URL("https://www.a.example.test/")),
+    ).toBe(false);
   });
 });

@@ -26,6 +26,8 @@ export interface PageResponse {
   body: string;
   /** Final URL after redirects. */
   url: string;
+  /** Set when a redirect was refused by policy: the absolute target. It was never requested. */
+  refusedRedirect?: string;
 }
 
 /** Throws FetchFailure for anything that is not an HTTP answer. */
@@ -111,17 +113,16 @@ export async function runAudit(o: RunnerOptions): Promise<RunSummary> {
     const robotsUrl = `${origin}/robots.txt`;
     try {
       const r = await o.fetchPage(robotsUrl);
-      if (new URL(r.url).origin === origin && r.status >= 200 && r.status < 300)
-        robotsBody = r.body;
-      robots =
-        new URL(r.url).origin !== origin
-          ? policyFromFetch({ kind: "status", status: 404 }, o.productToken) // redirected away: treat as unavailable
-          : policyFromFetch(
-              r.status >= 200 && r.status < 300
-                ? { kind: "ok", body: r.body }
-                : { kind: "status", status: r.status },
-              o.productToken,
-            );
+      const redirectedAway = r.refusedRedirect !== undefined || new URL(r.url).origin !== origin;
+      if (!redirectedAway && r.status >= 200 && r.status < 300) robotsBody = r.body;
+      robots = redirectedAway
+        ? policyFromFetch({ kind: "status", status: 404 }, o.productToken) // redirected away: treat as unavailable
+        : policyFromFetch(
+            r.status >= 200 && r.status < 300
+              ? { kind: "ok", body: r.body }
+              : { kind: "status", status: r.status },
+            o.productToken,
+          );
     } catch (e) {
       const code = e instanceof FetchFailure ? e.code : "network_error";
       robots =
@@ -164,13 +165,13 @@ export async function runAudit(o: RunnerOptions): Promise<RunSummary> {
         await emit([{ url: item.url, source: "html", code: `fetch_${safeCode(code)}` }]);
         continue;
       }
-      if (new URL(res.url).origin !== origin) {
+      if (res.refusedRedirect !== undefined || new URL(res.url).origin !== origin) {
         await emit([
           {
             url: item.url,
             source: "html",
             code: "redirect_other_origin",
-            detail: new URL(res.url).origin,
+            detail: new URL(res.refusedRedirect ?? res.url).origin,
           },
         ]);
         continue;
@@ -216,11 +217,23 @@ export async function runAudit(o: RunnerOptions): Promise<RunSummary> {
   }
 }
 
+/** Same host name, and the target is https or the same protocol and port as the source. */
+export function sameHostRedirect(from: URL, to: URL): boolean {
+  if (to.hostname !== from.hostname) return false;
+  return to.protocol === "https:" || to.origin === from.origin;
+}
+
 /** Production fetcher: safeFetch with a fixed user agent and caps. Maps errors to short codes. */
 export function safeFetchPage(options: {
   userAgent: string;
   maxBytes: number;
   timeoutMs: number;
+  /**
+   * Redirect policy. Default: follow only on the same host and only to https (so http to https and
+   * a new path work), and refuse everything else BEFORE any request to the target is made. An
+   * apex to www hop is refused until the primary-host rule (WO-P1-02C) is built.
+   */
+  redirect?: SafeFetchOptions["redirect"];
   fetch?: (url: string, o: SafeFetchOptions) => Promise<SafeFetchResult>;
 }): PageFetcher {
   const f = options.fetch ?? defaultSafeFetch;
@@ -235,12 +248,14 @@ export function safeFetchPage(options: {
         maxBytes: options.maxBytes,
         timeoutMs: options.timeoutMs,
         maxRedirects: 5,
+        redirect: options.redirect ?? sameHostRedirect,
       });
       return {
         status: r.status,
         contentType: r.headers["content-type"] ?? "",
         body: r.body.toString("utf8"),
         url: r.url,
+        ...(r.refusedRedirect === undefined ? {} : { refusedRedirect: r.refusedRedirect }),
       };
     } catch (e) {
       throw new FetchFailure(e instanceof SafeFetchError ? e.code : "network_error");
