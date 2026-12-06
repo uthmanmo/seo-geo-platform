@@ -44,3 +44,12 @@ export {
   type RunFindings,
   type RunStatus,
 } from "./sv-audit-read.js";
+export {
+  ActiveRunExistsError,
+  BadIdempotencyKeyError,
+  createAuditRun,
+  IDEMPOTENCY_KEY,
+  SiteNotVerifiedError,
+  type CreateAuditRunInput,
+  type CreatedRun,
+} from "./sv-audit-run.js";

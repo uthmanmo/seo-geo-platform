@@ -644,3 +644,7 @@ Runner options for min delay, run time limit and 429/503 retries, all optional w
 ## 2026-12-06: P1-02C primary host and sitemap
 
 Shared `allowed-host.ts` (rule unchanged, moved), runner `domain` and `sitemap` options (off when absent, caps have no defaults), internal sitemap parser, four new findings in ar and en (Arabic needs native review). Review: docs/security-reviews/p1-02c.md. Step 8 (crawler safety) is complete with this PR.
+
+## 2026-12-06: P1-01A run creation
+
+Migration 0021 (`idempotency_key`, one active run per site), `createAuditRun` in packages/db, `startAudit` service with rate rule `auditStart` (10 per hour, TO VERIFY). No job and no crawl yet (P1-01B). Four existing integration tests adjusted to the one-active-run rule. Review: docs/security-reviews/p1-01a.md. Next migration number: 0022.

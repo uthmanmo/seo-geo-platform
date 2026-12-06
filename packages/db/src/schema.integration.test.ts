@@ -152,6 +152,7 @@ describe("migrations", () => {
       "0018_sv_audit_results.sql",
       "0019_staff_members.sql",
       "0020_audit_more_events.sql",
+      "0021_audit_run_guards.sql",
     ]);
     expect(files.some((f) => /down|rollback|revert/i.test(f.name))).toBe(false);
     const again = await withClient(db.admin, (c) => migrate(c));

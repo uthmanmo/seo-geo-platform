@@ -36,6 +36,13 @@ const wiring = (enabled: boolean): AuditWiring => ({
 
 async function newRun(): Promise<string> {
   const id = randomUUID();
+  // 0021: one active run per site. An earlier test may have left one queued: close it first.
+  await withClient(db.admin, (c) =>
+    c.query(
+      "update sv_audit_runs set status='canceled', finished_at=now() where site_id=$1 and status in ('queued','running')",
+      [ids.site],
+    ),
+  );
   await withClient(db.admin, (c) =>
     c.query("insert into sv_audit_runs (id, workspace_id, site_id) values ($1,$2,$3)", [
       id,
