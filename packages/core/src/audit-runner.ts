@@ -26,6 +26,8 @@ export interface PageResponse {
   body: string;
   /** Final URL after redirects. */
   url: string;
+  /** Raw Retry-After header, if the server sent one. Parsed by the runner. */
+  retryAfter?: string;
   /** Set when a redirect was refused by policy: the absolute target. It was never requested. */
   refusedRedirect?: string;
 }
@@ -68,6 +70,40 @@ export interface RunnerOptions {
   maxDepth: number;
   /** Optional stop signal checked before every page. */
   shouldStop?: () => boolean;
+  /**
+   * Pacing and limits (WO-P1-02B). Every value is OPTIONAL and has NO default here: the numbers are
+   * an owner decision and come from config (WO-P1-01D). When a value is absent, that limit is off,
+   * which is the old behaviour.
+   */
+  /** Minimum time between the start of two requests to the site. */
+  minDelayMs?: number;
+  /** Total run time limit. When it is passed the run ends as failed with `time_limit`. */
+  maxRunMs?: number;
+  /** Retries for a 429 or 503 answer. Absent: no special handling. 0: stop at the first one. */
+  maxRetries?: number;
+  /** Longest Retry-After wait the runner accepts. Absent: any wait that fits in maxRunMs. */
+  retryAfterMaxMs?: number;
+  /** Injectable for tests. */
+  sleep?: (ms: number) => Promise<void>;
+  now?: () => number;
+}
+
+/** Thrown inside the runner when a 429 or 503 cannot be waited out. */
+class RateLimited extends Error {
+  constructor(readonly url: string) {
+    super("rate_limited");
+  }
+}
+
+/** Retry-After as milliseconds: delta seconds or an HTTP date. Null when missing or unreadable. */
+export function parseRetryAfter(value: string | undefined, nowMs: number): number | null {
+  if (value === undefined) return null;
+  const v = value.trim();
+  if (/^\d{1,9}$/.test(v)) return Number(v) * 1000;
+  if (!/^[A-Za-z]{3}, /.test(v)) return null; // HTTP date only
+  const at = Date.parse(v);
+  if (Number.isNaN(at)) return null;
+  return Math.max(0, at - nowMs);
 }
 
 export interface RunSummary {
@@ -85,6 +121,30 @@ const safeCode = (s: string): string =>
 
 export async function runAudit(o: RunnerOptions): Promise<RunSummary> {
   const origin = new URL(o.origin).origin;
+  const now = o.now ?? Date.now;
+  const sleep = o.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
+  const startedAt = now();
+  let lastStart: number | null = null;
+  const timeUp = (): boolean => o.maxRunMs !== undefined && now() - startedAt >= o.maxRunMs;
+  /** Paced fetch: waits for minDelayMs, and waits out 429/503 within the limits. */
+  const paced = async (url: string): Promise<PageResponse> => {
+    for (let attempt = 0; ; attempt += 1) {
+      if (o.minDelayMs !== undefined && lastStart !== null) {
+        const wait = lastStart + o.minDelayMs - now();
+        if (wait > 0) await sleep(wait);
+      }
+      lastStart = now();
+      const res = await o.fetchPage(url);
+      if (o.maxRetries === undefined || (res.status !== 429 && res.status !== 503)) return res;
+      if (attempt >= o.maxRetries) throw new RateLimited(url);
+      const asked = parseRetryAfter(res.retryAfter, now());
+      const wait = asked ?? o.minDelayMs ?? 0;
+      const left = o.maxRunMs === undefined ? Infinity : o.maxRunMs - (now() - startedAt);
+      if (wait > left || (o.retryAfterMaxMs !== undefined && wait > o.retryAfterMaxMs))
+        throw new RateLimited(url);
+      await sleep(wait);
+    }
+  };
   let pages = 0;
   let total = 0;
   const emit = async (list: FindingRecord[]): Promise<void> => {
@@ -112,7 +172,7 @@ export async function runAudit(o: RunnerOptions): Promise<RunSummary> {
     let robotsBody: string | null = null;
     const robotsUrl = `${origin}/robots.txt`;
     try {
-      const r = await o.fetchPage(robotsUrl);
+      const r = await paced(robotsUrl);
       const redirectedAway = r.refusedRedirect !== undefined || new URL(r.url).origin !== origin;
       if (!redirectedAway && r.status >= 200 && r.status < 300) robotsBody = r.body;
       robots = redirectedAway
@@ -124,6 +184,10 @@ export async function runAudit(o: RunnerOptions): Promise<RunSummary> {
             o.productToken,
           );
     } catch (e) {
+      if (e instanceof RateLimited) {
+        await emit([{ url: robotsUrl, source: "robots", code: "crawl_rate_limited" }]);
+        return await finish("failed", "rate_limited");
+      }
       const code = e instanceof FetchFailure ? e.code : "network_error";
       robots =
         code === "too_many_redirects"
@@ -156,11 +220,19 @@ export async function runAudit(o: RunnerOptions): Promise<RunSummary> {
     // 2. Breadth-first crawl.
     for (let item = frontier.next(); item !== undefined; item = frontier.next()) {
       if (o.shouldStop?.() === true) return await finish("canceled");
+      if (timeUp()) {
+        await emit([{ url: item.url, source: "html", code: "crawl_time_limit" }]);
+        return await finish("failed", "time_limit");
+      }
       pages += 1;
       let res: PageResponse;
       try {
-        res = await o.fetchPage(item.url);
+        res = await paced(item.url);
       } catch (e) {
+        if (e instanceof RateLimited) {
+          await emit([{ url: item.url, source: "html", code: "crawl_rate_limited" }]);
+          return await finish("failed", "rate_limited");
+        }
         const code = e instanceof FetchFailure ? e.code : "network_error";
         await emit([{ url: item.url, source: "html", code: `fetch_${safeCode(code)}` }]);
         continue;
@@ -255,6 +327,7 @@ export function safeFetchPage(options: {
         contentType: r.headers["content-type"] ?? "",
         body: r.body.toString("utf8"),
         url: r.url,
+        ...(r.headers["retry-after"] === undefined ? {} : { retryAfter: r.headers["retry-after"] }),
         ...(r.refusedRedirect === undefined ? {} : { refusedRedirect: r.refusedRedirect }),
       };
     } catch (e) {
