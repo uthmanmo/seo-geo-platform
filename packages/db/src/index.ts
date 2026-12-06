@@ -53,4 +53,12 @@ export {
   type CreateAuditRunInput,
   type CreatedRun,
 } from "./sv-audit-run.js";
+export {
+  createCancelSignal,
+  isCancelRequested,
+  reapStaleRuns,
+  requestRunCancel,
+  type CancelOutcome,
+  type ReapedRun,
+} from "./sv-audit-cancel.js";
 export { listQueuedRunsForDispatch, type DispatchCandidate } from "./sv-audit-dispatch.js";

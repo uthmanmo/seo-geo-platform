@@ -70,8 +70,8 @@ export interface RunnerOptions {
   productToken: string;
   maxPages: number;
   maxDepth: number;
-  /** Optional stop signal checked before every page. */
-  shouldStop?: () => boolean;
+  /** Optional stop signal checked before every page. May read the database (WO-P1-01C). */
+  shouldStop?: () => boolean | Promise<boolean>;
   /**
    * Pacing and limits (WO-P1-02B). Every value is OPTIONAL and has NO default here: the numbers are
    * an owner decision and come from config (WO-P1-01D). When a value is absent, that limit is off,
@@ -258,7 +258,7 @@ export async function runAudit(o: RunnerOptions): Promise<RunSummary> {
       let urlBudget = cfg.maxUrls;
       for (let item = queue.shift(); item !== undefined; item = queue.shift()) {
         if (seenFiles.has(item.url) || fetched >= cfg.maxFiles) continue;
-        if (o.shouldStop?.() === true || timeUp()) break;
+        if ((await o.shouldStop?.()) === true || timeUp()) break;
         seenFiles.add(item.url);
         fetched += 1;
         const isDefault = item.url === defaultUrl && !sameOrigin.includes(defaultUrl);
@@ -331,7 +331,7 @@ export async function runAudit(o: RunnerOptions): Promise<RunSummary> {
     }
     // 2. Breadth-first crawl.
     for (let item = frontier.next(); item !== undefined; item = frontier.next()) {
-      if (o.shouldStop?.() === true) return await finish("canceled");
+      if ((await o.shouldStop?.()) === true) return await finish("canceled");
       if (timeUp()) {
         await emit([{ url: item.url, source: "html", code: "crawl_time_limit" }]);
         return await finish("failed", "time_limit");

@@ -6,7 +6,9 @@ import {
   ActiveRunExistsError,
   BadIdempotencyKeyError,
   createAuditRun,
+  requestRunCancel,
   SiteNotVerifiedError,
+  type CancelOutcome,
 } from "@seo-geo/db/sites";
 import { TenantError, withMember } from "@seo-geo/tenancy";
 import { getPool } from "./db-pool";
@@ -65,5 +67,42 @@ export async function startAudit(
     return { ok: true, runId: run.runId, created: run.created };
   } catch (error) {
     return { ok: false, error: mapStartError(error) };
+  }
+}
+
+export type CancelAuditError = "forbidden" | "not_found" | "invalid" | "generic";
+
+export type CancelAuditResult =
+  { ok: true; outcome: CancelOutcome } | { ok: false; error: CancelAuditError };
+
+export function mapCancelError(error: unknown): CancelAuditError {
+  if (error instanceof TenantError) return "forbidden";
+  // The database function refuses a user who is not owner or admin with 42501.
+  if (typeof error === "object" && error !== null && (error as { code?: string }).code === "42501")
+    return "forbidden";
+  return "generic";
+}
+
+/**
+ * P1-01C: owner or admin cancels a run of their workspace. A queued run is canceled at once; a
+ * running one is asked to stop and ends as canceled with its partial findings. A finished run is
+ * left unchanged (outcome "finished"). Errors are fixed codes, never database messages.
+ */
+export async function cancelAudit(
+  userId: string,
+  workspaceId: string,
+  runId: string,
+  deps: StartAuditDeps = {},
+): Promise<CancelAuditResult> {
+  if (!UUID.test(runId)) return { ok: false, error: "invalid" };
+  const exec =
+    deps.exec ??
+    (<T>(u: string, w: string, work: (client: pg.PoolClient) => Promise<T>) =>
+      withMember(getPool(), u, w, "admin", work));
+  try {
+    const outcome = await exec(userId, workspaceId, (client) => requestRunCancel(client, runId));
+    return outcome === "not_found" ? { ok: false, error: "not_found" } : { ok: true, outcome };
+  } catch (error) {
+    return { ok: false, error: mapCancelError(error) };
   }
 }

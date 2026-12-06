@@ -1,7 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
 import type { PgBoss } from "pg-boss";
-import { parseAuditJobData, registerWorkers, type AuditService } from "./handlers.js";
-import { AUDIT_QUEUE, DISPATCH_QUEUE } from "./queues.js";
+import {
+  parseAuditJobData,
+  reaperAgeSeconds,
+  reapStuckRuns,
+  registerWorkers,
+  type AuditService,
+} from "./handlers.js";
+import { AUDIT_QUEUE, DISPATCH_QUEUE, REAPER_QUEUE } from "./queues.js";
 
 const WS = "11111111-1111-4111-8111-111111111111";
 const RUN = "22222222-2222-4222-8222-222222222222";
@@ -75,5 +81,33 @@ describe("audit worker registration", () => {
     });
     expect(works).toContain(DISPATCH_QUEUE.name);
     expect(schedules).toContainEqual([DISPATCH_QUEUE.name, "*/7 * * * *"]);
+  });
+
+  it("schedules the reaper only when reaper config is given, with the config's cron", async () => {
+    const schedules: string[][] = [];
+    const works: string[] = [];
+    const boss = {
+      work: (name: string) => (works.push(name), Promise.resolve("w")),
+      schedule: (name: string, cron: string) => (schedules.push([name, cron]), Promise.resolve()),
+    } as unknown as PgBoss;
+    await registerWorkers(boss, { ledger });
+    expect(works).not.toContain(REAPER_QUEUE.name);
+    await registerWorkers(boss, {
+      ledger,
+      reaper: { cron: "*/9 * * * *", marginSeconds: 1, limit: 1, reap: () => Promise.resolve(0) },
+    });
+    expect(works).toContain(REAPER_QUEUE.name);
+    expect(schedules).toContainEqual([REAPER_QUEUE.name, "*/9 * * * *"]);
+  });
+
+  it("the reaper age is the audit job expiry plus the margin, and a bad margin reaps nothing", async () => {
+    const seen: number[][] = [];
+    const reap = (age: number, limit: number) => (seen.push([age, limit]), Promise.resolve(2));
+    expect(reaperAgeSeconds(7)).toBe(AUDIT_QUEUE.expireInSeconds + 7);
+    expect(await reapStuckRuns({ marginSeconds: 7, limit: 5, reap })).toBe(2);
+    expect(seen).toEqual([[AUDIT_QUEUE.expireInSeconds + 7, 5]]);
+    await expect(reapStuckRuns({ marginSeconds: -1, limit: 5, reap })).rejects.toThrow();
+    await expect(reapStuckRuns({ marginSeconds: Number.NaN, limit: 5, reap })).rejects.toThrow();
+    expect(seen).toHaveLength(1);
   });
 });

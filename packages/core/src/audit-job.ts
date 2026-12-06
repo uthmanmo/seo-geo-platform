@@ -27,7 +27,7 @@ export interface AuditJobOptions {
   productToken: string;
   maxPages: number;
   maxDepth: number;
-  shouldStop?: () => boolean;
+  shouldStop?: () => boolean | Promise<boolean>;
 }
 
 export type AuditJobResult =

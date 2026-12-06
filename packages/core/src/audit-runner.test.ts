@@ -158,6 +158,19 @@ describe("runAudit against the local fixture site", () => {
     expect(out.status).toBe("canceled");
     expect(sink.result?.status).toBe("canceled");
   });
+
+  it("an async stop signal (database backed) ends the run as canceled before the next page", async () => {
+    let n = 0;
+    const sink = new MemorySink();
+    const out = await runAudit({
+      ...base(),
+      fetchPage: localFetcher,
+      sink,
+      shouldStop: () => Promise.resolve(++n > 2),
+    });
+    expect(out.status).toBe("canceled");
+    expect(sink.result?.status).toBe("canceled");
+  });
 });
 
 describe("robots outcomes and failures", () => {
