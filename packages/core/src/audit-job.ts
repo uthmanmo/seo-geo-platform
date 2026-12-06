@@ -28,6 +28,9 @@ export interface AuditJobOptions {
   maxPages: number;
   maxDepth: number;
   shouldStop?: () => boolean | Promise<boolean>;
+  /** Pacing from config (WO-P1-01D). Absent: that limit is off in the runner. */
+  minDelayMs?: number;
+  maxRunMs?: number;
 }
 
 export type AuditJobResult =
@@ -67,6 +70,8 @@ export async function runAuditJob(o: AuditJobOptions): Promise<AuditJobResult> {
     maxPages: o.maxPages,
     maxDepth: o.maxDepth,
     ...(o.shouldStop === undefined ? {} : { shouldStop: o.shouldStop }),
+    ...(o.minDelayMs === undefined ? {} : { minDelayMs: o.minDelayMs }),
+    ...(o.maxRunMs === undefined ? {} : { maxRunMs: o.maxRunMs }),
   });
   return { outcome: "ran", runId: run.runId, summary };
 }

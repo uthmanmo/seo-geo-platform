@@ -656,3 +656,7 @@ Migration 0022 (id-only definer function listing queued runs), `enqueueAuditRun`
 ## 2026-12-06: P1-01C reaper and cancel
 
 Migration 0023: `cancel_requested_at`, `sv_audit_run_cancel` (owner or admin, queued cancels at once, running gets a flag) and `sv_audit_runs_reap_stale` (job only, `failed / timed_out`). Runner stop signal may be async and is database backed. Dormant reaper job (`search.audit-reaper`, scheduled only with a config; cron, margin and limit are owner decisions). `cancelAudit` web service, no UI. New audit actions: `audit.run_canceled`, `audit.run_cancel_requested`, `audit.run_timed_out` (the dated data dictionary is not changed). Open: UI, copy for `timed_out`, worker not wired to pass reaper config, cancel rate limit TO VERIFY. Review: docs/security-reviews/p1-01c.md. Next migration number: 0024.
+
+## 2026-12-06: P1-01D crawler settings
+
+`readCrawlerConfig` (packages/core), required settings when the crawl flag is on, owner-approved defaults for delay (1000 ms) and run time (900000 ms), placeholder refusal, worker start guard, neutral default verification UA, runbook docs/runbooks/crawler-settings.md. Crawl flag stays false. No migration; next number: 0024. Open: info URL and crawler domain (no default), Crawl-delay cap, 5xx retries and rate halving (follow-up WO), reaper and dispatch wiring. Review: docs/security-reviews/p1-01d.md.

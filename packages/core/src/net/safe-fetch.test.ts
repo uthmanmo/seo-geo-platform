@@ -309,6 +309,24 @@ describe("limits", () => {
   });
 });
 
+describe("default user agent (WO-P1-01D)", () => {
+  it("is neutral: no crawler product name, and a caller header replaces it", async () => {
+    const seen: (string | undefined)[] = [];
+    const f = createSafeFetch({
+      resolver: () => Promise.resolve([{ address: "93.184.216.34", family: 4 }]),
+      transport: (r) => {
+        seen.push(r.headers["user-agent"]);
+        return Promise.resolve(ok());
+      },
+    });
+    await f("https://x.example.com/");
+    await f("https://x.example.com/", { headers: { "User-Agent": "Custom/1 (+https://x.test/)" } });
+    expect(seen[0]).toBe("site-verification/0");
+    expect(seen[0]).not.toMatch(/rasad/i);
+    expect(seen[1]).toBe("Custom/1 (+https://x.test/)");
+  });
+});
+
 describe("real transport against a local server (pinnedTransport called directly)", () => {
   let server: http.Server;
   let port = 0;
