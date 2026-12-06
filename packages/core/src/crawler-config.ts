@@ -5,12 +5,20 @@
 // required when crawling is enabled.
 // Errors list variable names and rules, never values.
 import { z } from "zod";
+import type { Politeness } from "./audit-runner.ts";
 
 /** Same rule as the robots product token check in audit-job.ts. */
 export const CRAWLER_TOKEN = /^[A-Za-z][A-Za-z0-9_-]{2,39}$/;
 
 /** Owner-approved defaults (2026-12-06). */
-export const CRAWLER_DEFAULTS = { minDelayMs: 1000, maxRunMs: 900_000 } as const;
+export const CRAWLER_DEFAULTS = {
+  minDelayMs: 1000,
+  maxRunMs: 900_000,
+  /** Longest Crawl-delay honoured. */
+  crawlDelayCapMs: 30_000,
+  /** Retries for 5xx and timeouts: two, after 1 s then 4 s. */
+  serverErrorBackoffMs: [1000, 4000],
+} as const;
 
 const PLACEHOLDER_WORDS = ["unset", "placeholder", "changeme", "change-me", "todo", "tbd", "xxx"];
 const PLACEHOLDER_HOSTS = /(^|\.)(example\.(com|org|net|test)|localhost|invalid|test)$/i;
@@ -70,6 +78,7 @@ export interface CrawlerConfig {
   maxDepth: number;
   minDelayMs: number;
   maxRunMs: number;
+  politeness: Politeness;
   fetchTimeoutMs: number;
   maxBytes: number;
 }
@@ -151,6 +160,11 @@ export function readCrawlerConfig(
     maxDepth,
     minDelayMs: v.AUDIT_MIN_DELAY_MS ?? CRAWLER_DEFAULTS.minDelayMs,
     maxRunMs: v.AUDIT_MAX_RUN_MS ?? CRAWLER_DEFAULTS.maxRunMs,
+    politeness: {
+      crawlDelayCapMs: CRAWLER_DEFAULTS.crawlDelayCapMs,
+      serverErrorBackoffMs: [...CRAWLER_DEFAULTS.serverErrorBackoffMs],
+      halveOnRateLimit: true,
+    },
     fetchTimeoutMs,
     maxBytes,
   };

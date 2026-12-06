@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  FetchFailure,
   parseRetryAfter,
   runAudit,
   type AuditSink,
@@ -181,5 +182,125 @@ describe("429 and 503", () => {
     const out = await runAudit({ ...base, ...s, sink });
     expect(out.status).toBe("completed");
     expect(sink.findings.map((f) => f.code)).toContain("http_status_429");
+  });
+});
+
+describe("politeness (WO-P1-01E)", () => {
+  const robotsWith =
+    (body: string) =>
+    (url: string): Partial<PageResponse> =>
+      url.endsWith("/robots.txt") ? { contentType: "text/plain", body } : {};
+
+  it("honours Crawl-delay and caps it", async () => {
+    const mk = (delay: string) =>
+      setup((url) =>
+        url.endsWith("/robots.txt")
+          ? robotsWith(`User-agent: *\nCrawl-delay: ${delay}`)(url)
+          : url === `${O}/`
+            ? { body: html(["/a"]) }
+            : {},
+      );
+    const a = mk("5");
+    await runAudit({ ...base, ...a, minDelayMs: 1000, crawlDelayCapMs: 30_000, sink: new Sink() });
+    expect(Math.max(...a.sleeps)).toBe(5000);
+    const b = mk("120");
+    await runAudit({ ...base, ...b, minDelayMs: 1000, crawlDelayCapMs: 30_000, sink: new Sink() });
+    expect(Math.max(...b.sleeps)).toBe(30_000);
+  });
+  it("ignores Crawl-delay when no cap is set, and junk values", async () => {
+    const a = setup(robotsWith("User-agent: *\nCrawl-delay: 9"));
+    await runAudit({ ...base, ...a, minDelayMs: 1000, sink: new Sink() });
+    expect(a.sleeps.every((x) => x <= 1000)).toBe(true);
+    const b = setup(robotsWith("User-agent: *\nCrawl-delay: soon"));
+    await runAudit({ ...base, ...b, minDelayMs: 1000, crawlDelayCapMs: 30_000, sink: new Sink() });
+    expect(b.sleeps.every((x) => x <= 1000)).toBe(true);
+  });
+  it("retries a 500 after 1 s then 4 s, then gives up with the answer", async () => {
+    const s = setup((url) => (url === `${O}/` ? { status: 500 } : robotsOk(url)));
+    const sink = new Sink();
+    await runAudit({ ...base, ...s, serverErrorBackoffMs: [1000, 4000], sink });
+    expect(s.calls.filter((c) => c === `${O}/`).length).toBe(3);
+    expect(s.sleeps).toEqual([1000, 4000]);
+    expect(sink.findings.some((f) => f.code === "http_status_500")).toBe(true);
+  });
+  it("recovers when the retry succeeds", async () => {
+    const s = setup((url, n) => (url === `${O}/` && n === 1 ? { status: 502 } : robotsOk(url)));
+    const out = await runAudit({
+      ...base,
+      ...s,
+      serverErrorBackoffMs: [1000, 4000],
+      sink: new Sink(),
+    });
+    expect(out.status).toBe("completed");
+    expect(s.sleeps).toEqual([1000]);
+  });
+  it("retries a timeout twice", async () => {
+    let n = 0;
+    const s = setup(robotsOk);
+    const fetchPage: PageFetcher = (url) => {
+      if (url === `${O}/`) {
+        n += 1;
+        return Promise.reject(new FetchFailure("timeout"));
+      }
+      return s.fetchPage(url);
+    };
+    await runAudit({
+      ...base,
+      ...s,
+      fetchPage,
+      serverErrorBackoffMs: [1000, 4000],
+      sink: new Sink(),
+    });
+    expect(n).toBe(3);
+  });
+  it("never retries 401, 403 or 404", async () => {
+    for (const status of [401, 403, 404]) {
+      const s = setup((url) => (url === `${O}/` ? { status } : robotsOk(url)));
+      await runAudit({
+        ...base,
+        ...s,
+        serverErrorBackoffMs: [1000, 4000],
+        halveOnRateLimit: true,
+        sink: new Sink(),
+      });
+      expect(s.calls.filter((c) => c === `${O}/`).length, String(status)).toBe(1);
+    }
+  });
+  it("halves the rate on the first 429 and stops on the second", async () => {
+    const s = setup((url, n) => (url === `${O}/` && n === 1 ? { status: 429 } : robotsOk(url)));
+    const out = await runAudit({
+      ...base,
+      ...s,
+      minDelayMs: 1000,
+      halveOnRateLimit: true,
+      sink: new Sink(),
+    });
+    expect(out.status).toBe("completed");
+    expect(s.sleeps).toContain(2000);
+    const t = setup((url) => (url === `${O}/` ? { status: 503 } : robotsOk(url)));
+    const sink = new Sink();
+    const r = await runAudit({ ...base, ...t, minDelayMs: 1000, halveOnRateLimit: true, sink });
+    expect(r.failureCode).toBe("rate_limited");
+    expect(t.calls.filter((c) => c === `${O}/`).length).toBe(2);
+    expect(sink.findings.some((f) => f.code === "crawl_rate_limited")).toBe(true);
+  });
+  it("keeps the slower rate for later requests", async () => {
+    const s = setup((url, n) =>
+      url === `${O}/` ? (n === 1 ? { status: 429 } : { body: html(["/a"]) }) : robotsOk(url),
+    );
+    await runAudit({ ...base, ...s, minDelayMs: 1000, halveOnRateLimit: true, sink: new Sink() });
+    const gaps = s.starts.slice(-2);
+    expect((gaps[1] ?? 0) - (gaps[0] ?? 0)).toBeGreaterThanOrEqual(2000);
+  });
+  it("does not wait past the run time limit", async () => {
+    const s = setup((url) => (url === `${O}/` ? { status: 500 } : robotsOk(url)));
+    await runAudit({
+      ...base,
+      ...s,
+      maxRunMs: 500,
+      serverErrorBackoffMs: [1000, 4000],
+      sink: new Sink(),
+    });
+    expect(s.sleeps).toEqual([]);
   });
 });
