@@ -65,7 +65,10 @@ async function send(data: unknown): Promise<void> {
   producer.on("error", () => undefined);
   await producer.start();
   try {
-    await producer.send(AUDIT_QUEUE.name, data as object);
+    // exclusive queue policy: one queued job per singletonKey, so the key is the run id (as enqueueAuditRun does)
+    await producer.send(AUDIT_QUEUE.name, data as object, {
+      singletonKey: (data as { runId: string }).runId,
+    });
   } finally {
     await producer.stop({ graceful: false, close: true });
   }
