@@ -626,3 +626,9 @@ Open items: no cleanup job for audit rows (ADR-011 sets 90 days, deferred); no o
 - Baseline of checks at one commit: `docs/reviews/baseline-2026-12-06-ea0e175.md` (975 tests pass; e2e-docker and e2e-pooler left to CI).
 - Planning docs: the corrected v2 set and the unified backlog were added in PR #124 (new files only; the original versions are not in the repo and stay with the owner).
 - Not in code yet (checked on `3148d75`): run creation and the audit queue producer. The consumer side exists; `AUDIT_CRAWL_ENABLED` is `false`.
+
+## 2026-12-06: repo hygiene (BL-07)
+
+- The worker now logs pg-boss `error` events through the redacting logger instead of ignoring them (`apps/worker/src/boss-errors.ts`, 3 unit tests). `installQueues` (install CLI) still ignores the event: open item.
+- New dated files: `docs/data-dictionary-2026-12-06.md` (adds sv_trg_notices, sv_audit_runs, sv_audit_findings, staff_members and the audit action list), `docs/security/threat-model-2026-12-06.md`, `docs/build/merge-security-checklist.md` (owner decision C15, 7 points). The older data dictionary and threat model are unchanged.
+- Next free migration number: 0021.
