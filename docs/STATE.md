@@ -668,3 +668,7 @@ Crawl-delay (capped at 30 s), 5xx and timeout retries (1 s then 4 s), rate halvi
 ## 2026-12-06: WO-X17 public page metadata
 
 Home and free-trial pages (ar, en): unique title and description (new `meta` catalog, 5 keys, Arabic needs native review), absolute canonical, hreflang ar/en/x-default (x-default is the Arabic page, the default language), Open Graph, Twitter card, Organization and WebSite JSON-LD on the home page (name and URL only, from the catalog and APP_URL). Signed-in and auth screens are `noindex`. Self-audit test runs the engine's own checks in-process on the rendered pages (no network, crawl flag untouched). Fixed on the way: the free-trial subtitle was read with `translate` while it holds a `{days}` placeholder; it now uses `translateRaw` before `fillTrialDays`. Open: offline and rate-limited pages are client components and carry no `noindex`; OG image not added (no asset); brand name in JSON-LD is the catalog name, the owner has not set a legal entity name or domain (APP_URL is read as is). No migration; next number: 0024.
+
+## 2026-12-06: G1 staff job overview in production
+
+Migration 0024: `sv_job_overview(user)`, staff only, counts only, definer with fixed search_path and EXECUTE for app_user only. `/admin/jobs` now reads through it in every environment (the production switch-off is removed). Open: staff roles, staff MFA and short session, job retry and cancel. Next migration number: 0025. Review: docs/security-reviews/g1-admin-jobs.md.

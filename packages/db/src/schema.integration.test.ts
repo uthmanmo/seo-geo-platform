@@ -64,6 +64,7 @@ const AUTH_FUNCTIONS = [
   "sv_audit_run_cancel",
   "sv_audit_runs_reap_stale",
   "sv_audit_runs_to_dispatch",
+  "sv_job_overview",
   "workspace_invite_accept",
   "workspace_invite_create",
   "workspace_invite_list",
@@ -158,6 +159,7 @@ describe("migrations", () => {
       "0021_audit_run_guards.sql",
       "0022_audit_dispatch_candidates.sql",
       "0023_audit_cancel_and_reaper.sql",
+      "0024_job_overview.sql",
     ]);
     expect(files.some((f) => /down|rollback|revert/i.test(f.name))).toBe(false);
     const again = await withClient(db.admin, (c) => migrate(c));
