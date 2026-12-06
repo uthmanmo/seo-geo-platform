@@ -4,6 +4,8 @@ import { AUDIT_CRAWL_ENABLED } from "@seo-geo/core/audit-job";
 import { safeFetchPage } from "@seo-geo/core/audit-runner";
 import { createBoss, registerWorkers, type ConnectionConfig } from "@seo-geo/jobs";
 import { buildAuditService, type AuditWiring } from "./audit-wiring.js";
+import { bossErrorListener, defaultWorkerLogger } from "./boss-errors.js";
+import type { Logger } from "@seo-geo/core";
 
 export interface RunningWorker {
   stop(): Promise<void>;
@@ -12,11 +14,11 @@ export interface RunningWorker {
 /** Starts the job worker with the runtime database role. It never installs or migrates a schema. */
 export async function startWorker(
   connection: ConnectionConfig,
-  options: { audit?: AuditWiring } = {},
+  options: { audit?: AuditWiring; logger?: Logger } = {},
 ): Promise<RunningWorker> {
   const pool = new pg.Pool({ ...connection, max: 4 });
   const boss = createBoss(connection);
-  boss.on("error", () => undefined);
+  boss.on("error", bossErrorListener(options.logger ?? defaultWorkerLogger()));
   try {
     await boss.start();
     // The shipped default is OFF: no token, no subscription. Tests inject their own wiring.

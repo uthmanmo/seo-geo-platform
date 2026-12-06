@@ -630,3 +630,9 @@ Open items: no cleanup job for audit rows (ADR-011 sets 90 days, deferred); no o
 ## 2026-12-06: P1-02A redirect policy
 
 `safeFetch` has a `redirect` option (follow, stop, predicate). `safeFetchPage` refuses cross-host redirects before any request. Review: docs/security-reviews/p1-02a.md. Crawl flag still false. Next: P1-02B (pacing, Retry-After), P1-02C (allowed host, sitemap).
+
+## 2026-12-06: repo hygiene (BL-07)
+
+- The worker now logs pg-boss `error` events through the redacting logger instead of ignoring them (`apps/worker/src/boss-errors.ts`, 3 unit tests). `installQueues` (install CLI) still ignores the event: open item.
+- New dated files: `docs/data-dictionary-2026-12-06.md` (adds sv_trg_notices, sv_audit_runs, sv_audit_findings, staff_members and the audit action list), `docs/security/threat-model-2026-12-06.md`, `docs/build/merge-security-checklist.md` (owner decision C15, 7 points). The older data dictionary and threat model are unchanged.
+- Next free migration number: 0021.
