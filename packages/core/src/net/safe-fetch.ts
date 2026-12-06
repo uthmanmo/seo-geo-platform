@@ -70,6 +70,14 @@ export interface SafeFetchOptions {
   timeoutMs?: number;
   maxBytes?: number;
   allowedPorts?: readonly number[];
+  /**
+   * What to do with a redirect (3xx with a location). "follow" (the default, the old behaviour)
+   * follows it through every check. "stop" and a function that returns false end the call at the
+   * 3xx answer WITHOUT any request, DNS lookup or connection for the target: the answer comes back
+   * as it is, with `refusedRedirect` set to the absolute target. The target is still parsed and
+   * must be http(s) without credentials on an allowed port, so a hostile location still throws.
+   */
+  redirect?: "follow" | "stop" | ((from: URL, to: URL) => boolean);
 }
 
 export interface SafeFetchResult {
@@ -79,6 +87,8 @@ export interface SafeFetchResult {
   /** Final URL after redirects. */
   url: string;
   redirects: number;
+  /** Set only when the redirect policy refused to follow: the absolute target, never requested. */
+  refusedRedirect?: string;
 }
 
 export interface SafeFetchDeps {
@@ -175,13 +185,14 @@ function validateUrl(raw: string, allowedPorts: readonly number[]): URL {
   return url;
 }
 
-async function resolveChecked(url: URL, resolver: Resolver): Promise<ResolvedAddress> {
+/** Every returned address has been checked. The first is preferred, the rest are fallbacks. */
+async function resolveChecked(url: URL, resolver: Resolver): Promise<ResolvedAddress[]> {
   const host = url.hostname.startsWith("[") ? url.hostname.slice(1, -1) : url.hostname;
   if (isIP(host) !== 0) {
     const verdict = classifyIp(host);
     if (!verdict.allowed)
       throw new SafeFetchError("blocked_address", `address is blocked (${verdict.reason})`);
-    return { address: host, family: verdict.version === 6 ? 6 : 4 };
+    return [{ address: host, family: verdict.version === 6 ? 6 : 4 }];
   }
   if (isBlockedHostname(host)) throw new SafeFetchError("blocked_host", "host name is blocked");
   const answers = await resolver(host);
@@ -195,9 +206,7 @@ async function resolveChecked(url: URL, resolver: Resolver): Promise<ResolvedAdd
         `host resolves to a blocked address (${verdict.reason})`,
       );
   }
-  const first = answers[0];
-  if (first === undefined) throw new SafeFetchError("dns_failure", "host has no addresses");
-  return first;
+  return answers;
 }
 
 export function createSafeFetch(deps: SafeFetchDeps = {}) {
@@ -239,15 +248,31 @@ export function createSafeFetch(deps: SafeFetchDeps = {}) {
       delete headers["accept-encoding"];
       delete headers.host;
       for (let hop = 0; ; hop += 1) {
-        const address = await resolveChecked(current, resolver);
-        const response = await transport({
-          url: current,
-          address,
-          method,
-          headers,
-          maxBytes,
-          signal: controller.signal,
-        });
+        const addresses = await resolveChecked(current, resolver);
+        let response: TransportResponse | undefined;
+        for (const [index, address] of addresses.entries()) {
+          try {
+            response = await transport({
+              url: current,
+              address,
+              method,
+              headers,
+              maxBytes,
+              signal: controller.signal,
+            });
+            break;
+          } catch (error) {
+            // Only a failed connection moves on to the next address, and only to one that was
+            // already checked above. Every other error (too large, timeout) ends the call.
+            const retry =
+              error instanceof SafeFetchError &&
+              error.code === "network_error" &&
+              index < addresses.length - 1 &&
+              !controller.signal.aborted;
+            if (!retry) throw error;
+          }
+        }
+        if (response === undefined) throw new SafeFetchError("network_error", "request failed");
         if (response.body.length > maxBytes)
           throw new SafeFetchError("too_large", "response is larger than the limit");
         const isRedirect = [301, 302, 303, 307, 308].includes(response.status);
@@ -263,8 +288,6 @@ export function createSafeFetch(deps: SafeFetchDeps = {}) {
         const location = response.headers.location;
         if (location === undefined || location === "")
           throw new SafeFetchError("bad_redirect", "redirect without a location");
-        if (hop >= maxRedirects)
-          throw new SafeFetchError("too_many_redirects", "too many redirects");
         let next: URL;
         try {
           next = new URL(location, current);
@@ -272,6 +295,29 @@ export function createSafeFetch(deps: SafeFetchDeps = {}) {
           throw new SafeFetchError("bad_redirect", "redirect location is not a valid URL");
         }
         next = validateUrl(next.href, allowedPorts);
+        const policy = options.redirect ?? "follow";
+        let follow: boolean;
+        if (policy === "follow") follow = true;
+        else if (policy === "stop") follow = false;
+        else {
+          try {
+            follow = policy(current, next);
+          } catch {
+            follow = false; // a policy that fails never lets a request through
+          }
+        }
+        if (!follow) {
+          return {
+            status: response.status,
+            headers: response.headers,
+            body: response.body,
+            url: current.href,
+            redirects: hop,
+            refusedRedirect: next.href,
+          };
+        }
+        if (hop >= maxRedirects)
+          throw new SafeFetchError("too_many_redirects", "too many redirects");
         if (next.origin !== current.origin) {
           headers = Object.fromEntries(
             Object.entries(headers).filter(([name]) => !SENSITIVE_HEADERS.includes(name)),

@@ -376,3 +376,133 @@ describe("real transport against a local server (pinnedTransport called directly
     expect(hits).toBe(before);
   });
 });
+
+describe("redirect policy (WO-P1-02A)", () => {
+  const dns = {
+    "a.example.com": ["93.184.216.34"],
+    "b.example.com": ["93.184.216.35"],
+    "evil.example.com": ["93.184.216.36"],
+  };
+
+  it("default is unchanged: follows to another host", async () => {
+    const h = harness(dns, (req) =>
+      req.url.hostname === "a.example.com" ? redirect("https://b.example.com/x") : ok("done"),
+    );
+    const r = await h.fetcher("https://a.example.com/");
+    expect(r.url).toBe("https://b.example.com/x");
+    expect(r.refusedRedirect).toBeUndefined();
+  });
+
+  it("stop: returns the 3xx and never resolves or connects to the target host", async () => {
+    const h = harness(dns, () => redirect("https://evil.example.com/steal"));
+    const r = await h.fetcher("https://a.example.com/", { redirect: "stop" });
+    expect(r.status).toBe(302);
+    expect(r.refusedRedirect).toBe("https://evil.example.com/steal");
+    expect(h.connected.map((c) => new URL(c.url).hostname)).toEqual(["a.example.com"]);
+    expect(h.resolved).toEqual(["a.example.com"]);
+  });
+
+  it("predicate: a refused hop sends no request and no DNS lookup to the new host", async () => {
+    const h = harness(dns, (req) =>
+      req.url.hostname === "a.example.com" ? redirect("https://b.example.com/") : ok(),
+    );
+    const r = await h.fetcher("https://a.example.com/", {
+      redirect: (from, to) => from.hostname === to.hostname,
+    });
+    expect(r.refusedRedirect).toBe("https://b.example.com/");
+    expect(h.connected).toHaveLength(1);
+    expect(h.resolved).not.toContain("b.example.com");
+  });
+
+  it("predicate: an allowed hop is followed", async () => {
+    const h = harness(dns, (req) => (req.url.pathname === "/" ? redirect("/next") : ok("end")));
+    const r = await h.fetcher("https://a.example.com/", {
+      redirect: (from, to) => from.hostname === to.hostname,
+    });
+    expect(r.url).toBe("https://a.example.com/next");
+    expect(r.redirects).toBe(1);
+  });
+
+  it("a predicate that throws refuses the hop", async () => {
+    const h = harness(dns, () => redirect("https://b.example.com/"));
+    const r = await h.fetcher("https://a.example.com/", {
+      redirect: () => {
+        throw new Error("boom");
+      },
+    });
+    expect(r.refusedRedirect).toBe("https://b.example.com/");
+    expect(h.connected).toHaveLength(1);
+  });
+
+  it("stop with a hostile target still throws on a bad scheme, credentials or port", async () => {
+    for (const target of [
+      "file:///etc/passwd",
+      "https://u:p@b.example.com/",
+      "https://b.example.com:6379/",
+    ]) {
+      const h = harness(dns, () => redirect(target));
+      await expect(
+        h.fetcher("https://a.example.com/", { redirect: "stop" }),
+      ).rejects.toBeInstanceOf(SafeFetchError);
+      expect(h.connected).toHaveLength(1);
+    }
+  });
+
+  it("an internal target is never reported as a clean refusal that was resolved", async () => {
+    const h = harness(dns, () => redirect("http://169.254.169.254/latest"));
+    const r = await h.fetcher("https://a.example.com/", { redirect: "stop" });
+    expect(r.refusedRedirect).toBe("http://169.254.169.254/latest");
+    expect(h.connected).toHaveLength(1);
+    const f = await harness(dns, () => redirect("http://169.254.169.254/latest"))
+      .fetcher("https://a.example.com/")
+      .catch((e: unknown) => e);
+    expect((f as SafeFetchError).code).toBe("blocked_address");
+  });
+
+  it("falls back to the next checked address only on a connection error", async () => {
+    const tried: string[] = [];
+    const f = createSafeFetch({
+      resolver: () =>
+        Promise.resolve([
+          { address: "93.184.216.34", family: 4 as const },
+          { address: "93.184.216.35", family: 4 as const },
+        ]),
+      transport: (req) => {
+        tried.push(req.address.address);
+        if (req.address.address === "93.184.216.34")
+          return Promise.reject(new SafeFetchError("network_error", "x"));
+        return Promise.resolve(ok());
+      },
+    });
+    expect((await f("https://a.example.com/")).status).toBe(200);
+    expect(tried).toEqual(["93.184.216.34", "93.184.216.35"]);
+  });
+
+  it("does not fall back after too_large, and never to an unchecked address", async () => {
+    const tried: string[] = [];
+    const f = createSafeFetch({
+      resolver: () =>
+        Promise.resolve([
+          { address: "93.184.216.34", family: 4 as const },
+          { address: "93.184.216.35", family: 4 as const },
+        ]),
+      transport: (req) => {
+        tried.push(req.address.address);
+        return Promise.reject(new SafeFetchError("too_large", "x"));
+      },
+    });
+    await expect(f("https://a.example.com/")).rejects.toMatchObject({ code: "too_large" });
+    expect(tried).toHaveLength(1);
+    const mixed = createSafeFetch({
+      resolver: () =>
+        Promise.resolve([
+          { address: "93.184.216.34", family: 4 as const },
+          { address: "10.0.0.1", family: 4 as const },
+        ]),
+      transport: () => Promise.reject(new SafeFetchError("network_error", "x")),
+    });
+    await expect(mixed("https://a.example.com/")).rejects.toMatchObject({
+      code: "blocked_address",
+    });
+  });
+});

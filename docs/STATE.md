@@ -626,3 +626,7 @@ Open items: no cleanup job for audit rows (ADR-011 sets 90 days, deferred); no o
 - Baseline of checks at one commit: `docs/reviews/baseline-2026-12-06-ea0e175.md` (975 tests pass; e2e-docker and e2e-pooler left to CI).
 - Planning docs: the corrected v2 set and the unified backlog were added in PR #124 (new files only; the original versions are not in the repo and stay with the owner).
 - Not in code yet (checked on `3148d75`): run creation and the audit queue producer. The consumer side exists; `AUDIT_CRAWL_ENABLED` is `false`.
+
+## 2026-12-06: P1-02A redirect policy
+
+`safeFetch` has a `redirect` option (follow, stop, predicate). `safeFetchPage` refuses cross-host redirects before any request. Review: docs/security-reviews/p1-02a.md. Crawl flag still false. Next: P1-02B (pacing, Retry-After), P1-02C (allowed host, sitemap).
