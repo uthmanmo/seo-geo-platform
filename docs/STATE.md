@@ -664,3 +664,7 @@ Migration 0023: `cancel_requested_at`, `sv_audit_run_cancel` (owner or admin, qu
 ## 2026-12-06: P1-01E runner politeness
 
 Crawl-delay (capped at 30 s), 5xx and timeout retries (1 s then 4 s), rate halving on the first 429 or 503 and a stop on the second. Opt-in runner options, switched on by `readCrawlerConfig` with the owner-approved values. No migration; next number: 0024. Open: not run live, per-run rate memory only, reaper and dispatch wiring, info URL and crawler domain. Review: docs/security-reviews/p1-01e.md.
+
+## 2026-12-06: WO-X17 public page metadata
+
+Home and free-trial pages (ar, en): unique title and description (new `meta` catalog, 5 keys, Arabic needs native review), absolute canonical, hreflang ar/en/x-default (x-default is the Arabic page, the default language), Open Graph, Twitter card, Organization and WebSite JSON-LD on the home page (name and URL only, from the catalog and APP_URL). Signed-in and auth screens are `noindex`. Self-audit test runs the engine's own checks in-process on the rendered pages (no network, crawl flag untouched). Fixed on the way: the free-trial subtitle was read with `translate` while it holds a `{days}` placeholder; it now uses `translateRaw` before `fillTrialDays`. Open: offline and rate-limited pages are client components and carry no `noindex`; OG image not added (no asset); brand name in JSON-LD is the catalog name, the owner has not set a legal entity name or domain (APP_URL is read as is). No migration; next number: 0024.

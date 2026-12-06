@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { translate, type Locale } from "@seo-geo/i18n";
 import { visibleNav, type NavItem } from "@seo-geo/core/flags";
@@ -10,7 +11,11 @@ import { fillTrialDays } from "../../../lib/trial-banner";
 import { getTrialState } from "../../../lib/trial-state";
 import { notFound, redirect } from "next/navigation";
 import { LogoutButton } from "../../../components/logout-button";
+import { NOINDEX } from "../../../lib/public-metadata";
 import { getSession, sessionRedirect } from "../../../lib/session";
+
+// Everything behind sign-in stays out of search results.
+export const metadata: Metadata = NOINDEX;
 
 const NAV: NavItem[] = [
   { href: "/today" },

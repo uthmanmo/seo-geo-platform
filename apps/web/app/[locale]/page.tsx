@@ -1,9 +1,21 @@
 import { translate } from "@seo-geo/i18n";
+import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { RadarSweep } from "../../../../packages/ui/motion/radar-sweep";
 import { MarketingHero } from "../../../../packages/ui/patterns/marketing-hero";
 import { resolveLocale } from "../../lib/locale";
 import { marketingSignupHref } from "../../lib/marketing";
+import { homeJsonLd, publicMetadata } from "../../lib/public-metadata";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const resolved = resolveLocale((await params).locale);
+  return resolved === null ? {} : publicMetadata(resolved.lang, "home");
+}
 
 export default async function HomePage({
   params,
@@ -14,9 +26,17 @@ export default async function HomePage({
   const resolved = resolveLocale(locale);
   if (resolved === null) notFound();
   const lang = resolved.lang;
+  // The CSP only allows scripts that carry this request's nonce, JSON-LD included.
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
   const signup = marketingSignupHref(lang);
   return (
     <main id="main">
+      <script
+        type="application/ld+json"
+        nonce={nonce}
+        // JSON-LD built by homeJsonLd: name and URL only, `<` escaped.
+        dangerouslySetInnerHTML={{ __html: homeJsonLd(lang) }}
+      />
       <MarketingHero
         brand={<bdi>رصد {/* jsx-literal:allow brand lockup */}</bdi>}
         title={translate(lang, "trial.lp.title")}

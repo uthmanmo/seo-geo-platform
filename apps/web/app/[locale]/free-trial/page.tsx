@@ -1,9 +1,10 @@
-import { translate } from "@seo-geo/i18n";
+import { translate, translateRaw } from "@seo-geo/i18n";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { RadarSweep } from "../../../../../packages/ui/motion/radar-sweep";
 import { TrialLandingView } from "../../../../../packages/ui/patterns/trial-landing";
 import { resolveLocale } from "../../../lib/locale";
+import { publicMetadata } from "../../../lib/public-metadata";
 import {
   fillTrialDays,
   trialSignupHref,
@@ -26,16 +27,7 @@ export async function generateMetadata({
   const { locale } = await params;
   const resolved = resolveLocale(locale);
   if (resolved === null) return {};
-  const lang = resolved.lang;
-  return {
-    alternates: {
-      canonical: `/${lang}/free-trial`,
-      languages: {
-        ar: "/ar/free-trial",
-        en: "/en/free-trial",
-      },
-    },
-  };
+  return publicMetadata(resolved.lang, "freeTrial");
 }
 
 export default async function FreeTrialPage({
@@ -50,7 +42,7 @@ export default async function FreeTrialPage({
   return (
     <TrialLandingView
       title={translate(lang, "trial.lp.title")}
-      subtitle={fillTrialDays(translate(lang, "trial.lp.subtitle"))}
+      subtitle={fillTrialDays(translateRaw(lang, "trial.lp.subtitle"))}
       cta={translate(lang, "trial.lp.cta")}
       ctaHref={trialSignupHref(lang)}
       noCard={translate(lang, "trial.lp.noCard")}
