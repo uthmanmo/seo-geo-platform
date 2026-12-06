@@ -1,5 +1,6 @@
 import { translate } from "@seo-geo/i18n";
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { RadarSweep } from "../../../../packages/ui/motion/radar-sweep";
 import { MarketingHero } from "../../../../packages/ui/patterns/marketing-hero";
@@ -25,11 +26,14 @@ export default async function HomePage({
   const resolved = resolveLocale(locale);
   if (resolved === null) notFound();
   const lang = resolved.lang;
+  // The CSP only allows scripts that carry this request's nonce, JSON-LD included.
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
   const signup = marketingSignupHref(lang);
   return (
     <main id="main">
       <script
         type="application/ld+json"
+        nonce={nonce}
         // JSON-LD built by homeJsonLd: name and URL only, `<` escaped.
         dangerouslySetInnerHTML={{ __html: homeJsonLd(lang) }}
       />

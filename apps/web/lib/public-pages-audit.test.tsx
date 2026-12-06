@@ -14,6 +14,9 @@ import LocaleLayout from "../app/[locale]/layout";
 import { metadata as appMeta } from "../app/[locale]/(app)/layout";
 import { metadata as authMeta } from "../app/[locale]/(auth)/layout";
 
+vi.mock("next/headers", () => ({
+  headers: () => Promise.resolve(new Headers({ "x-nonce": "test-nonce" })),
+}));
 vi.mock("next/server", () => ({ connection: () => Promise.resolve() }));
 vi.mock("next/navigation", () => ({
   notFound: () => {
@@ -126,6 +129,12 @@ describe("pages that must not be indexed", () => {
 });
 
 describe("JSON-LD", () => {
+  it("the home page script carries the request nonce (the CSP blocks scripts without it)", async () => {
+    const { html } = await render("home", "en");
+    const tags = html.match(/<script\b[^>]*>/g) ?? [];
+    expect(tags.length).toBeGreaterThan(0);
+    for (const tag of tags) expect(tag).toContain('nonce="test-nonce"');
+  });
   it("is valid, holds only the name and URL, and cannot close the script tag", () => {
     for (const lang of LANGS) {
       const text = homeJsonLd(lang);
