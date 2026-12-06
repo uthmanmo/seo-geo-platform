@@ -9,6 +9,7 @@ import { LocaleSwitcher } from "../../components/locale-switcher";
 import { resolveLocale } from "../../lib/locale";
 import "../../../../packages/ui/dist-css/tokens.css";
 import "../../../../packages/ui/styles/base.css";
+import "../tailwind.css";
 
 const plex = localFont({
   src: [
@@ -17,6 +18,21 @@ const plex = localFont({
   ],
   display: "swap",
   variable: "--font-plex",
+  adjustFontFallback: false,
+});
+
+// v4 "Prism Motion" fonts (OFL-1.1). Loaded as CSS variables only; nothing uses them until each
+// screen is migrated, so current pages look the same.
+const jakarta = localFont({
+  src: [{ path: "../fonts/plus-jakarta-sans-latin-wght-normal.woff2", weight: "200 800" }],
+  display: "swap",
+  variable: "--font-jakarta",
+  adjustFontFallback: false,
+});
+const readex = localFont({
+  src: [{ path: "../fonts/readex-pro-arabic-wght-normal.woff2", weight: "160 700" }],
+  display: "swap",
+  variable: "--font-readex",
   adjustFontFallback: false,
 });
 
@@ -40,7 +56,11 @@ export default async function LocaleLayout({
     notFound();
   }
   return (
-    <html lang={resolved.lang} dir={resolved.dir} className={plex.variable}>
+    <html
+      lang={resolved.lang}
+      dir={resolved.dir}
+      className={`${plex.variable} ${jakarta.variable} ${readex.variable}`}
+    >
       <body>
         <a className="skip" href="#main">
           {translate(resolved.lang, "nav.skipToContent")}
