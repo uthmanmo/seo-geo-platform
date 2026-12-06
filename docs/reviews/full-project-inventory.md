@@ -1,5 +1,7 @@
 # Full project inventory (Rasad, seo-geo-platform)
 
+> **Update 2026-12-06 (main cbe42f7).** Reference commit moved from `ec9a90d`. Changes since: migrations now 0000 to 0025 (G1 staff gate 0019, job overview 0024, retention marks 0025); `/admin/jobs` reads through `sv_job_overview` in production (G1); audit-run retention is mark-only, no deletes (G2, ADR-011); crawler pacing and retries built (Crawl-delay cap, backoff, rate halving); public page metadata and noindex for app and auth pages (X17). Login limiter in memory: TO VERIFY whether still true. Counts below are from 2026-12-05 and were not refreshed. See docs/STATE.md for the dated sections.
+
 Written 2026-12-05 from the repository at main commit `ec9a90d` (after PR #120), by reading the files, the migrations, the CI file and the GitHub PR records. Nothing here comes from memory. Counts were made by script on that commit. Where a fact was not checked it is marked **UNVERIFIED**. "Test cases" are counted by searching for `it(`/`test(` calls, so they are close, not exact (the exact pass counts run on this commit are given where known).
 
 Purpose: a base for planning a full revision of the project files. Read section 1 first, then sections 12 to 14 (built vs stubbed vs missing, owner decisions, gaps).

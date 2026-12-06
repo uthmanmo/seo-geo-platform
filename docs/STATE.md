@@ -687,3 +687,9 @@ Migration 0024: `sv_job_overview(user)`, staff only, counts only, definer with f
 - Not changed: START-HERE-v2.md and the other `-v2` files (corrected copies of owner originals, not edited, C16). Their old commit references stay as written.
 - CI on main is the baseline authority; this PR's CI run is the clean-checkout proof.
 - Next migration number: 0026.
+
+## 2026-12-06 X15 (partial) and X16 report
+
+- X15: item 1 (shorten STATE.md) skipped by instruction: it conflicts with append-only and zero-delete. Item 2 not applicable: new text carries no message ids, and AGENTS.md is not touched. Item 3 done: update note at the top of full-project-inventory.md. Item 4: START-HERE-v2 and the other -v2 files are already in the repo. Item 5: `docs/product/crosswalk-z-to-p-v2.md` already exists (marked approved by D-01, D-02); no second crosswalk written.
+- X16: `docs/reviews/i18n-unused-keys-2026-12-06.md` lists keys not found as literals (heuristic upper bound, nothing removed). `ARABIC_NEEDS_NATIVE_REVIEW` stays true. Reviewer choice is an owner decision.
+- Next migration number: 0026.
