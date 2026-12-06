@@ -5,6 +5,7 @@ import radius from "./radius.json" with { type: "json" };
 import space from "./space.json" with { type: "json" };
 import shadow from "./shadow.json" with { type: "json" };
 import z from "./z.json" with { type: "json" };
+import prism from "./prism.json" with { type: "json" };
 
 function block(selector: string, theme: "light" | "dark"): string {
   const lines = Object.entries(colorTokens[theme]).map(
@@ -12,6 +13,23 @@ function block(selector: string, theme: "light" | "dark"): string {
   );
   lines.push(`  --shadow-layer: ${shadow[theme].layer};`);
   return `${selector} {\n${lines.join("\n")}\n}`;
+}
+
+/** v4 "Prism Motion" tokens (docs/design/v4-prism-motion-spec.md section 3), light theme only. */
+function prismBlock(): string {
+  const lines: string[] = [];
+  for (const [token, value] of Object.entries(prism.color)) {
+    lines.push(`  --prism-${token}: ${value};`);
+  }
+  for (const [token, value] of Object.entries(prism.radius)) {
+    lines.push(`  --prism-radius-${token}: ${String(value)}px;`);
+  }
+  for (const [token, value] of Object.entries(prism.shadow)) {
+    lines.push(`  --prism-shadow-${token}: ${value};`);
+  }
+  lines.push(`  --prism-gradient-brand: ${prism.gradient.brand};`);
+  lines.push(`  --prism-ease: ${prism.ease};`);
+  return `:root {\n${lines.join("\n")}\n}`;
 }
 
 export function renderTokensCss(): string {
@@ -36,6 +54,7 @@ export function renderTokensCss(): string {
     block(':root, [data-theme="light"]', "light"),
     block('[data-theme="dark"], [data-scene="night"]', "dark"),
     `:root {\n${shared.join("\n")}\n}`,
+    prismBlock(),
     "",
   ].join("\n");
 }
