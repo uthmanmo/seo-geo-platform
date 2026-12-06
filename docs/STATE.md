@@ -693,3 +693,8 @@ Migration 0024: `sv_job_overview(user)`, staff only, counts only, definer with f
 - X15: item 1 (shorten STATE.md) skipped by instruction: it conflicts with append-only and zero-delete. Item 2 not applicable: new text carries no message ids, and AGENTS.md is not touched. Item 3 done: update note at the top of full-project-inventory.md. Item 4: START-HERE-v2 and the other -v2 files are already in the repo. Item 5: `docs/product/crosswalk-z-to-p-v2.md` already exists (marked approved by D-01, D-02); no second crosswalk written.
 - X16: `docs/reviews/i18n-unused-keys-2026-12-06.md` lists keys not found as literals (heuristic upper bound, nothing removed). `ARABIC_NEEDS_NATIVE_REVIEW` stays true. Reviewer choice is an owner decision.
 - Next migration number: 0026.
+
+## 2026-12-06 X18 pre-Beta security review draft
+
+- `docs/security-reviews/x18-pre-beta-draft.md`: self-review, not independent. Open: no real-network SSRF test (blocks live crawl), esbuild moderate advisory (dev only; `pnpm audit --prod` clean), `style-src 'unsafe-inline'` kept with reason, no SBOM tool chosen, pen test is an owner decision. Threat model not updated until audit start exists.
+- Next migration number: 0026.
