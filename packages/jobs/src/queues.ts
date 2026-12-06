@@ -61,11 +61,22 @@ export const REAPER_QUEUE = spec("search.audit-reaper", {
   expireInSeconds: 300,
 });
 
+/**
+ * Retention marking job (G2, ADR-011 rule 1): marks finished audit runs past the retention age.
+ * Marks only, deletes nothing. No retry: the next pass does the same work. Schedule and age come
+ * from config, never from this file.
+ */
+export const RETENTION_QUEUE = spec("search.audit-retention-mark", {
+  retryLimit: 0,
+  expireInSeconds: 600,
+});
+
 export const QUEUES: readonly QueueSpec[] = [
   TEST_QUEUE,
   EXPIRY_QUEUE,
   AUDIT_QUEUE,
   DISPATCH_QUEUE,
   REAPER_QUEUE,
+  RETENTION_QUEUE,
 ];
 export const EXPIRY_CRON = "*/5 * * * *";

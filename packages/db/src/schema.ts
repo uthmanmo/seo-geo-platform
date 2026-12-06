@@ -445,6 +445,18 @@ export const svAuditFindings = pgTable(
   (t) => [index("sv_audit_findings_run_idx").on(t.runId, t.createdAt)],
 );
 
+export const svAuditRetentionMarks = pgTable(
+  "sv_audit_retention_marks",
+  {
+    runId: uuid("run_id").primaryKey(),
+    workspaceId: uuid("workspace_id")
+      .notNull()
+      .references(() => workspaces.id),
+    markedAt: timestamp("marked_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("sv_audit_retention_marks_ws_idx").on(t.workspaceId, t.markedAt)],
+);
+
 export const SCHEMA_TABLES = {
   users,
   oauth_accounts: oauthAccounts,
@@ -471,4 +483,5 @@ export const SCHEMA_TABLES = {
   sv_trg_notices: svTrgNotices,
   sv_audit_runs: svAuditRuns,
   sv_audit_findings: svAuditFindings,
+  sv_audit_retention_marks: svAuditRetentionMarks,
 } as const;

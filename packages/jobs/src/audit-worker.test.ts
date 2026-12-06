@@ -3,11 +3,12 @@ import type { PgBoss } from "pg-boss";
 import {
   parseAuditJobData,
   reaperAgeSeconds,
+  markRetentionEligibleRuns,
   reapStuckRuns,
   registerWorkers,
   type AuditService,
 } from "./handlers.js";
-import { AUDIT_QUEUE, DISPATCH_QUEUE, REAPER_QUEUE } from "./queues.js";
+import { AUDIT_QUEUE, DISPATCH_QUEUE, REAPER_QUEUE, RETENTION_QUEUE } from "./queues.js";
 
 const WS = "11111111-1111-4111-8111-111111111111";
 const RUN = "22222222-2222-4222-8222-222222222222";
@@ -109,5 +110,32 @@ describe("audit worker registration", () => {
     await expect(reapStuckRuns({ marginSeconds: -1, limit: 5, reap })).rejects.toThrow();
     await expect(reapStuckRuns({ marginSeconds: Number.NaN, limit: 5, reap })).rejects.toThrow();
     expect(seen).toHaveLength(1);
+  });
+});
+
+describe("retention marking job", () => {
+  it("passes the configured age and limit, and returns the count", async () => {
+    const mark = vi.fn(() => Promise.resolve(3));
+    expect(await markRetentionEligibleRuns({ ageDays: 90, limit: 50, mark })).toBe(3);
+    expect(mark).toHaveBeenCalledWith(90, 50);
+  });
+  it("refuses a bad age or limit before anything is marked", async () => {
+    const mark = vi.fn(() => Promise.resolve(0));
+    for (const ageDays of [0, -1, 1.5, Number.NaN, Number.POSITIVE_INFINITY])
+      await expect(markRetentionEligibleRuns({ ageDays, limit: 10, mark })).rejects.toThrow();
+    for (const limit of [0, -1, 2.5, Number.NaN])
+      await expect(markRetentionEligibleRuns({ ageDays: 90, limit, mark })).rejects.toThrow();
+    expect(mark).not.toHaveBeenCalled();
+  });
+  it("is registered only when a config is given", async () => {
+    const off = fakeBoss();
+    await registerWorkers(off.boss, { ledger });
+    expect(off.handlers.has(RETENTION_QUEUE.name)).toBe(false);
+    const on = fakeBoss();
+    await registerWorkers(on.boss, {
+      ledger,
+      retention: { cron: "0 3 * * *", ageDays: 90, limit: 10, mark: () => Promise.resolve(0) },
+    });
+    expect(on.handlers.has(RETENTION_QUEUE.name)).toBe(true);
   });
 });

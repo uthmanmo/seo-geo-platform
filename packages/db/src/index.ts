@@ -61,4 +61,5 @@ export {
   type CancelOutcome,
   type ReapedRun,
 } from "./sv-audit-cancel.js";
+export { markRetentionEligible } from "./sv-audit-retention.js";
 export { listQueuedRunsForDispatch, type DispatchCandidate } from "./sv-audit-dispatch.js";
