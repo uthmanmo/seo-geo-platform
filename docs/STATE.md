@@ -619,3 +619,10 @@ Do not send these events to a vendor from this task. Credits stay display-only. 
 Sign-up, verification request and first verification, reset request, OAuth link, failed login (one per user per minute, existing accounts only) and staff changes are audited. See `docs/security-reviews/g2-auth-audit-rows.md`.
 
 Open items: no cleanup job for audit rows (ADR-011 sets 90 days, deferred); no off-host log shipping; the staff trigger records a database login, not a person.
+
+## 2026-12-06: baseline and planning docs (BL-02)
+
+- Head at this point: `ea0e175`. The earlier header line "Next: T0.4" at the top of this file is stale and kept for history (additions only): the work reached G2 (audit rows, migration 0020) and the next free migration number is 0021.
+- Baseline of checks at one commit: `docs/reviews/baseline-2026-12-06-ea0e175.md` (975 tests pass; e2e-docker and e2e-pooler left to CI).
+- Planning docs: the corrected v2 set and the unified backlog were added in PR #124 (new files only; the original versions are not in the repo and stay with the owner).
+- Not in code yet (checked on `3148d75`): run creation and the audit queue producer. The consumer side exists; `AUDIT_CRAWL_ENABLED` is `false`.
