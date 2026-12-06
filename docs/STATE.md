@@ -698,3 +698,13 @@ Migration 0024: `sv_job_overview(user)`, staff only, counts only, definer with f
 
 - `docs/security-reviews/x18-pre-beta-draft.md`: self-review, not independent. Open: no real-network SSRF test (blocks live crawl), esbuild moderate advisory (dev only; `pnpm audit --prod` clean), `style-src 'unsafe-inline'` kept with reason, no SBOM tool chosen, pen test is an owner decision. Threat model not updated until audit start exists.
 - Next migration number: 0026.
+
+## 2026-12-06 UI-01 foundation: prism tokens, v4 fonts, Tailwind v4 wiring
+
+- Owner go for the UI build: his Dec 6 23:09 message, relayed by Main. Stack confirmation (one line) was requested from him by Main; only Tailwind was added here, no other new dependency.
+- Added `tailwindcss@4.3.5` and `@tailwindcss/postcss@4.3.5` (apps/web devDependencies, exact). Published 2026-11-06 (older than 14 days); 4.3.4 and 4.3.5 are the newest allowed, 4.3.5 chosen. License MIT. Maintainers on npm: reinink, adamwathan, malfaitrobin. No install script of its own (the pnpm install ran postinstalls only for esbuild, @parcel/watcher and @swc/core, already allowed). Transitive additions: @tailwindcss/node, @tailwindcss/oxide (native, prebuilt per platform), enhanced-resolve, jiti, tapable, graceful-fs, @alloc/quick-lru, @jridgewell/*. pnpm reported the lockfile passes the supply-chain policy.
+- Tailwind is utilities only (no preflight), so current pages look the same. Tokens: `packages/ui/tokens/prism.json` (spec section 3, light only) emitted as `--prism-*` in the generated tokens CSS and mapped in `apps/web/app/tailwind.css`.
+- Fonts: Plus Jakarta Sans (Latin) and Readex Pro (Arabic), OFL-1.1, copied from Fontsource 5.3.0 tarballs (2026-07-19); not applied to the body yet. Fonts test updated: Plex pair stays under 120 KB, new pair under 120 KB, OFL texts present.
+- Spec colors that fail AA as text (computed): warn #B97A00 on white 3.59, accent-2 #00B8E6 on white 2.33, white on accent-2 2.33. Test pins this: they stay decorative. Gradient buttons with white text fail at the cyan end: needs a design decision before the button component (open).
+- Not done: dark theme (not in v4), shadcn/Motion/Recharts/cmdk/Lucide (held until confirmed), locale routing flip (own PR next), shell, screens.
+- Next migration number: 0026.

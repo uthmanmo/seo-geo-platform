@@ -1,0 +1,32 @@
+/*
+ * Tailwind v4, utilities only. Preflight is deliberately NOT imported: the existing pages keep
+ * their current base styles until each screen is migrated. Values come from the generated prism
+ * tokens (packages/ui/tokens/prism.json), never typed here. Logical properties only: use
+ * ms-/me-/ps-/pe-/start-/end- utilities, never ml-/mr-/left-/right-.
+ */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+@theme inline {
+  --color-prism-bg: var(--prism-bg);
+  --color-prism-fg: var(--prism-fg);
+  --color-prism-muted: var(--prism-muted);
+  --color-prism-border: var(--prism-border);
+  --color-prism-track: var(--prism-track);
+  --color-prism-accent: var(--prism-accent);
+  --color-prism-accent-2: var(--prism-accent-2);
+  --color-prism-pink: var(--prism-pink);
+  --color-prism-accent-soft: var(--prism-accent-soft);
+  --color-prism-danger: var(--prism-danger);
+  --color-prism-warn: var(--prism-warn);
+  --radius-prism-card: var(--prism-radius-card);
+  --radius-prism-card-lg: var(--prism-radius-card-lg);
+  --radius-prism-input: var(--prism-radius-input);
+  --radius-prism-input-lg: var(--prism-radius-input-lg);
+  --radius-prism-pill: var(--prism-radius-pill);
+  --shadow-prism-card: var(--prism-shadow-card);
+  --shadow-prism-hero: var(--prism-shadow-hero);
+  --ease-prism: var(--prism-ease);
+  --font-prism: var(--font-jakarta), var(--font-readex), system-ui, sans-serif;
+}
