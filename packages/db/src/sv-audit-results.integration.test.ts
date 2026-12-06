@@ -47,7 +47,22 @@ async function code(p: Promise<unknown>): Promise<string> {
     return (e as { code?: string }).code ?? "error";
   }
 }
-const newRun = async (who: Who, site = ids.verified): Promise<string> => {
+let siteCounter = 0;
+// 0021 allows one active run per site, so a call without a site gets a fresh verified one.
+const newRun = async (who: Who, siteArg?: string): Promise<string> => {
+  let site = siteArg;
+  if (site === undefined) {
+    site = randomUUID();
+    siteCounter += 1;
+    const fresh = site;
+    const domain = `fresh${String(siteCounter)}.example.test`;
+    await withClient(db.admin, (c) =>
+      c.query(
+        `insert into sv_sites (id, workspace_id, domain, display_name, created_by, status, verified_at) values ($1,$2,$3,'F','${ids.owner}','verified', now())`,
+        [fresh, ids.wsA, domain],
+      ),
+    );
+  }
   const id = randomUUID();
   await run(who, (c) =>
     c.query("insert into sv_audit_runs (id, workspace_id, site_id) values ($1,$2,$3)", [

@@ -21,6 +21,10 @@ const ids = {
   run: randomUUID(),
   run2: randomUUID(),
   run3: randomUUID(),
+  // 0021 allows one active run per site, so each queued run of these tests gets its own site.
+  site2: randomUUID(),
+  site3: randomUUID(),
+  site4: randomUUID(),
 };
 
 const asJob = <T>(fn: Parameters<typeof withClient<T>>[1]) =>
@@ -43,13 +47,33 @@ beforeAll(async () => {
       "insert into sv_sites (id, workspace_id, domain, display_name, created_by, status, verified_at) values ($1,$2,'a.example.test','A',$3,'verified', now())",
       [ids.site, ids.ws, ids.owner],
     );
+    for (const [id, domain] of [
+      [ids.site2, "a2.example.test"],
+      [ids.site3, "a3.example.test"],
+      [ids.site4, "a4.example.test"],
+    ] as const)
+      await c.query(
+        "insert into sv_sites (id, workspace_id, domain, display_name, created_by, status, verified_at) values ($1,$2,$3,'A',$4,'verified', now())",
+        [id, ids.ws, domain, ids.owner],
+      );
   });
-  await asJob((c) =>
-    c.query(
-      "insert into sv_audit_runs (id, workspace_id, site_id) values ($1,$4,$5), ($2,$4,$5), ($3,$4,$5)",
-      [ids.run, ids.run2, ids.run3, ids.ws, ids.site],
-    ),
-  );
+  await asJob(async (c) => {
+    await c.query("insert into sv_audit_runs (id, workspace_id, site_id) values ($1,$2,$3)", [
+      ids.run,
+      ids.ws,
+      ids.site,
+    ]);
+    await c.query("insert into sv_audit_runs (id, workspace_id, site_id) values ($1,$2,$3)", [
+      ids.run2,
+      ids.ws,
+      ids.site2,
+    ]);
+    await c.query("insert into sv_audit_runs (id, workspace_id, site_id) values ($1,$2,$3)", [
+      ids.run3,
+      ids.ws,
+      ids.site3,
+    ]);
+  });
 }, 120_000);
 afterAll(async () => {
   await db.drop();
@@ -140,8 +164,8 @@ describe("loadNextQueuedRun", () => {
     const b = randomUUID();
     await asJob((c) =>
       c.query(
-        "insert into sv_audit_runs (id, workspace_id, site_id, created_at) values ($1,$3,$4,'2026-01-01T00:00:00Z'), ($2,$3,$4,'2026-01-02T00:00:00Z')",
-        [a, b, ids.ws, ids.site],
+        "insert into sv_audit_runs (id, workspace_id, site_id, created_at) values ($1,$3,$4,'2026-01-01T00:00:00Z'), ($2,$3,$5,'2026-01-02T00:00:00Z')",
+        [a, b, ids.ws, ids.site, ids.site4],
       ),
     );
     // run3 from the earlier tests is still queued and was created later than 2026-01-02: not first.

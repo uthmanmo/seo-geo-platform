@@ -55,10 +55,23 @@ afterAll(async () => {
 describe("audit reads", () => {
   it("no run gives null; the newest run is returned", async () => {
     expect(await asWs(ids.ws, (c) => latestRun(c, ids.ws, ids.site))).toBeNull();
+    // 0021: one active run per site, so the older run is canceled before the newer one is created.
     await asWs(ids.ws, (c) =>
       c.query(
-        "insert into sv_audit_runs (id, workspace_id, site_id, created_at) values ($1,$3,$4,'2026-01-01T00:00:00Z'), ($2,$3,$4,'2026-01-02T00:00:00Z')",
-        [ids.run1, ids.run2, ids.ws, ids.site],
+        "insert into sv_audit_runs (id, workspace_id, site_id, created_at) values ($1,$2,$3,'2026-01-01T00:00:00Z')",
+        [ids.run1, ids.ws, ids.site],
+      ),
+    );
+    // Only the job moves a run (the owner's update would match no row).
+    await asJob((c) =>
+      c.query("update sv_audit_runs set status='canceled', finished_at=now() where id=$1", [
+        ids.run1,
+      ]),
+    );
+    await asWs(ids.ws, (c) =>
+      c.query(
+        "insert into sv_audit_runs (id, workspace_id, site_id, created_at) values ($1,$2,$3,'2026-01-02T00:00:00Z')",
+        [ids.run2, ids.ws, ids.site],
       ),
     );
     const run = await asWs(ids.ws, (c) => latestRun(c, ids.ws, ids.site));

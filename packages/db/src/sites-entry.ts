@@ -22,3 +22,10 @@ export {
   type RunFindings,
   type RunStatus,
 } from "./sv-audit-read.ts";
+export {
+  ActiveRunExistsError,
+  BadIdempotencyKeyError,
+  createAuditRun,
+  SiteNotVerifiedError,
+  type CreatedRun,
+} from "./sv-audit-run.ts";

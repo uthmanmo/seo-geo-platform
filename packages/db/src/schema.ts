@@ -419,6 +419,7 @@ export const svAuditRuns = pgTable(
     requestedBy: uuid("requested_by").references(() => users.id),
     pagesFound: integer("pages_found").notNull().default(0),
     failureCode: text("failure_code"),
+    idempotencyKey: text("idempotency_key"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     startedAt: timestamp("started_at", { withTimezone: true }),
     finishedAt: timestamp("finished_at", { withTimezone: true }),
