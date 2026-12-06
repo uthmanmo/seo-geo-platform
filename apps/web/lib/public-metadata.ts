@@ -9,7 +9,7 @@ export type PublicPage = "home" | "freeTrial";
 const PATH: Record<PublicPage, string> = { home: "", freeTrial: "/free-trial" };
 const LANGS = ["ar", "en"] as const;
 /** The page served when no language is chosen (see negotiateLocale). */
-const DEFAULT_LANG: AppLocale = "ar";
+const DEFAULT_LANG: AppLocale = "en";
 
 /** Absolute URL of a public page in one language. The origin comes from APP_URL. */
 export function publicUrl(lang: AppLocale, page: PublicPage): string {

@@ -2,6 +2,17 @@ import { describe, expect, it } from "vitest";
 import { localeRedirect } from "./locale-redirect";
 
 describe("locale redirect", () => {
+  it("sends a visitor with no language signal to English, the default (owner decision 2026-12-06)", () => {
+    expect(localeRedirect({ pathname: "/" })?.pathname).toBe("/en");
+    expect(localeRedirect({ pathname: "/free-trial", geo: "ar" })?.pathname).toBe("/en/free-trial");
+  });
+
+  it("still sends an Arabic browser to Arabic", () => {
+    expect(localeRedirect({ pathname: "/", acceptLanguage: "ar-SA,ar;q=0.9" })?.pathname).toBe(
+      "/ar",
+    );
+  });
+
   it("sends a Latin-only first visit to English because French is not enabled", () => {
     expect(localeRedirect({ pathname: "/", acceptLanguage: "fr-FR,fr;q=0.9" })?.pathname).toBe(
       "/en",

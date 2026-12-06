@@ -48,13 +48,16 @@ function rankedAcceptLanguage(header: string): RankedTag[] {
   return ranked;
 }
 
+/** Default site language: English. Arabic is a full second locale (RTL). */
+export const DEFAULT_LOCALE: Locale = "en";
+
 const LATIN_ONLY = new Set(["en", "fr", "es", "de", "pt", "tr", "id", "nl", "it", "pl", "sv"]);
 
 /**
  * Addendum order (Othman, 2026-12-03; GLB §9.2): saved preference
  * (user, then cookie), then URL, then Accept-Language, then geo as a tie-break only.
  * An explicit URL still renders. A different saved preference is a suggestion, not a redirect.
- * Latin-only Accept-Language with no ar/en falls back to en. Empty input falls back to ar.
+ * Latin-only Accept-Language with no ar/en falls back to en. Anything else (empty input, or only languages we do not serve) falls back to the default locale, English (owner decision 2026-12-06, 15:19; before that it was ar).
  */
 export function negotiateLocale(input: NegotiateInput): Locale {
   for (const candidate of [input.user, input.cookie, input.url]) {
@@ -73,8 +76,8 @@ export function negotiateLocale(input: NegotiateInput): Locale {
     }
     const geo = supported(input.geo);
     if (tied.length > 1 && geo !== null && tied.includes(geo)) return geo;
-    return tied[0] ?? "ar";
+    return tied[0] ?? DEFAULT_LOCALE;
   }
   if (ranked.length > 0 && ranked.every((item) => LATIN_ONLY.has(item.tag))) return "en";
-  return "ar";
+  return DEFAULT_LOCALE;
 }

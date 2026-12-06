@@ -698,3 +698,11 @@ Migration 0024: `sv_job_overview(user)`, staff only, counts only, definer with f
 
 - `docs/security-reviews/x18-pre-beta-draft.md`: self-review, not independent. Open: no real-network SSRF test (blocks live crawl), esbuild moderate advisory (dev only; `pnpm audit --prod` clean), `style-src 'unsafe-inline'` kept with reason, no SBOM tool chosen, pen test is an owner decision. Threat model not updated until audit start exists.
 - Next migration number: 0026.
+
+## 2026-12-06 UI-02 English is the default locale
+
+- Owner decision (Dec 6, 15:19, relayed by Main): English is the default site language; Arabic is a full RTL second locale. This supersedes earlier text that says Arabic is the default (including the X17 entry above: "x-default is the Arabic page").
+- Changed: `negotiateLocale` falls back to `en` (new exported `DEFAULT_LOCALE`) when there is no saved preference or supported Accept-Language tag; hreflang `x-default` points to the English page. An Arabic browser or an Arabic cookie still gets `/ar`. Geo alone never forces a language (unchanged).
+- Not changed: URLs keep the `/en` and `/ar` prefixes and the root still redirects to the negotiated locale. The v4 spec says English at the root (no prefix) and Arabic under `/ar`; that is a bigger routing change (canonical URLs, links, cookie). Open question for the owner: keep the `/en` prefix, or serve English at `/`?
+- Docs that still describe Arabic as the default and were not edited (owner originals or older records; edit only with a decision): docs/architecture/global-market-and-i18n.md, docs/product/prd.md, docs/00-master.md, docs/design/ui-ux-p1-product-screens.md, docs/product/semrush-lp-teardown-and-trial-spec.md, docs/product/value-add-differentiation.md, docs/reviews/full-project-inventory.md, ADR-002 mention.
+- Next migration number: 0026.

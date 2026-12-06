@@ -115,6 +115,10 @@ describe("public pages audited by the product's own engine", () => {
     const langs = m.alternates?.languages as Record<string, string>;
     expect(Object.keys(langs).sort()).toEqual(["ar", "en", "x-default"]);
     expect(langs.en).toBe(m.alternates?.canonical);
+    expect(langs["x-default"]).toBe(publicUrl("en", "freeTrial"));
+    expect(publicMetadata("ar", "home").alternates?.languages).toMatchObject({
+      "x-default": publicUrl("en", "home"),
+    });
     expect(m.openGraph).toMatchObject({ type: "website", url: publicUrl("en", "freeTrial") });
     expect(m.twitter).toMatchObject({ card: "summary" });
   });
