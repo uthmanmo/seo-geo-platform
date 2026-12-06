@@ -50,7 +50,11 @@
     "aeo_definition_not_first": "سؤال «ما هو» لا تبدأ إجابته بتعريف في الجملة الأولى.",
     "eeat_no_modified_date": "هذا المقال لا يُظهر تاريخ آخر تحديث.",
     "crawl_rate_limited": "طلب الموقع منا أن نخفف الوتيرة واستمر في الرفض، فتوقف الفحص.",
-    "crawl_time_limit": "بلغ الفحص حدّه الزمني فتوقف."
+    "crawl_time_limit": "بلغ الفحص حدّه الزمني فتوقف.",
+    "canonical_host_redirect": "يحوّل الموقع إلى الشكل الآخر لعنوانه (بـ www أو بدونها)، وقد اعتمد الفحص ذلك الشكل.",
+    "sitemap_missing": "لا يوجد للموقع ملف sitemap.xml.",
+    "sitemap_unreachable": "تعذرت قراءة خريطة الموقع (sitemap).",
+    "sitemap_url_not_crawlable": "صفحة مدرجة في خريطة الموقع يمنعها ملف robots.txt."
   },
   "severity": {
     "high": "مرتفعة",

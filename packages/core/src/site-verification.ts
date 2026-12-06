@@ -5,6 +5,7 @@
 // No live lookup is wired yet. The owner publishes a public challenge token on the domain by one of
 // three methods. The token is not a secret: it proves control only, and expires.
 import { randomBytes } from "node:crypto";
+import { isAllowedUrl } from "./allowed-host.ts";
 
 export type VerificationMethod = "dns_txt" | "html_file" | "meta_tag";
 
@@ -91,13 +92,7 @@ const DOMAIN = /^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9]([a-z0-9-]{0,61}
 const MAX_BODY = 512 * 1024;
 
 export function sameSite(finalUrl: string, domain: string): boolean {
-  try {
-    const u = new URL(finalUrl);
-    const host = u.hostname.toLowerCase();
-    return host === domain || host === `www.${domain}`;
-  } catch {
-    return false;
-  }
+  return isAllowedUrl(finalUrl, domain); // the rule lives in allowed-host.ts, shared with the crawler
 }
 
 /** Returns the content of every <meta name="rasad-site-verification"> inside the head, ignoring comments, scripts and styles. */

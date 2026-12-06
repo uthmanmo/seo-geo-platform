@@ -4,6 +4,8 @@
 // ports, credentials, oversize bodies and too many redirects are refused there). The runner only
 // crawls one origin, the one the caller passes, and the caller must pass a VERIFIED site (the
 // database refuses a run for an unverified one). No live crawl is wired anywhere yet.
+import { isAllowedHost, isAllowedUrl } from "./allowed-host.ts";
+import { parseSitemap, sitemapsFromRobots } from "./sitemap.ts";
 import { blockedAiCrawlers } from "./geo-readiness.ts";
 import { auditHtml, extractLinks, HtmlLimitError } from "./html-audit.ts";
 import {
@@ -83,6 +85,18 @@ export interface RunnerOptions {
   maxRetries?: number;
   /** Longest Retry-After wait the runner accepts. Absent: any wait that fits in maxRunMs. */
   retryAfterMaxMs?: number;
+  /**
+   * The verified domain (bare name). When set, the run decides its primary host first: if
+   * https://<domain>/ leads to the other allowed form (apex or www), that host becomes the origin
+   * of the whole run and a `canonical_host_redirect` finding is recorded. A redirect anywhere else
+   * is never followed or requested. Absent: `origin` is used as given (old behaviour).
+   */
+  domain?: string;
+  /**
+   * Sitemap discovery. Absent: off. Every cap is required and has no default (owner decision).
+   * Only sitemap URLs on the run's origin are read; entries on other origins are ignored.
+   */
+  sitemap?: { maxFiles: number; maxUrls: number; maxDepth: number };
   /** Injectable for tests. */
   sleep?: (ms: number) => Promise<void>;
   now?: () => number;
@@ -120,7 +134,7 @@ const safeCode = (s: string): string =>
     .slice(0, 60);
 
 export async function runAudit(o: RunnerOptions): Promise<RunSummary> {
-  const origin = new URL(o.origin).origin;
+  let origin = new URL(o.origin).origin;
   const now = o.now ?? Date.now;
   const sleep = o.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
   const startedAt = now();
@@ -167,6 +181,31 @@ export async function runAudit(o: RunnerOptions): Promise<RunSummary> {
   };
   await o.sink.start();
   try {
+    // 0. Primary host (WO-P1-02C): only when the verified domain is known.
+    if (o.domain !== undefined) {
+      try {
+        const probe = await paced(`${origin}/`);
+        const target = probe.refusedRedirect ?? probe.url;
+        const targetOrigin = new URL(target).origin;
+        if (targetOrigin !== origin && isAllowedUrl(target, o.domain)) {
+          origin = targetOrigin;
+          await emit([
+            {
+              url: `${origin}/`,
+              source: "html",
+              code: "canonical_host_redirect",
+              detail: new URL(origin).hostname,
+            },
+          ]);
+        }
+      } catch (e) {
+        // Rate limit or fetch failure here is handled by the normal steps below.
+        if (e instanceof RateLimited) {
+          await emit([{ url: `${origin}/`, source: "html", code: "crawl_rate_limited" }]);
+          return await finish("failed", "rate_limited");
+        }
+      }
+    }
     // 1. robots.txt, fetched through the same injected fetcher.
     let robots: RobotsPolicy;
     let robotsBody: string | null = null;
@@ -199,6 +238,75 @@ export async function runAudit(o: RunnerOptions): Promise<RunSummary> {
       return await finish("failed", "robots_unreachable");
     }
     const frontier = new Frontier({ origin, robots, maxPages: o.maxPages, maxDepth: o.maxDepth });
+    const discoverSitemaps = async (robotsText: string | null): Promise<string | null> => {
+      const cfg = o.sitemap;
+      if (cfg === undefined) return null;
+      const declared = robotsText === null ? [] : sitemapsFromRobots(robotsText, cfg.maxFiles);
+      const sameOrigin = declared.filter((u) => {
+        try {
+          return new URL(u).origin === origin;
+        } catch {
+          return false;
+        }
+      });
+      const defaultUrl = `${origin}/sitemap.xml`;
+      const queue: { url: string; depth: number }[] = (
+        sameOrigin.includes(defaultUrl) ? sameOrigin : [...sameOrigin, defaultUrl]
+      ).map((url) => ({ url, depth: 0 }));
+      const seenFiles = new Set<string>();
+      let fetched = 0;
+      let urlBudget = cfg.maxUrls;
+      for (let item = queue.shift(); item !== undefined; item = queue.shift()) {
+        if (seenFiles.has(item.url) || fetched >= cfg.maxFiles) continue;
+        if (o.shouldStop?.() === true || timeUp()) break;
+        seenFiles.add(item.url);
+        fetched += 1;
+        const isDefault = item.url === defaultUrl && !sameOrigin.includes(defaultUrl);
+        let res: PageResponse;
+        try {
+          res = await paced(item.url);
+        } catch (e) {
+          if (e instanceof RateLimited) {
+            await emit([{ url: item.url, source: "robots", code: "crawl_rate_limited" }]);
+            return "rate_limited";
+          }
+          await emit([{ url: item.url, source: "robots", code: "sitemap_unreachable" }]);
+          continue;
+        }
+        const offHost = res.refusedRedirect !== undefined || new URL(res.url).origin !== origin;
+        if (offHost || res.status >= 500) {
+          await emit([{ url: item.url, source: "robots", code: "sitemap_unreachable" }]);
+          continue;
+        }
+        if (res.status === 404 || res.status === 410) {
+          if (isDefault) await emit([{ url: item.url, source: "robots", code: "sitemap_missing" }]);
+          else await emit([{ url: item.url, source: "robots", code: "sitemap_unreachable" }]);
+          continue;
+        }
+        if (res.status < 200 || res.status >= 300) {
+          await emit([{ url: item.url, source: "robots", code: "sitemap_unreachable" }]);
+          continue;
+        }
+        const parsed = parseSitemap(res.body, Math.max(0, urlBudget));
+        if (parsed.kind === "unknown") {
+          await emit([{ url: item.url, source: "robots", code: "sitemap_unreachable" }]);
+          continue;
+        }
+        urlBudget -= parsed.locs.length;
+        if (parsed.kind === "index") {
+          if (item.depth < cfg.maxDepth)
+            for (const loc of parsed.locs) queue.push({ url: loc, depth: item.depth + 1 });
+          continue;
+        }
+        for (const loc of parsed.locs) {
+          const added = frontier.add(loc, item.url, 1);
+          const last = frontier.skipped[frontier.skipped.length - 1];
+          if (!added && last?.reason === "robots")
+            await emit([{ url: loc, source: "robots", code: "sitemap_url_not_crawlable" }]);
+        }
+      }
+      return null;
+    };
     const start = `${origin}/`;
     if (!isAllowed(robots, start)) {
       await emit([{ url: start, source: "robots", code: "start_disallowed" }]);
@@ -217,6 +325,10 @@ export async function runAudit(o: RunnerOptions): Promise<RunSummary> {
         );
     }
     frontier.add(start, start, 0);
+    if (o.sitemap !== undefined) {
+      const stop = await discoverSitemaps(robotsBody);
+      if (stop !== null) return await finish("failed", stop);
+    }
     // 2. Breadth-first crawl.
     for (let item = frontier.next(); item !== undefined; item = frontier.next()) {
       if (o.shouldStop?.() === true) return await finish("canceled");
@@ -295,6 +407,12 @@ export function sameHostRedirect(from: URL, to: URL): boolean {
   return to.protocol === "https:" || to.origin === from.origin;
 }
 
+/** Follow to any allowed host form of the verified domain, never anywhere else. */
+export function allowedHostRedirect(domain: string): (from: URL, to: URL) => boolean {
+  return (from, to) =>
+    isAllowedHost(to.hostname, domain) && (to.protocol === "https:" || to.origin === from.origin);
+}
+
 /** Production fetcher: safeFetch with a fixed user agent and caps. Maps errors to short codes. */
 export function safeFetchPage(options: {
   userAgent: string;
@@ -306,6 +424,11 @@ export function safeFetchPage(options: {
    * apex to www hop is refused until the primary-host rule (WO-P1-02C) is built.
    */
   redirect?: SafeFetchOptions["redirect"];
+  /**
+   * The verified domain. When set (and no explicit redirect is given), a redirect is also followed
+   * to the other allowed host form (apex or www), by the shared rule in allowed-host.ts.
+   */
+  allowedDomain?: string;
   fetch?: (url: string, o: SafeFetchOptions) => Promise<SafeFetchResult>;
 }): PageFetcher {
   const f = options.fetch ?? defaultSafeFetch;
@@ -320,7 +443,11 @@ export function safeFetchPage(options: {
         maxBytes: options.maxBytes,
         timeoutMs: options.timeoutMs,
         maxRedirects: 5,
-        redirect: options.redirect ?? sameHostRedirect,
+        redirect:
+          options.redirect ??
+          (options.allowedDomain === undefined
+            ? sameHostRedirect
+            : allowedHostRedirect(options.allowedDomain)),
       });
       return {
         status: r.status,
