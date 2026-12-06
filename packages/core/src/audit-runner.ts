@@ -61,6 +61,12 @@ export interface AuditSink {
   }): Promise<void>;
 }
 
+/** The politeness rules of WO-P1-01E, as one block so they can be passed through unchanged. */
+export type Politeness = Pick<
+  RunnerOptions,
+  "crawlDelayCapMs" | "serverErrorBackoffMs" | "halveOnRateLimit"
+>;
+
 export interface RunnerOptions {
   /** Origin of the verified site, e.g. https://example.com */
   origin: string;
@@ -97,6 +103,23 @@ export interface RunnerOptions {
    * Only sitemap URLs on the run's origin are read; entries on other origins are ignored.
    */
   sitemap?: { maxFiles: number; maxUrls: number; maxDepth: number };
+  /**
+   * Politeness rules (WO-P1-01E). Each is OPTIONAL and off when absent; the numbers come from config.
+   * Longest Crawl-delay from robots.txt that the runner honours, in ms. Longer values are capped to
+   * this. Absent: Crawl-delay is ignored.
+   */
+  crawlDelayCapMs?: number;
+  /**
+   * Waits before each retry of a 5xx answer (other than 503) or a timeout or network error, e.g.
+   * [1000, 4000] is two retries. Absent or empty: no retry. 401, 403 and other 4xx are never retried.
+   */
+  serverErrorBackoffMs?: number[];
+  /**
+   * On the first 429 or 503 of the run: halve the request rate (the gap between requests doubles),
+   * wait, and retry that request once. A second 429 or 503 ends the run as `rate_limited`.
+   * Takes the place of maxRetries when set.
+   */
+  halveOnRateLimit?: boolean;
   /** Injectable for tests. */
   sleep?: (ms: number) => Promise<void>;
   now?: () => number;
@@ -139,24 +162,62 @@ export async function runAudit(o: RunnerOptions): Promise<RunSummary> {
   const sleep = o.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
   const startedAt = now();
   let lastStart: number | null = null;
+  let crawlDelayMs = 0;
+  let rateFactor = 1;
+  let rateLimitHits = 0;
   const timeUp = (): boolean => o.maxRunMs !== undefined && now() - startedAt >= o.maxRunMs;
   /** Paced fetch: waits for minDelayMs, and waits out 429/503 within the limits. */
+  const gapMs = (): number => Math.max(o.minDelayMs ?? 0, crawlDelayMs) * rateFactor;
+  const wait = async (ms: number): Promise<void> => {
+    if (ms > 0) await sleep(ms);
+  };
+  const timeLeft = (): number =>
+    o.maxRunMs === undefined ? Infinity : o.maxRunMs - (now() - startedAt);
   const paced = async (url: string): Promise<PageResponse> => {
+    let serverTries = 0;
     for (let attempt = 0; ; attempt += 1) {
-      if (o.minDelayMs !== undefined && lastStart !== null) {
-        const wait = lastStart + o.minDelayMs - now();
-        if (wait > 0) await sleep(wait);
-      }
+      if (lastStart !== null) await wait(lastStart + gapMs() - now());
       lastStart = now();
-      const res = await o.fetchPage(url);
-      if (o.maxRetries === undefined || (res.status !== 429 && res.status !== 503)) return res;
+      let res: PageResponse;
+      try {
+        res = await o.fetchPage(url);
+      } catch (e) {
+        const retryable =
+          e instanceof FetchFailure && (e.code === "timeout" || e.code === "network_error");
+        const backoff = o.serverErrorBackoffMs?.[serverTries];
+        if (!retryable || backoff === undefined || backoff > timeLeft()) throw e;
+        serverTries += 1;
+        await sleep(backoff);
+        continue;
+      }
+      const limited = res.status === 429 || res.status === 503;
+      if (limited && o.halveOnRateLimit === true) {
+        rateLimitHits += 1;
+        if (rateLimitHits > 1) throw new RateLimited(url);
+        rateFactor *= 2;
+        const asked = parseRetryAfter(res.retryAfter, now());
+        const pause = Math.max(asked ?? 0, gapMs());
+        if (pause > timeLeft() || (o.retryAfterMaxMs !== undefined && pause > o.retryAfterMaxMs))
+          throw new RateLimited(url);
+        await wait(pause);
+        continue;
+      }
+      if (!limited && res.status >= 500 && res.status <= 599) {
+        const backoff = o.serverErrorBackoffMs?.[serverTries];
+        if (backoff !== undefined && backoff <= timeLeft()) {
+          serverTries += 1;
+          await sleep(backoff);
+          continue;
+        }
+        return res;
+      }
+      if (o.maxRetries === undefined || !limited) return res;
       if (attempt >= o.maxRetries) throw new RateLimited(url);
       const asked = parseRetryAfter(res.retryAfter, now());
-      const wait = asked ?? o.minDelayMs ?? 0;
-      const left = o.maxRunMs === undefined ? Infinity : o.maxRunMs - (now() - startedAt);
-      if (wait > left || (o.retryAfterMaxMs !== undefined && wait > o.retryAfterMaxMs))
+      const pause = asked ?? o.minDelayMs ?? 0;
+      if (pause > timeLeft() || (o.retryAfterMaxMs !== undefined && pause > o.retryAfterMaxMs))
         throw new RateLimited(url);
-      await sleep(wait);
+      await sleep(pause);
     }
   };
   let pages = 0;
@@ -237,6 +298,8 @@ export async function runAudit(o: RunnerOptions): Promise<RunSummary> {
       await emit([{ url: robotsUrl, source: "robots", code: "robots_unreachable" }]);
       return await finish("failed", "robots_unreachable");
     }
+    if (o.crawlDelayCapMs !== undefined && robots.crawlDelaySec !== undefined)
+      crawlDelayMs = Math.min(robots.crawlDelaySec * 1000, o.crawlDelayCapMs);
     const frontier = new Frontier({ origin, robots, maxPages: o.maxPages, maxDepth: o.maxDepth });
     const discoverSitemaps = async (robotsText: string | null): Promise<string | null> => {
       const cfg = o.sitemap;

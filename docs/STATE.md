@@ -660,3 +660,7 @@ Migration 0023: `cancel_requested_at`, `sv_audit_run_cancel` (owner or admin, qu
 ## 2026-12-06: P1-01D crawler settings
 
 `readCrawlerConfig` (packages/core), required settings when the crawl flag is on, owner-approved defaults for delay (1000 ms) and run time (900000 ms), placeholder refusal, worker start guard, neutral default verification UA, runbook docs/runbooks/crawler-settings.md. Crawl flag stays false. No migration; next number: 0024. Open: info URL and crawler domain (no default), Crawl-delay cap, 5xx retries and rate halving (follow-up WO), reaper and dispatch wiring. Review: docs/security-reviews/p1-01d.md.
+
+## 2026-12-06: P1-01E runner politeness
+
+Crawl-delay (capped at 30 s), 5xx and timeout retries (1 s then 4 s), rate halving on the first 429 or 503 and a stop on the second. Opt-in runner options, switched on by `readCrawlerConfig` with the owner-approved values. No migration; next number: 0024. Open: not run live, per-run rate memory only, reaper and dispatch wiring, info URL and crawler domain. Review: docs/security-reviews/p1-01e.md.

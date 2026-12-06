@@ -19,6 +19,8 @@ export interface RobotsPolicy {
   rules: Rule[];
   /** True when the whole site is off limits (robots unreachable). */
   disallowAll: boolean;
+  /** Crawl-delay in seconds from the applicable group (non-standard, widely used). Absent when none. */
+  crawlDelaySec?: number;
 }
 
 export const ALLOW_ALL: RobotsPolicy = { rules: [], disallowAll: false };
@@ -55,6 +57,8 @@ export function parseRobots(body: string, productToken: string): RobotsPolicy {
   const star: Rule[] = [];
   let hasExact = false;
   let hasStar = false;
+  let exactDelay: number | undefined;
+  let starDelay: number | undefined;
   let agents: string[] = [];
   let inRules = false;
   for (const raw of text.replace(/^\uFEFF/, "").split(/\r\n|\n|\r/)) {
@@ -71,6 +75,12 @@ export function parseRobots(body: string, productToken: string): RobotsPolicy {
       agents.push(value.toLowerCase());
       if (value.toLowerCase() === token) hasExact = true;
       if (value === "*") hasStar = true;
+    } else if (field === "crawl-delay") {
+      inRules = true;
+      if (!/^\d{1,5}(\.\d{1,3})?$/.test(value)) continue;
+      const sec = Number(value);
+      if (agents.includes(token)) exactDelay = sec;
+      if (agents.includes("*")) starDelay = sec;
     } else if (field === "allow" || field === "disallow") {
       inRules = true;
       // An empty disallow means allow everything: it adds no rule.
@@ -80,8 +90,18 @@ export function parseRobots(body: string, productToken: string): RobotsPolicy {
       if (agents.includes("*")) star.push(rule);
     }
   }
-  if (hasExact) return { rules: exact, disallowAll: false };
-  if (hasStar) return { rules: star, disallowAll: false };
+  if (hasExact)
+    return {
+      rules: exact,
+      disallowAll: false,
+      ...(exactDelay === undefined ? {} : { crawlDelaySec: exactDelay }),
+    };
+  if (hasStar)
+    return {
+      rules: star,
+      disallowAll: false,
+      ...(starDelay === undefined ? {} : { crawlDelaySec: starDelay }),
+    };
   return ALLOW_ALL;
 }
 

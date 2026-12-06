@@ -76,6 +76,7 @@ export function defaultAuditWiring(
     maxDepth: config.maxDepth,
     minDelayMs: config.minDelayMs,
     maxRunMs: config.maxRunMs,
+    politeness: config.politeness,
     fetchPage: safeFetchPage({
       userAgent: config.userAgent,
       maxBytes: config.maxBytes,

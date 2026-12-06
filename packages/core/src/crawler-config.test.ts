@@ -124,4 +124,12 @@ describe("readCrawlerConfig", () => {
       /^SomeBot\/1\.0 \(\+https:\/\//,
     );
   });
+  it("sets the approved politeness defaults", () => {
+    const c = readCrawlerConfig(good, true);
+    expect(c?.politeness).toEqual({
+      crawlDelayCapMs: 30_000,
+      serverErrorBackoffMs: [1000, 4000],
+      halveOnRateLimit: true,
+    });
+  });
 });

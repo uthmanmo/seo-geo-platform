@@ -6,7 +6,7 @@
 import type pg from "pg";
 import { createCancelSignal, createDbAuditSink, loadQueuedRun, type Queryable } from "@seo-geo/db";
 import { runAuditJob } from "@seo-geo/core/audit-job";
-import type { PageFetcher } from "@seo-geo/core/audit-runner";
+import type { PageFetcher, Politeness } from "@seo-geo/core/audit-runner";
 import type { AuditService } from "@seo-geo/jobs";
 
 export interface AuditWiring {
@@ -24,6 +24,8 @@ export interface AuditWiring {
   /** Pacing from config (WO-P1-01D). */
   minDelayMs?: number;
   maxRunMs?: number;
+  /** Crawl-delay cap, 5xx retries, rate halving (WO-P1-01E). */
+  politeness?: Politeness;
 }
 
 /** A Queryable that runs every statement in its own transaction for one workspace (job role, no user). */
@@ -65,6 +67,7 @@ export function buildAuditService(pool: pg.Pool, w: AuditWiring): AuditService {
         maxDepth: w.maxDepth,
         ...(w.minDelayMs === undefined ? {} : { minDelayMs: w.minDelayMs }),
         ...(w.maxRunMs === undefined ? {} : { maxRunMs: w.maxRunMs }),
+        ...(w.politeness === undefined ? {} : { politeness: w.politeness }),
         // Stops before the next page once the run is canceled; partial findings stay.
         shouldStop: createCancelSignal(
           db,

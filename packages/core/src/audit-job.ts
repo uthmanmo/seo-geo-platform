@@ -1,7 +1,13 @@
 // Z2.5: job entry point for one audit run. OFF by default: nothing calls this and the switch is a
 // constant that stays false until the owner decides (host, crawler name, go-live). The function is
 // dependency-injected (claim, sink, fetcher), so it holds no database or network code itself.
-import { runAudit, type AuditSink, type PageFetcher, type RunSummary } from "./audit-runner.ts";
+import {
+  runAudit,
+  type AuditSink,
+  type PageFetcher,
+  type Politeness,
+  type RunSummary,
+} from "./audit-runner.ts";
 
 /** The go-live switch. Changing it is an owner decision: see docs/STATE.md, Z2.4 owner items. */
 export const AUDIT_CRAWL_ENABLED = false;
@@ -31,6 +37,8 @@ export interface AuditJobOptions {
   /** Pacing from config (WO-P1-01D). Absent: that limit is off in the runner. */
   minDelayMs?: number;
   maxRunMs?: number;
+  /** Crawl-delay cap, 5xx retries, rate halving (WO-P1-01E). Absent: off. */
+  politeness?: Politeness;
 }
 
 export type AuditJobResult =
@@ -72,6 +80,7 @@ export async function runAuditJob(o: AuditJobOptions): Promise<AuditJobResult> {
     ...(o.shouldStop === undefined ? {} : { shouldStop: o.shouldStop }),
     ...(o.minDelayMs === undefined ? {} : { minDelayMs: o.minDelayMs }),
     ...(o.maxRunMs === undefined ? {} : { maxRunMs: o.maxRunMs }),
+    ...(o.politeness ?? {}),
   });
   return { outcome: "ran", runId: run.runId, summary };
 }
