@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import type { PgBoss } from "pg-boss";
 import { parseAuditJobData, registerWorkers, type AuditService } from "./handlers.js";
-import { AUDIT_QUEUE } from "./queues.js";
+import { AUDIT_QUEUE, DISPATCH_QUEUE } from "./queues.js";
 
 const WS = "11111111-1111-4111-8111-111111111111";
 const RUN = "22222222-2222-4222-8222-222222222222";
@@ -52,5 +52,28 @@ describe("audit worker registration", () => {
       workspaceId: WS,
       runId: RUN,
     });
+  });
+
+  it("schedules the dispatch job only when dispatch config is given, with the config's cron", async () => {
+    const schedules: string[][] = [];
+    const works: string[] = [];
+    const boss = {
+      work: (name: string) => (works.push(name), Promise.resolve("w")),
+      schedule: (name: string, cron: string) => (schedules.push([name, cron]), Promise.resolve()),
+    } as unknown as PgBoss;
+    await registerWorkers(boss, { ledger });
+    expect(works).not.toContain(DISPATCH_QUEUE.name);
+    expect(schedules.map((s) => s[0])).not.toContain(DISPATCH_QUEUE.name);
+    await registerWorkers(boss, {
+      ledger,
+      dispatch: {
+        cron: "*/7 * * * *",
+        minAgeSeconds: 1,
+        limit: 1,
+        list: () => Promise.resolve([]),
+      },
+    });
+    expect(works).toContain(DISPATCH_QUEUE.name);
+    expect(schedules).toContainEqual([DISPATCH_QUEUE.name, "*/7 * * * *"]);
   });
 });

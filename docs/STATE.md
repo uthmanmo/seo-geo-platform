@@ -648,3 +648,7 @@ Shared `allowed-host.ts` (rule unchanged, moved), runner `domain` and `sitemap` 
 ## 2026-12-06: P1-01A run creation
 
 Migration 0021 (`idempotency_key`, one active run per site), `createAuditRun` in packages/db, `startAudit` service with rate rule `auditStart` (10 per hour, TO VERIFY). No job and no crawl yet (P1-01B). Four existing integration tests adjusted to the one-active-run rule. Review: docs/security-reviews/p1-01a.md. Next migration number: 0022.
+
+## 2026-12-06: P1-01B job dispatch
+
+Migration 0022 (id-only definer function listing queued runs), `enqueueAuditRun`, a dormant dispatch job in packages/jobs (scheduled only with a dispatch config, cron is an owner decision), `exclusive` policy on the audit queue for deduplication. The web app has no job client by design. Open: worker not wired to pass a dispatch config, existing-queue policy change TO VERIFY. Review: docs/security-reviews/p1-01b.md. Next migration number: 0023.
