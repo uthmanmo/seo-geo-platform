@@ -20,24 +20,61 @@ const ENTITIES: Record<string, string> = {
 const decode = (s: string): string =>
   s.replace(/&(?:amp|lt|gt|quot|apos);/g, (m) => ENTITIES[m] ?? m);
 
+/** Removes <!-- --> comments and unwraps CDATA with indexOf scans (linear). An unclosed one ends the text. */
+function strip(xml: string): string {
+  let out = "";
+  let i = 0;
+  for (;;) {
+    const c = xml.indexOf("<!--", i);
+    const d = xml.indexOf("<![CDATA[", i);
+    const next = c === -1 ? d : d === -1 ? c : Math.min(c, d);
+    if (next === -1) return out + xml.slice(i);
+    out += xml.slice(i, next);
+    if (next === c) {
+      const end = xml.indexOf("-->", c + 4);
+      if (end === -1) return out;
+      i = end + 3;
+    } else {
+      const end = xml.indexOf("]]>", d + 9);
+      if (end === -1) return out;
+      out += xml.slice(d + 9, end);
+      i = end + 3;
+    }
+  }
+}
+
 export function parseSitemap(xml: string, maxUrls: number): SitemapParse {
-  const cleaned = xml.replace(/<!--[\s\S]*?-->/g, "").replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1");
-  const kind = /<sitemapindex\b/i.test(cleaned)
+  const cleaned = strip(xml);
+  const lower = cleaned.toLowerCase();
+  const kind = lower.includes("<sitemapindex")
     ? "index"
-    : /<urlset\b/i.test(cleaned)
+    : lower.includes("<urlset")
       ? "urlset"
       : "unknown";
   if (kind === "unknown") return { kind, locs: [], truncated: false };
   const locs: string[] = [];
   let truncated = false;
-  const re = /<loc\b[^>]*>([\s\S]*?)<\/loc\s*>/gi;
-  for (let m = re.exec(cleaned); m !== null; m = re.exec(cleaned)) {
+  // indexOf scan: every position is visited once, so hostile input cannot cause quadratic work.
+  let pos = 0;
+  for (;;) {
+    const open = lower.indexOf("<loc", pos);
+    if (open === -1) break;
+    const after = lower.charAt(open + 4);
+    if (after !== ">" && after !== " " && after !== "\t" && after !== "\n" && after !== "\r") {
+      pos = open + 4;
+      continue;
+    }
+    const gt = lower.indexOf(">", open + 4);
+    if (gt === -1) break;
+    const close = lower.indexOf("</loc", gt + 1);
+    if (close === -1) break;
     if (locs.length >= maxUrls) {
       truncated = true;
       break;
     }
-    const loc = decode((m[1] ?? "").trim());
+    const loc = decode(cleaned.slice(gt + 1, close).trim());
     if (loc !== "") locs.push(loc);
+    pos = close + 5;
   }
   return { kind, locs, truncated };
 }

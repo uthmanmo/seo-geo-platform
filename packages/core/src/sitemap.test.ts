@@ -32,7 +32,10 @@ describe("parseSitemap", () => {
   it("is linear on a hostile input", () => {
     const t = Date.now();
     parseSitemap(`<urlset>${"<loc>".repeat(50_000)}`, 100);
-    expect(Date.now() - t).toBeLessThan(2000);
+    parseSitemap(`<urlset>${"<!--".repeat(50_000)}`, 100);
+    parseSitemap(`<urlset>${"<![CDATA[".repeat(50_000)}`, 100);
+    parseSitemap(`<urlset>${"<loc >".repeat(50_000)}`, 100);
+    expect(Date.now() - t).toBeLessThan(1000);
   });
 });
 
