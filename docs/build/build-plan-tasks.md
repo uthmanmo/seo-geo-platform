@@ -3,6 +3,7 @@ Draft 2026-12-03. Executed **sequentially**, one task per branch/PR, each: plan 
 
 ## 0. Gating & numbering (read first)
 - `docs/p0-spec.md` §12 is authoritative for P0 task names (15 tasks; T0.7 = Credits ledger). T0.1 and T0.2 are merged.
+- **[Update 2026-12-06: ADR-004 and ADR-005 are ACCEPTED (2026-12-03), and T0.3–T0.8 are built. The line below is the original gating, kept for history.]**
 - **T0.3–T0.8 (DB schema, RLS, ledger, etc. per p0-spec) are BLOCKED** until Othman approves ADR-004 and ADR-005. This backlog does not start them.
 - The tasks below are the **UI/content side** that can proceed now without touching the DB schema: T0.9 (content/catalog — confirm exact name in p0-spec), T0.10 (design system, i18n, RTL), T0.11 (app shell). They are split into sub-tasks `T0.10.1…`. Screens that need backend APIs are built against **mocked API contracts** (MSW or equivalent, TO VERIFY lib) defined below; wiring to real endpoints happens in the backend tasks after approval.
 - If p0-spec defines T0.9–T0.11 differently, follow p0-spec and map these sub-tasks to it in your plan.

@@ -679,3 +679,11 @@ Migration 0024: `sv_job_overview(user)`, staff only, counts only, definer with f
 - Age and cron are config, no code default. Worker not wired.
 - Next migration number: 0026.
 - Known gaps: log shipping (needs host), staff roles and MFA (owner decisions), job retry/cancel not built.
+
+## 2026-12-06 BL-01 baseline and doc status
+
+- Checked against the repo at 75714f4: `z4.md` is not in the tree; the zero-cost plan is already at `docs/specs/zero-cost-data-plan-unified-v2.md`; `.nvmrc` is 22; the pg_dump test is skipped only when the client major version is below 18, and the CI restore drill covers it.
+- Updated stale status text: ADR-004 and ADR-005 are ACCEPTED (2026-12-03) in the build handbook and build plan (note added above the old gating, original kept).
+- Not changed: START-HERE-v2.md and the other `-v2` files (corrected copies of owner originals, not edited, C16). Their old commit references stay as written.
+- CI on main is the baseline authority; this PR's CI run is the clean-checkout proof.
+- Next migration number: 0026.
