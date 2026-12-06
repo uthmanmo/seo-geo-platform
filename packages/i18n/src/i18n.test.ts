@@ -33,13 +33,15 @@ describe("negotiateLocale", () => {
     expect(negotiateLocale({ cookie: "ar", acceptLanguage: "en" })).toBe("ar");
     expect(negotiateLocale({ acceptLanguage: "en-US,en;q=0.9" })).toBe("en");
     expect(negotiateLocale({ acceptLanguage: "ar,en;q=0.8" })).toBe("ar");
-    expect(negotiateLocale({})).toBe("ar");
+    expect(negotiateLocale({})).toBe("en");
+    expect(negotiateLocale({ acceptLanguage: "ja" })).toBe("en");
+    expect(negotiateLocale({ geo: "ar" })).toBe("en");
     expect(negotiateLocale({ acceptLanguage: "fr-FR,de;q=0.5" })).toBe("en");
     expect(negotiateLocale({ acceptLanguage: "en;q=0.8, ar;q=0.8", geo: "ar" })).toBe("ar");
     expect(negotiateLocale({ acceptLanguage: "en;q=0.8, ar;q=0.8", geo: "en" })).toBe("en");
     expect(negotiateLocale({ acceptLanguage: "en;q=0.9, ar;q=0.8", geo: "ar" })).toBe("en");
     expect(negotiateLocale({ acceptLanguage: "fr-FR", geo: "ar" })).toBe("en");
-    expect(negotiateLocale({ geo: "en" })).toBe("ar");
+    expect(negotiateLocale({ geo: "en" })).toBe("en");
   });
 });
 
