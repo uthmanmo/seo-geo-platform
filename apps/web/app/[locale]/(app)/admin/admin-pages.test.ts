@@ -8,6 +8,10 @@ vi.mock("../../../../lib/staff", () => ({
 vi.mock("../../../../lib/job-overview", () => ({
   loadJobOverview: () => Promise.resolve({ kind: "unavailable" }),
 }));
+vi.mock("../../../../lib/session", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../../../lib/session")>()),
+  getSession: () => Promise.resolve({ userId: "u1", emailVerified: true }),
+}));
 vi.mock("next/navigation", () => ({
   notFound: () => {
     throw new Error("NEXT_NOT_FOUND");

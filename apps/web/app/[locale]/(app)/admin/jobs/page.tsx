@@ -5,6 +5,7 @@ import { JobsTable } from "../../../../../components/jobs-table";
 import { currentUserIsStaff } from "../../../../../lib/staff";
 import { loadJobOverview } from "../../../../../lib/job-overview";
 import { resolveLocale } from "../../../../../lib/locale";
+import { getSession } from "../../../../../lib/session";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +18,9 @@ export default async function AdminJobsPage({
   const resolved = resolveLocale(locale);
   if (resolved === null || !(await currentUserIsStaff())) notFound();
   const lang = resolved.lang;
-  const overview = await loadJobOverview();
+  const session = await getSession();
+  if (session === null) notFound();
+  const overview = await loadJobOverview(session.userId);
   return (
     <AdminFrame locale={locale} staff>
       <main id="main">
