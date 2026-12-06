@@ -8,7 +8,7 @@ seo-geo-platform/
 ├─ README.md
 ├─ docs/
 │  ├─ 00-master.md  p0-spec.md  STATE.md
-│  ├─ adr/                        # ADR-002, ADR-004 (PROPOSED), ADR-005 (PROPOSED), new ADRs
+│  ├─ adr/                        # ADR-002, ADR-004 (ACCEPTED 2026-12-03), ADR-005 (ACCEPTED 2026-12-03), new ADRs
 │  ├─ product/                    # prd.md, feature-parity-matrix.md, value-add-differentiation.md, roadmap-and-dod.md
 │  ├─ design/                     # ui-ux-brand-content-spec-v1-part1..4.md, coverage-checklist.md
 │  ├─ architecture/               # system-architecture.md, tech-stack-decision.md, payments-architecture.md, mcp-and-ai-integrations.md, global-market-and-i18n.md
