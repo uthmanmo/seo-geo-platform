@@ -21,6 +21,9 @@ export interface AuditWiring {
    * is read before every page.
    */
   cancelCheckEveryMs?: number;
+  /** Pacing from config (WO-P1-01D). */
+  minDelayMs?: number;
+  maxRunMs?: number;
 }
 
 /** A Queryable that runs every statement in its own transaction for one workspace (job role, no user). */
@@ -60,6 +63,8 @@ export function buildAuditService(pool: pg.Pool, w: AuditWiring): AuditService {
         productToken: w.productToken,
         maxPages: w.maxPages,
         maxDepth: w.maxDepth,
+        ...(w.minDelayMs === undefined ? {} : { minDelayMs: w.minDelayMs }),
+        ...(w.maxRunMs === undefined ? {} : { maxRunMs: w.maxRunMs }),
         // Stops before the next page once the run is canceled; partial findings stay.
         shouldStop: createCancelSignal(
           db,

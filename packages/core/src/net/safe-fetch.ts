@@ -239,7 +239,7 @@ export function createSafeFetch(deps: SafeFetchDeps = {}) {
     const run = async (): Promise<SafeFetchResult> => {
       let current = validateUrl(rawUrl, allowedPorts);
       let headers: Record<string, string> = {
-        "user-agent": "RasadBot/0 (+safe-fetch)",
+        "user-agent": "site-verification/0",
         accept: "*/*",
         ...Object.fromEntries(
           Object.entries(options.headers ?? {}).map(([k, v]) => [k.toLowerCase(), v]),

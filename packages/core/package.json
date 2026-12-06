@@ -18,7 +18,8 @@
     "./html-audit": "./src/html-audit.ts",
     "./audit-runner": "./src/audit-runner.ts",
     "./audit-job": "./src/audit-job.ts",
-    "./audit-report": "./src/audit-report.ts"
+    "./audit-report": "./src/audit-report.ts",
+    "./crawler-config": "./src/crawler-config.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",
