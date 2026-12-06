@@ -127,4 +127,47 @@ describe("audit job", () => {
       await worker.stop();
     }
   }, 60_000);
+
+  it("P1-01C: a cancel request during the crawl stops before the next page and keeps what was found", async () => {
+    const run = await newRun();
+    const pages: string[] = [];
+    const links = [1, 2, 3, 4, 5].map((n) => `<a href="/p${String(n)}">p${String(n)}</a>`).join("");
+    const body = `<html lang='en'><head><title>T</title></head><body><h1>Hi</h1>${links}</body></html>`;
+    const w: AuditWiring = {
+      ...wiring(true),
+      maxPages: 6,
+      maxDepth: 2,
+      fetchPage: async (url) => {
+        if (url.endsWith("/robots.txt")) {
+          return { status: 404, contentType: "text/plain", body: "", url };
+        }
+        pages.push(url);
+        // The owner presses cancel while the second page is being fetched.
+        if (pages.length === 2) {
+          await withClient(db.admin, (c) =>
+            c.query("update sv_audit_runs set cancel_requested_at = now() where id = $1", [run]),
+          );
+        }
+        return { status: 200, contentType: "text/html", body, url };
+      },
+    };
+    const worker = await startWorker(db.user, { audit: w });
+    try {
+      await send({ workspaceId: ids.ws, runId: run });
+      const until = Date.now() + 30_000;
+      while (!["canceled", "completed", "failed"].includes(await runStatus(run))) {
+        if (Date.now() > until) throw new Error(`run ended as ${await runStatus(run)}`);
+        await new Promise((r) => setTimeout(r, 250));
+      }
+      expect(await runStatus(run)).toBe("canceled");
+      // Stopped before the next page: exactly the two pages fetched so far, not all six.
+      expect(pages).toHaveLength(2);
+      const found = await withClient(db.admin, (c) =>
+        c.query("select count(*)::int as n from sv_audit_findings where run_id = $1", [run]),
+      );
+      expect((found.rows[0] as { n: number }).n).toBeGreaterThan(0);
+    } finally {
+      await worker.stop();
+    }
+  }, 60_000);
 });

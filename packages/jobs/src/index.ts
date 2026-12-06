@@ -6,6 +6,7 @@ export {
   EXPIRY_QUEUE,
   QUEUES,
   QUEUE_SCHEMA,
+  REAPER_QUEUE,
   TEST_QUEUE,
   type QueueSpec,
 } from "./queues.js";
@@ -14,12 +15,15 @@ export {
   enqueueAuditRun,
   EXPIRY_BATCH,
   parseAuditJobData,
+  reaperAgeSeconds,
+  reapStuckRuns,
   registerWorkers,
   type AuditJobData,
   type AuditService,
   type DispatchConfig,
   type DispatchResult,
   type ExpiryService,
+  type ReaperConfig,
   type TestJobData,
 } from "./handlers.js";
 export { getJobOverview, type QueueOverview } from "./overview.js";

@@ -1,5 +1,12 @@
 import type { PgBoss } from "pg-boss";
-import { AUDIT_QUEUE, DISPATCH_QUEUE, EXPIRY_CRON, EXPIRY_QUEUE, TEST_QUEUE } from "./queues.js";
+import {
+  AUDIT_QUEUE,
+  DISPATCH_QUEUE,
+  EXPIRY_CRON,
+  EXPIRY_QUEUE,
+  REAPER_QUEUE,
+  TEST_QUEUE,
+} from "./queues.js";
 
 export interface ExpiryService {
   expireStale(limit: number): Promise<{ expired: number; skipped: number }>;
@@ -88,6 +95,34 @@ export async function dispatchQueuedRuns(
   return result;
 }
 
+export interface ReaperConfig {
+  /** Cron expression for the reaper job. Owner decision: there is no default. */
+  cron: string;
+  /**
+   * Safety margin added to the audit job's expireInSeconds (owner decision, no default). A run is
+   * only reaped when it started longer ago than expireInSeconds + this margin.
+   */
+  marginSeconds: number;
+  /** Runs closed per pass. */
+  limit: number;
+  /** Closes running runs older than the given age; returns how many it closed. */
+  reap(olderThanSeconds: number, limit: number): Promise<number>;
+}
+
+/** Age after which a running run counts as stuck: the job expiry plus the configured margin. */
+export function reaperAgeSeconds(marginSeconds: number): number {
+  return AUDIT_QUEUE.expireInSeconds + marginSeconds;
+}
+
+/** One reaper pass. A bad margin is refused, so a typo can never reap runs that are still working. */
+export async function reapStuckRuns(
+  config: Pick<ReaperConfig, "marginSeconds" | "limit" | "reap">,
+): Promise<number> {
+  if (!Number.isFinite(config.marginSeconds) || config.marginSeconds < 0)
+    throw new Error("reaper margin must be 0 or more");
+  return config.reap(reaperAgeSeconds(config.marginSeconds), config.limit);
+}
+
 export interface TestJobData {
   /** When true the handler throws, to prove retry and dead-letter. */
   fail?: boolean;
@@ -98,7 +133,12 @@ export const EXPIRY_BATCH = 500;
 /** Subscribes the handlers and the expiry schedule. Handlers log nothing and keep no job state. */
 export async function registerWorkers(
   boss: PgBoss,
-  deps: { ledger: ExpiryService; audit?: AuditService; dispatch?: DispatchConfig },
+  deps: {
+    ledger: ExpiryService;
+    audit?: AuditService;
+    dispatch?: DispatchConfig;
+    reaper?: ReaperConfig;
+  },
 ): Promise<void> {
   await boss.work<TestJobData>(TEST_QUEUE.name, (jobs) => {
     const failing = jobs.some((job) => job.data.fail === true);
@@ -124,6 +164,11 @@ export async function registerWorkers(
       dispatchQueuedRuns(boss, dispatch).then(() => undefined),
     );
     await boss.schedule(DISPATCH_QUEUE.name, dispatch.cron);
+  }
+  const reaper = deps.reaper;
+  if (reaper !== undefined) {
+    await boss.work(REAPER_QUEUE.name, () => reapStuckRuns(reaper).then(() => undefined));
+    await boss.schedule(REAPER_QUEUE.name, reaper.cron);
   }
   await boss.schedule(EXPIRY_QUEUE.name, EXPIRY_CRON);
 }

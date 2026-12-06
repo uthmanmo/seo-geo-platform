@@ -29,3 +29,4 @@ export {
   SiteNotVerifiedError,
   type CreatedRun,
 } from "./sv-audit-run.ts";
+export { requestRunCancel, type CancelOutcome } from "./sv-audit-cancel.ts";

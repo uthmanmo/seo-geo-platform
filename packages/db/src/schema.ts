@@ -423,6 +423,7 @@ export const svAuditRuns = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     startedAt: timestamp("started_at", { withTimezone: true }),
     finishedAt: timestamp("finished_at", { withTimezone: true }),
+    cancelRequestedAt: timestamp("cancel_requested_at", { withTimezone: true }),
   },
   (t) => [index("sv_audit_runs_site_idx").on(t.siteId, t.createdAt)],
 );

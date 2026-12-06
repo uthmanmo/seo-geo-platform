@@ -61,6 +61,8 @@ const AUTH_FUNCTIONS = [
   "ledger_expired_reservations",
   "memberships_keep_owner",
   "rate_limit_hit",
+  "sv_audit_run_cancel",
+  "sv_audit_runs_reap_stale",
   "sv_audit_runs_to_dispatch",
   "workspace_invite_accept",
   "workspace_invite_create",
@@ -155,6 +157,7 @@ describe("migrations", () => {
       "0020_audit_more_events.sql",
       "0021_audit_run_guards.sql",
       "0022_audit_dispatch_candidates.sql",
+      "0023_audit_cancel_and_reaper.sql",
     ]);
     expect(files.some((f) => /down|rollback|revert/i.test(f.name))).toBe(false);
     const again = await withClient(db.admin, (c) => migrate(c));

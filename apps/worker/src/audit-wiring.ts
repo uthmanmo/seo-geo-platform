@@ -4,7 +4,7 @@
 // crawl never holds a transaction open. Nothing here reads the network except through the
 // injected page fetcher (production: safeFetchPage).
 import type pg from "pg";
-import { createDbAuditSink, loadQueuedRun, type Queryable } from "@seo-geo/db";
+import { createCancelSignal, createDbAuditSink, loadQueuedRun, type Queryable } from "@seo-geo/db";
 import { runAuditJob } from "@seo-geo/core/audit-job";
 import type { PageFetcher } from "@seo-geo/core/audit-runner";
 import type { AuditService } from "@seo-geo/jobs";
@@ -16,6 +16,11 @@ export interface AuditWiring {
   maxPages: number;
   maxDepth: number;
   fetchPage: PageFetcher;
+  /**
+   * How often a running audit reads its cancel flag. Owner config, no default: when absent the flag
+   * is read before every page.
+   */
+  cancelCheckEveryMs?: number;
 }
 
 /** A Queryable that runs every statement in its own transaction for one workspace (job role, no user). */
@@ -55,6 +60,12 @@ export function buildAuditService(pool: pg.Pool, w: AuditWiring): AuditService {
         productToken: w.productToken,
         maxPages: w.maxPages,
         maxDepth: w.maxDepth,
+        // Stops before the next page once the run is canceled; partial findings stay.
+        shouldStop: createCancelSignal(
+          db,
+          { workspaceId, runId },
+          w.cancelCheckEveryMs === undefined ? {} : { checkEveryMs: w.cancelCheckEveryMs },
+        ),
       });
       if (result.outcome === "bad_settings") throw new Error(`audit settings: ${result.reason}`);
     },

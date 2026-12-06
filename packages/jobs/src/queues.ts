@@ -52,5 +52,20 @@ export const DISPATCH_QUEUE = spec("search.audit-dispatch", {
   expireInSeconds: 300,
 });
 
-export const QUEUES: readonly QueueSpec[] = [TEST_QUEUE, EXPIRY_QUEUE, AUDIT_QUEUE, DISPATCH_QUEUE];
+/**
+ * Reaper job (P1-01C): closes runs stuck in running as failed / timed_out. No retry: the next
+ * scheduled pass does the same work. Schedule and margin come from config, never from this file.
+ */
+export const REAPER_QUEUE = spec("search.audit-reaper", {
+  retryLimit: 0,
+  expireInSeconds: 300,
+});
+
+export const QUEUES: readonly QueueSpec[] = [
+  TEST_QUEUE,
+  EXPIRY_QUEUE,
+  AUDIT_QUEUE,
+  DISPATCH_QUEUE,
+  REAPER_QUEUE,
+];
 export const EXPIRY_CRON = "*/5 * * * *";
