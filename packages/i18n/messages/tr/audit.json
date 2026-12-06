@@ -50,7 +50,11 @@
     "aeo_definition_not_first": null,
     "eeat_no_modified_date": null,
     "crawl_rate_limited": null,
-    "crawl_time_limit": null
+    "crawl_time_limit": null,
+    "canonical_host_redirect": null,
+    "sitemap_missing": null,
+    "sitemap_unreachable": null,
+    "sitemap_url_not_crawlable": null
   },
   "severity": {
     "high": null,

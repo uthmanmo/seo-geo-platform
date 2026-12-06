@@ -50,7 +50,11 @@
     "aeo_definition_not_first": "A 'what is' question is not answered with a definition in its first sentence.",
     "eeat_no_modified_date": "This article shows no last-updated date.",
     "crawl_rate_limited": "The site asked us to slow down and kept refusing, so the check stopped.",
-    "crawl_time_limit": "The check reached its time limit and stopped."
+    "crawl_time_limit": "The check reached its time limit and stopped.",
+    "canonical_host_redirect": "The site redirects to its other address form (with or without www). The audit used that one.",
+    "sitemap_missing": "The site has no sitemap.xml file.",
+    "sitemap_unreachable": "A sitemap could not be read.",
+    "sitemap_url_not_crawlable": "A page listed in the sitemap is blocked by robots.txt."
   },
   "severity": {
     "high": "High",

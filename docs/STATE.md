@@ -640,3 +640,7 @@ Open items: no cleanup job for audit rows (ADR-011 sets 90 days, deferred); no o
 ## 2026-12-06: P1-02B pacing and limits
 
 Runner options for min delay, run time limit and 429/503 retries, all optional with no default numbers (owner decision, config in P1-01D). New finding and failure codes `crawl_rate_limited`, `crawl_time_limit`, `rate_limited`, `time_limit` with ar and en text (Arabic needs native review). Crawl-delay not implemented. Review: docs/security-reviews/p1-02b.md.
+
+## 2026-12-06: P1-02C primary host and sitemap
+
+Shared `allowed-host.ts` (rule unchanged, moved), runner `domain` and `sitemap` options (off when absent, caps have no defaults), internal sitemap parser, four new findings in ar and en (Arabic needs native review). Review: docs/security-reviews/p1-02c.md. Step 8 (crawler safety) is complete with this PR.
