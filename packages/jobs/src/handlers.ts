@@ -5,6 +5,7 @@ import {
   EXPIRY_CRON,
   EXPIRY_QUEUE,
   REAPER_QUEUE,
+  RETENTION_QUEUE,
   TEST_QUEUE,
 } from "./queues.js";
 
@@ -123,6 +124,28 @@ export async function reapStuckRuns(
   return config.reap(reaperAgeSeconds(config.marginSeconds), config.limit);
 }
 
+export interface RetentionConfig {
+  /** Cron expression for the retention job. Owner decision: there is no default. */
+  cron: string;
+  /** Age in whole days after which a finished run is marked. ADR-011 says 90; it is config, not a constant. */
+  ageDays: number;
+  /** Runs marked per pass. */
+  limit: number;
+  /** Marks finished runs older than the age; returns how many it marked. Deletes nothing. */
+  mark(ageDays: number, limit: number): Promise<number>;
+}
+
+/** One retention pass. A bad age (zero, negative, fractional, NaN) is refused, so a typo cannot mark young runs. */
+export async function markRetentionEligibleRuns(
+  config: Pick<RetentionConfig, "ageDays" | "limit" | "mark">,
+): Promise<number> {
+  if (!Number.isInteger(config.ageDays) || config.ageDays < 1)
+    throw new Error("retention age must be a whole number of days, 1 or more");
+  if (!Number.isInteger(config.limit) || config.limit < 1)
+    throw new Error("retention limit must be a whole number, 1 or more");
+  return config.mark(config.ageDays, config.limit);
+}
+
 export interface TestJobData {
   /** When true the handler throws, to prove retry and dead-letter. */
   fail?: boolean;
@@ -138,6 +161,7 @@ export async function registerWorkers(
     audit?: AuditService;
     dispatch?: DispatchConfig;
     reaper?: ReaperConfig;
+    retention?: RetentionConfig;
   },
 ): Promise<void> {
   await boss.work<TestJobData>(TEST_QUEUE.name, (jobs) => {
@@ -169,6 +193,13 @@ export async function registerWorkers(
   if (reaper !== undefined) {
     await boss.work(REAPER_QUEUE.name, () => reapStuckRuns(reaper).then(() => undefined));
     await boss.schedule(REAPER_QUEUE.name, reaper.cron);
+  }
+  const retention = deps.retention;
+  if (retention !== undefined) {
+    await boss.work(RETENTION_QUEUE.name, () =>
+      markRetentionEligibleRuns(retention).then(() => undefined),
+    );
+    await boss.schedule(RETENTION_QUEUE.name, retention.cron);
   }
   await boss.schedule(EXPIRY_QUEUE.name, EXPIRY_CRON);
 }

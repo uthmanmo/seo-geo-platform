@@ -672,3 +672,10 @@ Home and free-trial pages (ar, en): unique title and description (new `meta` cat
 ## 2026-12-06: G1 staff job overview in production
 
 Migration 0024: `sv_job_overview(user)`, staff only, counts only, definer with fixed search_path and EXECUTE for app_user only. `/admin/jobs` now reads through it in every environment (the production switch-off is removed). Open: staff roles, staff MFA and short session, job retry and cancel. Next migration number: 0025. Review: docs/security-reviews/g1-admin-jobs.md.
+
+## 2026-12-06 G2 retention marks
+
+- Migration 0025, mark-only function, dormant retention queue. No deletes. Real removal is not built.
+- Age and cron are config, no code default. Worker not wired.
+- Next migration number: 0026.
+- Known gaps: log shipping (needs host), staff roles and MFA (owner decisions), job retry/cancel not built.
