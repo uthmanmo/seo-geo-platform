@@ -215,6 +215,11 @@ try {
     shots.push([`sites-${lang}`, `/${lang}/w/${slug}/sites`]);
     shots.push([`site-verified-${lang}`, `/${lang}/w/${slug}/sites/${ids.verified}`]);
     shots.push([`site-pending-${lang}`, `/${lang}/w/${slug}/sites/${ids.pending}`]);
+    shots.push([`settings-${lang}`, `/${lang}/w/${slug}/settings`]);
+    shots.push([
+      `settings-export-error-${lang}`,
+      `/${lang}/w/${slug}/settings?exportError=password`,
+    ]);
     shots.push([`audit-empty-${lang}`, `/${lang}/w/${slug}/sites/${ids.verified}/audit`]);
     shots.push([`audit-pending-${lang}`, `/${lang}/w/${slug}/sites/${ids.pending}/audit`]);
     for (const page of ["terms", "privacy", "contact", "signup", "crawler"]) {

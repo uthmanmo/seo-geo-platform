@@ -1,6 +1,8 @@
 export { createAuthConfig, defaultAuthConfig, type AuthConfig } from "./config.ts";
 export {
   AuthService,
+  type AccountExport,
+  type AccountExportResult,
   type AuthDeps,
   type BotChallenge,
   type LoginResult,
