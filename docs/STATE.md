@@ -759,3 +759,9 @@ Migration 0024: `sv_job_overview(user)`, staff only, counts only, definer with f
 - Screenshots docs/reviews/screenshots/ui05-auth-*: taken from the BUILT live app (`next build` + `next start`, headless Chrome) for /en and /ar login and signup, wide, plus narrow login. Forgot, reset, verify, mfa, invite were NOT screenshotted. Submitting forms was not exercised (no database in this run), so error and success states are UNVERIFIED visually.
 - KNOWN BUG, not fixed: the signup terms label shows the raw placeholders {terms} and {privacy} (packages/i18n/messages/*/auth.json line 84). There are no terms or privacy pages to link to. Needs the owner (legal pages) before launch.
 - The language menu button in the header still has the browser-default look (next PR).
+
+## 2026-12-07: UI-06 Sites page
+
+- apps/web sites page restyled: add-site form in a prism card (Input, solid violet Button), each site a card link with the domain (LTR) and a status Badge, dashed empty state. Same copy keys, same actions, same roles. New components/ui/badge.tsx (text colours limited to AA-safe tokens; test pins it).
+- NOT screenshotted. The page needs a signed-in workspace and a database, and workspace creation needs a browser driver that is not installed here. UNVERIFIED visually: layout in EN and AR, the empty state, the error state. The Tailwind classes use logical utilities only (lints pass). To get screenshots, a seeded signed-in run is needed (owner or a later task).
+- Known, not fixed: the page renders its own main#main inside the shell's main#main (duplicate id, nested main). Existing before this PR; fix with the shell wiring PR.
