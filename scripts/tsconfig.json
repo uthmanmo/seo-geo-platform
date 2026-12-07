@@ -8,6 +8,7 @@
   "include": [
     "render-emails.ts",
     "e2e-http.ts",
+    "e2e-browser.ts",
     "e2e-docker.ts",
     "e2e-pooler.ts",
     "seed-screenshots.ts",

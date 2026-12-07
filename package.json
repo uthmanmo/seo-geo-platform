@@ -16,6 +16,7 @@
     "typecheck": "turbo run typecheck && tsc --noEmit -p scripts/tsconfig.json",
     "email:preview": "tsx scripts/render-emails.ts",
     "e2e:http": "tsx scripts/e2e-http.ts && tsx scripts/e2e-docker.ts && tsx scripts/e2e-pooler.ts",
+    "e2e:browser": "tsx scripts/e2e-browser.ts",
     "email:test-send": "tsx --env-file-if-exists=.env scripts/email-test-send.ts",
     "secret-scan": "node scripts/secret-scan.mjs --staged",
     "prepare": "husky",

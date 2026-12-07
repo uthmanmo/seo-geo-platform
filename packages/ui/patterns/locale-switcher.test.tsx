@@ -37,7 +37,7 @@ describe("LocaleMenu", () => {
         onPrefetch={onPrefetch}
       />,
     );
-    const button = screen.getByRole("button", { name: "Language" });
+    const button = screen.getByRole("button", { name: "English, Language" });
     fireEvent.mouseEnter(button.parentElement ?? button);
     expect(onPrefetch).toHaveBeenCalledWith("/ar/app/w/x/audit");
     expect(onPrefetch).toHaveBeenCalledWith("/en/app/w/x/audit");
