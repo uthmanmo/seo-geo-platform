@@ -1037,3 +1037,18 @@ Other open items outside the list: the "outside the Kingdom" transfer sentence i
 - The workspace Today page now shows real data only: a next-best-action card (admins and owners only: add a site, then invite a teammate), a setup checklist (account, email, workspace always done; site and invite from real counts), the workspace's sites with status, the credit balance when the ledger can be read, and the member count. Logic in apps/web/lib/today-view.ts with tests. Today is added to the workspace tab bar.
 - No invented numbers. Two-step verification and preferences steps are left out of the checklist because nothing records them. The old mock scenarios and archive button are gone from Today (the credits page still uses WorkspaceScreen).
 - Known gaps: checklist state is a symbol-only badge (screen readers get no word, needs a catalog key); no audit insights yet (audit crawl is disabled); the greeting and sky cards in the catalog are unused; the left sidebar still lists only Today and Sites; Arabic wording reuses existing catalog text.
+
+## 2026-12-07: owner decision: plan prices (item 4, amounts), DECIDED
+
+- DECIDED (owner "موافق" on this exact table, relayed by Main): billing currency is USD everywhere; the monthly amount varies by the visitor's country group. A free plan exists: 1 site, fixed limit, no card.
+
+| Country group                      | Basic | Pro | Agency |
+| ---------------------------------- | ----- | --- | ------ |
+| USA and English-speaking countries | 29    | 79  | 199    |
+| Europe and Gulf                    | 25    | 69  | 179    |
+| Saudi Arabia                       | 19    | 49  | 129    |
+| Egypt                              | 9     | 25  | 69     |
+
+- Caveat the owner knows: these are estimates from market research, and the real cost per audit is still unknown.
+- Open: tax/VAT, how the visitor's country is determined, an annual discount, the payment provider, the plan limits (credits; depends on the meaning of a "credit"), and which countries belong to each group (the English-speaking list, the Gulf list).
+- Use: these are the real list prices for the pricing page and the home pricing section. Plan limits show as placeholders. No payment code, no checkout, nothing published or deployed. The terms text still carries no numbers.
