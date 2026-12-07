@@ -977,3 +977,15 @@ Migration 0024: `sv_job_overview(user)`, staff only, counts only, definer with f
 
 - DECIDED (owner answer "1", relayed by Main): necessary cookies only (session and language). No consent banner now. Revisit and add a banner if analytics or ads are ever added.
 - Consequence: no analytics or advertising scripts may be added without a new owner decision. The cookies page still has no route (known gap). No code changes.
+
+## 2026-12-07: owner decision: GEO/AI results wording (item 12), DECIDED (approved text)
+
+- DECIDED: the owner asked Main to write the wording and approved it ("موافق"). Approved text, verbatim as relayed by Main (colloquial Arabic). The first two sentences are product copy. The last sentence is the legal disclaimer.
+
+> رصد بيوريك بالظبط فين موقعك واقف في نتائج البحث وفي إجابات الذكاء الاصطناعي، وبيحولها لخطوات واضحة مرتبة بالأولوية تعرف تنفذها فوراً. التغييرات بتتقاس وبتتابع من فحص للتاني، فتشوف أثر شغلك بنفسك. ولأن محركات البحث والذكاء الاصطناعي بتغير إجاباتها باستمرار وخارج سيطرة أي أداة، رصد بيقدم لك التحليل والتوصيات اللي ترفع فرصك، من غير ضمان لترتيب أو ظهور بعينه.
+
+- Formal-register adaptation for the GEO/AI clause of the terms draft (same meaning: analysis and recommendations only, no guarantee of ranking or visibility). NEEDS native Arabic and legal review before use:
+
+> يُظهر رصد موضع موقعك في نتائج البحث وفي إجابات أنظمة الذكاء الاصطناعي، ويحوّل ذلك إلى خطوات واضحة مرتبة بحسب الأولوية يمكنك تنفيذها فورًا. وتُقاس التغييرات وتُتابع من فحص إلى آخر لترى أثر عملك بنفسك. ولأن محركات البحث وأنظمة الذكاء الاصطناعي تغيّر إجاباتها باستمرار وخارج سيطرة أي أداة، يقدّم رصد التحليل والتوصيات التي ترفع فرصك، دون ضمان لترتيب أو ظهور بعينه.
+
+- NOT published and NOT added to the served legal JSON: apps/web/content/legal-draft-ar.json is built from the owner draft without rewriting (scripts/build-legal-content.mjs), and the legal pages stay behind LEGAL_PAGES_APPROVED=false. The clause goes into the terms draft source in a later step, together with the limits of liability and warranties text that still needs the legal advisor. Marketing sentences are for product copy only. The /geo page is still unavailable, so the claim must not be shown as a live feature.
