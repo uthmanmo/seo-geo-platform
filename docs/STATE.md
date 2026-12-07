@@ -962,3 +962,8 @@ Migration 0024: `sv_job_overview(user)`, staff only, counts only, definer with f
 
 - DECIDED (owner answer "1", relayed by Main): support is by email only. Replies come within business days, with no specific number promised (no hour or day SLA in any served text).
 - Open: the support email address (belongs to the contacts placeholder, item 2) and the definition of business days. No code changes from this decision.
+
+## 2026-12-07: owner decision: staff access (item 9), DECIDED
+
+- DECIDED (owner answer "2", direct reply, relayed by Main): staff access is for a limited team, with role-based permissions and MFA.
+- Open: which roles exist, who is on the team, and audit logging of staff access. No code changes from this decision.
