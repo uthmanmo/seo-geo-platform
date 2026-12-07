@@ -908,3 +908,10 @@ Migration 0024: `sv_job_overview(user)`, staff only, counts only, definer with f
 - DECIDED by the owner on 2026-12-07 (WhatsApp, relayed by Main). His words in substance: prices vary by country; they must be clearly visible on the home page and on a dedicated pricing page. So the terms carry no price numbers and point to the pricing page.
 - Still OPEN, not decided: the actual prices per country, currencies, tax and VAT handling and invoices, how the visitor's country is determined, the plan shapes, the payment provider, and billing terms.
 - Effect on the code: none today. No pricing page, no price on the home page and no payment code are built, and none will be without the owner's word (standing rule: no payments, no real payment code). A catalog namespace `pricing` exists from earlier work; nothing in it is shown. Terms text: any price or fee number in the owner draft must stay out of the served text; the terms point to the pricing page once it exists.
+
+## 2026-12-07: owner decision recorded, PROVISIONAL: cancellation and refund (item 5 of the 15 open owner decisions)
+
+- Owner answer on 2026-12-07 (WhatsApp, relayed by Main): "1", given right after Main's question. Meaning of option 1 as relayed by Main: the customer can cancel at any time; the cancellation takes effect at the end of the current billing period; no refund for the period already paid.
+- Status: PROVISIONAL. The answer was a bare "1", and Main is confirming it with the owner. Treat it as decided only after Main says "confirmed". Until then nothing is written into the terms.
+- Not decided: refund exceptions required by law (for example consumer rights for individuals in the United States, Europe and the Gulf, now that individuals are in the audience), what happens to data and credits after cancellation, and the meaning of a "credit" (item 5 also covers it).
+- Effect on the code: none. No billing exists. The legal text must not state this rule until the answer is confirmed and the legal review has looked at it.
