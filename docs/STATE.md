@@ -876,3 +876,23 @@ Migration 0024: `sv_job_overview(user)`, staff only, counts only, definer with f
 - Found by the first real-browser run and fixed here: auth and signed-in pages had no <title> (WCAG 2.4.2): the layouts now set the product name; the language button's accessible name did not contain its visible text (WCAG 2.5.3): it now starts with it.
 - Found, NOT fixed (small UI changes the owner may want to decide): (a) a failed sign-in is shown as a muted status line, not an alert, and empties the email field; (b) the public header language button has default browser styling (already listed).
 - Not done from WO-X13, with the reason: the member-invite journey, add-site and start-audit journeys, the lower-role permission test and visual regression (screens are still being restyled, so baselines would churn); the manual keyboard and screen-reader check stays a human item. axe on signed-in screens covers only settings so far.
+
+## 2026-12-07: owner decision recorded: audience and market order (item 10 of the 15 open owner decisions)
+
+- DECIDED by the owner on 2026-12-07 (WhatsApp, relayed by Main; his words: the content is for all fields, companies, individuals and everything, except minors). This closes item 10 ("Audience") of the list in the section "owner files added as drafts". It is not the same item as "decision 10" in docs/product/owner-decisions-2026-12-06-batch2.md (the archive-only rule), which stays open.
+- Audience: everyone, all fields, companies AND individuals. 18 or older only. Minors are excluded.
+- Market priority order: 1) United States, 2) Europe and the Gulf, 3) Saudi Arabia, 4) Egypt, 5) any English-speaking country afterwards.
+- What this changes in the files: the owner draft terms and memo (docs/legal/owner-draft-2026-12-07-terms-privacy-faq-ar.md, docs/governance/owner-memo-2026-12-07-decisions-and-policy-ar.md) say "business use only" and "first market Saudi Arabia". Those statements are now out of date. The drafts are NOT edited (they are the owner's files). The text served on /terms and /privacy comes from the draft, so it must be updated from the owner's next draft before LEGAL_PAGES_APPROVED is turned on.
+- What this does NOT decide (still open, no code change made): how age 18+ is confirmed (a checkbox at sign-up only, or more), the legal opinion for individuals and for the US and EU (consumer rules, privacy law such as GDPR, children's rules), payment and tax by market, and which languages follow Arabic and English. A US-first order also moves the default language question (English is already the default).
+
+## 2026-12-07: owner decision recorded: legal entity stays a placeholder (item 1 of the 15 open owner decisions)
+
+- DECIDED FOR NOW by the owner on 2026-12-07 (WhatsApp, relayed by Main): option 3, keep the operating legal entity as a placeholder until he decides. Status: decided-for-now (placeholder). Still OPEN for a final value: legal name, registration or licence number, country, registered address, governing law and court or dispute method, and which language wins.
+- Effect: no entity details are invented or shown anywhere. The legal pages (/terms, /privacy, /contact, /crawler) stay behind LEGAL_PAGES_APPROVED=false (draft banner, noindex, public sign-up closed in production). The paragraphs that need the entity stay left out of the served text. Nothing in the code changes.
+- Before the switch is turned on: the owner gives the final entity values, the draft is updated, and `node scripts/build-legal-content.mjs` is run again.
+
+## 2026-12-07: owner decision recorded: contact addresses stay placeholders (item 2 of the 15 open owner decisions)
+
+- DECIDED FOR NOW by the owner on 2026-12-07 (WhatsApp, relayed by Main): option 3, placeholders for the support and privacy emails until the domain and the mail provider are decided. Status: decided-for-now (placeholder), still OPEN for final values: the legal, support, privacy and rights-request, and security-report addresses, who watches each, the regulator name and complaint route after legal check, and a data protection officer if needed.
+- Effect: no address is invented or shown. /contact keeps "Contact details will be published here soon" (no address, no form; owner decision 28 of the earlier batch also stays open). The paragraphs of the draft that need an address stay left out of the served text. The /crawler page shows no contact address, and sign-up stays closed in production behind LEGAL_PAGES_APPROVED=false. Nothing in the code changes.
+- Before the switch is turned on: the owner gives the domain and mail provider, then the final addresses; the draft is updated and `node scripts/build-legal-content.mjs` is run again.
