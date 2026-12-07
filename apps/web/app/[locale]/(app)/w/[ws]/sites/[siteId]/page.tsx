@@ -12,6 +12,9 @@ import {
   statusKey,
 } from "../../../../../../../lib/sites-view";
 import { getWorkspaceContext } from "../../../../../../../lib/workspace-context";
+import { Badge } from "../../../../../../../components/ui/badge";
+import { Button } from "../../../../../../../components/ui/button";
+import { FIELD_CLASS } from "../../../../../../../components/ui/input";
 import { archiveSiteAction, runCheckAction, startCheckAction } from "../actions";
 
 const METHODS = ["dns_txt", "html_file", "meta_tag"] as const;
@@ -39,9 +42,11 @@ export default async function SiteDetailPage({
     detail = await getWorkspaceSite(workspace.userId, workspace.workspaceId, siteId);
   } catch {
     return (
-      <main id="main">
-        <h1>{t("sites.title")}</h1>
-        <p role="alert">{t("sites.error.generic")}</p>
+      <main id="main" className="mx-auto flex max-w-3xl flex-col gap-4 text-prism-fg">
+        <h1 className="text-2xl font-semibold">{t("sites.title")}</h1>
+        <p role="alert" className="text-sm text-prism-danger">
+          {t("sites.error.generic")}
+        </p>
       </main>
     );
   }
@@ -59,60 +64,96 @@ export default async function SiteDetailPage({
       : describeChallenge(site.domain, live.method as (typeof METHODS)[number], live.token);
   const archived = site.status === "archived";
   return (
-    <main id="main">
-      <p>
-        <Link href={`/${lang}/w/${ws}/sites`}>{t("sites.detail.back")}</Link>
-      </p>
-      <h1 dir="ltr">{site.domain}</h1>
-      <p>{t(statusKey(site.status))}</p>
-      <p>
-        <Link href={`/${lang}/w/${ws}/sites/${site.id}/audit`}>{t("audit.page.link")}</Link>
-      </p>
-      {errorKey === null ? null : <p role="alert">{t(errorKey)}</p>}
+    <main id="main" className="mx-auto flex max-w-3xl flex-col gap-6 text-prism-fg">
+      <Link
+        href={`/${lang}/w/${ws}/sites`}
+        className="text-sm text-prism-muted no-underline hover:text-prism-fg"
+      >
+        {t("sites.detail.back")}
+      </Link>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <h1 dir="ltr" className="text-2xl font-semibold">
+            {site.domain}
+          </h1>
+          <Badge tone={site.status === "verified" ? "accent" : "neutral"} dir="auto">
+            {t(statusKey(site.status))}
+          </Badge>
+        </div>
+        <Button asChild variant="secondary" size="sm">
+          <Link href={`/${lang}/w/${ws}/sites/${site.id}/audit`} className="no-underline">
+            {t("audit.page.link")}
+          </Link>
+        </Button>
+      </div>
+      {errorKey === null ? null : (
+        <p role="alert" className="text-sm text-prism-danger">
+          {t(errorKey)}
+        </p>
+      )}
       {result === null ? null : (
-        <p role={result === "verified" ? "status" : "alert"}>
+        <p
+          role={result === "verified" ? "status" : "alert"}
+          className={
+            result === "verified" ? "text-sm text-prism-accent" : "text-sm text-prism-danger"
+          }
+        >
           {t(`sites.verify.result.${result}`)}
           {failure === null ? null : <> {t(failure)}</>}
         </p>
       )}
       {archived ? null : (
-        <section>
-          <h2>{t("sites.verify.title")}</h2>
-          {site.status === "verified" ? null : <p>{t("sites.verify.intro")}</p>}
+        <section className="flex flex-col gap-4 rounded-prism-card border border-prism-border bg-prism-bg p-5 shadow-prism-card">
+          <h2 className="text-lg font-semibold">{t("sites.verify.title")}</h2>
+          {site.status === "verified" ? null : (
+            <p className="text-sm text-prism-muted">{t("sites.verify.intro")}</p>
+          )}
           {challenge !== null && live !== null ? (
             <>
-              <p>{t(`sites.verify.method.${challenge.method}`)}</p>
-              <dl>
-                <dt>{t("sites.verify.where")}</dt>
-                <dd dir="ltr">
+              <p className="font-medium">{t(`sites.verify.method.${challenge.method}`)}</p>
+              <dl className="m-0 flex flex-col gap-2 rounded-prism-input bg-prism-track p-4 text-sm">
+                <dt className="text-prism-muted">{t("sites.verify.where")}</dt>
+                <dd dir="ltr" className="m-0 break-all">
                   <code>{challenge.instruction.where}</code>
                 </dd>
-                <dt>{t("sites.verify.value")}</dt>
-                <dd dir="ltr">
+                <dt className="text-prism-muted">{t("sites.verify.value")}</dt>
+                <dd dir="ltr" className="m-0 break-all">
                   <code>{challenge.instruction.value}</code>
                 </dd>
               </dl>
-              <p>
+              <p className="text-sm text-prism-muted">
                 {t("sites.verify.expires")}{" "}
                 <bdi dir="ltr">
                   {live.expiresAt.toISOString().slice(0, 16).replace("T", " ")} UTC
                 </bdi>
               </p>
               {canWrite ? (
-                <form action={runCheckAction.bind(null, lang, ws, site.id)}>
+                <form
+                  action={runCheckAction.bind(null, lang, ws, site.id)}
+                  className="flex flex-col"
+                >
                   <input type="hidden" name="verificationId" value={live.id} />
-                  <button type="submit">{t("sites.verify.check")}</button>
+                  <Button type="submit" className="self-start">
+                    {t("sites.verify.check")}
+                  </Button>
                 </form>
               ) : null}
             </>
           ) : verification === null ? (
-            <p>{t("sites.verify.noneYet")}</p>
+            <p className="text-sm text-prism-muted">{t("sites.verify.noneYet")}</p>
           ) : null}
           {canWrite ? (
-            <form action={startCheckAction.bind(null, lang, ws, site.id)}>
-              <label>
+            <form
+              action={startCheckAction.bind(null, lang, ws, site.id)}
+              className="flex flex-col gap-3"
+            >
+              <label className={FIELD_CLASS}>
                 {t("sites.verify.title")}
-                <select name="method" defaultValue="dns_txt">
+                <select
+                  name="method"
+                  defaultValue="dns_txt"
+                  className="box-border h-11 w-full rounded-prism-input border border-prism-border bg-prism-bg px-3 text-base text-prism-fg"
+                >
                   {METHODS.map((m) => (
                     <option key={m} value={m}>
                       {t(`sites.verify.method.${m}`)}
@@ -120,20 +161,22 @@ export default async function SiteDetailPage({
                   ))}
                 </select>
               </label>
-              <button type="submit">
+              <Button type="submit" className="self-start">
                 {t(site.status === "verified" ? "sites.verify.reverify" : "sites.verify.start")}
-              </button>
+              </Button>
             </form>
           ) : (
-            <p>{t("sites.viewerHint")}</p>
+            <p className="text-sm text-prism-muted">{t("sites.viewerHint")}</p>
           )}
         </section>
       )}
       {canWrite && !archived ? (
-        <section>
-          <p>{t("sites.detail.archiveNote")}</p>
+        <section className="flex flex-col gap-3 rounded-prism-card border border-prism-border p-5">
+          <p className="text-sm text-prism-muted">{t("sites.detail.archiveNote")}</p>
           <form action={archiveSiteAction.bind(null, lang, ws, site.id)}>
-            <button type="submit">{t("sites.detail.archive")}</button>
+            <Button type="submit" variant="danger" size="sm">
+              {t("sites.detail.archive")}
+            </Button>
           </form>
         </section>
       ) : null}
