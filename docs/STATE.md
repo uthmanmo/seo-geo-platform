@@ -952,3 +952,8 @@ Migration 0024: `sv_job_overview(user)`, staff only, counts only, definer with f
 - DECIDED (owner, relayed by Main as FINAL): no timed free trial. There is a free plan: one site only, a fixed usage limit, no card. It must show results strong enough to make the customer subscribe on day one. This supersedes the three earlier item 6 entries above.
 - Open: the exact limit (credits, pages per audit, number of audits; config only, never invented); which results the free plan shows and which it hides; abuse controls (email verification and one plan per account were mentioned earlier, not confirmed for this version).
 - Rewording: every place that says "7-day trial" or "free trial" is listed in the removal inventory entry above and can be reworded to "free plan" in one step. Nothing served has changed; wording waits for Main to confirm it with the owner. Code keys (trial.defaults.json lengthDays, graceDays, trial-events, the trial plan row) assume a time limit and need a design pass, not only a rename.
+
+## 2026-12-07: owner decision: closed pilot (item 7), DECIDED
+
+- DECIDED (owner answer "2", relayed by Main): no closed pilot. The launch is public directly, with no invite-only phase.
+- Consequence for the plan: with no pilot, the launch gates carry the full weight: legal approval (LEGAL_PAGES_APPROVED), security review, monitoring, and backups. P1-GOLIVE stays blocked on the owner items and these gates. No code changes from this decision.
