@@ -1,5 +1,6 @@
 import { translate } from "@seo-geo/i18n";
 import { AuthScreen } from "../../../../components/auth-screen";
+import { publicSignupOpen } from "../../../../lib/legal";
 import { readTrialQuery, type TrialGoal } from "../../../../lib/trial-query";
 import type { AuthScenario } from "../../../../mocks/auth";
 
@@ -31,6 +32,7 @@ export default async function SignupPage({
     <AuthScreen
       locale={lang}
       mode="signup"
+      paused={!publicSignupOpen()}
       {...(query.scenario === undefined ? {} : { scenario: query.scenario })}
       {...(notice === undefined ? {} : { notice })}
     />

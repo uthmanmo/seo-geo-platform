@@ -37,3 +37,27 @@ describe("createAuthPost", () => {
     for (const fn of Object.values(h)) expect(fn).not.toHaveBeenCalled();
   });
 });
+
+describe("createAuthPost sign-up gate", () => {
+  const req = new Request("https://app.example.test/api/auth/signup", { method: "POST" });
+  it("answers 503 and does not call the handler while sign-up is closed", async () => {
+    const h = fakeHandlers();
+    const post = createAuthPost(h, { signupOpen: () => false });
+    const res = await post("signup", req);
+    expect(res.status).toBe(503);
+    expect(((await res.json()) as { code: string }).code).toBe("auth.signup_paused");
+    expect(h.signup).not.toHaveBeenCalled();
+  });
+  it("closing sign-up does not touch login or other actions", async () => {
+    const h = fakeHandlers();
+    const post = createAuthPost(h, { signupOpen: () => false });
+    await post("login", req);
+    expect(h.login).toHaveBeenCalledTimes(1);
+  });
+  it("calls the handler when sign-up is open or no gate is given", async () => {
+    const h = fakeHandlers();
+    await createAuthPost(h, { signupOpen: () => true })("signup", req);
+    await createAuthPost(h)("signup", req);
+    expect(h.signup).toHaveBeenCalledTimes(2);
+  });
+});
