@@ -765,3 +765,7 @@ Migration 0024: `sv_job_overview(user)`, staff only, counts only, definer with f
 - apps/web sites page restyled: add-site form in a prism card (Input, solid violet Button), each site a card link with the domain (LTR) and a status Badge, dashed empty state. Same copy keys, same actions, same roles. New components/ui/badge.tsx (text colours limited to AA-safe tokens; test pins it).
 - NOT screenshotted. The page needs a signed-in workspace and a database, and workspace creation needs a browser driver that is not installed here. UNVERIFIED visually: layout in EN and AR, the empty state, the error state. The Tailwind classes use logical utilities only (lints pass). To get screenshots, a seeded signed-in run is needed (owner or a later task).
 - Known, not fixed: the page renders its own main#main inside the shell's main#main (duplicate id, nested main). Existing before this PR; fix with the shell wiring PR.
+
+## 2026-12-07: Arabic review status (owner statement)
+
+- Owner says Arabic review done on Dec 7 (WhatsApp 07:59, relayed by Main). Scope not stated; likely the auth screens, which were sent to him just before. This does NOT cover all Arabic copy. The native-review item stays open for everything else until he names what was reviewed. No copy was changed because of it.
