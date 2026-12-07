@@ -15,7 +15,7 @@
   "dependencies": {
     "@seo-geo/credits": "workspace:*",
     "pg": "8.23.1",
-    "pg-boss": "12.38.2"
+    "pg-boss": "12.41.0"
   },
   "devDependencies": {
     "@seo-geo/db": "workspace:*"
