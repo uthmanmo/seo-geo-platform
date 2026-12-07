@@ -14,7 +14,28 @@ const REAPER = {
   AUDIT_REAPER_LIMIT: "20",
 };
 
+const RETENTION = {
+  AUDIT_RETENTION_CRON: "0 3 * * *",
+  AUDIT_RETENTION_AGE_DAYS: "90",
+  AUDIT_RETENTION_LIMIT: "100",
+};
+
 describe("jobs settings", () => {
+  it("retention: dormant by default, on with a full set, age below 1 day refused", () => {
+    expect(readJobsSettings({}).retention).toBeUndefined();
+    expect(readJobsSettings(RETENTION).retention).toEqual({
+      cron: "0 3 * * *",
+      ageDays: 90,
+      limit: 100,
+    });
+    expect(() => readJobsSettings({ ...RETENTION, AUDIT_RETENTION_AGE_DAYS: "0" })).toThrow(
+      "AUDIT_RETENTION_AGE_DAYS",
+    );
+    expect(() => readJobsSettings({ AUDIT_RETENTION_CRON: "0 3 * * *" })).toThrow(
+      /AUDIT_RETENTION_AGE_DAYS, AUDIT_RETENTION_LIMIT/,
+    );
+  });
+
   it("nothing set: both jobs stay dormant (no defaults in code)", () => {
     expect(readJobsSettings({})).toEqual({});
     expect(readJobsSettings({ AUDIT_DISPATCH_CRON: "  ", AUDIT_REAPER_LIMIT: "" })).toEqual({});

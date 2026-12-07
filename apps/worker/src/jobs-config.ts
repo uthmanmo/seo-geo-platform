@@ -1,14 +1,20 @@
-// P1-W1: dispatch and reaper settings from the environment. Every value is owner config with NO
+// P1-W1/W2: dispatch, reaper and retention settings from the environment. Every value is owner config with NO
 // default in code: with none of a job's variables set, that job stays dormant (not scheduled).
 // With some but not all set, or any invalid, the worker refuses to start. Errors name variables
 // only, never values.
 import type pg from "pg";
-import { listQueuedRunsForDispatch, reapStaleRuns, type Queryable } from "@seo-geo/db";
-import type { DispatchConfig, ReaperConfig } from "@seo-geo/jobs";
+import {
+  listQueuedRunsForDispatch,
+  markRetentionEligible,
+  reapStaleRuns,
+  type Queryable,
+} from "@seo-geo/db";
+import type { DispatchConfig, ReaperConfig, RetentionConfig } from "@seo-geo/jobs";
 
 export interface JobsSettings {
   dispatch?: { cron: string; minAgeSeconds: number; limit: number };
   reaper?: { cron: string; marginSeconds: number; limit: number };
+  retention?: { cron: string; ageDays: number; limit: number };
 }
 
 type Env = Record<string, string | undefined>;
@@ -79,6 +85,16 @@ export function readJobsSettings(env: Env): JobsSettings {
     0,
   );
   if (r !== null) out.reaper = { cron: r.cron, marginSeconds: r.num, limit: r.limit };
+  const t = group(
+    env,
+    {
+      cron: "AUDIT_RETENTION_CRON",
+      num: "AUDIT_RETENTION_AGE_DAYS",
+      limit: "AUDIT_RETENTION_LIMIT",
+    },
+    1,
+  );
+  if (t !== null) out.retention = { cron: t.cron, ageDays: t.num, limit: t.limit };
   return out;
 }
 
@@ -95,9 +111,9 @@ function poolQueryable(pool: pg.Pool): Queryable {
 export function buildJobsConfigs(
   pool: pg.Pool,
   settings: JobsSettings,
-): { dispatch?: DispatchConfig; reaper?: ReaperConfig } {
+): { dispatch?: DispatchConfig; reaper?: ReaperConfig; retention?: RetentionConfig } {
   const db = poolQueryable(pool);
-  const out: { dispatch?: DispatchConfig; reaper?: ReaperConfig } = {};
+  const out: { dispatch?: DispatchConfig; reaper?: ReaperConfig; retention?: RetentionConfig } = {};
   if (settings.dispatch !== undefined) {
     out.dispatch = {
       ...settings.dispatch,
@@ -109,6 +125,12 @@ export function buildJobsConfigs(
       ...settings.reaper,
       reap: async (olderThanSeconds, limit) =>
         (await reapStaleRuns(db, olderThanSeconds, limit)).length,
+    };
+  }
+  if (settings.retention !== undefined) {
+    out.retention = {
+      ...settings.retention,
+      mark: (ageDays, limit) => markRetentionEligible(db, ageDays, limit),
     };
   }
   return out;

@@ -17,6 +17,6 @@ Author: the build agent, self-review (not an independent audit). Status: UNVERIF
 ## Not done / TO VERIFY
 
 - Real values for cron, min age, margin and limit are not recorded anywhere I could find; the owner or Main must supply them for deployment. I did not invent any.
-- Retention is not wired (waiting for age and cron).
+- Retention is wired in P1-W2 (same rule).
 - Cron validity is checked by shape (5 fields); pg-boss validates the expression when scheduling. Behavior of a bad 5-field expression at start: TO VERIFY.
 - Not run on a production host. Job logging and alerts for a failed pass: not built.

@@ -8,7 +8,13 @@ import {
   type TestCluster,
   type TestDatabase,
 } from "@seo-geo/db/test-db";
-import { createBoss, installQueues, DISPATCH_QUEUE, REAPER_QUEUE } from "@seo-geo/jobs";
+import {
+  createBoss,
+  installQueues,
+  DISPATCH_QUEUE,
+  REAPER_QUEUE,
+  RETENTION_QUEUE,
+} from "@seo-geo/jobs";
 import { buildJobsConfigs, readJobsSettings } from "./jobs-config.js";
 import { startWorker } from "./worker.js";
 
@@ -114,6 +120,55 @@ describe("worker wiring for dispatch and reaper", () => {
     }
   }, 60_000);
 
+  it("retention marks an old finished run through the runtime role and deletes nothing", async () => {
+    const pool = new pg.Pool({ ...db.user, max: 2 });
+    try {
+      const cfg = buildJobsConfigs(
+        pool,
+        readJobsSettings({
+          AUDIT_RETENTION_CRON: "0 3 * * *",
+          AUDIT_RETENTION_AGE_DAYS: "90",
+          AUDIT_RETENTION_LIMIT: "10",
+        }),
+      );
+      const old = await newRun("running", 200 * 86400);
+      await withClient(db.admin, (c) =>
+        c.query(
+          "update sv_audit_runs set status='completed', finished_at = now() - interval '100 days' where id=$1",
+          [old],
+        ),
+      );
+      const young = await newRun("running", 10 * 86400);
+      await withClient(db.admin, (c) =>
+        c.query(
+          "update sv_audit_runs set status='completed', finished_at = now() - interval '5 days' where id=$1",
+          [young],
+        ),
+      );
+      const before = await withClient(db.admin, async (c) =>
+        Number(
+          (await c.query<{ n: string }>("select count(*) as n from sv_audit_runs")).rows[0]?.n,
+        ),
+      );
+      expect(await cfg.retention?.mark(90, 10)).toBeGreaterThanOrEqual(1);
+      const after = await withClient(db.admin, async (c) => {
+        const n = Number(
+          (await c.query<{ n: string }>("select count(*) as n from sv_audit_runs")).rows[0]?.n,
+        );
+        const m = await c.query(
+          "select run_id from sv_audit_retention_marks where run_id = any($1)",
+          [[old, young]],
+        );
+        return { n, marked: m.rows.map((r) => (r as { run_id: string }).run_id) };
+      });
+      expect(after.n).toBe(before);
+      expect(after.marked).toContain(old);
+      expect(after.marked).not.toContain(young);
+    } finally {
+      await pool.end();
+    }
+  }, 60_000);
+
   it("the worker schedules both jobs only when configured, and neither by default", async () => {
     const reader = createBoss(db.user, { supervise: false });
     reader.on("error", () => undefined);
@@ -124,6 +179,7 @@ describe("worker wiring for dispatch and reaper", () => {
       await none.stop();
       expect(await names()).not.toContain(DISPATCH_QUEUE.name);
       expect(await names()).not.toContain(REAPER_QUEUE.name);
+      expect(await names()).not.toContain(RETENTION_QUEUE.name);
       const on = await startWorker(db.user, {
         env: {
           AUDIT_DISPATCH_CRON: "*/5 * * * *",
@@ -132,9 +188,13 @@ describe("worker wiring for dispatch and reaper", () => {
           AUDIT_REAPER_CRON: "*/10 * * * *",
           AUDIT_REAPER_MARGIN_SECONDS: "300",
           AUDIT_REAPER_LIMIT: "10",
+          AUDIT_RETENTION_CRON: "0 3 * * *",
+          AUDIT_RETENTION_AGE_DAYS: "90",
+          AUDIT_RETENTION_LIMIT: "10",
         },
       });
       await on.stop();
+      expect(await names()).toContain(RETENTION_QUEUE.name);
       expect(await names()).toContain(DISPATCH_QUEUE.name);
       expect(await names()).toContain(REAPER_QUEUE.name);
     } finally {
