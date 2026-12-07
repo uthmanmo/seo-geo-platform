@@ -826,3 +826,12 @@ Migration 0024: `sv_job_overview(user)`, staff only, counts only, definer with f
   14. Alerts: email only at first; which messages, which can be switched off.
   15. Saudi lawyer review of terms, privacy, cookies, transfers, e-commerce, VAT, liability limits (this is also decisions 9 and 26 in the earlier batch).
 - Not done in this PR: using the legal draft text on the X04 pages (next PR, behind the same gate).
+
+## 2026-12-07: X04 legal routes behind an approval gate
+
+- New pages /{en,ar}/terms, /privacy, /contact (components/legal-page.tsx). They show the section headings from docs/legal/terms.md and privacy.md (catalog namespace legal) with "Text to be added after legal review" under each. No legal text was written and nothing claims compliance. Contact shows "Contact details will be published here soon": no address, no form (owner decision 28 is open).
+- Gate: LEGAL_PAGES_APPROVED (apps/web/lib/legal.ts, only the exact value "true" counts, default false, documented in .env.example). While not approved: draft banner and noindex on the pages, and public sign-up is closed in production (the sign-up page shows the paused text, /api/auth/signup answers 503 auth.signup_paused, login is untouched). Outside production sign-up stays open. Turning it on is a deploy change by the owner after the text is approved.
+- The sign-up checkbox now links to /terms and /privacy (the raw {terms} and {privacy} are gone). Link words are new catalog keys (signup.termsLink, signup.privacyLink).
+- Public header set now includes terms, privacy, contact.
+- LIVE (seeded, EN and AR, wide and narrow): terms, privacy, contact, sign-up with real links. NOT live: sign-up closed state in production (unit tested: gate, route 503, screen), approved state without banner (unit tested), cookies page and subprocessors page (drafts exist in docs/legal, no routes yet), no axe test. The public header language button is still browser-default styling.
+- Open owner items: the legal text and review (decisions 9 and 26), contact method (decision 28). Arabic strings need native review.

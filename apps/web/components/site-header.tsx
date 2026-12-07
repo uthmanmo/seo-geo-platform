@@ -16,6 +16,9 @@ const PUBLIC = new Set([
   "free-trial",
   "offline",
   "rate-limited",
+  "terms",
+  "privacy",
+  "contact",
 ]);
 
 export function usesPublicHeader(pathname: string): boolean {

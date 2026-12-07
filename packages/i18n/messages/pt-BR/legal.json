@@ -1,0 +1,34 @@
+{
+  "banner": null,
+  "pending": null,
+  "terms": {
+    "title": null,
+    "section": {
+      "service": null,
+      "accounts": null,
+      "acceptableUse": null,
+      "credits": null,
+      "ip": null,
+      "liability": null,
+      "termination": null,
+      "law": null,
+      "changes": null
+    }
+  },
+  "privacy": {
+    "title": null,
+    "section": {
+      "collect": null,
+      "why": null,
+      "retention": null,
+      "processors": null,
+      "rights": null,
+      "storage": null,
+      "contact": null
+    }
+  },
+  "contact": {
+    "title": null,
+    "body": null
+  }
+}

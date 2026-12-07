@@ -101,3 +101,32 @@ describe("AuthScreen wired to /api/auth", () => {
     });
   });
 });
+
+describe("AuthScreen sign-up terms and pause", () => {
+  afterEach(() => {
+    document.body.innerHTML = "";
+  });
+  it("links the terms and privacy words to real pages, no raw placeholders", () => {
+    render(<AuthScreen locale="en" mode="signup" />);
+    const terms = screen.getByRole("link", { name: "Terms of Service" });
+    const privacy = screen.getByRole("link", { name: "Privacy Policy" });
+    expect(terms.getAttribute("href")).toBe("/en/terms");
+    expect(privacy.getAttribute("href")).toBe("/en/privacy");
+    expect(document.body.textContent).not.toMatch(/\{terms\}|\{privacy\}/);
+  });
+  it("uses the Arabic paths in Arabic", () => {
+    render(<AuthScreen locale="ar" mode="signup" />);
+    expect(screen.getByRole("link", { name: "شروط الاستخدام" }).getAttribute("href")).toBe(
+      "/ar/terms",
+    );
+  });
+  it("shows only the paused text, no form, when sign-up is closed", () => {
+    render(<AuthScreen locale="en" mode="signup" paused />);
+    expect(screen.getByRole("status").textContent).toMatch(/paused/);
+    expect(document.querySelector("form")).toBeNull();
+  });
+  it("login is not affected by the pause flag", () => {
+    render(<AuthScreen locale="en" mode="login" paused />);
+    expect(document.querySelector("form")).not.toBeNull();
+  });
+});

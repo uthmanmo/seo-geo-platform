@@ -35,6 +35,7 @@ export function AuthScreen({
   scenario,
   token,
   notice,
+  paused = false,
 }: {
   locale: AuthLocale;
   mode: "signup" | "login" | "forgot" | "mfa" | "verify" | "reset" | "invite";
@@ -42,6 +43,8 @@ export function AuthScreen({
   scenario?: AuthScenario;
   token?: string;
   notice?: string;
+  /** Public sign-up is closed (production, legal text not approved yet). Shows the paused text. */
+  paused?: boolean;
 }) {
   const preview = scenario !== undefined && process.env.NODE_ENV !== "production";
   const [outcome, setOutcome] = useState<"pending" | "ok" | "invalid">("pending");
@@ -249,6 +252,16 @@ export function AuthScreen({
   };
 
   const title = mode === "signup" ? copy.signup.title : copy.login.title;
+  if (mode === "signup" && paused) {
+    return (
+      <AuthCard>
+        <h1 className={TITLE_CLASS}>{title}</h1>
+        <p role="status" className="text-sm text-prism-muted">
+          {copy.signup.paused}
+        </p>
+      </AuthCard>
+    );
+  }
   return (
     <AuthCard>
       <h1 className={TITLE_CLASS}>{title}</h1>
@@ -281,7 +294,21 @@ export function AuthScreen({
         {mode === "signup" ? (
           <label className="flex items-center gap-2 text-sm text-prism-muted">
             <input name="acceptTerms" type="checkbox" className="size-4 accent-prism-accent" />
-            {copy.signup.terms}
+            <span>
+              {copy.signup.terms.split(/(\{terms\}|\{privacy\})/).map((part, i) =>
+                part === "{terms}" ? (
+                  <a key={i} href={`/${locale}/terms`} className="underline">
+                    {copy.signup.termsLink}
+                  </a>
+                ) : part === "{privacy}" ? (
+                  <a key={i} href={`/${locale}/privacy`} className="underline">
+                    {copy.signup.privacyLink}
+                  </a>
+                ) : (
+                  part
+                ),
+              )}
+            </span>
           </label>
         ) : null}
         <Button type="submit" disabled={busy} className="w-full">
