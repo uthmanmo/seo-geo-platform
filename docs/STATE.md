@@ -805,6 +805,28 @@ Migration 0024: `sv_job_overview(user)`, staff only, counts only, definer with f
 - LIVE (seeded, EN and AR, wide and narrow): audit page with no audit yet, on a pending site (button disabled), with a waiting run (cancel shown). One click-through (EN wide).
 - NOT covered: completed results and failed state in the live run (unit-tested only), viewer view live, the page is not restyled on prism tokens yet (plain headings and links), no axe test (WO asked for one), no polling. New Arabic strings (audit.page.start, notice, error, history, status) need native review.
 
+## 2026-12-07: owner files added as drafts, owner decisions recorded as open
+
+- Added (new files only): `docs/legal/owner-draft-2026-12-07-terms-privacy-faq-ar.{md,docx}`, `docs/governance/owner-memo-2026-12-07-decisions-and-policy-ar.{md,docx}`, `docs/product/owner-docs-outdated-notes-2026-12-07.md`. Both files are owner-approved drafts of Dec 7, not legal advice, need Saudi lawyer review, not published. The text is not edited.
+- Differences against the code (audit Start button since PR 158, Postgres throttle since PR 157, 7-day versus 14-day trial, and more) are in the outdated-notes file.
+- Source for every item below: the two files above. All are OPEN (no decision recorded):
+  1. Operating legal entity: full legal name, registration or licence number, country, registered address, governing law and court or dispute method, which language wins (memo suggests Arabic as the reference text).
+  2. Contact addresses: legal, support, privacy and rights requests, security reports, and who watches each. Regulator name and complaint route after legal check; data protection officer if needed.
+  3. Providers and data locations: hosting, database, email, monitoring, analytics, payment, AI; where data and backups sit; transfers outside Saudi Arabia and their safeguards. Memo prefers a Saudi region only if proven.
+  4. Plans, prices, currency (SAR suggested), tax and invoices (VAT, ZATCA), payment provider (Paddle, Tap, Moyasar are candidates in the payments design, none chosen), billing terms. Memo suggests plan shapes Solo, Agency, Business and no price numbers yet.
+  5. Cancellation and refund policy (memo marks it reserved for the owner) and what a "credit" means. Memo suggests hiding the credits screen until defined.
+  6. Trial: keep, change or hide the 7-day page; memo proposes a later 14-day no-card trial after the first successful audit.
+  7. Closed pilot of 6 to 8 weeks with agencies and in-house teams, and its entry gates (working audit start to result, crawler safety test, email, support, real backups).
+  8. Support: channel, hours, language, first-reply target (memo suggests 2 working days, best effort), who owns it.
+  9. Staff access to customer data: who, which data, MFA, access logging, break-glass (none of this exists yet).
+  10. Audience: 18 or older, business use only, first market Saudi Arabia, Gulf and EU later.
+  11. Retention and backups: confirm ADR-011 (90 days, 14 days) as publishable only after it is built and proven; wording for deletion and backup expiry; RPO 24 hours and RTO 48 hours are memo proposals only.
+  12. Cookies and analytics: confirm only session and language cookies, no analytics, marketing emails opt-in only.
+  13. GEO and AI: stays closed until an allowed data source, a labelled Arabic and English test set and provider terms are approved; no training on customer data by default.
+  14. Alerts: email only at first; which messages, which can be switched off.
+  15. Saudi lawyer review of terms, privacy, cookies, transfers, e-commerce, VAT, liability limits (this is also decisions 9 and 26 in the earlier batch).
+- Not done in this PR: using the legal draft text on the X04 pages (next PR, behind the same gate).
+
 ## 2026-12-07: X04 legal routes behind an approval gate
 
 - New pages /{en,ar}/terms, /privacy, /contact (components/legal-page.tsx). They show the section headings from docs/legal/terms.md and privacy.md (catalog namespace legal) with "Text to be added after legal review" under each. No legal text was written and nothing claims compliance. Contact shows "Contact details will be published here soon": no address, no form (owner decision 28 is open).
