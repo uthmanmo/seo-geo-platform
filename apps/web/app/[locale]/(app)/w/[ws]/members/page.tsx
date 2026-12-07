@@ -37,10 +37,10 @@ export default async function MembersPage({
     rows = toMemberRows(members, workspace.userId, workspace.role);
   } catch {
     return (
-      <main id="main">
+      <div>
         <h1>{t("members.title")}</h1>
         <p role="alert">{t("members.error.generic")}</p>
-      </main>
+      </div>
     );
   }
   const roleChoices: Role[] =
@@ -48,7 +48,7 @@ export default async function MembersPage({
       ? ["viewer", "member", "admin", "owner"]
       : ["viewer", "member", "admin"];
   return (
-    <main id="main">
+    <div>
       <h1>{t("members.title")}</h1>
       {error === null ? null : (
         <p role="alert">{t(`members.${error === "lastOwner" ? "lastOwner" : `error.${error}`}`)}</p>
@@ -88,6 +88,6 @@ export default async function MembersPage({
           </li>
         ))}
       </ul>
-    </main>
+    </div>
   );
 }

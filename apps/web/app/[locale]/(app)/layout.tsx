@@ -61,15 +61,6 @@ export default async function AppLayout({
           closeLabel={translate(lang, "common.close")}
         />
       )}
-      <CommandPaletteHost
-        granted={["sites.write"]}
-        labels={{
-          placeholder: translate(lang, "command.placeholder"),
-          empty: translate(lang, "command.noResults"),
-          shortcutsTitle: translate(lang, "nav.commandPalette"),
-          open: translate(lang, "nav.commandPalette"),
-        }}
-      />
       <AppFrame
         items={items}
         labels={{
@@ -79,6 +70,15 @@ export default async function AppLayout({
         }}
         switcher={
           <>
+            <CommandPaletteHost
+              granted={["sites.write"]}
+              labels={{
+                placeholder: translate(lang, "command.placeholder"),
+                empty: translate(lang, "command.noResults"),
+                shortcutsTitle: translate(lang, "nav.commandPalette"),
+                open: translate(lang, "nav.commandPalette"),
+              }}
+            />
             <LocaleSwitcher locale={lang} label={translate(lang, "i18n.switcher.label")} />
             <LogoutButton label={translate(lang, "nav.logout")} loginHref={`/${lang}/login`} />
           </>

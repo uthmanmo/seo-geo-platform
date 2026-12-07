@@ -31,26 +31,26 @@ export function WorkspaceScreen({
   const [reason, setReason] = useState("");
   if (scenario === "loading")
     return (
-      <main id="main">
+      <div>
         <p>{title}</p>
-      </main>
+      </div>
     );
   if (scenario === "empty")
     return (
-      <main id="main">
+      <div>
         <h1>{title}</h1>
         <p>{copy["404"].body}</p>
-      </main>
+      </div>
     );
   if (scenario === "error")
     return (
-      <main id="main">
+      <div>
         <h1>{title}</h1>
         <p role="alert">{copy["500"].title}</p>
-      </main>
+      </div>
     );
   return (
-    <main id="main">
+    <div>
       <h1>{title}</h1>
       {credits ? <p data-balance={showBalance(credits)}>{showBalance(credits)}</p> : null}
       {scenario === "partial" ? <p>{copy.offline.banner}</p> : null}
@@ -81,6 +81,6 @@ export function WorkspaceScreen({
           </button>
         </form>
       ) : null}
-    </main>
+    </div>
   );
 }

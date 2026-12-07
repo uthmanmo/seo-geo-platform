@@ -42,12 +42,12 @@ export default async function SiteDetailPage({
     detail = await getWorkspaceSite(workspace.userId, workspace.workspaceId, siteId);
   } catch {
     return (
-      <main id="main" className="mx-auto flex max-w-3xl flex-col gap-4 text-prism-fg">
+      <div className="mx-auto flex max-w-3xl flex-col gap-4 text-prism-fg">
         <h1 className="text-2xl font-semibold">{t("sites.title")}</h1>
         <p role="alert" className="text-sm text-prism-danger">
           {t("sites.error.generic")}
         </p>
-      </main>
+      </div>
     );
   }
   if (detail === null) notFound();
@@ -64,7 +64,7 @@ export default async function SiteDetailPage({
       : describeChallenge(site.domain, live.method as (typeof METHODS)[number], live.token);
   const archived = site.status === "archived";
   return (
-    <main id="main" className="mx-auto flex max-w-3xl flex-col gap-6 text-prism-fg">
+    <div className="mx-auto flex max-w-3xl flex-col gap-6 text-prism-fg">
       <Link
         href={`/${lang}/w/${ws}/sites`}
         className="text-sm text-prism-muted no-underline hover:text-prism-fg"
@@ -180,6 +180,6 @@ export default async function SiteDetailPage({
           </form>
         </section>
       ) : null}
-    </main>
+    </div>
   );
 }

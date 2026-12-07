@@ -25,7 +25,7 @@ export default async function OnboardingPage({
     if (first !== undefined) redirect(`/${lang}/w/${first.slug}/today`);
   }
   return (
-    <main id="main">
+    <div>
       <h1>{translate(lang, "onboarding.workspace.title")}</h1>
       <p>{translate(lang, "onboarding.workspace.hint")}</p>
       <OnboardingForm
@@ -44,6 +44,6 @@ export default async function OnboardingPage({
           },
         }}
       />
-    </main>
+    </div>
   );
 }

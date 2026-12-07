@@ -4,7 +4,7 @@
 // the throwaway database, then drives headless Chrome with that session to screenshot the signed-in
 // Sites and Site detail screens in English and Arabic. Nothing leaves this computer. The crawl flag
 // stays off. Run after `pnpm build`:  node --experimental-strip-types scripts/seed-screenshots.ts
-// (or tsx). Output: docs/reviews/screenshots/ui07-*.png
+// (or tsx). Output: docs/reviews/screenshots/<SHOT_PREFIX>-*.png
 import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
@@ -22,6 +22,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const webDir = join(root, "apps/web");
 const mailDir = join(webDir, "tmp/mail");
 const outDir = join(root, "docs/reviews/screenshots");
+const prefix = process.env.SHOT_PREFIX ?? "shot";
 const chromeBin = process.env.CHROME_BIN ?? "/usr/bin/google-chrome";
 const port = 3900 + Math.floor(Math.random() * 90);
 const debugPort = 9300 + Math.floor(Math.random() * 90);
@@ -225,7 +226,7 @@ try {
       await sleep(2500);
       const shot = await cdp.send("Page.captureScreenshot", { format: "png" });
       await writeFile(
-        join(outDir, `ui07-${name}-${label}.png`),
+        join(outDir, `${prefix}-${name}-${label}.png`),
         Buffer.from(String(shot.data), "base64"),
       );
     }

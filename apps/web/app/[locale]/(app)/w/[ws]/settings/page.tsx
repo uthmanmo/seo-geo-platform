@@ -23,10 +23,10 @@ export default async function SettingsPage({
   const data = await loadSettings();
   if (data === null)
     return (
-      <main id="main">
+      <div>
         <h1>{t("nav.settings")}</h1>
         <p role="alert">{t("settings.profile.error.generic")}</p>
-      </main>
+      </div>
     );
   const when = new Intl.DateTimeFormat(lang, {
     dateStyle: "medium",
@@ -34,7 +34,7 @@ export default async function SettingsPage({
     numberingSystem: data.preferences.numberingSystem,
   });
   return (
-    <main id="main">
+    <div>
       <h1>{t("nav.settings")}</h1>
       {query.error === "rateLimited" ? (
         <p role="alert">{t("settings.profile.error.rateLimited")}</p>
@@ -87,6 +87,6 @@ export default async function SettingsPage({
           ))}
         </ul>
       </section>
-    </main>
+    </div>
   );
 }

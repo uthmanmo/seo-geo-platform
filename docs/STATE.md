@@ -776,3 +776,11 @@ Migration 0024: `sv_job_overview(user)`, staff only, counts only, definer with f
 - New scripts/seed-screenshots.ts (TEST-ONLY, LOCAL-ONLY): throwaway Postgres, built app, fake user through the real auth API (the "email" is a file in apps/web/tmp/mail), a fake workspace and three example.test sites seeded into the throwaway database as its admin role, then headless Chrome with that session. Run: `pnpm build` then `npx tsx scripts/seed-screenshots.ts`. Nothing is sent anywhere; the crawl flag is untouched. It writes docs/reviews/screenshots/ui07-*.png and drops the database when done.
 - LIVE screenshots (built app, signed in, EN and AR, wide and narrow): Sites list, Site detail verified, Site detail pending with a DNS challenge. Not captured: empty state, error states, viewer (read-only) role, archived site, form submit results.
 - Found in the live run, NOT fixed here: the locale layout header (lockup and language button) still shows above the shell, so the signed-in pages have two headers and two language buttons; the command palette trigger and the language and logout controls are browser-default buttons; the pages render main#main inside the shell main. Next PR: wire these into the shell.
+
+## 2026-12-07: UI-08 shell wiring
+
+- The page-level header, lockup and skip link in app/[locale]/layout.tsx now render only on pages outside the signed-in shell (components/site-header.tsx: PublicOnly, usesPublicHeader; a test pins which paths). Signed-in pages no longer show two headers or two language buttons.
+- The command palette trigger moved into the shell header next to the language menu and sign out. Header controls are styled as pill buttons on prism tokens in packages/ui/patterns/frame.css.
+- Pages under (app) no longer render their own main#main (now plain divs, plus components/workspace-screen.tsx), so the shell's main is the only main. Duplicate id fixed. Page tests still pass.
+- Screenshots (ui08-_, 12 files): live seeded run, same three screens as UI-07, EN and AR, wide and narrow. scripts/seed-screenshots.ts now takes SHOT_PREFIX (default "shot"). The ui07-_ files stay as they were (zero-delete).
+- Not covered: Today, Credits, Settings, Members, onboarding, admin pages in the live run; empty, error and viewer states.

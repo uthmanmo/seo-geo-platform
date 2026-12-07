@@ -31,15 +31,15 @@ export default async function SitesPage({
     sites = await listWorkspaceSites(workspace.userId, workspace.workspaceId);
   } catch {
     return (
-      <main id="main">
+      <div>
         <h1>{t("sites.title")}</h1>
         <p role="alert">{t("sites.error.generic")}</p>
-      </main>
+      </div>
     );
   }
   const live = sites.filter((s) => s.status !== "archived");
   return (
-    <main id="main" className="mx-auto flex max-w-3xl flex-col gap-6 text-prism-fg">
+    <div className="mx-auto flex max-w-3xl flex-col gap-6 text-prism-fg">
       <h1 className="text-2xl font-semibold">{t("sites.title")}</h1>
       {errorKey === null ? null : (
         <p role="alert" className="text-sm text-prism-danger">
@@ -93,6 +93,6 @@ export default async function SitesPage({
           ))}
         </ul>
       )}
-    </main>
+    </div>
   );
 }
