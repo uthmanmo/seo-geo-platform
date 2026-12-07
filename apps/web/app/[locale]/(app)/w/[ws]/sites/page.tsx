@@ -6,6 +6,9 @@ import { resolveLocale } from "../../../../../../lib/locale";
 import { listWorkspaceSites } from "../../../../../../lib/sites-service";
 import { siteErrorKey, statusKey } from "../../../../../../lib/sites-view";
 import { getWorkspaceContext } from "../../../../../../lib/workspace-context";
+import { Badge } from "../../../../../../components/ui/badge";
+import { Button } from "../../../../../../components/ui/button";
+import { FIELD_CLASS, Input } from "../../../../../../components/ui/input";
 import { addSiteAction } from "./actions";
 
 export default async function SitesPage({
@@ -36,14 +39,21 @@ export default async function SitesPage({
   }
   const live = sites.filter((s) => s.status !== "archived");
   return (
-    <main id="main">
-      <h1>{t("sites.title")}</h1>
-      {errorKey === null ? null : <p role="alert">{t(errorKey)}</p>}
+    <main id="main" className="mx-auto flex max-w-3xl flex-col gap-6 text-prism-fg">
+      <h1 className="text-2xl font-semibold">{t("sites.title")}</h1>
+      {errorKey === null ? null : (
+        <p role="alert" className="text-sm text-prism-danger">
+          {t(errorKey)}
+        </p>
+      )}
       {canWrite ? (
-        <form action={addSiteAction.bind(null, lang, ws)}>
-          <label>
+        <form
+          action={addSiteAction.bind(null, lang, ws)}
+          className="flex flex-col gap-3 rounded-prism-card border border-prism-border bg-prism-bg p-5 shadow-prism-card"
+        >
+          <label className={FIELD_CLASS}>
             {t("sites.addDialog.url")}
-            <input
+            <Input
               name="domain"
               type="text"
               required
@@ -52,25 +62,33 @@ export default async function SitesPage({
               autoComplete="off"
             />
           </label>
-          <p>{t("sites.addForm.hint")}</p>
-          <button type="submit">{t("sites.addForm.submit")}</button>
+          <p className="text-sm text-prism-muted">{t("sites.addForm.hint")}</p>
+          <Button type="submit" className="self-start">
+            {t("sites.addForm.submit")}
+          </Button>
         </form>
       ) : (
-        <p>{t("sites.viewerHint")}</p>
+        <p className="text-sm text-prism-muted">{t("sites.viewerHint")}</p>
       )}
       {live.length === 0 ? (
-        <section>
-          <h2>{t("sites.empty.title")}</h2>
-          <p>{t("sites.empty.body")}</p>
+        <section className="flex flex-col gap-1 rounded-prism-card border border-dashed border-prism-border p-8 text-center">
+          <h2 className="text-lg font-semibold">{t("sites.empty.title")}</h2>
+          <p className="text-sm text-prism-muted">{t("sites.empty.body")}</p>
         </section>
       ) : (
-        <ul>
+        <ul className="m-0 flex list-none flex-col gap-3 p-0">
           {live.map((site) => (
             <li key={site.id}>
-              <Link href={`/${lang}/w/${ws}/sites/${site.id}`} dir="ltr">
-                {site.domain}
-              </Link>{" "}
-              <span>{t(statusKey(site.status))}</span>
+              <Link
+                href={`/${lang}/w/${ws}/sites/${site.id}`}
+                dir="ltr"
+                className="flex items-center justify-between gap-3 rounded-prism-card border border-prism-border bg-prism-bg px-5 py-4 text-prism-fg no-underline transition duration-200 ease-prism hover:shadow-prism-card motion-reduce:transition-none"
+              >
+                <span className="font-medium">{site.domain}</span>
+                <Badge tone={site.status === "verified" ? "accent" : "neutral"} dir="auto">
+                  {t(statusKey(site.status))}
+                </Badge>
+              </Link>
             </li>
           ))}
         </ul>
