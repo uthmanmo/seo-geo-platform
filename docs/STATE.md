@@ -835,3 +835,12 @@ Migration 0024: `sv_job_overview(user)`, staff only, counts only, definer with f
 - Public header set now includes terms, privacy, contact.
 - LIVE (seeded, EN and AR, wide and narrow): terms, privacy, contact, sign-up with real links. NOT live: sign-up closed state in production (unit tested: gate, route 503, screen), approved state without banner (unit tested), cookies page and subprocessors page (drafts exist in docs/legal, no routes yet), no axe test. The public header language button is still browser-default styling.
 - Open owner items: the legal text and review (decisions 9 and 26), contact method (decision 28). Arabic strings need native review.
+
+## 2026-12-07: owner legal draft text on the X04 pages (still behind the gate)
+
+- Source: `docs/legal/owner-draft-2026-12-07-terms-privacy-faq-ar.md` (owner-approved draft, not legal advice, needs Saudi lawyer review). `scripts/build-legal-content.mjs` reads it and writes `apps/web/content/legal-draft-ar.json`. A test fails if the JSON and the draft differ. Run `node scripts/build-legal-content.mjs` after any change to the draft.
+- What the pages show: the 16 terms sections and 12 privacy sections of the draft, Arabic only (the page is marked lang ar and dir rtl, with a short line in EN or AR saying the text is Arabic only). The text is not rewritten.
+- What is left out, on purpose (61 paragraphs): every paragraph that still has a fill-in marker, every note written for the drafter, and every statement about the code or the repository. A section with nothing left shows "text will be added after legal review". A test fails if a marker or a drafter word ever appears in the served JSON. Result: the pages are incomplete (for example operating entity, contact, hosting, retention periods, cookies, support, governing law are not shown).
+- The FAQ and the internal verification note of the draft are not served: nearly every answer is about the state of the code or has a fill-in.
+- Still behind the gate: draft banner, noindex, sign-up closed in production until `LEGAL_PAGES_APPROVED=true`. Before the owner turns it on, the missing paragraphs must be filled in the draft (facts from the owner and the lawyer) and the JSON rebuilt. Turning the switch on with the current text would publish terms without an entity, address, contact or governing law.
+- Not done: English text (the memo says do not publish English before legal and language review), axe tests, native Arabic review.

@@ -1,6 +1,9 @@
 import { render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { LegalPage, legalMetadata } from "./legal-page";
+import draftText from "../content/legal-draft-ar.json";
+// @ts-expect-error plain script without types
+import { render as renderLegalContent } from "../../../scripts/build-legal-content.mjs";
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -20,13 +23,26 @@ describe("legal pages", () => {
     expect(screen.queryByRole("note")).toBeNull();
     expect(legalMetadata("en", "privacy").robots).toBeUndefined();
   });
-  it("terms and privacy list their sections with a pending line, no invented text", () => {
+  it("terms and privacy show the owner draft sections in Arabic, with a pending line when empty", () => {
     render(<LegalPage lang="en" kind="terms" />);
-    expect(screen.getAllByRole("heading", { level: 2 })).toHaveLength(9);
-    expect(screen.getAllByText("Text to be added after legal review.")).toHaveLength(9);
+    expect(screen.getAllByRole("heading", { level: 2 })).toHaveLength(draftText.terms.length);
+    const empty = draftText.terms.filter((s) => s.paragraphs.length === 0).length;
+    expect(screen.getAllByText("سيُضاف النص بعد المراجعة القانونية.")).toHaveLength(empty);
+    expect(document.querySelector("[lang='ar'][dir='rtl']")).not.toBeNull();
+    expect(screen.getByText(/Arabic only/i)).toBeTruthy();
     document.body.innerHTML = "";
     render(<LegalPage lang="en" kind="privacy" />);
-    expect(screen.getAllByRole("heading", { level: 2 })).toHaveLength(7);
+    expect(screen.getAllByRole("heading", { level: 2 })).toHaveLength(draftText.privacy.length);
+  });
+  it("never serves a fill-in marker or a note to the drafter", () => {
+    const all = JSON.stringify(draftText);
+    expect(all).not.toMatch(/TO FILL/);
+    expect(all).not.toMatch(/المستودع|الشيفرة|قبل النشر/);
+    expect(draftText.terms.length).toBe(16);
+    expect(draftText.privacy.length).toBe(12);
+  });
+  it("the served text matches the owner draft in docs/legal", () => {
+    expect(JSON.parse(renderLegalContent())).toEqual(draftText);
   });
   it("contact says details are not published and has no address or form", () => {
     render(<LegalPage lang="en" kind="contact" />);
