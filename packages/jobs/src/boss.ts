@@ -27,6 +27,14 @@ function queueOptions(q: QueueSpec) {
   };
 }
 
+/** Default reporter: error name and code only, never the message (it can carry a connection string). */
+export function reportInstallError(error: unknown): void {
+  const e = error as { name?: unknown; code?: unknown } | null;
+  const name = typeof e?.name === "string" ? e.name : "Error";
+  const code = typeof e?.code === "string" ? ` code=${e.code}` : "";
+  process.stderr.write(`install-queues: queue error ${name}${code}\n`);
+}
+
 /**
  * Installs or upgrades the pg-boss schema and the queues. Runs with the OWNER role only (migration
  * job, never the running app). Then gives the runtime role exactly what it needs on that schema.
@@ -35,6 +43,7 @@ export async function installQueues(
   owner: ConnectionConfig,
   runtimeRole: string,
   specs: readonly QueueSpec[] = QUEUES,
+  onError: (error: unknown) => void = reportInstallError,
 ): Promise<void> {
   if (!/^[a-z_][a-z0-9_]*$/.test(runtimeRole)) throw new Error("invalid runtime role name");
   const boss = new PgBoss({
@@ -43,7 +52,13 @@ export async function installQueues(
     supervise: false,
     schedule: false,
   });
-  boss.on("error", () => undefined);
+  boss.on("error", (error: unknown) => {
+    try {
+      onError(error);
+    } catch {
+      // A failing reporter must not hide the original failure.
+    }
+  });
   await boss.start();
   try {
     for (const q of specs) {
