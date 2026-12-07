@@ -62,10 +62,13 @@ export default async function LocaleLayout({
       className={`${plex.variable} ${jakarta.variable} ${readex.variable}`}
     >
       <body>
-        <a className="skip" href="#main">
+        <a
+          className="skip sr-only focus:not-sr-only focus:absolute focus:start-2 focus:top-2 focus:z-30 focus:rounded-prism-input focus:bg-prism-accent focus:px-3 focus:py-2 focus:text-prism-on-accent"
+          href="#main"
+        >
           {translate(resolved.lang, "nav.skipToContent")}
         </a>
-        <header>
+        <header className="flex h-14 items-center justify-between gap-3 border-b border-prism-border px-4 text-prism-fg">
           <BilingualLockup />
           <LocaleSwitcher
             locale={resolved.lang}

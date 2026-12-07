@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 function field(form: FormData, name: string): string {
   const value = form.get(name);
@@ -10,7 +10,24 @@ import { authCopy, type AuthLocale } from "@seo-geo/i18n/auth-copy";
 import { signupIssueKey } from "@seo-geo/core/contracts/auth";
 import { mockLogin, mockSignup, type AuthScenario } from "../mocks/auth";
 import { signupBody } from "@seo-geo/core/contracts/auth";
+import { Button } from "./ui/button";
+import { FIELD_CLASS, Input } from "./ui/input";
 import { postAuth, type AuthReply } from "../lib/auth-client";
+
+const TITLE_CLASS = "text-2xl font-semibold text-prism-fg";
+
+function AuthCard({ children }: { children: ReactNode }) {
+  return (
+    <main
+      id="main"
+      className="flex min-h-screen items-center justify-center bg-prism-bg px-4 py-10 text-prism-fg"
+    >
+      <div className="flex w-full max-w-[26rem] flex-col gap-5 rounded-prism-card-lg border border-prism-border bg-prism-bg p-6 shadow-prism-card sm:p-8">
+        {children}
+      </div>
+    </main>
+  );
+}
 
 export function AuthScreen({
   locale,
@@ -51,37 +68,50 @@ export function AuthScreen({
 
   if (mode === "mfa") {
     return (
-      <main id="main">
-        <h1>{copy.mfa.title}</h1>
+      <AuthCard>
+        <h1 className={TITLE_CLASS}>{copy.mfa.title}</h1>
         <p>{copy.mfa.subtitle}</p>
-        {scenario === "invalid" ? <p role="alert">{copy.mfa.error}</p> : null}
-      </main>
+        {scenario === "invalid" ? (
+          <p role="alert" className="text-sm text-prism-danger">
+            {copy.mfa.error}
+          </p>
+        ) : null}
+      </AuthCard>
     );
   }
   if (mode === "verify") {
     return (
-      <main id="main">
-        <h1>{copy.verify.title}</h1>
+      <AuthCard>
+        <h1 className={TITLE_CLASS}>{copy.verify.title}</h1>
         {token === undefined || preview ? (
           <p>{scenario === "existing" ? copy.verify.used : copy.verify.success}</p>
         ) : outcome === "pending" ? (
-          <p role="status">{copy.signup.submitting}</p>
+          <p role="status" className="text-sm text-prism-muted">
+            {copy.signup.submitting}
+          </p>
         ) : outcome === "ok" ? (
-          <p role="status">{copy.verify.success}</p>
+          <p role="status" className="text-sm text-prism-muted">
+            {copy.verify.success}
+          </p>
         ) : (
-          <p role="alert">{copy.verify.invalid}</p>
+          <p role="alert" className="text-sm text-prism-danger">
+            {copy.verify.invalid}
+          </p>
         )}
-      </main>
+      </AuthCard>
     );
   }
   if (mode === "forgot") {
     return (
-      <main id="main">
-        <h1>{copy.forgot.title}</h1>
+      <AuthCard>
+        <h1 className={TITLE_CLASS}>{copy.forgot.title}</h1>
         {done ? (
-          <p role="status">{copy.forgot.sent.replace("{email}", email)}</p>
+          <p role="status" className="text-sm text-prism-muted">
+            {copy.forgot.sent.replace("{email}", email)}
+          </p>
         ) : (
           <form
+            className="flex flex-col gap-4"
             action={async (form) => {
               const value = field(form, "email");
               setBusy(true);
@@ -94,35 +124,42 @@ export function AuthScreen({
               } else setMessage(r.status === 429 ? rateText(r) : copy.login.error.invalid);
             }}
           >
-            <label>
+            <label className={FIELD_CLASS}>
               {copy.signup.email.label}
-              <input name="email" type="email" autoComplete="email" inputMode="email" required />
+              <Input name="email" type="email" autoComplete="email" inputMode="email" required />
             </label>
-            <button type="submit" disabled={busy}>
+            <Button type="submit" disabled={busy} className="w-full">
               {copy.forgot.submit}
-            </button>
+            </Button>
           </form>
         )}
-        {message ? <p role="alert">{message}</p> : null}
-      </main>
+        {message ? (
+          <p role="alert" className="text-sm text-prism-danger">
+            {message}
+          </p>
+        ) : null}
+      </AuthCard>
     );
   }
   if (mode === "reset") {
     if (token === undefined || preview) {
       return (
-        <main id="main">
-          <h1>{copy.reset.title}</h1>
+        <AuthCard>
+          <h1 className={TITLE_CLASS}>{copy.reset.title}</h1>
           <p>{scenario === "invalid" ? copy.reset.expired : copy.reset.success}</p>
-        </main>
+        </AuthCard>
       );
     }
     return (
-      <main id="main">
-        <h1>{copy.reset.title}</h1>
+      <AuthCard>
+        <h1 className={TITLE_CLASS}>{copy.reset.title}</h1>
         {done ? (
-          <p role="status">{copy.reset.success}</p>
+          <p role="status" className="text-sm text-prism-muted">
+            {copy.reset.success}
+          </p>
         ) : (
           <form
+            className="flex flex-col gap-4"
             action={async (form) => {
               setBusy(true);
               const r = await postAuth("reset-password", {
@@ -138,25 +175,29 @@ export function AuthScreen({
               else setMessage(copy.reset.expired);
             }}
           >
-            <label>
+            <label className={FIELD_CLASS}>
               {copy.signup.password.label}
-              <input name="password" type="password" autoComplete="new-password" required />
+              <Input name="password" type="password" autoComplete="new-password" required />
             </label>
-            <button type="submit" disabled={busy}>
+            <Button type="submit" disabled={busy} className="w-full">
               {copy.reset.title}
-            </button>
+            </Button>
           </form>
         )}
-        {message ? <p role="alert">{message}</p> : null}
-      </main>
+        {message ? (
+          <p role="alert" className="text-sm text-prism-danger">
+            {message}
+          </p>
+        ) : null}
+      </AuthCard>
     );
   }
   if (mode === "invite") {
     return (
-      <main id="main">
-        <h1>{copy.login.title}</h1>
+      <AuthCard>
+        <h1 className={TITLE_CLASS}>{copy.login.title}</h1>
         <p>{scenario === "invalid" ? copy.verify.invalid : copy.signup.submit}</p>
-      </main>
+      </AuthCard>
     );
   }
 
@@ -209,45 +250,54 @@ export function AuthScreen({
 
   const title = mode === "signup" ? copy.signup.title : copy.login.title;
   return (
-    <main id="main">
-      <h1>{title}</h1>
+    <AuthCard>
+      <h1 className={TITLE_CLASS}>{title}</h1>
       {notice !== undefined ? <p>{notice}</p> : null}
       <form
+        className="flex flex-col gap-4"
         action={async (form) => {
           if (mode === "signup") await onSignup(form);
           else await onLogin(form);
         }}
       >
         {mode === "signup" ? (
-          <label>
+          <label className={FIELD_CLASS}>
             {copy.signup.name.label}
-            <input name="name" autoComplete="name" />
+            <Input name="name" autoComplete="name" />
           </label>
         ) : null}
-        <label>
+        <label className={FIELD_CLASS}>
           {mode === "signup" ? copy.signup.email.label : copy.signup.email.label}
-          <input name="email" type="email" autoComplete="email" inputMode="email" />
+          <Input name="email" type="email" autoComplete="email" inputMode="email" />
         </label>
-        <label>
+        <label className={FIELD_CLASS}>
           {copy.signup.password.label}
-          <input
+          <Input
             name="password"
             type="password"
             autoComplete={mode === "signup" ? "new-password" : "current-password"}
           />
         </label>
         {mode === "signup" ? (
-          <label>
-            <input name="acceptTerms" type="checkbox" />
+          <label className="flex items-center gap-2 text-sm text-prism-muted">
+            <input name="acceptTerms" type="checkbox" className="size-4 accent-prism-accent" />
             {copy.signup.terms}
           </label>
         ) : null}
-        <button type="submit" disabled={busy}>
+        <Button type="submit" disabled={busy} className="w-full">
           {mode === "signup" ? copy.signup.submit : copy.login.submit}
-        </button>
+        </Button>
       </form>
-      {issue ? <p role="alert">{issue}</p> : null}
-      {message ? <p role="status">{message}</p> : null}
-    </main>
+      {issue ? (
+        <p role="alert" className="text-sm text-prism-danger">
+          {issue}
+        </p>
+      ) : null}
+      {message ? (
+        <p role="status" className="text-sm text-prism-muted">
+          {message}
+        </p>
+      ) : null}
+    </AuthCard>
   );
 }
