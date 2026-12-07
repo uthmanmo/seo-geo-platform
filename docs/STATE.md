@@ -957,3 +957,8 @@ Migration 0024: `sv_job_overview(user)`, staff only, counts only, definer with f
 
 - DECIDED (owner answer "2", relayed by Main): no closed pilot. The launch is public directly, with no invite-only phase.
 - Consequence for the plan: with no pilot, the launch gates carry the full weight: legal approval (LEGAL_PAGES_APPROVED), security review, monitoring, and backups. P1-GOLIVE stays blocked on the owner items and these gates. No code changes from this decision.
+
+## 2026-12-07: owner decision: support (item 8), DECIDED
+
+- DECIDED (owner answer "1", relayed by Main): support is by email only. Replies come within business days, with no specific number promised (no hour or day SLA in any served text).
+- Open: the support email address (belongs to the contacts placeholder, item 2) and the definition of business days. No code changes from this decision.
