@@ -967,3 +967,8 @@ Migration 0024: `sv_job_overview(user)`, staff only, counts only, definer with f
 
 - DECIDED (owner answer "2", direct reply, relayed by Main): staff access is for a limited team, with role-based permissions and MFA.
 - Open: which roles exist, who is on the team, and audit logging of staff access. No code changes from this decision.
+
+## 2026-12-07: owner decision: retention (item 10 of the 15), DECIDED-FOR-NOW (placeholder)
+
+- DECIDED-FOR-NOW (owner answer "3", relayed by Main): placeholder until the deletion grace period and the workspace ownership policy have legal input. Still open.
+- No retention numbers in served text. X05b deletion stays blocked on this, the archive-only rule change, and legal opinion D-18. No code changes.
