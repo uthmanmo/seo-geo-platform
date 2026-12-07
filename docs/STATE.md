@@ -1052,3 +1052,10 @@ Other open items outside the list: the "outside the Kingdom" transfer sentence i
 - Caveat the owner knows: these are estimates from market research, and the real cost per audit is still unknown.
 - Open: tax/VAT, how the visitor's country is determined, an annual discount, the payment provider, the plan limits (credits; depends on the meaning of a "credit"), and which countries belong to each group (the English-speaking list, the Gulf list).
 - Use: these are the real list prices for the pricing page and the home pricing section. Plan limits show as placeholders. No payment code, no checkout, nothing published or deployed. The terms text still carries no numbers.
+
+## 2026-12-07: UI slice: pricing page and home pricing section
+
+- New public page /pricing: the free plan card (1 site, fixed limit, no card) and a table of the owner's list prices (USD, monthly) for the four country groups. Prices live in apps/web/lib/pricing.ts as config, with a test that pins the exact table. Plan limits are shown as a placeholder label. The home page has a short pricing section that links to /pricing.
+- All four groups are shown at once. How the visitor's country is determined is open, so nothing is detected or guessed. No checkout, no payment code, no sign-up change.
+- Not added to the sitemap or robots allow-list yet (nothing is published). New catalog keys under pricing.* and meta.pricing (799 keys); Arabic text needs native review.
+- Known gaps: tax/VAT wording, annual discount, which countries are in each group, plan limits, the free trial page still says "free trial" (pending the reword to "free plan"), and the home hero is still unstyled (its links have default styling; axe passes).

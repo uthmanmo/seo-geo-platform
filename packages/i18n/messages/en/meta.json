@@ -7,5 +7,9 @@
   "home": {
     "description": "Audit your site, check your AI readiness and track your visibility.",
     "title": "See how Google and AI see your business"
+  },
+  "pricing": {
+    "description": "Monthly plans by country, in US dollars. Start with the free plan.",
+    "title": "Pricing"
   }
 }
