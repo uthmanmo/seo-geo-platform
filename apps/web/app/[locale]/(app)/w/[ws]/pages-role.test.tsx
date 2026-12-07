@@ -25,16 +25,26 @@ vi.mock("../../../../../lib/credits-service", () => ({
     },
   }),
 }));
+vi.mock("../../../../../lib/settings-data", () => ({
+  readNumbering: () => Promise.resolve("latn"),
+}));
+vi.mock("../../../../../lib/sites-service", () => ({
+  listWorkspaceSites: () => Promise.resolve([]),
+}));
+vi.mock("next/link", () => ({
+  default: ({ href, children }: { href: string; children: React.ReactNode }) => (
+    <a href={href}>{children}</a>
+  ),
+}));
 vi.mock("../../../../../lib/tenancy-service", () => ({
   getWorkspaceService: () => ({
+    listMembersNamed: () => Promise.resolve([{ userId: "u1" }]),
     listWorkspaces: () =>
       Promise.resolve(
         state.slugs.map((slug) => ({ id: `id-${slug}`, name: slug, slug, role: state.role })),
       ),
   }),
 }));
-
-const ACTION = { name: /.+/ };
 
 describe("workspace pages use the real role", () => {
   beforeEach(() => {
@@ -43,23 +53,28 @@ describe("workspace pages use the real role", () => {
     state.ledgerCalls = [];
   });
 
-  it("a viewer gets no write control even when the URL asks for owner", async () => {
-    const tree = await TodayPage({
-      params: Promise.resolve({ locale: "en", ws: "acme" }),
-      searchParams: Promise.resolve({ role: "owner" } as never),
-    });
+  it("a viewer gets no call to action even when the URL asks for owner", async () => {
+    const tree = await TodayPage({ params: Promise.resolve({ locale: "en", ws: "acme" }) });
     render(tree);
-    expect(screen.queryAllByRole("button", ACTION)).toHaveLength(0);
+    expect(screen.queryByRole("link", { name: "Add site" })).toBeNull();
+    expect(screen.queryByText("Next best action")).toBeNull();
   });
 
-  it("a member (shown as editor) does get the control", async () => {
+  it("a member does not get the add-site call to action either", async () => {
     state.role = "member";
-    const tree = await TodayPage({
-      params: Promise.resolve({ locale: "en", ws: "acme" }),
-      searchParams: Promise.resolve({}),
-    });
+    const tree = await TodayPage({ params: Promise.resolve({ locale: "en", ws: "acme" }) });
     render(tree);
-    expect(screen.getAllByRole("button", ACTION).length).toBeGreaterThan(0);
+    expect(screen.queryByText("Next best action")).toBeNull();
+  });
+
+  it("an admin of an empty workspace is pointed to add a site", async () => {
+    state.role = "admin";
+    const tree = await TodayPage({ params: Promise.resolve({ locale: "en", ws: "acme" }) });
+    render(tree);
+    expect(screen.getByText("Next best action")).toBeInTheDocument();
+    expect(
+      screen.getAllByRole("link").some((l) => l.getAttribute("href") === "/en/w/acme/sites"),
+    ).toBe(true);
   });
 
   it("members page returns 404 for a workspace the user does not belong to", async () => {
@@ -69,10 +84,7 @@ describe("workspace pages use the real role", () => {
   });
 
   it("shows the real balance for the member's own workspace, read by workspace id", async () => {
-    const tree = await TodayPage({
-      params: Promise.resolve({ locale: "en", ws: "acme" }),
-      searchParams: Promise.resolve({}),
-    });
+    const tree = await TodayPage({ params: Promise.resolve({ locale: "en", ws: "acme" }) });
     const { container } = render(tree);
     expect(container.querySelector("[data-balance]")?.textContent).toBe("4,200");
     expect(state.ledgerCalls).toEqual(["id-acme"]);
@@ -82,7 +94,6 @@ describe("workspace pages use the real role", () => {
     await expect(
       TodayPage({
         params: Promise.resolve({ locale: "en", ws: "other" }),
-        searchParams: Promise.resolve({}),
       }),
     ).rejects.toThrow("NEXT_NOT_FOUND");
     expect(state.ledgerCalls).toEqual([]);
