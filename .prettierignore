@@ -19,3 +19,4 @@ docs/instinct-next-prompt.md
 docs/specs/search-visibility-spec.md
 # Owner-approved addendum to the search-visibility spec (coverage matrix, provider interfaces), kept verbatim.
 docs/specs/search-visibility-spec-addendum-coverage-providers.md
+apps/e2e/artifacts

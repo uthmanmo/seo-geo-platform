@@ -11,8 +11,8 @@ import { generateMetadata as homeMeta } from "../app/[locale]/page";
 import HomePage from "../app/[locale]/page";
 import FreeTrialPage, { generateMetadata as trialMeta } from "../app/[locale]/free-trial/page";
 import LocaleLayout from "../app/[locale]/layout";
-import { metadata as appMeta } from "../app/[locale]/(app)/layout";
-import { metadata as authMeta } from "../app/[locale]/(auth)/layout";
+import { generateMetadata as appMeta } from "../app/[locale]/(app)/layout";
+import { generateMetadata as authMeta } from "../app/[locale]/(auth)/layout";
 
 vi.mock("next/headers", () => ({
   headers: () => Promise.resolve(new Headers({ "x-nonce": "test-nonce" })),
@@ -125,9 +125,15 @@ describe("public pages audited by the product's own engine", () => {
 });
 
 describe("pages that must not be indexed", () => {
-  it("app and auth layouts say noindex", () => {
-    expect(appMeta).toEqual(NOINDEX);
-    expect(authMeta).toEqual(NOINDEX);
+  it("app and auth layouts say noindex and carry a title in both languages", async () => {
+    for (const [meta, brand] of [
+      ["en", "Rasad"],
+      ["ar", "رصد"],
+    ] as const) {
+      const params = Promise.resolve({ locale: meta });
+      expect(await appMeta({ params })).toEqual({ ...NOINDEX, title: brand });
+      expect(await authMeta({ params })).toEqual({ ...NOINDEX, title: brand });
+    }
     expect(NOINDEX.robots).toEqual({ index: false, follow: false });
   });
 });

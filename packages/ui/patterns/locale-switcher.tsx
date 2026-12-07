@@ -1,6 +1,5 @@
 "use client";
 
-import type { ReactNode } from "react";
 import { Button, Menu, MenuItem, MenuTrigger, Popover } from "react-aria-components";
 
 export interface LocaleChoice {
@@ -17,7 +16,8 @@ export function LocaleMenu({
   onPrefetch,
 }: {
   label: string;
-  current: ReactNode;
+  /** The name of the current language, shown on the button. */
+  current: string;
   choices: readonly LocaleChoice[];
   onSelect: (id: string) => void;
   onPrefetch: (href: string) => void;
@@ -30,7 +30,8 @@ export function LocaleMenu({
       <div onMouseEnter={prefetchAll} onFocus={prefetchAll}>
         <Button
           className="ui-button"
-          aria-label={label}
+          // The accessible name starts with the visible text (WCAG 2.5.3 label in name).
+          aria-label={`${current}, ${label}`}
           onHoverStart={prefetchAll}
           onFocus={prefetchAll}
         >

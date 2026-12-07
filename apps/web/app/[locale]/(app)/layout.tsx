@@ -15,7 +15,15 @@ import { NOINDEX } from "../../../lib/public-metadata";
 import { getSession, sessionRedirect } from "../../../lib/session";
 
 // Everything behind sign-in stays out of search results.
-export const metadata: Metadata = NOINDEX;
+// Every page needs a title (WCAG 2.4.2): the product name until each screen has its own.
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  return { ...NOINDEX, title: translate(locale === "en" ? "en" : "ar", "meta.brand") };
+}
 
 const NAV: NavItem[] = [
   { href: "/today" },

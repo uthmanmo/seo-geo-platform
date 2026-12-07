@@ -10,3 +10,4 @@ packages/ui/dist-css/
 !.env.example
 *.log
 .DS_Store
+apps/e2e/artifacts/

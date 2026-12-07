@@ -17,6 +17,7 @@ export default tseslint.config(
       "tmp/**",
       "**/.next/**",
       "**/dist-css/**",
+      "apps/e2e/artifacts/**",
     ],
   },
   js.configs.recommended,
