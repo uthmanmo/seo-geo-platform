@@ -22,7 +22,9 @@ export function AppFrame({
   children: ReactNode;
 }) {
   const [collapsed, setCollapsed] = useState(false);
+  const [path, setPath] = useState("");
   useEffect(() => {
+    setPath(window.location.pathname);
     setCollapsed(window.localStorage.getItem(STORAGE_KEY) === "1");
   }, []);
   const toggle = (): void => {
@@ -39,6 +41,7 @@ export function AppFrame({
       </a>
       <Sidebar
         items={items}
+        current={path}
         collapsed={collapsed}
         collapseLabel={collapsed ? labels.expand : labels.collapse}
         onToggle={toggle}
@@ -49,18 +52,24 @@ export function AppFrame({
           {children}
         </main>
       </div>
-      <MobileTabBar items={items} />
+      <MobileTabBar items={items} current={path} />
     </div>
   );
 }
 
+function isCurrent(path: string, href: string): boolean {
+  return path === href || path.startsWith(`${href}/`);
+}
+
 export function Sidebar({
   items,
+  current = "",
   collapsed,
   collapseLabel,
   onToggle,
 }: {
   items: readonly FrameItem[];
+  current?: string;
   collapsed: boolean;
   collapseLabel: string;
   onToggle: () => void;
@@ -73,7 +82,9 @@ export function Sidebar({
       <ul>
         {items.map((item) => (
           <li key={item.href}>
-            <a href={item.href}>{item.label}</a>
+            <a href={item.href} aria-current={isCurrent(current, item.href) ? "page" : undefined}>
+              {item.label}
+            </a>
           </li>
         ))}
       </ul>
@@ -85,11 +96,21 @@ export function TopBar({ children }: { children?: ReactNode }) {
   return <header className="ui-topbar">{children}</header>;
 }
 
-export function MobileTabBar({ items }: { items: readonly FrameItem[] }) {
+export function MobileTabBar({
+  items,
+  current = "",
+}: {
+  items: readonly FrameItem[];
+  current?: string;
+}) {
   return (
     <nav className="ui-tabbar" aria-label="Mobile">
       {items.map((item) => (
-        <a key={item.href} href={item.href}>
+        <a
+          key={item.href}
+          href={item.href}
+          aria-current={isCurrent(current, item.href) ? "page" : undefined}
+        >
           {item.label}
         </a>
       ))}

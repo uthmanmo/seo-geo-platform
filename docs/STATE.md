@@ -742,3 +742,10 @@ Migration 0024: `sv_job_overview(user)`, staff only, counts only, definer with f
 - Bug (real, found by CI flake on PR 148): ten identical requests at once could raise ActiveRunExistsError instead of replaying. The loser can trip the one-active index before the key arbiter does. Reproduced locally with a repeated-race test: 2 of 3 runs failed before the fix, 0 of 5 after.
 - Fix: insert under a savepoint; on a one-active clash, roll back to it and look the key up. A hit is a replay (created: false). No hit is still ActiveRunExistsError. No assertion was weakened; one stricter test was added.
 - Not run: the full CI postgres 18.7 matrix (local embedded PG only).
+
+## 2026-12-07: UI-04 app shell, retention limit
+
+- Shell (packages/ui/patterns/frame.css, app-frame.tsx): prism tokens, sidebar is the inline-start grid column (right in RTL, left in LTR), bottom tab bar under 900px (spec change from 1023px; the old pinned test was rewritten for that), current page marked with aria-current in both navs, skip link now hidden until focused (it had no style at all, and sat in the grid), reduced-motion respected.
+- Retention LIMIT is 500 rows per pass (owner "موافق", relayed by Main 2026-12-07 07:24). Recorded in docs/runbooks/jobs-config.md. Retention stays mark-only; it is still set only through deployment env, not a code default.
+- Screenshots (docs/reviews/screenshots/ui04-shell-*): rendered from the real AppFrame and frame.css with static HTML in headless Chrome, EN and AR, wide and narrow. NOT a signed-in run of the live app (workspace creation needs a browser driver that is not installed). The active-link state is not visible in them (needs client JS). Language link and sign-out button still show browser-default styling (next PR).
+- Not done: collapse button has no icon; Lucide icons come with the next shell step.

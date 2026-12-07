@@ -6,8 +6,8 @@ import { describe, expect, it } from "vitest";
 import { AppFrame } from "./app-frame";
 
 const items = [
-  { href: "/today", label: "Today" },
-  { href: "/sites", label: "Sites" },
+  { href: "/en/today", label: "Today" },
+  { href: "/en/sites", label: "Sites" },
 ];
 
 describe("AppFrame", () => {
@@ -38,10 +38,25 @@ describe("AppFrame", () => {
     );
   });
 
-  it("anchors the sidebar to the inline start so RTL puts it on the right", () => {
+  it("sits at the inline start (right in RTL) and becomes a tab bar under 900px", () => {
     const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "frame.css"), "utf8");
-    expect(css).toContain("inset-inline-start: 0");
-    expect(css).toContain("max-width: 1023px");
-    expect(css).toMatch(/@media \(max-width: 1023px\)[\s\S]*\.ui-tabbar\s*\{\s*display:\s*flex/);
+    // Spec change (v4): breakpoint 1023px -> 900px. The sidebar is the first grid column, so the
+    // browser puts it at the inline start with no per-direction rules.
+    expect(css).toMatch(/grid-template-columns:\s*auto 1fr/);
+    expect(css).not.toMatch(/\b(left|right)\s*:|margin-(left|right)|padding-(left|right)/);
+    expect(css).toMatch(/@media \(max-width: 899px\)[\s\S]*\.ui-tabbar\s*\{\s*display:\s*flex/);
+    expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)/);
+  });
+
+  it("marks the current page in both navs", () => {
+    window.history.pushState({}, "", "/en/sites/abc");
+    render(
+      <AppFrame items={items} labels={{ skip: "Skip", collapse: "Collapse", expand: "Expand" }}>
+        <p>Body</p>
+      </AppFrame>,
+    );
+    const here = screen.getAllByRole("link", { name: "Sites" });
+    expect(here).toHaveLength(2);
+    for (const link of here) expect(link).toHaveAttribute("aria-current", "page");
   });
 });

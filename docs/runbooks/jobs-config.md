@@ -4,17 +4,17 @@ Set these in the worker's environment at deploy time. They are not defaults in c
 
 Owner-approved values (the owner's "موافق", 2026-12-07 06:20, relayed by Main):
 
-| Job       | Variable                         | Value                                                                 |
-| --------- | -------------------------------- | --------------------------------------------------------------------- |
-| Dispatch  | `AUDIT_DISPATCH_CRON`            | `* * * * *` (every minute)                                            |
-| Dispatch  | `AUDIT_DISPATCH_MIN_AGE_SECONDS` | `30`                                                                  |
-| Dispatch  | `AUDIT_DISPATCH_LIMIT`           | `20`                                                                  |
-| Reaper    | `AUDIT_REAPER_CRON`              | `*/5 * * * *` (every 5 minutes)                                       |
-| Reaper    | `AUDIT_REAPER_MARGIN_SECONDS`    | `1200` (20 minutes, added to the audit job expiry)                    |
-| Reaper    | `AUDIT_REAPER_LIMIT`             | `50`                                                                  |
-| Retention | `AUDIT_RETENTION_CRON`           | `0 3 * * *` (daily at 03:00 UTC)                                      |
-| Retention | `AUDIT_RETENTION_AGE_DAYS`       | `90`                                                                  |
-| Retention | `AUDIT_RETENTION_LIMIT`          | NOT DECIDED (owner value needed; retention stays off until it is set) |
+| Job       | Variable                         | Value                                                   |
+| --------- | -------------------------------- | ------------------------------------------------------- |
+| Dispatch  | `AUDIT_DISPATCH_CRON`            | `* * * * *` (every minute)                              |
+| Dispatch  | `AUDIT_DISPATCH_MIN_AGE_SECONDS` | `30`                                                    |
+| Dispatch  | `AUDIT_DISPATCH_LIMIT`           | `20`                                                    |
+| Reaper    | `AUDIT_REAPER_CRON`              | `*/5 * * * *` (every 5 minutes)                         |
+| Reaper    | `AUDIT_REAPER_MARGIN_SECONDS`    | `1200` (20 minutes, added to the audit job expiry)      |
+| Reaper    | `AUDIT_REAPER_LIMIT`             | `50`                                                    |
+| Retention | `AUDIT_RETENTION_CRON`           | `0 3 * * *` (daily at 03:00 UTC)                        |
+| Retention | `AUDIT_RETENTION_AGE_DAYS`       | `90`                                                    |
+| Retention | `AUDIT_RETENTION_LIMIT`          | `500` (rows marked per pass; owner-approved 2026-12-07) |
 
 Notes
 
