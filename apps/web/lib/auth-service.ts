@@ -1,6 +1,6 @@
 import {
   AuthService,
-  InMemoryThrottleStore,
+  PgThrottleStore,
   LocalListBreachedChecker,
   PgAuthStore,
   createArgon2Hasher,
@@ -22,7 +22,7 @@ export interface AuthServer {
 /**
  * Builds the auth service and its HTTP handlers from the environment. The email provider comes from
  * EMAIL_PROVIDER: the env schema refuses to boot in production unless it is smtp.
- * The throttle store is in memory, so limits reset on restart and do not span instances (T0.12).
+ * The throttle store is in Postgres (migration 0026): limits survive a restart and span instances.
  */
 export function createAuthServer(env: Env): AuthServer {
   const secure = new URL(env.APP_URL).protocol === "https:";
@@ -35,7 +35,7 @@ export function createAuthServer(env: Env): AuthServer {
     hasher: createArgon2Hasher(config.argon2),
     breached: new LocalListBreachedChecker(),
     config,
-    throttleStore: new InMemoryThrottleStore(),
+    throttleStore: new PgThrottleStore(getPool()),
     ipHashKey: env.AUTH_SECRET,
   });
   const handlers = createAuthHandlers({

@@ -54,6 +54,9 @@ const AUTH_FUNCTIONS = [
   "auth_revoke_session",
   "auth_revoke_session_by_id",
   "auth_set_password",
+  "auth_throttle_check",
+  "auth_throttle_fail",
+  "auth_throttle_reset",
   "auth_touch_session",
   "auth_update_profile",
   "can_bootstrap_owner",
@@ -162,6 +165,7 @@ describe("migrations", () => {
       "0023_audit_cancel_and_reaper.sql",
       "0024_job_overview.sql",
       "0025_audit_retention_marks.sql",
+      "0026_auth_throttle.sql",
     ]);
     expect(files.some((f) => /down|rollback|revert/i.test(f.name))).toBe(false);
     const again = await withClient(db.admin, (c) => migrate(c));

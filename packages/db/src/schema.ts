@@ -191,6 +191,15 @@ export const rateLimits = pgTable("rate_limits", {
   hits: integer("hits").notNull(),
 });
 
+export const authThrottle = pgTable("auth_throttle", {
+  key: text("key").primaryKey(),
+  failures: integer("failures").notNull(),
+  windowStart: timestamp("window_start", { withTimezone: true }).notNull(),
+  lockedUntil: timestamp("locked_until", { withTimezone: true })
+    .notNull()
+    .default(sql`'epoch'`),
+});
+
 export const staffMembers = pgTable("staff_members", {
   userId: uuid("user_id")
     .primaryKey()
@@ -469,6 +478,7 @@ export const SCHEMA_TABLES = {
   audit_log: auditLog,
   feature_flags: featureFlags,
   rate_limits: rateLimits,
+  auth_throttle: authThrottle,
   staff_members: staffMembers,
   sv_sites: svSites,
   sv_site_verifications: svSiteVerifications,

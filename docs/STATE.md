@@ -790,3 +790,9 @@ Migration 0024: `sv_job_overview(user)`, staff only, counts only, definer with f
 - packages/jobs/src/boss.ts: installQueues no longer swallows pg-boss `error` events. It calls an `onError` reporter; the default writes only the error name and code to stderr (never the message, which can carry a connection string). A failing reporter cannot hide the original failure. Test: packages/jobs/src/boss-errors.test.ts (message with a fake credential is not printed).
 - The runtime worker already logs queue errors through the redacting core logger (apps/worker/src/boss-errors.ts).
 - Found, NOT fixed here (next PR, X02b): the login and signup throttle in apps/web/lib/auth-service.ts still uses InMemoryThrottleStore, so limits reset on restart and do not span instances. The Throttle class is synchronous; moving it to Postgres needs an async store, a migration (0026) and a security review.
+
+## 2026-12-07: X02b shared auth throttle
+
+- Login, signup and reset throttling now use Postgres (migration 0026, table auth_throttle, three SECURITY DEFINER functions, no DELETE). apps/web/lib/auth-service.ts uses PgThrottleStore. The Throttle interface is async. Details and negative tests: docs/security-reviews/x02b-throttle.md.
+- Behaviour and policy numbers are unchanged. A database error now makes login fail (500), never run unthrottled.
+- X02 is now done except: no audit row for every queue error (logged only), and rows in auth_throttle are never cleaned up (needs a reviewed job). Next DB migration number is 0027.

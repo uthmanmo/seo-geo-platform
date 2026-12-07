@@ -12,7 +12,7 @@ import type { AuthMailer, MailTarget } from "./mailer.ts";
 import { LocalListBreachedChecker, createArgon2Hasher, type PasswordHasher } from "./password.ts";
 import { PgAuthStore } from "./pg-store.ts";
 import { AuthService, type BotChallenge } from "./service.ts";
-import { InMemoryThrottleStore } from "./throttle.ts";
+import { PgThrottleStore } from "./pg-throttle.ts";
 
 export interface SentMail {
   kind: "verify" | "signup-existing" | "reset" | "lockout" | "password-changed";
@@ -88,7 +88,7 @@ export async function createHarness(overrides: Partial<AuthConfig> = {}): Promis
     hasher,
     breached: new LocalListBreachedChecker(),
     config,
-    throttleStore: new InMemoryThrottleStore(),
+    throttleStore: new PgThrottleStore(appPool),
     ipHashKey: "test-only-ip-hash-key",
     now: () => clock,
     bot: botChallenge,

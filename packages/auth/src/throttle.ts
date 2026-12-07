@@ -1,37 +1,13 @@
-// Login and reset throttling with a progressive lock. The state lives behind an interface. The
-// in-memory store is per process: it is correct for one instance and for tests. A shared store
-// (Postgres or a Redis-compatible service, spec section 6) arrives with T0.12 rate limiting.
+// Login and reset throttling with a progressive lock. The state lives behind an async store. The
+// in-memory store is per process (tests, one instance). Production uses PgThrottleStore, which is
+// shared by every instance and survives a restart (migration 0026). The count and the lock are
+// decided inside the store, atomically, so parallel requests cannot dodge the limit.
 
 export interface ThrottlePolicy {
   maxFailures: number;
   windowSeconds: number;
   baseLockSeconds: number;
   maxLockSeconds: number;
-}
-
-export interface ThrottleState {
-  failures: number;
-  windowStart: number;
-  lockedUntil: number;
-}
-
-export interface ThrottleStore {
-  get(key: string): ThrottleState | undefined;
-  set(key: string, state: ThrottleState): void;
-  delete(key: string): void;
-}
-
-export class InMemoryThrottleStore implements ThrottleStore {
-  private readonly map = new Map<string, ThrottleState>();
-  get(key: string): ThrottleState | undefined {
-    return this.map.get(key);
-  }
-  set(key: string, state: ThrottleState): void {
-    this.map.set(key, state);
-  }
-  delete(key: string): void {
-    this.map.delete(key);
-  }
 }
 
 export interface ThrottleCheck {
@@ -45,6 +21,65 @@ export interface FailureResult extends ThrottleCheck {
   justLocked: boolean;
 }
 
+export interface ThrottleStore {
+  check(key: string, nowMs: number): Promise<ThrottleCheck>;
+  recordFailure(key: string, policy: ThrottlePolicy, nowMs: number): Promise<FailureResult>;
+  delete(key: string): Promise<void>;
+}
+
+interface ThrottleState {
+  failures: number;
+  windowStart: number;
+  lockedUntil: number;
+}
+
+export class InMemoryThrottleStore implements ThrottleStore {
+  private readonly map = new Map<string, ThrottleState>();
+
+  check(key: string, at: number): Promise<ThrottleCheck> {
+    const state = this.map.get(key);
+    if (state !== undefined && state.lockedUntil > at) {
+      return Promise.resolve({
+        blocked: true,
+        retryAfterSeconds: Math.ceil((state.lockedUntil - at) / 1000),
+      });
+    }
+    return Promise.resolve({ blocked: false, retryAfterSeconds: 0 });
+  }
+
+  recordFailure(key: string, policy: ThrottlePolicy, at: number): Promise<FailureResult> {
+    let state = this.map.get(key);
+    if (state === undefined || at - state.windowStart > policy.windowSeconds * 1000) {
+      state = { failures: 0, windowStart: at, lockedUntil: 0 };
+    }
+    const wasLocked = state.lockedUntil > at;
+    state.failures += 1;
+    let justLocked = false;
+    if (state.failures >= policy.maxFailures) {
+      const extra = state.failures - policy.maxFailures;
+      const seconds = Math.min(
+        policy.baseLockSeconds * 2 ** Math.min(extra, 30),
+        policy.maxLockSeconds,
+      );
+      state.lockedUntil = at + seconds * 1000;
+      justLocked = !wasLocked && extra === 0;
+    }
+    this.map.set(key, state);
+    const locked = state.lockedUntil > at;
+    return Promise.resolve({
+      blocked: locked,
+      retryAfterSeconds: locked ? Math.ceil((state.lockedUntil - at) / 1000) : 0,
+      failures: state.failures,
+      justLocked,
+    });
+  }
+
+  delete(key: string): Promise<void> {
+    this.map.delete(key);
+    return Promise.resolve();
+  }
+}
+
 export class Throttle {
   constructor(
     private readonly store: ThrottleStore,
@@ -52,43 +87,15 @@ export class Throttle {
     private readonly now: () => number,
   ) {}
 
-  check(key: string): ThrottleCheck {
-    const state = this.store.get(key);
-    const at = this.now();
-    if (state !== undefined && state.lockedUntil > at) {
-      return { blocked: true, retryAfterSeconds: Math.ceil((state.lockedUntil - at) / 1000) };
-    }
-    return { blocked: false, retryAfterSeconds: 0 };
+  check(key: string): Promise<ThrottleCheck> {
+    return this.store.check(key, this.now());
   }
 
-  recordFailure(key: string): FailureResult {
-    const at = this.now();
-    let state = this.store.get(key);
-    if (state === undefined || at - state.windowStart > this.policy.windowSeconds * 1000) {
-      state = { failures: 0, windowStart: at, lockedUntil: 0 };
-    }
-    const wasLocked = state.lockedUntil > at;
-    state.failures += 1;
-    let justLocked = false;
-    if (state.failures >= this.policy.maxFailures) {
-      const extra = state.failures - this.policy.maxFailures;
-      const seconds = Math.min(
-        this.policy.baseLockSeconds * 2 ** Math.min(extra, 30),
-        this.policy.maxLockSeconds,
-      );
-      state.lockedUntil = at + seconds * 1000;
-      justLocked = !wasLocked && extra === 0;
-    }
-    this.store.set(key, state);
-    return {
-      blocked: state.lockedUntil > at,
-      retryAfterSeconds: state.lockedUntil > at ? Math.ceil((state.lockedUntil - at) / 1000) : 0,
-      failures: state.failures,
-      justLocked,
-    };
+  recordFailure(key: string): Promise<FailureResult> {
+    return this.store.recordFailure(key, this.policy, this.now());
   }
 
-  reset(key: string): void {
-    this.store.delete(key);
+  reset(key: string): Promise<void> {
+    return this.store.delete(key);
   }
 }
