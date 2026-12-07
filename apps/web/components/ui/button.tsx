@@ -12,10 +12,12 @@ const button = cva(
   {
     variants: {
       variant: {
-        primary: "bg-prism-accent text-prism-on-accent hover:brightness-95",
+        primary:
+          "border border-transparent bg-prism-accent text-prism-on-accent hover:brightness-95",
         secondary: "border border-prism-border bg-prism-bg text-prism-fg hover:bg-prism-track",
-        ghost: "text-prism-fg hover:bg-prism-track",
-        danger: "bg-prism-danger text-prism-on-accent hover:brightness-95",
+        ghost: "border border-transparent text-prism-fg hover:bg-prism-track",
+        danger:
+          "border border-transparent bg-prism-danger text-prism-on-accent hover:brightness-95",
       },
       size: {
         sm: "h-9 px-4 text-sm",

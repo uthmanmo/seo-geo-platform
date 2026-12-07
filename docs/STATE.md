@@ -751,3 +751,11 @@ Migration 0024: `sv_job_overview(user)`, staff only, counts only, definer with f
 - Not done: collapse button has no icon; Lucide icons come with the next shell step.
 
 - 2026-12-07 CI note: the repeated-race test added in #149 (40 rounds) took about 4.3 s locally and hit the 5 s default timeout on a loaded CI runner (PR 150 run 47749113966, first failure of that check). It now has a 30 s timeout. Assertions unchanged.
+
+## 2026-12-07: UI-05 auth restyle
+
+- auth-screen.tsx (login, signup, forgot, reset, verify, mfa, invite) now renders in a centred prism card with the shadcn-style Button and a new Input (components/ui/input.tsx). Same copy keys, same behaviour; no logic changed. The locale layout header and skip link got Tailwind utilities (skip link was unstyled and visible; now visible only on focus).
+- Button: primary, ghost and danger now carry a transparent 1px border, because Tailwind v4 here has no preflight and the browser default button border showed.
+- Screenshots docs/reviews/screenshots/ui05-auth-*: taken from the BUILT live app (`next build` + `next start`, headless Chrome) for /en and /ar login and signup, wide, plus narrow login. Forgot, reset, verify, mfa, invite were NOT screenshotted. Submitting forms was not exercised (no database in this run), so error and success states are UNVERIFIED visually.
+- KNOWN BUG, not fixed: the signup terms label shows the raw placeholders {terms} and {privacy} (packages/i18n/messages/*/auth.json line 84). There are no terms or privacy pages to link to. Needs the owner (legal pages) before launch.
+- The language menu button in the header still has the browser-default look (next PR).
