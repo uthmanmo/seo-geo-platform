@@ -852,3 +852,9 @@ Migration 0024: `sv_job_overview(user)`, staff only, counts only, definer with f
 - Gate: same switch as the legal pages (LEGAL_PAGES_APPROVED): draft banner and noindex until it is "true". The public header is used on this page.
 - Left out on purpose, because the code does not do it yet: Crawl-delay handling and retry and backoff claims (runbook crawler-settings, "Not built yet"). The page makes no claim about them.
 - Open: crawler domain and info URL (owner), contact details (decision 28), native Arabic review. The check that a real request carries this user agent is part of enabling the crawl (P1-GOLIVE), not this PR.
+
+## 2026-12-07: axe accessibility tests (X13, first part)
+
+- New dev dependency: axe-core 4.14.1 (exact pin, released 2026-11-16, 21 days old). Licence MPL-2.0 (weak copyleft, test-only, not shipped to users; recorded here for the owner).
+- apps/web/components/a11y.test.tsx runs axe on the rendered markup (jsdom) of: terms, privacy, contact, crawler, login, sign-up, forgot, each in EN and AR. Any violation fails. A self-check test proves axe reports an unlabelled input and an image without alt. Colour contrast and region rules are off in jsdom: contrast stays covered by `pnpm --filter @seo-geo/ui contrast` on the tokens.
+- NOT done in X13, with the reason: the Playwright browser run (journeys, four projects, visual regression) needs a new CI job, which means editing `.github/workflows`. The agent token cannot push workflow files and has no Actions write, so this needs the owner or a token with that scope. Local Chrome exists in the sandbox, so a Playwright spec could be written and run locally, but it would not be a CI check. The signed-in screens (shell, audit, sites, members, settings) have no axe test yet: they need server data.
