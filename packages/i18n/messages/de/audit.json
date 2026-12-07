@@ -94,7 +94,39 @@
     "pagesAffected": null,
     "examples": null,
     "partial": null,
-    "provisional": null
+    "provisional": null,
+    "start": null,
+    "startHint": null,
+    "viewerHint": null,
+    "cancel": null,
+    "refresh": null,
+    "queuedNote": null,
+    "history": {
+      "title": null,
+      "requested": null,
+      "pages": null
+    },
+    "status": {
+      "queued": null,
+      "running": null,
+      "completed": null,
+      "failed": null,
+      "canceled": null
+    },
+    "notice": {
+      "started": null,
+      "existing": null,
+      "cancelRequested": null,
+      "cancelFinished": null
+    },
+    "error": {
+      "forbidden": null,
+      "site_not_verified": null,
+      "active_run_exists": null,
+      "rate_limited": null,
+      "invalid": null,
+      "generic": null
+    }
   },
   "area": {
     "seo": null,
