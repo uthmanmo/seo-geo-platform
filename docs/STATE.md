@@ -844,3 +844,11 @@ Migration 0024: `sv_job_overview(user)`, staff only, counts only, definer with f
 - The FAQ and the internal verification note of the draft are not served: nearly every answer is about the state of the code or has a fill-in.
 - Still behind the gate: draft banner, noindex, sign-up closed in production until `LEGAL_PAGES_APPROVED=true`. Before the owner turns it on, the missing paragraphs must be filled in the draft (facts from the owner and the lawyer) and the JSON rebuilt. Turning the switch on with the current text would publish terms without an entity, address, contact or governing law.
 - Not done: English text (the memo says do not publish English before legal and language review), axe tests, native Arabic review.
+
+## 2026-12-07: X07 crawler information page
+
+- New page /{en,ar}/crawler (components/crawler-page.tsx, lib/crawler-info.ts, catalog namespace crawler). It says: the crawler is switched off today; why it visits; verified sites only; what it fetches (same site, within page, depth, time and size limits); what it does not do (no sign-in, no forms, no redirect to another host); robots.txt first; one request at a time with a wait (default 1 s, owner-approved); how to stop it (a robots.txt rule for the crawler name); how to tell it is us (user agent carries the name and the address of this page); contact.
+- No production default name. The name and the user agent are shown only when CRAWLER_NAME (and CRAWLER_INFO_URL for the user agent) pass the same checks the worker uses (`readCrawlerConfig`). Otherwise the page says the name has not been published. The owner-approved name RasadBot is not in the code. Test: no default, placeholders treated as unset, user agent format `<name>/<version> (+<info url>)`.
+- Gate: same switch as the legal pages (LEGAL_PAGES_APPROVED): draft banner and noindex until it is "true". The public header is used on this page.
+- Left out on purpose, because the code does not do it yet: Crawl-delay handling and retry and backoff claims (runbook crawler-settings, "Not built yet"). The page makes no claim about them.
+- Open: crawler domain and info URL (owner), contact details (decision 28), native Arabic review. The check that a real request carries this user agent is part of enabling the crawl (P1-GOLIVE), not this PR.

@@ -1,0 +1,47 @@
+{
+  "title": "About the Rasad crawler",
+  "status": "The crawler is switched off. Nothing is fetched from any site today. This page describes how it will behave when it is switched on.",
+  "purpose": {
+    "title": "Why it visits a site",
+    "body": "It reads pages of a website to run an SEO audit that the owner of the site asked for in Rasad."
+  },
+  "scope": {
+    "title": "Which sites",
+    "body": "Only sites whose ownership has been verified in Rasad by the person who asked for the audit. It does not crawl competitors or unverified sites."
+  },
+  "fetches": {
+    "title": "What it fetches",
+    "body": "Public pages of the verified site, starting from its home page and following links on the same site, up to limits we set for pages, depth, time and size."
+  },
+  "notDo": {
+    "title": "What it does not do",
+    "body": "It does not sign in or submit forms. It does not follow a redirect to another host."
+  },
+  "robots": {
+    "title": "robots.txt",
+    "body": "It reads robots.txt before any other page and follows its rules for the crawler name."
+  },
+  "rate": {
+    "title": "How fast",
+    "body": "It makes one request at a time to a site and waits between requests. The default wait is 1 second."
+  },
+  "block": {
+    "title": "How to stop it",
+    "body": "Add a rule for the crawler name in the robots.txt of your site."
+  },
+  "verify": {
+    "title": "How to tell it is us",
+    "body": "Each request carries a user agent with the crawler name and the address of this page. If a request does not point to this page, it is not ours."
+  },
+  "name": {
+    "label": "Crawler name",
+    "unset": "The crawler name has not been published yet."
+  },
+  "ua": {
+    "label": "User agent format"
+  },
+  "contact": {
+    "title": "Contact",
+    "body": "Contact details will be published here soon."
+  }
+}
