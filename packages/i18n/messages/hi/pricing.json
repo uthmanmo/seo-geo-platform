@@ -1,6 +1,29 @@
 {
+  "caption": null,
+  "cta": null,
   "currency": {
     "label": null,
     "note": null
-  }
+  },
+  "free": {
+    "name": null,
+    "body": null
+  },
+  "groups": {
+    "us": null,
+    "eu": null,
+    "sa": null,
+    "eg": null
+  },
+  "intro": null,
+  "limits": null,
+  "perMonth": null,
+  "placeholder": null,
+  "plan": null,
+  "plans": {
+    "basic": null,
+    "pro": null,
+    "agency": null
+  },
+  "title": null
 }

@@ -3,6 +3,8 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { RadarSweep } from "../../../../packages/ui/motion/radar-sweep";
+import Link from "next/link";
+import { Button } from "../../components/ui/button";
 import { MarketingHero } from "../../../../packages/ui/patterns/marketing-hero";
 import { resolveLocale } from "../../lib/locale";
 import { marketingSignupHref } from "../../lib/marketing";
@@ -46,6 +48,19 @@ export default async function HomePage({
         checkHref={signup}
         visual={<RadarSweep label={translate(lang, "marketing.illustrationLabel")} />}
       />
+      <section
+        aria-labelledby="home-pricing-title"
+        className="mx-auto flex w-full max-w-3xl flex-col items-center gap-3 px-4 py-12 text-center text-prism-fg"
+      >
+        <h2 id="home-pricing-title" className="text-2xl font-semibold">
+          {translate(lang, "pricing.title")}
+        </h2>
+        <p className="m-0 text-prism-muted">{translate(lang, "pricing.intro")}</p>
+        <p className="m-0">{translate(lang, "pricing.free.body")}</p>
+        <Button asChild variant="secondary" className="no-underline">
+          <Link href={`/${lang}/pricing`}>{translate(lang, "pricing.title")}</Link>
+        </Button>
+      </section>
     </main>
   );
 }

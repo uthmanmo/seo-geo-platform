@@ -212,6 +212,8 @@ try {
   await mkdir(outDir, { recursive: true });
   const shots: [string, string][] = [];
   for (const lang of ["en", "ar"]) {
+    shots.push([`pricing-${lang}`, `/${lang}/pricing`]);
+    shots.push([`home-${lang}`, `/${lang}`]);
     shots.push([`today-${lang}`, `/${lang}/w/${slug}/today`]);
     shots.push([`sites-${lang}`, `/${lang}/w/${slug}/sites`]);
     shots.push([`site-verified-${lang}`, `/${lang}/w/${slug}/sites/${ids.verified}`]);

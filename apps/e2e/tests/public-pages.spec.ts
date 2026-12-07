@@ -4,7 +4,17 @@ import { expectNoSeriousAxeViolations } from "./helpers.ts";
 // The public and sign-in pages in a real browser: language, direction, a title, and no serious or
 // critical axe violation. (The jsdom tests in apps/web cover the markup; this covers the painted page.)
 
-const PAGES = ["", "/login", "/signup", "/forgot", "/terms", "/privacy", "/contact", "/crawler"];
+const PAGES = [
+  "",
+  "/login",
+  "/signup",
+  "/forgot",
+  "/terms",
+  "/privacy",
+  "/contact",
+  "/crawler",
+  "/pricing",
+];
 
 for (const path of PAGES) {
   test(`public page ${path === "" ? "home" : path}`, async ({ page }, info) => {
