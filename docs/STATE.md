@@ -896,3 +896,96 @@ Migration 0024: `sv_job_overview(user)`, staff only, counts only, definer with f
 - DECIDED FOR NOW by the owner on 2026-12-07 (WhatsApp, relayed by Main): option 3, placeholders for the support and privacy emails until the domain and the mail provider are decided. Status: decided-for-now (placeholder), still OPEN for final values: the legal, support, privacy and rights-request, and security-report addresses, who watches each, the regulator name and complaint route after legal check, and a data protection officer if needed.
 - Effect: no address is invented or shown. /contact keeps "Contact details will be published here soon" (no address, no form; owner decision 28 of the earlier batch also stays open). The paragraphs of the draft that need an address stay left out of the served text. The /crawler page shows no contact address, and sign-up stays closed in production behind LEGAL_PAGES_APPROVED=false. Nothing in the code changes.
 - Before the switch is turned on: the owner gives the domain and mail provider, then the final addresses; the draft is updated and `node scripts/build-legal-content.mjs` is run again.
+
+## 2026-12-07: owner decision recorded: providers and data locations stay placeholders (item 3 of the 15 open owner decisions)
+
+- DECIDED FOR NOW by the owner on 2026-12-07 (WhatsApp, relayed by Main): option 3, placeholder until the providers are chosen. No provider names and no countries in the served text. Status: decided-for-now (placeholder), still OPEN for final values: hosting, database, email, monitoring, analytics, payment and AI providers, where data and backups sit, transfers outside Saudi Arabia and their safeguards.
+- Check made today on the served legal text (apps/web/content/legal-draft-ar.json): no provider name (cloud, database, email, payment or AI company) and no data-location country appears. One generic sentence remains in the privacy text: it says transfers of personal data outside the Kingdom follow the Saudi transfer regulation. It names no provider and no hosting country, but it does assume Saudi law applies. It is the owner's draft text and is left unchanged; the owner or the Saudi lawyer should confirm it (it also depends on the audience decision of today, where the first market is now the United States and Europe).
+- Effect: nothing in the code changes. The /terms and /privacy pages stay behind LEGAL_PAGES_APPROVED=false.
+
+## 2026-12-07: owner decision recorded: prices vary by country, shown on the home page and a pricing page (item 4 of the 15 open owner decisions)
+
+- DECIDED by the owner on 2026-12-07 (WhatsApp, relayed by Main). His words in substance: prices vary by country; they must be clearly visible on the home page and on a dedicated pricing page. So the terms carry no price numbers and point to the pricing page.
+- Still OPEN, not decided: the actual prices per country, currencies, tax and VAT handling and invoices, how the visitor's country is determined, the plan shapes, the payment provider, and billing terms.
+- Effect on the code: none today. No pricing page, no price on the home page and no payment code are built, and none will be without the owner's word (standing rule: no payments, no real payment code). A catalog namespace `pricing` exists from earlier work; nothing in it is shown. Terms text: any price or fee number in the owner draft must stay out of the served text; the terms point to the pricing page once it exists.
+
+## 2026-12-07: owner decision recorded, PROVISIONAL: cancellation and refund (item 5 of the 15 open owner decisions)
+
+- Owner answer on 2026-12-07 (WhatsApp, relayed by Main): "1", given right after Main's question. Meaning of option 1 as relayed by Main: the customer can cancel at any time; the cancellation takes effect at the end of the current billing period; no refund for the period already paid.
+- Status: PROVISIONAL. The answer was a bare "1", and Main is confirming it with the owner. Treat it as decided only after Main says "confirmed". Until then nothing is written into the terms.
+- Not decided: refund exceptions required by law (for example consumer rights for individuals in the United States, Europe and the Gulf, now that individuals are in the audience), what happens to data and credits after cancellation, and the meaning of a "credit" (item 5 also covers it).
+- Effect on the code: none. No billing exists. The legal text must not state this rule until the answer is confirmed and the legal review has looked at it.
+
+## 2026-12-07: owner decision CONFIRMED: cancellation and refund (item 5), replaces the provisional entry above
+
+- CONFIRMED on 2026-12-07 (relayed by Main): the owner's "1" was a direct reply to the cancellation and refund question. DECIDED: the customer can cancel at any time; the cancellation takes effect at the end of the current billing period; no refund for the period already paid.
+- Still open: refund exceptions required by law (consumer rights for individuals), what happens to data and credits after cancellation, the meaning of a "credit", and the legal review of the wording. The rule is not written into the served terms yet: the owner draft text and the Saudi lawyer review come first. No billing code exists.
+
+## 2026-12-07: owner decision: free trial (item 6), DECIDED in part
+
+- DECIDED (owner, relayed by Main): the trial lasts 7 days, with limited credits, and asks for no card or payment details.
+- Accepted with it (structure only): small fixed credits, a small page cap per audit, the trial ends when the credits run out, email verification is required, one trial per account.
+- Open: the exact credit amount and the exact page cap (config only, never invented); the number of free sites (Main proposed 1, awaiting the owner's answer). The live page already says 7 days, so no copy change. No trial code or billing code is built.
+
+## 2026-12-07: owner decision: free trial (item 6), SUPERSEDES the entry above: NO free trial (provisional)
+
+- DECIDED (owner words relayed by Main: "الغي التجربه", cancel the trial): there is no free trial. PROVISIONAL until Main confirms the owner's reading. The 7-day, limited-credits and no-card terms in the entry above are void if confirmed.
+- Nothing served has changed. Removal should be one clean step once confirmed. Every place that mentions the trial today:
+  - Served pages (apps/web): app/[locale]/free-trial/page.tsx, app/[locale]/page.tsx (home), app/[locale]/(auth)/signup/page.tsx, components/site-header.tsx (+ test), components/trial-banner-host.tsx, app/[locale]/(app)/layout.tsx (+ test), app/sitemap.ts, app/robots.ts.
+  - UI patterns: packages/ui/patterns/trial-landing.{tsx,css,test.tsx}, trial-banner.{tsx,test.tsx}; mention in packages/ui/motion/motion.test.tsx.
+  - Config and code limits: packages/config/trial.defaults.json (enabled true, lengthDays 7, requireCard false, limits incl. sites 1, auditPagesPerRun 500, fullAuditsPerTrial 2), trial.ts, trial.test.ts, package.json and tsconfig entries; packages/core/src/trial-events.ts (+ test); trial plan row in packages/db/src/sv-providers.integration.test.ts; packages/auth/src/auth.integration.test.ts.
+  - Email: packages/providers/src/email/{templates/trial.ts, catalog.ts, types.ts, preview.ts, messages/en.json, messages/ar.json, templates.test.ts, snapshot}, packages/providers/src/index.ts.
+  - i18n keys: packages/i18n/messages/en/trial.json, meta.json (freeTrial) in all 10 locales, email.json (trial keys) in all 10 locales. The "beta" word in ar/common.json is unrelated.
+  - Docs: docs/product/{semrush-lp-teardown-and-trial-spec,owner-decisions-v2,decisions-addendum-2026-12-03,master-implementation-plan-v2,executable-implementation-backlog-ar,owner-docs-outdated-notes-2026-12-07}.md, docs/architecture/{payments-architecture,mcp-and-ai-integrations}.md, docs/specs/{zero-cost-data-plan-unified-v2,search-visibility-spec,geo-eval-dataset-spec}.md, docs/qa/qa-matrix.md, docs/build/work-orders/remaining-v2.md.
+  - Not found in the served legal draft text (apps/web/content/legal-draft-ar.json).
+- Removal touches the catalog key count (779) and the key-count test, the browser e2e journey and public-pages tests (free-trial page), and the sitemap. Plan those together in the removal PR.
+
+## 2026-12-07: owner decision: free trial (item 6), UNRESOLVED (conflicting replies)
+
+- UNRESOLVED. Supersedes the "decided in part" and "NO free trial (provisional)" entries above; neither stands until the owner answers. Replies relayed by Main: at 13:34:55 "cancel the trial", at 13:35:30 "one site only" (to the site-count question). Main is asking which one stands.
+- If it ends up a trial: 7 days, limited credits, no card, one site. Open: credit amount, page cap.
+- If it is cancelled: use the removal inventory in the entry above.
+- Nothing served has changed.
+
+## 2026-12-07: owner decision: free plan instead of a trial (item 6), DECIDED
+
+- DECIDED (owner, relayed by Main as FINAL): no timed free trial. There is a free plan: one site only, a fixed usage limit, no card. It must show results strong enough to make the customer subscribe on day one. This supersedes the three earlier item 6 entries above.
+- Open: the exact limit (credits, pages per audit, number of audits; config only, never invented); which results the free plan shows and which it hides; abuse controls (email verification and one plan per account were mentioned earlier, not confirmed for this version).
+- Rewording: every place that says "7-day trial" or "free trial" is listed in the removal inventory entry above and can be reworded to "free plan" in one step. Nothing served has changed; wording waits for Main to confirm it with the owner. Code keys (trial.defaults.json lengthDays, graceDays, trial-events, the trial plan row) assume a time limit and need a design pass, not only a rename.
+
+## 2026-12-07: owner decision: closed pilot (item 7), DECIDED
+
+- DECIDED (owner answer "2", relayed by Main): no closed pilot. The launch is public directly, with no invite-only phase.
+- Consequence for the plan: with no pilot, the launch gates carry the full weight: legal approval (LEGAL_PAGES_APPROVED), security review, monitoring, and backups. P1-GOLIVE stays blocked on the owner items and these gates. No code changes from this decision.
+
+## 2026-12-07: owner decision: support (item 8), DECIDED
+
+- DECIDED (owner answer "1", relayed by Main): support is by email only. Replies come within business days, with no specific number promised (no hour or day SLA in any served text).
+- Open: the support email address (belongs to the contacts placeholder, item 2) and the definition of business days. No code changes from this decision.
+
+## 2026-12-07: owner decision: staff access (item 9), DECIDED
+
+- DECIDED (owner answer "2", direct reply, relayed by Main): staff access is for a limited team, with role-based permissions and MFA.
+- Open: which roles exist, who is on the team, and audit logging of staff access. No code changes from this decision.
+
+## 2026-12-07: owner decision: retention (item 10 of the 15), DECIDED-FOR-NOW (placeholder)
+
+- DECIDED-FOR-NOW (owner answer "3", relayed by Main): placeholder until the deletion grace period and the workspace ownership policy have legal input. Still open.
+- No retention numbers in served text. X05b deletion stays blocked on this, the archive-only rule change, and legal opinion D-18. No code changes.
+
+## 2026-12-07: owner decision: cookies, DECIDED
+
+- DECIDED (owner answer "1", relayed by Main): necessary cookies only (session and language). No consent banner now. Revisit and add a banner if analytics or ads are ever added.
+- Consequence: no analytics or advertising scripts may be added without a new owner decision. The cookies page still has no route (known gap). No code changes.
+
+## 2026-12-07: owner decision: GEO/AI results wording (item 12), DECIDED (approved text)
+
+- DECIDED: the owner asked Main to write the wording and approved it ("موافق"). Approved text, verbatim as relayed by Main (colloquial Arabic). The first two sentences are product copy. The last sentence is the legal disclaimer.
+
+> رصد بيوريك بالظبط فين موقعك واقف في نتائج البحث وفي إجابات الذكاء الاصطناعي، وبيحولها لخطوات واضحة مرتبة بالأولوية تعرف تنفذها فوراً. التغييرات بتتقاس وبتتابع من فحص للتاني، فتشوف أثر شغلك بنفسك. ولأن محركات البحث والذكاء الاصطناعي بتغير إجاباتها باستمرار وخارج سيطرة أي أداة، رصد بيقدم لك التحليل والتوصيات اللي ترفع فرصك، من غير ضمان لترتيب أو ظهور بعينه.
+
+- Formal-register adaptation for the GEO/AI clause of the terms draft (same meaning: analysis and recommendations only, no guarantee of ranking or visibility). NEEDS native Arabic and legal review before use:
+
+> يُظهر رصد موضع موقعك في نتائج البحث وفي إجابات أنظمة الذكاء الاصطناعي، ويحوّل ذلك إلى خطوات واضحة مرتبة بحسب الأولوية يمكنك تنفيذها فورًا. وتُقاس التغييرات وتُتابع من فحص إلى آخر لترى أثر عملك بنفسك. ولأن محركات البحث وأنظمة الذكاء الاصطناعي تغيّر إجاباتها باستمرار وخارج سيطرة أي أداة، يقدّم رصد التحليل والتوصيات التي ترفع فرصك، دون ضمان لترتيب أو ظهور بعينه.
+
+- NOT published and NOT added to the served legal JSON: apps/web/content/legal-draft-ar.json is built from the owner draft without rewriting (scripts/build-legal-content.mjs), and the legal pages stay behind LEGAL_PAGES_APPROVED=false. The clause goes into the terms draft source in a later step, together with the limits of liability and warranties text that still needs the legal advisor. Marketing sentences are for product copy only. The /geo page is still unavailable, so the claim must not be shown as a live feature.
