@@ -10,9 +10,16 @@
     "pink": "#FF80AA",
     "accent-soft": "rgba(99, 91, 255, 0.12)",
     "danger": "#DF1B41",
-    "warn": "#B97A00"
+    "warn": "#B97A00",
+    "on-accent": "#FFFFFF"
   },
-  "radius": { "card": 16, "card-lg": 18, "input": 10, "input-lg": 12, "pill": 9999 },
+  "radius": {
+    "card": 16,
+    "card-lg": 18,
+    "input": 10,
+    "input-lg": 12,
+    "pill": 9999
+  },
   "shadow": {
     "card": "0 1px 3px rgba(10, 37, 64, 0.06), 0 14px 36px rgba(10, 37, 64, 0.07)",
     "hero": "0 30px 80px -20px rgba(10, 37, 64, 0.25)"

@@ -729,6 +729,14 @@ Migration 0024: `sv_job_overview(user)`, staff only, counts only, definer with f
 - Also recorded from the same answer: primary button is solid #635BFF with white text (gradient for glow and decoration only); `/en` and `/ar` prefixes stay for now, English at root later before launch; stack approved (shadcn/ui, Motion, Recharts, cmdk, Lucide) with exact pins older than 14 days.
 - Next migration number: 0026.
 
+## 2026-12-07 UI-03 approved UI stack added
+
+- Approval: owner "موافق" Dec 7 06:20 (relayed by Main): shadcn/ui, Motion, Recharts, cmdk, Lucide, exact pins older than 14 days (cutoff 2026-11-23), with a license, maintainer and install-script report.
+- Added to apps/web (exact): motion 14.14.0 (2026-11-13, MIT, maintainers popmotion, motionone), recharts 3.11.0 (2026-11-17, MIT, maintainers nikolasrieble, ckifer, corkscreewe), lucide-react 1.77.0 (2026-11-20, **ISC**, maintainer ericfennis; the spec flagged NOASSERTION on GitHub, npm says ISC, TO VERIFY the LICENSE file), cmdk 1.1.1 (2025-03-14, MIT), tailwind-merge 3.7.1 (2026-11-19, MIT), class-variance-authority 0.7.1 (2024-11-26, Apache-2.0), clsx 2.1.1 (MIT), @radix-ui/react-slot 1.5.0 (2026-10-12, MIT). Newer versions exist (motion 15.0.1, lucide 1.88.0, recharts 3.11.3) and were skipped by the 14-day rule.
+- None of these packages has an install script; the only postinstalls that ran are the already allowed @swc/core and @parcel/watcher. Transitives include framer-motion, motion-dom, motion-utils, @reduxjs/toolkit, react-redux, d3-_, victory-vendor, es-toolkit, immer, several @radix-ui/_, react-remove-scroll and others. pnpm reported the lockfile passes the supply-chain policy. Not checked: a per-transitive licence list (TO VERIFY; no licence tool chosen yet).
+- shadcn/ui is copy-in code (MIT): components are written in the repo (`apps/web/components/ui`), the shadcn CLI was not run. First component: Button. Primary is solid #635BFF (token `--prism-accent`) with white text (new token `on-accent`); the gradient is not used for button fills (owner decision).
+- Next migration number: 0026.
+
 ## 2026-12-07: fix createAuditRun same-key race
 
 - Bug (real, found by CI flake on PR 148): ten identical requests at once could raise ActiveRunExistsError instead of replaying. The loser can trip the one-active index before the key arbiter does. Reproduced locally with a repeated-race test: 2 of 3 runs failed before the fix, 0 of 5 after.
