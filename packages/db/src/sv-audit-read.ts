@@ -46,6 +46,37 @@ export async function latestRun(
   };
 }
 
+function toRun(row: Record<string, unknown>): AuditRunRow {
+  const created = asDate(row.created_at);
+  if (created === null) throw new Error("a not-null timestamp column came back null");
+  return {
+    id: String(row.id),
+    status: row.status as RunStatus,
+    pagesFound: Number(row.pages_found),
+    failureCode: typeof row.failure_code === "string" ? row.failure_code : null,
+    createdAt: created,
+    startedAt: asDate(row.started_at),
+    finishedAt: asDate(row.finished_at),
+  };
+}
+
+/** The newest runs of a site, newest first, at most `limit` (1 to 50). */
+export async function recentRuns(
+  db: Queryable,
+  workspaceId: string,
+  siteId: string,
+  limit: number,
+): Promise<AuditRunRow[]> {
+  const n = Math.min(Math.max(Math.trunc(limit), 1), 50);
+  const r = await db.query(
+    `select id, status, pages_found, failure_code, created_at, started_at, finished_at
+       from sv_audit_runs where site_id = $1 and workspace_id = $2
+      order by created_at desc limit $3`,
+    [siteId, workspaceId, n],
+  );
+  return r.rows.map((row) => toRun(row));
+}
+
 export interface RunFindings {
   rows: { url: string; code: string }[];
   /** All findings of the run, even when `rows` was capped. */

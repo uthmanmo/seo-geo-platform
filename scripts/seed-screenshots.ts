@@ -197,7 +197,12 @@ try {
        values ($1, $2, 'dns_txt', $3, now() + interval '3 days')`,
       [workspaceId, pending, randomBytes(32).toString("base64url")],
     );
-    return { verified, pending };
+    const queuedSite = await site("example-news.test", "verified");
+    await c.query(
+      "insert into sv_audit_runs (workspace_id, site_id, requested_by) values ($1, $2, $3)",
+      [workspaceId, queuedSite, userId],
+    );
+    return { verified, pending, queuedSite };
   });
 
   const cdp = await connectCdp();
@@ -210,7 +215,33 @@ try {
     shots.push([`sites-${lang}`, `/${lang}/w/${slug}/sites`]);
     shots.push([`site-verified-${lang}`, `/${lang}/w/${slug}/sites/${ids.verified}`]);
     shots.push([`site-pending-${lang}`, `/${lang}/w/${slug}/sites/${ids.pending}`]);
+    shots.push([`audit-empty-${lang}`, `/${lang}/w/${slug}/sites/${ids.verified}/audit`]);
+    shots.push([`audit-pending-${lang}`, `/${lang}/w/${slug}/sites/${ids.pending}/audit`]);
+    shots.push([`audit-queued-${lang}`, `/${lang}/w/${slug}/sites/${ids.queuedSite}/audit`]);
   }
+  // Press the real start button once (English, wide): it only creates a queued run in the
+  // throwaway database. Nothing is crawled: the crawl switch is off and no worker runs.
+  const startPath = `/en/w/${slug}/sites/${ids.verified}/audit`;
+  const afterStart = async (label: string, width: number): Promise<void> => {
+    await cdp.send("Emulation.setDeviceMetricsOverride", {
+      width,
+      height: 800,
+      deviceScaleFactor: 1,
+      mobile: false,
+    });
+    await cdp.send("Page.navigate", { url: `${base}${startPath}` });
+    await sleep(2500);
+    await cdp.send("Runtime.evaluate", {
+      expression: "document.querySelector('main form button:not([disabled])')?.click()",
+    });
+    await sleep(3000);
+    const shot = await cdp.send("Page.captureScreenshot", { format: "png" });
+    await writeFile(
+      join(outDir, `${prefix}-audit-started-en-${label}.png`),
+      Buffer.from(String(shot.data), "base64"),
+    );
+  };
+  await afterStart("wide", 1280);
   for (const [name, path] of shots) {
     for (const [label, width] of [
       ["wide", 1280],

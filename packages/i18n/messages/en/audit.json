@@ -94,7 +94,39 @@
     "pagesAffected": "Pages affected",
     "examples": "Example pages",
     "partial": "Only the first findings of this run are used for the groups below. The totals above are complete.",
-    "provisional": "Severity labels are a first proposal and may change."
+    "provisional": "Severity labels are a first proposal and may change.",
+    "start": "Start an audit",
+    "startHint": "One audit at a time. It checks only this verified site.",
+    "viewerHint": "Only owners and admins can start an audit.",
+    "cancel": "Cancel audit",
+    "refresh": "Refresh",
+    "queuedNote": "If audits are not switched on yet, a waiting audit stays waiting.",
+    "history": {
+      "title": "Recent audits",
+      "requested": "Requested",
+      "pages": "Pages"
+    },
+    "status": {
+      "queued": "Waiting",
+      "running": "Running",
+      "completed": "Finished",
+      "failed": "Did not finish",
+      "canceled": "Canceled"
+    },
+    "notice": {
+      "started": "The audit was requested.",
+      "existing": "An audit for this site is already waiting or running.",
+      "cancelRequested": "Cancel requested. A running audit stops at its next step.",
+      "cancelFinished": "That audit had already finished."
+    },
+    "error": {
+      "forbidden": "Only owners and admins can do that.",
+      "site_not_verified": "Verify ownership of this site first.",
+      "active_run_exists": "An audit for this site is already waiting or running.",
+      "rate_limited": "Too many audits requested. Try again later.",
+      "invalid": "That request was not valid.",
+      "generic": "Something went wrong. Try again."
+    }
   },
   "area": {
     "seo": "Search (SEO)",
