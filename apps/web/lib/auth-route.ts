@@ -17,8 +17,17 @@ const ROUTES = new Map<string, keyof Handlers>(
 /** Maps /api/auth/<action> to a handler. Unknown actions are 404; the handlers accept POST only. */
 export function createAuthPost(
   handlers: Handlers,
+  options: { signupOpen?: () => boolean } = {},
 ): (action: string, request: Request) => Promise<Response> {
   return (action, request) => {
+    if (action === "signup" && options.signupOpen?.() === false) {
+      return Promise.resolve(
+        new Response(JSON.stringify({ code: "auth.signup_paused" }), {
+          status: 503,
+          headers: { "content-type": "application/json; charset=utf-8" },
+        }),
+      );
+    }
     const name = ROUTES.get(action);
     if (name === undefined) {
       return Promise.resolve(

@@ -1,0 +1,34 @@
+{
+  "banner": "Draft, not approved. This page is an outline for legal review. It is not legal advice and it is not final.",
+  "pending": "Text to be added after legal review.",
+  "terms": {
+    "title": "Terms of Service",
+    "section": {
+      "service": "The service and who can use it",
+      "accounts": "Accounts and workspaces",
+      "acceptableUse": "Acceptable use (only check sites you own)",
+      "credits": "Credits: use, expiry and cancellation",
+      "ip": "Intellectual property",
+      "liability": "Disclaimers and limits of liability",
+      "termination": "Ending your account",
+      "law": "Governing law and disputes",
+      "changes": "Changes to these terms"
+    }
+  },
+  "privacy": {
+    "title": "Privacy Policy",
+    "section": {
+      "collect": "What we collect",
+      "why": "Why we use it",
+      "retention": "How long we keep it",
+      "processors": "Who processes it for us",
+      "rights": "Your rights and how to ask",
+      "storage": "Where data is stored",
+      "contact": "How to contact us about your data"
+    }
+  },
+  "contact": {
+    "title": "Contact",
+    "body": "Contact details will be published here soon."
+  }
+}
