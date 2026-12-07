@@ -989,3 +989,8 @@ Migration 0024: `sv_job_overview(user)`, staff only, counts only, definer with f
 > يُظهر رصد موضع موقعك في نتائج البحث وفي إجابات أنظمة الذكاء الاصطناعي، ويحوّل ذلك إلى خطوات واضحة مرتبة بحسب الأولوية يمكنك تنفيذها فورًا. وتُقاس التغييرات وتُتابع من فحص إلى آخر لترى أثر عملك بنفسك. ولأن محركات البحث وأنظمة الذكاء الاصطناعي تغيّر إجاباتها باستمرار وخارج سيطرة أي أداة، يقدّم رصد التحليل والتوصيات التي ترفع فرصك، دون ضمان لترتيب أو ظهور بعينه.
 
 - NOT published and NOT added to the served legal JSON: apps/web/content/legal-draft-ar.json is built from the owner draft without rewriting (scripts/build-legal-content.mjs), and the legal pages stay behind LEGAL_PAGES_APPROVED=false. The clause goes into the terms draft source in a later step, together with the limits of liability and warranties text that still needs the legal advisor. Marketing sentences are for product copy only. The /geo page is still unavailable, so the claim must not be shown as a live feature.
+
+## 2026-12-07: owner decision: notifications (item 13), DECIDED
+
+- DECIDED (owner answer "1-2", relayed by Main): by default only service and security emails are sent. No marketing email without explicit consent. In addition, result alerts (ranking change, audit finished) are sent once the user enables them, when those are built.
+- Open: the alert list, frequency and opt-out controls (the notification preferences page does not exist yet). No email-sending code for alerts is built; existing alert templates remain design material only.
