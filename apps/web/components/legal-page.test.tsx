@@ -2,7 +2,6 @@ import { render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { LegalPage, legalMetadata } from "./legal-page";
 import draftText from "../content/legal-draft-ar.json";
-// @ts-expect-error plain script without types
 import { render as renderLegalContent } from "../../../scripts/build-legal-content.mjs";
 
 afterEach(() => {

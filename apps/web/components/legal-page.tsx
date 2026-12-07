@@ -12,7 +12,10 @@ export function legalMetadata(lang: AppLocale, kind: LegalKind): Metadata {
   };
 }
 
-type DraftSection = { title: string; paragraphs: string[] };
+interface DraftSection {
+  title: string;
+  paragraphs: string[];
+}
 
 /**
  * The legal pages. The text is the owner draft of Dec 7 (Arabic only), reduced by
