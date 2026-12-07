@@ -749,3 +749,5 @@ Migration 0024: `sv_job_overview(user)`, staff only, counts only, definer with f
 - Retention LIMIT is 500 rows per pass (owner "موافق", relayed by Main 2026-12-07 07:24). Recorded in docs/runbooks/jobs-config.md. Retention stays mark-only; it is still set only through deployment env, not a code default.
 - Screenshots (docs/reviews/screenshots/ui04-shell-*): rendered from the real AppFrame and frame.css with static HTML in headless Chrome, EN and AR, wide and narrow. NOT a signed-in run of the live app (workspace creation needs a browser driver that is not installed). The active-link state is not visible in them (needs client JS). Language link and sign-out button still show browser-default styling (next PR).
 - Not done: collapse button has no icon; Lucide icons come with the next shell step.
+
+- 2026-12-07 CI note: the repeated-race test added in #149 (40 rounds) took about 4.3 s locally and hit the 5 s default timeout on a loaded CI runner (PR 150 run 47749113966, first failure of that check). It now has a 30 s timeout. Assertions unchanged.

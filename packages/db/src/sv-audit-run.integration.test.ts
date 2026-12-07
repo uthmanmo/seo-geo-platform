@@ -214,7 +214,7 @@ describe("createAuditRun", () => {
       expect(results.filter((r) => r.created)).toHaveLength(1);
       await finishAll(ids.s2);
     }
-  });
+  }, 30_000);
   it("a badly formed key is refused before the database", async () => {
     for (const bad of ["", "short", "has space in it", "x".repeat(101), "semi;colon-key"]) {
       await expect(create(OWNER, ids.s1, bad)).rejects.toBeInstanceOf(BadIdempotencyKeyError);
