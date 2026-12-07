@@ -946,3 +946,9 @@ Migration 0024: `sv_job_overview(user)`, staff only, counts only, definer with f
 - If it ends up a trial: 7 days, limited credits, no card, one site. Open: credit amount, page cap.
 - If it is cancelled: use the removal inventory in the entry above.
 - Nothing served has changed.
+
+## 2026-12-07: owner decision: free plan instead of a trial (item 6), DECIDED
+
+- DECIDED (owner, relayed by Main as FINAL): no timed free trial. There is a free plan: one site only, a fixed usage limit, no card. It must show results strong enough to make the customer subscribe on day one. This supersedes the three earlier item 6 entries above.
+- Open: the exact limit (credits, pages per audit, number of audits; config only, never invented); which results the free plan shows and which it hides; abuse controls (email verification and one plan per account were mentioned earlier, not confirmed for this version).
+- Rewording: every place that says "7-day trial" or "free trial" is listed in the removal inventory entry above and can be reworded to "free plan" in one step. Nothing served has changed; wording waits for Main to confirm it with the owner. Code keys (trial.defaults.json lengthDays, graceDays, trial-events, the trial plan row) assume a time limit and need a design pass, not only a rename.
