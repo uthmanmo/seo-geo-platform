@@ -1,5 +1,5 @@
 {
-  "banner": "Draft, not approved. This page is an outline for legal review. It is not legal advice and it is not final.",
+  "banner": "Draft, not approved. This text is a draft for legal review. It is not legal advice and it is not final.",
   "pending": "Text to be added after legal review.",
   "terms": {
     "title": "Terms of Service",
@@ -30,5 +30,6 @@
   "contact": {
     "title": "Contact",
     "body": "Contact details will be published here soon."
-  }
+  },
+  "arabicOnly": "The draft text is available in Arabic only for now. Parts that still need facts from the owner are left out."
 }
