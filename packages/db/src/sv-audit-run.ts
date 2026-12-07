@@ -3,7 +3,8 @@
 // admin of the workspace, or the job) and the 0018 trigger refuses a site that is not verified.
 //   * One active run per site (unique partial index): a second one raises ActiveRunExistsError.
 //   * Idempotency: the same key for the same site returns the SAME run (created: false), also when
-//     two identical requests race (the insert uses the index as its conflict arbiter).
+//     two identical requests race (the insert uses the index as its conflict arbiter, and a clash on the one-active index
+//     with an existing run for the same key is also a replay).
 //   * An audit_log row is written in the same transaction, only when a run was created. It holds the
 //     run id and site id, nothing else (no domain, no key).
 // Nothing here queues a job or starts a crawl (WO-P1-01B), and the crawl flag is untouched.
@@ -64,6 +65,9 @@ export async function createAuditRun(
   const existing = await findByKey(db, input);
   if (existing !== null) return existing;
   let inserted;
+  // A savepoint keeps the caller's transaction usable after a unique violation, so the replay
+  // lookup below can still run.
+  await db.query("savepoint sv_create_run");
   try {
     inserted = await db.query(
       `insert into sv_audit_runs (workspace_id, site_id, requested_by, idempotency_key)
@@ -74,12 +78,19 @@ export async function createAuditRun(
     );
   } catch (error) {
     const e = error as { code?: string; constraint?: string };
-    if (e.code === "23505" && e.constraint === "sv_audit_runs_one_active_idx")
+    if (e.code === "23505" && e.constraint === "sv_audit_runs_one_active_idx") {
+      // Two identical requests can also trip the one-active index before the key arbiter does
+      // (the loser waited on the winner, which then committed). Same key means replay, not conflict.
+      await db.query("rollback to savepoint sv_create_run");
+      const replay = await findByKey(db, input);
+      if (replay !== null) return replay;
       throw new ActiveRunExistsError();
+    }
     if (e.code === "23514" && error instanceof Error && error.message.includes("verified site"))
       throw new SiteNotVerifiedError();
     throw error;
   }
+  await db.query("release savepoint sv_create_run");
   const row = inserted.rows[0];
   if (row === undefined) {
     // Lost the race to an identical request that committed first: that is a replay.
