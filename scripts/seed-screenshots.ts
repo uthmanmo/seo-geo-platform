@@ -1,0 +1,249 @@
+// TEST-ONLY, LOCAL-ONLY. Starts a throwaway PostgreSQL, applies the migrations, starts the BUILT web
+// app against it, creates a fake verified user through the real auth API (the "email" is a file
+// under apps/web/tmp/mail, nothing is sent), seeds one workspace and three fake sites straight into
+// the throwaway database, then drives headless Chrome with that session to screenshot the signed-in
+// Sites and Site detail screens in English and Arabic. Nothing leaves this computer. The crawl flag
+// stays off. Run after `pnpm build`:  node --experimental-strip-types scripts/seed-screenshots.ts
+// (or tsx). Output: docs/reviews/screenshots/ui07-*.png
+import { spawn } from "node:child_process";
+import { randomBytes } from "node:crypto";
+import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
+import { createRequire } from "node:module";
+import { dirname, join } from "node:path";
+import { setTimeout as sleep } from "node:timers/promises";
+import { fileURLToPath } from "node:url";
+import {
+  createMigratedDatabase,
+  startTestCluster,
+  withClient,
+} from "../packages/db/src/test-db.ts";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const webDir = join(root, "apps/web");
+const mailDir = join(webDir, "tmp/mail");
+const outDir = join(root, "docs/reviews/screenshots");
+const chromeBin = process.env.CHROME_BIN ?? "/usr/bin/google-chrome";
+const port = 3900 + Math.floor(Math.random() * 90);
+const debugPort = 9300 + Math.floor(Math.random() * 90);
+const base = `http://127.0.0.1:${String(port)}`;
+
+const cluster = await startTestCluster();
+const db = await createMigratedDatabase(cluster);
+const url = (c: {
+  user?: string | undefined;
+  password?: string | (() => string | Promise<string>) | undefined;
+  host?: string | undefined;
+  port?: number | undefined;
+  database?: string | undefined;
+}): string =>
+  `postgres://${encodeURIComponent(c.user ?? "")}:${encodeURIComponent(typeof c.password === "string" ? c.password : "")}@${c.host ?? "127.0.0.1"}:${String(c.port)}/${c.database ?? ""}`;
+
+const nextBin = createRequire(join(webDir, "package.json")).resolve("next/dist/bin/next");
+const server = spawn(process.execPath, [nextBin, "start", "-p", String(port)], {
+  cwd: webDir,
+  env: {
+    PATH: process.env.PATH,
+    NODE_ENV: "test",
+    DATABASE_URL: url(db.user),
+    DATABASE_URL_DIRECT: url(db.owner),
+    APP_URL: base,
+    AUTH_SECRET: randomBytes(24).toString("hex"),
+    ENCRYPTION_KEY_CURRENT: randomBytes(32).toString("base64"),
+    EMAIL_FROM: "noreply@example.test",
+    LOG_LEVEL: "silent",
+  },
+  stdio: "ignore",
+});
+const chrome = spawn(
+  chromeBin,
+  [
+    "--headless=new",
+    "--no-sandbox",
+    "--disable-gpu",
+    "--hide-scrollbars",
+    `--remote-debugging-port=${String(debugPort)}`,
+    "--user-data-dir=/tmp/rasad-scratch/chrome-seed-profile",
+    "about:blank",
+  ],
+  { stdio: "ignore" },
+);
+
+interface Cdp {
+  send: (method: string, params?: Record<string, unknown>) => Promise<Record<string, unknown>>;
+  close: () => void;
+}
+
+async function connectCdp(): Promise<Cdp> {
+  for (let i = 0; i < 60; i += 1) {
+    try {
+      const res = await fetch(`http://127.0.0.1:${String(debugPort)}/json/new?about:blank`, {
+        method: "PUT",
+      });
+      const target = (await res.json()) as { webSocketDebuggerUrl?: string };
+      if (target.webSocketDebuggerUrl !== undefined) {
+        const socket = new WebSocket(target.webSocketDebuggerUrl);
+        await new Promise<void>((resolve, reject) => {
+          socket.addEventListener("open", () => {
+            resolve();
+          });
+          socket.addEventListener("error", () => {
+            reject(new Error("cdp socket failed"));
+          });
+        });
+        let id = 0;
+        const waiting = new Map<number, (value: Record<string, unknown>) => void>();
+        socket.addEventListener("message", (event) => {
+          const data = JSON.parse(String(event.data)) as {
+            id?: number;
+            result?: Record<string, unknown>;
+          };
+          if (data.id !== undefined) waiting.get(data.id)?.(data.result ?? {});
+        });
+        return {
+          send: (method, params = {}) =>
+            new Promise((resolve) => {
+              id += 1;
+              waiting.set(id, resolve);
+              socket.send(JSON.stringify({ id, method, params }));
+            }),
+          close: () => {
+            socket.close();
+          },
+        };
+      }
+    } catch {
+      // Chrome is not ready yet.
+    }
+    await sleep(500);
+  }
+  throw new Error("chrome did not start");
+}
+
+let failed: unknown;
+try {
+  for (let i = 0; ; i += 1) {
+    try {
+      await fetch(`${base}/api/healthz`);
+      break;
+    } catch {
+      if (i > 80) throw new Error("server did not start within 40 seconds");
+      await sleep(500);
+    }
+  }
+  const post = (path: string, body: unknown): Promise<Response> =>
+    fetch(`${base}${path}`, {
+      method: "POST",
+      redirect: "manual",
+      headers: { "content-type": "application/json", origin: base },
+      body: JSON.stringify(body),
+    });
+  const email = `seed-${randomBytes(4).toString("hex")}@example.test`;
+  const password = `seed-${randomBytes(9).toString("hex")}`;
+  const signup = await post("/api/auth/signup", {
+    name: "Seed User",
+    email,
+    password,
+    acceptTerms: true,
+    locale: "en",
+  });
+  if (signup.status !== 202) throw new Error(`signup ${String(signup.status)}`);
+  let token: string | undefined;
+  for (let i = 0; i < 20 && token === undefined; i += 1) {
+    for (const file of await readdir(mailDir).catch(() => [] as string[])) {
+      const text = await readFile(join(mailDir, file), "utf8");
+      if (text.includes(email)) token = /\/verify\/([A-Za-z0-9_-]+)/.exec(text)?.[1];
+    }
+    if (token === undefined) await sleep(250);
+  }
+  if ((await post("/api/auth/verify-email", { token })).status !== 200) throw new Error("verify");
+  const login = await post("/api/auth/login", { email, password });
+  const cookie = (login.headers.get("set-cookie") ?? "").split(";")[0] ?? "";
+  const cookieName = cookie.split("=")[0] ?? "";
+  const cookieValue = cookie.slice(cookieName.length + 1);
+  if (login.status !== 200 || cookieName === "") throw new Error("login");
+
+  // Seed straight into the throwaway database as its owner (fake names, example domains only).
+  const slug = "demo";
+  const ids = await withClient(db.admin, async (c) => {
+    const user = await c.query<{ id: string }>("select id from users where email = $1", [email]);
+    const userId = user.rows[0]?.id;
+    if (userId === undefined) throw new Error("user not found");
+    const ws = await c.query<{ id: string }>(
+      "insert into workspaces (name, slug, created_by) values ('Demo workspace', $1, $2) returning id",
+      [slug, userId],
+    );
+    const workspaceId = ws.rows[0]?.id;
+    if (workspaceId === undefined) throw new Error("workspace");
+    await c.query(
+      "insert into memberships (workspace_id, user_id, role) values ($1, $2, 'owner')",
+      [workspaceId, userId],
+    );
+    const site = async (domain: string, status: string): Promise<string> => {
+      const r = await c.query<{ id: string }>(
+        `insert into sv_sites (workspace_id, domain, display_name, status, verified_at, created_by)
+         values ($1, $2, $3, $4, case when $4 = 'verified' then now() end, $5) returning id`,
+        [workspaceId, domain, domain, status, userId],
+      );
+      const id = r.rows[0]?.id;
+      if (id === undefined) throw new Error("site");
+      return id;
+    };
+    const verified = await site("example-shop.test", "verified");
+    const pending = await site("example-blog.test", "pending");
+    await site("example-docs.test", "pending");
+    await c.query(
+      `insert into sv_site_verifications (workspace_id, site_id, method, token, expires_at)
+       values ($1, $2, 'dns_txt', $3, now() + interval '3 days')`,
+      [workspaceId, pending, randomBytes(32).toString("base64url")],
+    );
+    return { verified, pending };
+  });
+
+  const cdp = await connectCdp();
+  await cdp.send("Network.enable");
+  await cdp.send("Network.setCookie", { name: cookieName, value: cookieValue, url: base });
+  await cdp.send("Page.enable");
+  await mkdir(outDir, { recursive: true });
+  const shots: [string, string][] = [];
+  for (const lang of ["en", "ar"]) {
+    shots.push([`sites-${lang}`, `/${lang}/w/${slug}/sites`]);
+    shots.push([`site-verified-${lang}`, `/${lang}/w/${slug}/sites/${ids.verified}`]);
+    shots.push([`site-pending-${lang}`, `/${lang}/w/${slug}/sites/${ids.pending}`]);
+  }
+  for (const [name, path] of shots) {
+    for (const [label, width] of [
+      ["wide", 1280],
+      ["narrow", 420],
+    ] as const) {
+      await cdp.send("Emulation.setDeviceMetricsOverride", {
+        width,
+        height: 800,
+        deviceScaleFactor: 1,
+        mobile: false,
+      });
+      await cdp.send("Page.navigate", { url: `${base}${path}` });
+      await sleep(2500);
+      const shot = await cdp.send("Page.captureScreenshot", { format: "png" });
+      await writeFile(
+        join(outDir, `ui07-${name}-${label}.png`),
+        Buffer.from(String(shot.data), "base64"),
+      );
+    }
+  }
+  cdp.close();
+} catch (error) {
+  failed = error;
+} finally {
+  chrome.kill("SIGTERM");
+  server.kill("SIGTERM");
+  await db.drop().catch(() => undefined);
+  await cluster.stop().catch(() => undefined);
+}
+if (failed !== undefined) {
+  process.stderr.write(
+    `seed-screenshots failed: ${failed instanceof Error ? failed.message : "unknown"}\n`,
+  );
+  process.exit(1);
+}
+process.stdout.write("seed-screenshots: done\n");
+process.exit(0);

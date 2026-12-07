@@ -10,6 +10,7 @@
     "e2e-http.ts",
     "e2e-docker.ts",
     "e2e-pooler.ts",
+    "seed-screenshots.ts",
     "email-test-send.ts",
     "../packages/providers/src/email/**/*.ts",
     "../packages/providers/src/file-email-provider.ts",

@@ -769,3 +769,10 @@ Migration 0024: `sv_job_overview(user)`, staff only, counts only, definer with f
 ## 2026-12-07: Arabic review status (owner statement)
 
 - Owner says Arabic review done on Dec 7 (WhatsApp 07:59, relayed by Main). Scope not stated; likely the auth screens, which were sent to him just before. This does NOT cover all Arabic copy. The native-review item stays open for everything else until he names what was reviewed. No copy was changed because of it.
+
+## 2026-12-07: UI-07 Site detail, seeded screenshot run
+
+- Site detail page restyled (header with domain and status Badge, audit link as a secondary Button, verification card with the DNS/file/meta instructions in a shaded block, method select, archive section with a danger Button). Same copy keys, actions and roles.
+- New scripts/seed-screenshots.ts (TEST-ONLY, LOCAL-ONLY): throwaway Postgres, built app, fake user through the real auth API (the "email" is a file in apps/web/tmp/mail), a fake workspace and three example.test sites seeded into the throwaway database as its admin role, then headless Chrome with that session. Run: `pnpm build` then `npx tsx scripts/seed-screenshots.ts`. Nothing is sent anywhere; the crawl flag is untouched. It writes docs/reviews/screenshots/ui07-*.png and drops the database when done.
+- LIVE screenshots (built app, signed in, EN and AR, wide and narrow): Sites list, Site detail verified, Site detail pending with a DNS challenge. Not captured: empty state, error states, viewer (read-only) role, archived site, form submit results.
+- Found in the live run, NOT fixed here: the locale layout header (lockup and language button) still shows above the shell, so the signed-in pages have two headers and two language buttons; the command palette trigger and the language and logout controls are browser-default buttons; the pages render main#main inside the shell main. Next PR: wire these into the shell.
