@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import AuditPage from "./page";
 
 const SITE = "11111111-1111-4111-8111-111111111111";
-const state: { audit: unknown } = { audit: null };
+const state: { audit: unknown; role: string } = { audit: null, role: "viewer" };
 
 vi.mock("next/navigation", () => ({
   notFound: () => {
@@ -12,7 +12,11 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("../../../../../../../../lib/workspace-context", () => ({
   getWorkspaceContext: () =>
-    Promise.resolve({ userId: "u", workspaceId: "w", slug: "acme", role: "viewer" }),
+    Promise.resolve({ userId: "u", workspaceId: "w", slug: "acme", role: state.role }),
+}));
+vi.mock("./actions", () => ({
+  startAuditAction: () => Promise.resolve(),
+  cancelAuditAction: () => Promise.resolve(),
 }));
 vi.mock("../../../../../../../../lib/sites-service", () => ({
   getSiteAudit: () =>
@@ -31,23 +35,43 @@ const run = (status: string, extra: object = {}) => ({
   ...extra,
 });
 
-async function show(lang = "en") {
-  render(await AuditPage({ params: Promise.resolve({ locale: lang, ws: "acme", siteId: SITE }) }));
+async function show(lang = "en", query: { error?: string; notice?: string } = {}) {
+  render(
+    await AuditPage({
+      params: Promise.resolve({ locale: lang, ws: "acme", siteId: SITE }),
+      searchParams: Promise.resolve(query),
+    }),
+  );
 }
 
 beforeEach(() => {
   document.body.innerHTML = "";
+  state.role = "viewer";
 });
 
 describe("audit results page states", () => {
   it("empty (verified): says nothing was checked, no start button", async () => {
-    state.audit = { site: site("verified"), run: null, report: null, total: 0, truncated: false };
+    state.audit = {
+      site: site("verified"),
+      run: null,
+      runs: [],
+      report: null,
+      total: 0,
+      truncated: false,
+    };
     await show();
     expect(screen.getByText("No audit yet")).toBeTruthy();
     expect(screen.queryByRole("button")).toBeNull();
   });
   it("empty (pending site): asks to verify first", async () => {
-    state.audit = { site: site("pending"), run: null, report: null, total: 0, truncated: false };
+    state.audit = {
+      site: site("pending"),
+      run: null,
+      runs: [],
+      report: null,
+      total: 0,
+      truncated: false,
+    };
     await show();
     expect(screen.getByText(/Verify ownership of this site first/)).toBeTruthy();
   });
@@ -55,6 +79,7 @@ describe("audit results page states", () => {
     state.audit = {
       site: site("verified"),
       run: run("queued"),
+      runs: [],
       report: null,
       total: 0,
       truncated: false,
@@ -65,6 +90,7 @@ describe("audit results page states", () => {
     state.audit = {
       site: site("verified"),
       run: run("running"),
+      runs: [],
       report: null,
       total: 0,
       truncated: false,
@@ -76,6 +102,7 @@ describe("audit results page states", () => {
     state.audit = {
       site: site("verified"),
       run: run("failed", { failureCode: "robots_unreachable" }),
+      runs: [],
       report: null,
       total: 0,
       truncated: false,
@@ -87,6 +114,7 @@ describe("audit results page states", () => {
     state.audit = {
       site: site("verified"),
       run: run("completed"),
+      runs: [],
       report: {
         pagesWithFindings: 2,
         totalFindings: 3,
@@ -118,6 +146,7 @@ describe("audit results page states", () => {
     state.audit = {
       site: site("verified"),
       run: run("completed"),
+      runs: [],
       report: {
         pagesWithFindings: 0,
         totalFindings: 0,
@@ -135,5 +164,91 @@ describe("audit results page states", () => {
     state.audit = new Error("db down");
     await show();
     expect(screen.getByRole("alert")).toBeTruthy();
+  });
+});
+
+describe("start and cancel controls (P1-05)", () => {
+  const empty = (status: string) => ({
+    site: site(status),
+    run: null,
+    runs: [],
+    report: null,
+    total: 0,
+    truncated: false,
+  });
+  const queued = {
+    site: site("verified"),
+    run: run("queued", { id: "22222222-2222-4222-8222-222222222222" }),
+    runs: [],
+    report: null,
+    total: 0,
+    truncated: false,
+  };
+
+  it("a viewer sees no button, only why", async () => {
+    state.audit = empty("verified");
+    await show();
+    expect(screen.queryByRole("button")).toBeNull();
+    expect(screen.getByText("Only owners and admins can start an audit.")).toBeTruthy();
+  });
+  it("an admin can start on a verified site", async () => {
+    state.role = "admin";
+    state.audit = empty("verified");
+    await show();
+    const button = screen.getByRole("button", { name: "Start an audit" });
+    expect(button.hasAttribute("disabled")).toBe(false);
+    const key = document.querySelector<HTMLInputElement>('input[name="key"]');
+    expect(key?.value).toMatch(/^[0-9a-f-]{36}$/);
+  });
+  it("on a site that is not verified the button is disabled and says why", async () => {
+    state.role = "owner";
+    state.audit = empty("pending");
+    await show();
+    const button = screen.getByRole("button", { name: "Start an audit" });
+    expect(button.hasAttribute("disabled")).toBe(true);
+    expect(screen.getAllByText(/Verify ownership of this site first/).length).toBeGreaterThan(0);
+  });
+  it("a waiting audit disables start, offers cancel and says it may stay waiting", async () => {
+    state.role = "admin";
+    state.audit = queued;
+    await show();
+    expect(screen.getByRole("button", { name: "Start an audit" }).hasAttribute("disabled")).toBe(
+      true,
+    );
+    expect(screen.getByRole("button", { name: "Cancel audit" })).toBeTruthy();
+    expect(screen.getByText(/If audits are not switched on yet/)).toBeTruthy();
+  });
+  it("a viewer gets no cancel button on a waiting audit", async () => {
+    state.audit = queued;
+    await show();
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+  it("shows a fixed message for a known error and ignores an unknown one", async () => {
+    state.role = "admin";
+    state.audit = empty("verified");
+    await show("en", { error: "rate_limited" });
+    expect(screen.getByRole("alert").textContent).toBe(
+      "Too many audits requested. Try again later.",
+    );
+    document.body.innerHTML = "";
+    await show("en", { error: "bogus" });
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+  it("lists recent runs when there is more than one, with real statuses", async () => {
+    state.audit = {
+      ...empty("verified"),
+      run: run("failed", { failureCode: "time_limit" }),
+      runs: [run("failed", { id: "a" }), run("completed", { id: "b" })],
+    };
+    await show();
+    expect(screen.getByText("Recent audits")).toBeTruthy();
+    expect(screen.getByText("Did not finish", { selector: "strong" })).toBeTruthy();
+    expect(screen.getByText("Finished", { selector: "strong" })).toBeTruthy();
+  });
+  it("renders in Arabic with the start button", async () => {
+    state.role = "admin";
+    state.audit = empty("verified");
+    await show("ar");
+    expect(screen.getByRole("button", { name: "ابدأ فحصاً" })).toBeTruthy();
   });
 });

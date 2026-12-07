@@ -39,6 +39,7 @@ export {
 } from "./sv-sites.js";
 export {
   latestRun,
+  recentRuns,
   runFindings,
   type AuditRunRow,
   type RunFindings,

@@ -18,6 +18,7 @@ import {
   getSite,
   getVerification,
   latestRun,
+  recentRuns,
   latestVerification,
   listSites,
   recordVerification,
@@ -238,10 +239,13 @@ export async function runSiteCheck(
 /** Findings read for one report. A run past this many is shown from the first ones; totals stay complete. */
 export const FINDINGS_CAP = 5000;
 export const SAMPLE_URLS = 3;
+export const RECENT_RUNS = 5;
 
 export interface SiteAudit {
   site: SiteRow;
   run: AuditRunRow | null;
+  /** The newest runs, newest first (the run above is the first of them). */
+  runs: AuditRunRow[];
   report: AuditReport | null;
   /** Findings in the run, all of them. */
   total: number;
@@ -258,13 +262,15 @@ export async function getSiteAudit(
     const site = await getSite(client, workspaceId, siteId);
     if (site === null) return null;
     const run = await latestRun(client, workspaceId, siteId);
+    const runs = await recentRuns(client, workspaceId, siteId, RECENT_RUNS);
     if (run?.status !== "completed") {
-      return { site, run, report: null, total: 0, truncated: false };
+      return { site, run, runs, report: null, total: 0, truncated: false };
     }
     const found = await runFindings(client, workspaceId, run.id, FINDINGS_CAP);
     return {
       site,
       run,
+      runs,
       report: buildAuditReport(found.rows, { sampleSize: SAMPLE_URLS }),
       total: found.total,
       truncated: found.total > found.rows.length,

@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { latestRun, runFindings } from "./sv-audit-read.js";
+import { latestRun, recentRuns, runFindings } from "./sv-audit-read.js";
 import {
   createMigratedDatabase,
   inTenant,
@@ -97,5 +97,16 @@ describe("audit reads", () => {
     expect(other).toEqual({ rows: [], total: 0 });
     expect(await asWs(ids.ws2, (c) => latestRun(c, ids.ws2, ids.site))).toBeNull();
     await expect(asWs(ids.ws, (c) => runFindings(c, ids.ws, ids.run2, 0))).rejects.toThrow("limit");
+  });
+
+  it("recent runs: newest first, limited, and never from another workspace", async () => {
+    const all = await asWs(ids.ws, (c) => recentRuns(c, ids.ws, ids.site, 5));
+    expect(all.map((r) => r.id)).toEqual([ids.run2, ids.run1]);
+    const one = await asWs(ids.ws, (c) => recentRuns(c, ids.ws, ids.site, 1));
+    expect(one.map((r) => r.id)).toEqual([ids.run2]);
+    expect(await asWs(ids.ws2, (c) => recentRuns(c, ids.ws2, ids.site, 5))).toEqual([]);
+    // A silly limit is clamped, not passed to the database as given.
+    const clamped = await asWs(ids.ws, (c) => recentRuns(c, ids.ws, ids.site, 100000));
+    expect(clamped).toHaveLength(2);
   });
 });
