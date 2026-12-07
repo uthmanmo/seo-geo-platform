@@ -939,3 +939,10 @@ Migration 0024: `sv_job_overview(user)`, staff only, counts only, definer with f
   - Docs: docs/product/{semrush-lp-teardown-and-trial-spec,owner-decisions-v2,decisions-addendum-2026-12-03,master-implementation-plan-v2,executable-implementation-backlog-ar,owner-docs-outdated-notes-2026-12-07}.md, docs/architecture/{payments-architecture,mcp-and-ai-integrations}.md, docs/specs/{zero-cost-data-plan-unified-v2,search-visibility-spec,geo-eval-dataset-spec}.md, docs/qa/qa-matrix.md, docs/build/work-orders/remaining-v2.md.
   - Not found in the served legal draft text (apps/web/content/legal-draft-ar.json).
 - Removal touches the catalog key count (779) and the key-count test, the browser e2e journey and public-pages tests (free-trial page), and the sitemap. Plan those together in the removal PR.
+
+## 2026-12-07: owner decision: free trial (item 6), UNRESOLVED (conflicting replies)
+
+- UNRESOLVED. Supersedes the "decided in part" and "NO free trial (provisional)" entries above; neither stands until the owner answers. Replies relayed by Main: at 13:34:55 "cancel the trial", at 13:35:30 "one site only" (to the site-count question). Main is asking which one stands.
+- If it ends up a trial: 7 days, limited credits, no card, one site. Open: credit amount, page cap.
+- If it is cancelled: use the removal inventory in the entry above.
+- Nothing served has changed.
