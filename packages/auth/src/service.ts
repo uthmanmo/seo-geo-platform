@@ -13,6 +13,7 @@ import type {
   AuthStore,
   EmailTokenPurpose,
   Locale,
+  NumberingSystem,
   Preferences,
   SessionSummary,
   UserRecord,
@@ -89,6 +90,34 @@ export type ProfileResult =
   | { ok: true }
   | { ok: false; error: "unauthenticated" }
   | { ok: false; error: "validation"; field: "displayName" | "locale" | "numberingSystem" };
+
+/** The identity part of a data export. No password hash, no token hash, no hashed IP. */
+export interface AccountExport {
+  user: {
+    id: string;
+    email: string;
+    emailVerifiedAt: string | null;
+    displayName: string | null;
+    locale: Locale;
+    numberingSystem: NumberingSystem;
+  };
+  sessions: {
+    sessionId: string;
+    userAgent: string | null;
+    createdAt: string;
+    lastSeenAt: string;
+    expiresAt: string;
+    current: boolean;
+  }[];
+}
+
+export type AccountExportResult =
+  | { ok: true; userId: string; account: AccountExport }
+  | {
+      ok: false;
+      error: "unauthenticated" | "invalid" | "no_password" | "rate_limited";
+      retryAfterSeconds?: number;
+    };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -383,6 +412,60 @@ export class AuthService {
     const session = await this.validateSession(token);
     if (session === null || typeof sessionId !== "string" || !UUID.test(sessionId)) return false;
     return this.deps.store.revokeSessionById(session.userId, sessionId);
+  }
+
+  // ---- data export (X05a) -------------------------------------------------------------------
+
+  /**
+   * Asks for the password again, then returns the signed-in user's own identity data. The user id
+   * comes from the session, never from the caller. Wrong passwords are throttled per account and
+   * count like login failures. An account with no password (sign-in with a provider only) cannot
+   * confirm and is refused with "no_password".
+   */
+  async exportAccount(token: unknown, password: unknown): Promise<AccountExportResult> {
+    const session = await this.validateSession(token);
+    if (session === null) return { ok: false, error: "unauthenticated" };
+    if (typeof password !== "string" || password === "" || password.length > 1024)
+      return { ok: false, error: "invalid" };
+    const key = this.accountKey("export", session.userId);
+    const check = await this.accountThrottle.check(key);
+    if (check.blocked)
+      return { ok: false, error: "rate_limited", retryAfterSeconds: check.retryAfterSeconds };
+    const user = await this.deps.store.findUserById(session.userId);
+    if (user === null || user.isDisabled) return { ok: false, error: "unauthenticated" };
+    if (user.passwordHash === null) return { ok: false, error: "no_password" };
+    const ok = await this.deps.hasher.verify(user.passwordHash, password);
+    if (!ok) {
+      await this.accountThrottle.recordFailure(key);
+      return { ok: false, error: "invalid" };
+    }
+    await this.accountThrottle.reset(key);
+    const [preferences, sessions] = await Promise.all([
+      this.deps.store.getPreferences(user.id),
+      this.deps.store.listSessions(user.id),
+    ]);
+    return {
+      ok: true,
+      userId: user.id,
+      account: {
+        user: {
+          id: user.id,
+          email: user.email,
+          emailVerifiedAt: user.emailVerifiedAt?.toISOString() ?? null,
+          displayName: preferences?.displayName ?? user.displayName,
+          locale: preferences?.locale ?? user.locale,
+          numberingSystem: preferences?.numberingSystem ?? "latn",
+        },
+        sessions: sessions.map((row) => ({
+          sessionId: row.sessionId,
+          userAgent: row.userAgent,
+          createdAt: row.createdAt.toISOString(),
+          lastSeenAt: row.lastSeenAt.toISOString(),
+          expiresAt: row.expiresAt.toISOString(),
+          current: row.sessionId === session.sessionId,
+        })),
+      },
+    };
   }
 
   // ---- password reset -----------------------------------------------------------------------

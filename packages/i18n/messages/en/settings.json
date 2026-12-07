@@ -77,6 +77,13 @@
     "new": "New password",
     "title": "Password"
   },
+  "exportData": {
+    "errorGeneric": "We could not prepare your file. Try again in a moment.",
+    "errorPassword": "That password is not right.",
+    "errorRateLimited": "Too many tries. Wait a while and try again.",
+    "note": "A JSON file with your own account data: profile, sessions, workspaces you belong to, sites you added, audits you started and your activity. It does not include other people's data or any secrets.",
+    "password": "Confirm with your password"
+  },
   "privacy": {
     "cookies": "Cookie preferences",
     "delete": "Delete my account",

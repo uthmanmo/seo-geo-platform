@@ -11,7 +11,7 @@ export default async function SettingsPage({
   searchParams,
 }: {
   params: Promise<{ locale: string; ws: string }>;
-  searchParams?: Promise<{ saved?: string; error?: string }>;
+  searchParams?: Promise<{ saved?: string; error?: string; exportError?: string }>;
 }): Promise<React.ReactNode> {
   const { locale, ws } = await params;
   const resolved = resolveLocale(locale);
@@ -28,6 +28,13 @@ export default async function SettingsPage({
         <p role="alert">{t("settings.profile.error.generic")}</p>
       </div>
     );
+  const exportErrors: Record<string, string> = {
+    password: t("settings.exportData.errorPassword"),
+    rate: t("settings.exportData.errorRateLimited"),
+    generic: t("settings.exportData.errorGeneric"),
+    auth: t("settings.exportData.errorGeneric"),
+  };
+  const exportError = exportErrors[query.exportError ?? ""] ?? null;
   const when = new Intl.DateTimeFormat(lang, {
     dateStyle: "medium",
     timeStyle: "short",
@@ -64,6 +71,20 @@ export default async function SettingsPage({
             rateLimited: t("settings.profile.error.rateLimited"),
           }}
         />
+      </section>
+      <section aria-labelledby="export-title">
+        <h2 id="export-title">{t("settings.privacy.title")}</h2>
+        <p>{t("settings.exportData.note")}</p>
+        {exportError === null ? null : <p role="alert">{exportError}</p>}
+        <form method="post" action="/api/account/export">
+          <input type="hidden" name="lang" value={lang} />
+          <input type="hidden" name="ws" value={ws} />
+          <label>
+            {t("settings.exportData.password")}
+            <input type="password" name="password" autoComplete="current-password" required />
+          </label>{" "}
+          <button type="submit">{t("settings.privacy.export")}</button>
+        </form>
       </section>
       <section aria-labelledby="sessions-title">
         <h2 id="sessions-title">{t("settings.sessions.title")}</h2>

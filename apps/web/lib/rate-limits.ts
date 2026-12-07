@@ -16,6 +16,8 @@ export const RULES = {
   // Starting an audit makes the site crawl later (P1). Per user, per hour. TO VERIFY with the owner:
   // the number is a starting value, not a product decision.
   auditStart: { name: "audit.start", windowSeconds: 3600, max: 10 },
+  // The export reads many rows and needs the password: a few per hour is enough. TO VERIFY with the owner.
+  dataExport: { name: "data.export", windowSeconds: 3600, max: 3 },
 } as const satisfies Record<string, RateRule>;
 
 let limiter: RateLimiter | undefined;
