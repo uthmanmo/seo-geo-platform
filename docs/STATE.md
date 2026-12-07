@@ -915,3 +915,8 @@ Migration 0024: `sv_job_overview(user)`, staff only, counts only, definer with f
 - Status: PROVISIONAL. The answer was a bare "1", and Main is confirming it with the owner. Treat it as decided only after Main says "confirmed". Until then nothing is written into the terms.
 - Not decided: refund exceptions required by law (for example consumer rights for individuals in the United States, Europe and the Gulf, now that individuals are in the audience), what happens to data and credits after cancellation, and the meaning of a "credit" (item 5 also covers it).
 - Effect on the code: none. No billing exists. The legal text must not state this rule until the answer is confirmed and the legal review has looked at it.
+
+## 2026-12-07: owner decision CONFIRMED: cancellation and refund (item 5), replaces the provisional entry above
+
+- CONFIRMED on 2026-12-07 (relayed by Main): the owner's "1" was a direct reply to the cancellation and refund question. DECIDED: the customer can cancel at any time; the cancellation takes effect at the end of the current billing period; no refund for the period already paid.
+- Still open: refund exceptions required by law (consumer rights for individuals), what happens to data and credits after cancellation, the meaning of a "credit", and the legal review of the wording. The rule is not written into the served terms yet: the owner draft text and the Saudi lawyer review come first. No billing code exists.
