@@ -138,3 +138,36 @@
 .ui-frame > .skip:focus {
   inset-block-start: 8px;
 }
+
+/* Header controls (language menu, palette trigger, sign out): pill buttons on prism tokens. */
+.ui-topbar button,
+.ui-topbar .ui-button {
+  min-block-size: 36px;
+  padding-inline: 14px;
+  color: var(--prism-fg);
+  font: inherit;
+  font-size: 0.875rem;
+  background: var(--prism-bg);
+  border: 1px solid var(--prism-border);
+  border-radius: var(--prism-radius-pill);
+  cursor: pointer;
+  transition: background 160ms var(--prism-ease);
+}
+
+.ui-topbar button:hover,
+.ui-topbar .ui-button:hover {
+  background: var(--prism-track);
+}
+
+.ui-topbar button:focus-visible,
+.ui-topbar .ui-button:focus-visible {
+  outline: 2px solid var(--prism-accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-topbar button,
+  .ui-topbar .ui-button {
+    transition: none;
+  }
+}

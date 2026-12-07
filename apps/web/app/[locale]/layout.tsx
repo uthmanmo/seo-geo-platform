@@ -4,6 +4,7 @@ import localFont from "next/font/local";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { BilingualLockup } from "../../components/bilingual-lockup";
+import { PublicOnly } from "../../components/site-header";
 import { LocaleSuggest } from "../../components/locale-suggest";
 import { LocaleSwitcher } from "../../components/locale-switcher";
 import { resolveLocale } from "../../lib/locale";
@@ -62,19 +63,21 @@ export default async function LocaleLayout({
       className={`${plex.variable} ${jakarta.variable} ${readex.variable}`}
     >
       <body>
-        <a
-          className="skip sr-only focus:not-sr-only focus:absolute focus:start-2 focus:top-2 focus:z-30 focus:rounded-prism-input focus:bg-prism-accent focus:px-3 focus:py-2 focus:text-prism-on-accent"
-          href="#main"
-        >
-          {translate(resolved.lang, "nav.skipToContent")}
-        </a>
-        <header className="flex h-14 items-center justify-between gap-3 border-b border-prism-border px-4 text-prism-fg">
-          <BilingualLockup />
-          <LocaleSwitcher
-            locale={resolved.lang}
-            label={translate(resolved.lang, "i18n.switcher.label")}
-          />
-        </header>
+        <PublicOnly>
+          <a
+            className="skip sr-only focus:not-sr-only focus:absolute focus:start-2 focus:top-2 focus:z-30 focus:rounded-prism-input focus:bg-prism-accent focus:px-3 focus:py-2 focus:text-prism-on-accent"
+            href="#main"
+          >
+            {translate(resolved.lang, "nav.skipToContent")}
+          </a>
+          <header className="flex h-14 items-center justify-between gap-3 border-b border-prism-border px-4 text-prism-fg">
+            <BilingualLockup />
+            <LocaleSwitcher
+              locale={resolved.lang}
+              label={translate(resolved.lang, "i18n.switcher.label")}
+            />
+          </header>
+        </PublicOnly>
         <LocaleSuggest
           locale={resolved.lang}
           titleTemplate={translateRaw(resolved.lang, "i18n.suggest.title")}

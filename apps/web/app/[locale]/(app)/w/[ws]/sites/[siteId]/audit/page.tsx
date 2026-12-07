@@ -26,16 +26,16 @@ export default async function AuditPage({
     audit = await getSiteAudit(workspace.userId, workspace.workspaceId, siteId);
   } catch {
     return (
-      <main id="main">
+      <div>
         <h1>{t("audit.page.title")}</h1>
         <p role="alert">{t("sites.error.generic")}</p>
-      </main>
+      </div>
     );
   }
   if (audit === null) notFound();
   const { site, run, report } = audit;
   return (
-    <main id="main">
+    <div>
       <p>
         <Link href={`/${lang}/w/${ws}/sites/${site.id}`}>{t("sites.detail.back")}</Link>
       </p>
@@ -118,6 +118,6 @@ export default async function AuditPage({
           )}
         </section>
       )}
-    </main>
+    </div>
   );
 }

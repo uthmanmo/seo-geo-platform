@@ -23,7 +23,7 @@ export default async function AdminJobsPage({
   const overview = await loadJobOverview(session.userId);
   return (
     <AdminFrame locale={locale} staff>
-      <main id="main">
+      <div>
         <h1>{translate(lang, "admin.jobs.title")}</h1>
         {overview.kind === "unavailable" ? (
           <p role="status">{translate(lang, "admin.jobs.unavailable")}</p>
@@ -41,7 +41,7 @@ export default async function AdminJobsPage({
             }}
           />
         )}
-      </main>
+      </div>
     </AdminFrame>
   );
 }
