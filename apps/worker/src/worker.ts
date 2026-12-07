@@ -31,7 +31,7 @@ export async function startWorker(
     options.audit ??
     defaultAuditWiring(options.env ?? process.env, options.crawlEnabled ?? AUDIT_CRAWL_ENABLED);
   // Dispatch and reaper: dormant unless all of a job's variables are set; invalid settings stop the
-  // worker before it touches the database. Retention is not wired here (owner has not set it).
+  // worker before it touches the database. Retention (archive/mark only) follows the same rule.
   const jobsSettings = readJobsSettings(options.env ?? process.env);
   const pool = new pg.Pool({ ...connection, max: 4 });
   const boss = createBoss(connection);

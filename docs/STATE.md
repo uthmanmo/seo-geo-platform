@@ -721,3 +721,10 @@ Migration 0024: `sv_job_overview(user)`, staff only, counts only, definer with f
 - The worker reads `AUDIT_DISPATCH_*` and `AUDIT_REAPER_*` (three variables each, no code defaults). All three of a job or none; none means dormant. Invalid or partial settings stop the worker at start (names only). No migration, no new dependency. Retention is not wired. Crawl flag unchanged (false).
 - Open: the values (cron, min age, margin, limits) are an owner decision and are not recorded; none was invented. Review: docs/security-reviews/p1-w1-workers.md.
 - Next migration number: 0026.
+
+## 2026-12-07 P1-W2 retention wired, deployment values recorded
+
+- Worker reads `AUDIT_RETENTION_CRON`, `AUDIT_RETENTION_AGE_DAYS`, `AUDIT_RETENTION_LIMIT` with the same rule as dispatch and reaper (all three or none; none means dormant). Marks only, deletes nothing.
+- Approved deployment values recorded in `docs/runbooks/jobs-config.md` (owner "موافق", 2026-12-07 06:20): dispatch every minute, min age 30 s, limit 20; reaper every 5 minutes, margin 20 min, limit 50; retention 90 days at 03:00 UTC daily. The retention LIMIT was not given: open, retention stays off until set. Cron time zone (UTC by pg-boss default) TO VERIFY.
+- Also recorded from the same answer: primary button is solid #635BFF with white text (gradient for glow and decoration only); `/en` and `/ar` prefixes stay for now, English at root later before launch; stack approved (shadcn/ui, Motion, Recharts, cmdk, Lucide) with exact pins older than 14 days.
+- Next migration number: 0026.
