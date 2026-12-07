@@ -206,6 +206,15 @@ describe("createAuditRun", () => {
     expect(results.filter((r) => r.created)).toHaveLength(1);
     await finishAll(ids.s2);
   });
+  it("race, repeated: identical keys at once never surface ActiveRunExistsError", async () => {
+    for (let round = 0; round < 40; round++) {
+      const k = key();
+      const results = await Promise.all(Array.from({ length: 12 }, () => create(OWNER, ids.s2, k)));
+      expect(new Set(results.map((r) => r.runId)).size).toBe(1);
+      expect(results.filter((r) => r.created)).toHaveLength(1);
+      await finishAll(ids.s2);
+    }
+  });
   it("a badly formed key is refused before the database", async () => {
     for (const bad of ["", "short", "has space in it", "x".repeat(101), "semi;colon-key"]) {
       await expect(create(OWNER, ids.s1, bad)).rejects.toBeInstanceOf(BadIdempotencyKeyError);

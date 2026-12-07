@@ -736,3 +736,9 @@ Migration 0024: `sv_job_overview(user)`, staff only, counts only, definer with f
 - None of these packages has an install script; the only postinstalls that ran are the already allowed @swc/core and @parcel/watcher. Transitives include framer-motion, motion-dom, motion-utils, @reduxjs/toolkit, react-redux, d3-_, victory-vendor, es-toolkit, immer, several @radix-ui/_, react-remove-scroll and others. pnpm reported the lockfile passes the supply-chain policy. Not checked: a per-transitive licence list (TO VERIFY; no licence tool chosen yet).
 - shadcn/ui is copy-in code (MIT): components are written in the repo (`apps/web/components/ui`), the shadcn CLI was not run. First component: Button. Primary is solid #635BFF (token `--prism-accent`) with white text (new token `on-accent`); the gradient is not used for button fills (owner decision).
 - Next migration number: 0026.
+
+## 2026-12-07: fix createAuditRun same-key race
+
+- Bug (real, found by CI flake on PR 148): ten identical requests at once could raise ActiveRunExistsError instead of replaying. The loser can trip the one-active index before the key arbiter does. Reproduced locally with a repeated-race test: 2 of 3 runs failed before the fix, 0 of 5 after.
+- Fix: insert under a savepoint; on a one-active clash, roll back to it and look the key up. A hit is a replay (created: false). No hit is still ActiveRunExistsError. No assertion was weakened; one stricter test was added.
+- Not run: the full CI postgres 18.7 matrix (local embedded PG only).
