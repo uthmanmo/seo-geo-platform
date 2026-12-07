@@ -784,3 +784,9 @@ Migration 0024: `sv_job_overview(user)`, staff only, counts only, definer with f
 - Pages under (app) no longer render their own main#main (now plain divs, plus components/workspace-screen.tsx), so the shell's main is the only main. Duplicate id fixed. Page tests still pass.
 - Screenshots (ui08-_, 12 files): live seeded run, same three screens as UI-07, EN and AR, wide and narrow. scripts/seed-screenshots.ts now takes SHOT_PREFIX (default "shot"). The ui07-_ files stay as they were (zero-delete).
 - Not covered: Today, Credits, Settings, Members, onboarding, admin pages in the live run; empty, error and viewer states.
+
+## 2026-12-07: X02a pg-boss install error handler
+
+- packages/jobs/src/boss.ts: installQueues no longer swallows pg-boss `error` events. It calls an `onError` reporter; the default writes only the error name and code to stderr (never the message, which can carry a connection string). A failing reporter cannot hide the original failure. Test: packages/jobs/src/boss-errors.test.ts (message with a fake credential is not printed).
+- The runtime worker already logs queue errors through the redacting core logger (apps/worker/src/boss-errors.ts).
+- Found, NOT fixed here (next PR, X02b): the login and signup throttle in apps/web/lib/auth-service.ts still uses InMemoryThrottleStore, so limits reset on restart and do not span instances. The Throttle class is synchronous; moving it to Postgres needs an async store, a migration (0026) and a security review.

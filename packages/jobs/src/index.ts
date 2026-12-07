@@ -1,4 +1,4 @@
-export { createBoss, installQueues, type ConnectionConfig } from "./boss.js";
+export { createBoss, installQueues, reportInstallError, type ConnectionConfig } from "./boss.js";
 export {
   AUDIT_QUEUE,
   DISPATCH_QUEUE,
