@@ -1,16 +1,11 @@
-import { translate, translateRaw } from "@seo-geo/i18n";
+import { translate } from "@seo-geo/i18n";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { RadarSweep } from "../../../../../packages/ui/motion/radar-sweep";
 import { TrialLandingView } from "../../../../../packages/ui/patterns/trial-landing";
 import { resolveLocale } from "../../../lib/locale";
 import { publicMetadata } from "../../../lib/public-metadata";
-import {
-  fillTrialDays,
-  trialSignupHref,
-  TRIAL_GOALS,
-  type TrialGoal,
-} from "../../../lib/trial-landing";
+import { trialSignupHref, TRIAL_GOALS, type TrialGoal } from "../../../lib/trial-landing";
 
 const GOAL_KEY = {
   google: "trial.lp.goal.google",
@@ -42,7 +37,7 @@ export default async function FreeTrialPage({
   return (
     <TrialLandingView
       title={translate(lang, "trial.lp.title")}
-      subtitle={fillTrialDays(translateRaw(lang, "trial.lp.subtitle"))}
+      subtitle={translate(lang, "trial.lp.subtitle")}
       cta={translate(lang, "trial.lp.cta")}
       ctaHref={trialSignupHref(lang)}
       noCard={translate(lang, "trial.lp.noCard")}

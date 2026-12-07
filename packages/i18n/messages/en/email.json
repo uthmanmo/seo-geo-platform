@@ -65,13 +65,13 @@
     "subject": "Someone tried to create an account with your email"
   },
   "trialEnded": {
-    "subject": "Your trial has ended. Your data is safe"
+    "subject": "You've reached your free trial limit. Your data is safe"
   },
   "trialEndingSoon": {
-    "subject": "Your trial ends in {days, plural, one {# day} other {# days}}"
+    "subject": "You're close to your free trial limit"
   },
   "trialMidpoint": {
-    "subject": "Halfway through your trial: here's what we found"
+    "subject": "Your free trial so far: here's what we found"
   },
   "trialWelcome": {
     "subject": "Your free trial has started"

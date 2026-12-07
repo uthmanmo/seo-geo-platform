@@ -380,11 +380,11 @@ You're receiving this because you have a Rasad account.
 `;
 
 exports[`email templates > renders every template in Arabic (rtl) and English (ltr) with absolute links and no images 21`] = `
-"منتصف التجربة: إليك ما وجدناه
+"تجربتك المجانية حتى الآن: إليك ما وجدناه
 
 مرحباً سميرة،
 
-منتصف التجربة: إليك ما وجدناه
+تجربتك المجانية حتى الآن: إليك ما وجدناه
 
 https://example.com/today
 
@@ -393,11 +393,11 @@ https://example.com/today
 `;
 
 exports[`email templates > renders every template in Arabic (rtl) and English (ltr) with absolute links and no images 22`] = `
-"Halfway through your trial: here's what we found
+"Your free trial so far: here's what we found
 
 Hi Samira,
 
-Halfway through your trial: here's what we found
+Your free trial so far: here's what we found
 
 https://example.com/today
 
@@ -406,11 +406,11 @@ You're receiving this because you have a Rasad account.
 `;
 
 exports[`email templates > renders every template in Arabic (rtl) and English (ltr) with absolute links and no images 23`] = `
-"تنتهي تجربتك خلال 3 أيام
+"اقتربت من حد تجربتك المجانية
 
 مرحباً سميرة،
 
-تنتهي تجربتك خلال 3 أيام
+اقتربت من حد تجربتك المجانية
 
 https://example.com/today
 
@@ -419,11 +419,11 @@ https://example.com/today
 `;
 
 exports[`email templates > renders every template in Arabic (rtl) and English (ltr) with absolute links and no images 24`] = `
-"Your trial ends in 3 days
+"You're close to your free trial limit
 
 Hi Samira,
 
-Your trial ends in 3 days
+You're close to your free trial limit
 
 https://example.com/today
 
@@ -432,11 +432,11 @@ You're receiving this because you have a Rasad account.
 `;
 
 exports[`email templates > renders every template in Arabic (rtl) and English (ltr) with absolute links and no images 25`] = `
-"انتهت تجربتك، وبياناتك محفوظة
+"وصلت إلى حد تجربتك المجانية، وبياناتك محفوظة
 
 مرحباً سميرة،
 
-انتهت تجربتك، وبياناتك محفوظة
+وصلت إلى حد تجربتك المجانية، وبياناتك محفوظة
 
 https://example.com/today
 
@@ -445,11 +445,11 @@ https://example.com/today
 `;
 
 exports[`email templates > renders every template in Arabic (rtl) and English (ltr) with absolute links and no images 26`] = `
-"Your trial has ended. Your data is safe
+"You've reached your free trial limit. Your data is safe
 
 Hi Samira,
 
-Your trial has ended. Your data is safe
+You've reached your free trial limit. Your data is safe
 
 https://example.com/today
 
