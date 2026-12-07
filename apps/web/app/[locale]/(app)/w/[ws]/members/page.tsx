@@ -5,6 +5,10 @@ import { resolveLocale } from "../../../../../../lib/locale";
 import { parseMemberError, toMemberRows } from "../../../../../../lib/members-data";
 import { getWorkspaceService } from "../../../../../../lib/tenancy-service";
 import { getWorkspaceContext } from "../../../../../../lib/workspace-context";
+import { Badge } from "../../../../../../components/ui/badge";
+import { Button } from "../../../../../../components/ui/button";
+import { Notice, PageFrame } from "../../../../../../components/ui/card";
+import { Select } from "../../../../../../components/ui/select";
 import { changeRoleAction, removeMemberAction } from "./actions";
 
 const ROLE_KEY: Record<Role, string> = {
@@ -37,10 +41,9 @@ export default async function MembersPage({
     rows = toMemberRows(members, workspace.userId, workspace.role);
   } catch {
     return (
-      <div>
-        <h1>{t("members.title")}</h1>
-        <p role="alert">{t("members.error.generic")}</p>
-      </div>
+      <PageFrame title={t("members.title")}>
+        <Notice tone="error">{t("members.error.generic")}</Notice>
+      </PageFrame>
     );
   }
   const roleChoices: Role[] =
@@ -48,46 +51,62 @@ export default async function MembersPage({
       ? ["viewer", "member", "admin", "owner"]
       : ["viewer", "member", "admin"];
   return (
-    <div>
-      <h1>{t("members.title")}</h1>
+    <PageFrame title={t("members.title")}>
       {error === null ? null : (
-        <p role="alert">{t(`members.${error === "lastOwner" ? "lastOwner" : `error.${error}`}`)}</p>
+        <Notice tone="error">
+          {t(`members.${error === "lastOwner" ? "lastOwner" : `error.${error}`}`)}
+        </Notice>
       )}
-      <ul>
+      <ul className="m-0 flex list-none flex-col gap-3 p-0">
         {rows.map((row) => (
-          <li key={row.userId}>
-            <span>{row.displayName ?? t("members.unnamed")}</span>{" "}
-            {row.isSelf ? <strong>{t("members.you")}</strong> : null}{" "}
+          <li
+            key={row.userId}
+            className="flex flex-col gap-3 rounded-prism-card border border-prism-border bg-prism-bg p-5 shadow-prism-card"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2">
+                <span className="font-medium">{row.displayName ?? t("members.unnamed")}</span>
+                {row.isSelf ? <Badge tone="accent">{t("members.you")}</Badge> : null}
+              </div>
+              {row.manageable ? null : <Badge>{t(ROLE_KEY[row.role])}</Badge>}
+            </div>
             {row.manageable ? (
               <>
-                <form action={changeRoleAction.bind(null, lang, ws)}>
+                <form
+                  action={changeRoleAction.bind(null, lang, ws)}
+                  className="flex flex-wrap items-end gap-3"
+                >
                   <input type="hidden" name="userId" value={row.userId} />
-                  <label>
+                  <label className="flex min-w-40 flex-col gap-1.5 text-sm font-medium">
                     {t("members.role.label")}
-                    <select name="role" defaultValue={row.role}>
+                    <Select name="role" defaultValue={row.role}>
                       {roleChoices.map((role) => (
                         <option key={role} value={role}>
                           {t(ROLE_KEY[role])}
                         </option>
                       ))}
-                    </select>
+                    </Select>
                   </label>
-                  <button type="submit">{t("members.role.update")}</button>
+                  <Button type="submit" variant="secondary">
+                    {t("members.role.update")}
+                  </Button>
                 </form>
-                <details>
-                  <summary>{t("members.remove")}</summary>
-                  <form action={removeMemberAction.bind(null, lang, ws)}>
+                <details className="text-sm">
+                  <summary className="cursor-pointer text-prism-danger">
+                    {t("members.remove")}
+                  </summary>
+                  <form action={removeMemberAction.bind(null, lang, ws)} className="mt-3">
                     <input type="hidden" name="userId" value={row.userId} />
-                    <button type="submit">{t("members.removeConfirm")}</button>
+                    <Button type="submit" variant="danger" size="sm">
+                      {t("members.removeConfirm")}
+                    </Button>
                   </form>
                 </details>
               </>
-            ) : (
-              <span>{t(ROLE_KEY[row.role])}</span>
-            )}
+            ) : null}
           </li>
         ))}
       </ul>
-    </div>
+    </PageFrame>
   );
 }

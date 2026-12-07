@@ -1,6 +1,10 @@
 "use client";
 
 import { useActionState } from "react";
+import { Button } from "./ui/button";
+import { Notice } from "./ui/card";
+import { FIELD_CLASS, Input } from "./ui/input";
+import { Select } from "./ui/select";
 
 export interface ProfileLabels {
   name: string;
@@ -38,32 +42,32 @@ export function ProfileForm({
     status: justSaved ? "saved" : "idle",
   } satisfies ProfileState);
   return (
-    <form action={run}>
-      <label>
+    <form action={run} className="flex flex-col gap-4">
+      <label className={FIELD_CLASS}>
         {labels.name}
-        <input name="displayName" required maxLength={100} defaultValue={initial.displayName} />
+        <Input name="displayName" required maxLength={100} defaultValue={initial.displayName} />
       </label>
-      <label>
+      <label className={FIELD_CLASS}>
         {labels.language}
-        <select name="locale" defaultValue={initial.locale}>
+        <Select name="locale" defaultValue={initial.locale}>
           <option value="ar">{labels.languageAr}</option>
           <option value="en">{labels.languageEn}</option>
-        </select>
+        </Select>
       </label>
-      <label>
+      <label className={FIELD_CLASS}>
         {labels.numerals}
-        <select name="numberingSystem" defaultValue={initial.numberingSystem}>
+        <Select name="numberingSystem" defaultValue={initial.numberingSystem}>
           <option value="latn">{labels.numeralsLatn}</option>
           <option value="arab">{labels.numeralsArab}</option>
-        </select>
+        </Select>
       </label>
-      <button type="submit" disabled={pending}>
+      <Button type="submit" disabled={pending} className="self-start">
         {labels.submit}
-      </button>
-      {state.status === "saved" ? <p role="status">{labels.saved}</p> : null}
-      {state.status === "invalid" ? <p role="alert">{labels.invalid}</p> : null}
-      {state.status === "failed" ? <p role="alert">{labels.failed}</p> : null}
-      {state.status === "rateLimited" ? <p role="alert">{labels.rateLimited}</p> : null}
+      </Button>
+      {state.status === "saved" ? <Notice tone="ok">{labels.saved}</Notice> : null}
+      {state.status === "invalid" ? <Notice tone="error">{labels.invalid}</Notice> : null}
+      {state.status === "failed" ? <Notice tone="error">{labels.failed}</Notice> : null}
+      {state.status === "rateLimited" ? <Notice tone="error">{labels.rateLimited}</Notice> : null}
     </form>
   );
 }

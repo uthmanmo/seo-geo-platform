@@ -7,7 +7,7 @@ export function Input({ className, ...props }: InputHTMLAttributes<HTMLInputElem
   return (
     <input
       className={cn(
-        "box-border h-11 w-full rounded-prism-input border border-prism-border bg-prism-bg px-3 text-base text-prism-fg outline-offset-2 transition duration-200 ease-prism placeholder:text-prism-muted focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)] motion-reduce:transition-none aria-[invalid=true]:border-prism-danger",
+        "box-border h-11 font-[inherit] w-full rounded-prism-input border border-prism-border bg-prism-bg px-3 text-base text-prism-fg outline-offset-2 transition duration-200 ease-prism placeholder:text-prism-muted focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)] motion-reduce:transition-none aria-[invalid=true]:border-prism-danger",
         className,
       )}
       {...props}
