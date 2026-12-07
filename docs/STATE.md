@@ -994,3 +994,32 @@ Migration 0024: `sv_job_overview(user)`, staff only, counts only, definer with f
 
 - DECIDED (owner answer "1-2", relayed by Main): by default only service and security emails are sent. No marketing email without explicit consent. In addition, result alerts (ranking change, audit finished) are sent once the user enables them, when those are built.
 - Open: the alert list, frequency and opt-out controls (the notification preferences page does not exist yet). No email-sending code for alerts is built; existing alert templates remain design material only.
+
+## 2026-12-07: owner decision: lawyer review before opening (item 15 of the list), DECIDED
+
+- DECIDED (owner answer "1", relayed by Main): the legal pages and public sign-up do NOT open before a lawyer has reviewed them. LEGAL_PAGES_APPROVED stays false until then. This completes the owner decision list.
+- Open: who the lawyer is and the scope (terms, privacy, cookies, transfers, e-commerce, VAT, liability limits). No code changes.
+
+## 2026-12-07: summary of the 15 owner decisions (list in "owner files added as drafts")
+
+The numbers below are the list numbers in that section. Main's per-message item numbers differ for some entries, so match by topic.
+
+| #   | Topic                        | Status                                                                                                    | Still open (values the owner must supply)                                                                              |
+| --- | ---------------------------- | --------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| 1   | Legal entity                 | placeholder                                                                                               | name, registration number, country, address, governing law and court, winning language                                 |
+| 2   | Contacts                     | placeholder                                                                                               | legal, support, privacy, security addresses, who watches each, regulator and complaint route, DPO if needed            |
+| 3   | Providers and data locations | placeholder                                                                                               | hosting, database, email, monitoring, payment, AI providers; data and backup locations; transfer safeguards            |
+| 4   | Plans and prices             | decided (prices vary by country, home page and pricing page, no numbers in terms)                         | amounts, currencies, tax/VAT and invoices, how the visitor's country is determined, payment provider, plan names       |
+| 5   | Cancellation and refund      | decided (cancel any time, end of billing period, no refund for paid period)                               | legal refund exceptions, data and credits after cancellation, meaning of a "credit"                                    |
+| 6   | Trial                        | decided: free plan, 1 site, fixed limit, no card (not a timed trial)                                      | the exact limit (credits, pages per audit, audits), what results show or hide, abuse controls, wording on served pages |
+| 7   | Closed pilot                 | decided: none, public launch                                                                              | none (launch gates carry the weight)                                                                                   |
+| 8   | Support                      | decided: email only, replies within business days, no number promised                                     | support address, definition of business days                                                                           |
+| 9   | Staff access                 | decided: limited team, roles, MFA                                                                         | which roles, who is on the team, audit logging of staff access                                                         |
+| 10  | Audience                     | decided: everyone, 18+, no minors; market order US, Europe+Gulf, Saudi, Egypt, English-speaking           | how 18+ is confirmed                                                                                                   |
+| 11  | Retention and backups        | placeholder                                                                                               | deletion grace period, workspace ownership policy, legal input, backup policy and RPO/RTO                              |
+| 12  | Cookies and analytics        | decided: necessary cookies only, no banner now                                                            | none now (revisit if analytics or ads are added)                                                                       |
+| 13  | GEO and AI                   | wording decided (approved text, adaptation needs review); feature stays closed                            | allowed data source, labelled test set, provider terms                                                                 |
+| 14  | Alerts and notifications     | decided: service and security emails by default, no marketing without consent, result alerts when enabled | alert list, frequency, opt-out controls                                                                                |
+| 15  | Lawyer review                | decided: nothing opens before review                                                                      | lawyer and scope                                                                                                       |
+
+Other open items outside the list: the "outside the Kingdom" transfer sentence in the privacy draft assumes Saudi law; X05b deletion stays blocked (grace period, ownership policy, archive-only rule change, legal opinion D-18); old GitHub token revocation is the owner's.
