@@ -920,3 +920,9 @@ Migration 0024: `sv_job_overview(user)`, staff only, counts only, definer with f
 
 - CONFIRMED on 2026-12-07 (relayed by Main): the owner's "1" was a direct reply to the cancellation and refund question. DECIDED: the customer can cancel at any time; the cancellation takes effect at the end of the current billing period; no refund for the period already paid.
 - Still open: refund exceptions required by law (consumer rights for individuals), what happens to data and credits after cancellation, the meaning of a "credit", and the legal review of the wording. The rule is not written into the served terms yet: the owner draft text and the Saudi lawyer review come first. No billing code exists.
+
+## 2026-12-07: owner decision: free trial (item 6), DECIDED in part
+
+- DECIDED (owner, relayed by Main): the trial lasts 7 days, with limited credits, and asks for no card or payment details.
+- Accepted with it (structure only): small fixed credits, a small page cap per audit, the trial ends when the credits run out, email verification is required, one trial per account.
+- Open: the exact credit amount and the exact page cap (config only, never invented); the number of free sites (Main proposed 1, awaiting the owner's answer). The live page already says 7 days, so no copy change. No trial code or billing code is built.
