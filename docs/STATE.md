@@ -972,3 +972,8 @@ Migration 0024: `sv_job_overview(user)`, staff only, counts only, definer with f
 
 - DECIDED-FOR-NOW (owner answer "3", relayed by Main): placeholder until the deletion grace period and the workspace ownership policy have legal input. Still open.
 - No retention numbers in served text. X05b deletion stays blocked on this, the archive-only rule change, and legal opinion D-18. No code changes.
+
+## 2026-12-07: owner decision: cookies, DECIDED
+
+- DECIDED (owner answer "1", relayed by Main): necessary cookies only (session and language). No consent banner now. Revisit and add a banner if analytics or ads are ever added.
+- Consequence: no analytics or advertising scripts may be added without a new owner decision. The cookies page still has no route (known gap). No code changes.
