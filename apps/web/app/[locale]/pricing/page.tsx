@@ -50,7 +50,13 @@ export default async function PricingPage({
           <Link href={marketingSignupHref(lang)}>{t("pricing.cta")}</Link>
         </Button>
       </section>
-      <div className="overflow-x-auto rounded-prism-card border border-prism-border shadow-prism-card">
+      <div
+        role="region"
+        aria-label={t("pricing.caption")}
+        // reason: a scrollable region must be reachable by keyboard.
+        tabIndex={0}
+        className="overflow-x-auto rounded-prism-card border border-prism-border shadow-prism-card outline-offset-2 focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)]"
+      >
         <table className="w-full min-w-[40rem] border-collapse text-start">
           <caption className="sr-only">{t("pricing.caption")}</caption>
           <thead>
