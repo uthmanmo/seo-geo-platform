@@ -91,7 +91,7 @@ export function sampleEmail(id: TemplateId, locale: Locale): RenderedEmail {
     case "trial-ended":
       return renderTrialEmail({ id, locale, appUrl: APP_URL, name });
     case "trial-ending-soon":
-      return renderTrialEmail({ id, locale, appUrl: APP_URL, name, days: 3 });
+      return renderTrialEmail({ id, locale, appUrl: APP_URL, name });
     case "trial-winback":
       return renderTrialEmail({ id, locale, appUrl: APP_URL, name, marketingOptIn: true });
     case "weekly-digest":

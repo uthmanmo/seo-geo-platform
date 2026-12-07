@@ -124,16 +124,23 @@ describe("email templates", () => {
     expect(verify.text).toMatchSnapshot();
   });
 
-  it("prints the supplied day count and refuses a win-back without opt-in", () => {
-    const ending = renderTrialEmail({
-      id: "trial-ending-soon",
-      locale: "en",
-      appUrl: "https://example.com",
-      name: "Samira",
-      days: 3,
-    });
-    expect(ending.subject).toContain("3");
-    expect(ending.subject).not.toContain("4");
+  it("trial subjects carry no day count or end date, and a win-back needs opt-in", () => {
+    for (const locale of ["en", "ar"] as const) {
+      for (const id of [
+        "trial-welcome",
+        "trial-midpoint",
+        "trial-ending-soon",
+        "trial-ended",
+      ] as const) {
+        const mail = renderTrialEmail({
+          id,
+          locale,
+          appUrl: "https://example.com",
+          name: "Samira",
+        });
+        expect(mail.subject).not.toMatch(/\d|day|يوم|أيام|يومين/iu);
+      }
+    }
     expect(() =>
       renderTrialEmail({
         id: "trial-winback",

@@ -1,13 +1,13 @@
 {
   "banner": {
-    "daysLeft": "Free trial: {days, plural, one {# day left} other {# days left}}",
+    "daysLeft": "Free trial",
     "seePlans": "See plans"
   },
   "ended": {
     "body": "Your data is safe. You can view and export it, or choose a plan to keep going.",
     "choosePlan": "Choose a plan",
     "talk": "Talk to us",
-    "title": "Your trial has ended"
+    "title": "You've reached the free trial limit"
   },
   "limit": {
     "reached": "You've reached the trial limit for this feature."
@@ -26,7 +26,7 @@
     },
     "honesty": "We show how we measure. AI answers vary, so we run them more than once.",
     "noCard": "No card needed",
-    "subtitle": "Audit your site, check your AI readiness and track your visibility — free for {days} days.",
+    "subtitle": "Audit your site, check your AI readiness and track your visibility, for free.",
     "title": "See how Google and AI see your business."
   },
   "meter": {
@@ -34,6 +34,6 @@
   },
   "upgrade": {
     "notNow": "Not now",
-    "prompt": "Like what you see? Keep it going after your trial."
+    "prompt": "Like what you see? Choose a plan to keep going."
   }
 }
