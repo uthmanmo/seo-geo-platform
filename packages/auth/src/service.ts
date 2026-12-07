@@ -155,7 +155,7 @@ export class AuthService {
 
   /** The same result for a new address and a registered one, so the response cannot enumerate accounts. */
   async signup(input: unknown, info: RequestInfo = {}, botToken?: string): Promise<SignupResult> {
-    const ipCheck = this.ipThrottle.check(this.ipKey(info));
+    const ipCheck = await this.ipThrottle.check(this.ipKey(info));
     if (ipCheck.blocked)
       return { ok: false, error: "rate_limited", retryAfterSeconds: ipCheck.retryAfterSeconds };
     const parsed = signupBody.safeParse(input);
@@ -178,7 +178,7 @@ export class AuthService {
       return { ok: false, error: "validation", field: "bot" };
     }
     // Signups count against the source address so one client cannot create unlimited accounts.
-    this.ipThrottle.recordFailure(this.ipKey(info));
+    await this.ipThrottle.recordFailure(this.ipKey(info));
     const { email, name, password, locale } = parsed.data;
     const normalizedEmail = email.trim().toLowerCase();
     const problem = await checkPassword(
@@ -244,9 +244,9 @@ export class AuthService {
     const email = parsed.data.email.trim().toLowerCase();
     const accountKey = this.accountKey("login", email);
     const ipKey = this.ipKey(info);
-    const blocked = [this.accountThrottle.check(accountKey), this.ipThrottle.check(ipKey)].find(
-      (c) => c.blocked,
-    );
+    const blocked = (
+      await Promise.all([this.accountThrottle.check(accountKey), this.ipThrottle.check(ipKey)])
+    ).find((c) => c.blocked);
     if (blocked !== undefined)
       return { ok: false, error: "rate_limited", retryAfterSeconds: blocked.retryAfterSeconds };
 
@@ -255,8 +255,8 @@ export class AuthService {
     const passwordOk = await this.deps.hasher.verify(hashToCheck, parsed.data.password);
     const accepted = user !== null && user.passwordHash !== null && passwordOk && !user.isDisabled;
     if (!accepted) {
-      const account = this.accountThrottle.recordFailure(accountKey);
-      this.ipThrottle.recordFailure(ipKey);
+      const account = await this.accountThrottle.recordFailure(accountKey);
+      await this.ipThrottle.recordFailure(ipKey);
       if (user !== null) {
         // Only an existing account gets a row, so unknown addresses are not recorded. A failure to
         // write the row never changes the answer the caller sees.
@@ -270,7 +270,7 @@ export class AuthService {
       }
       return { ok: false, error: "invalid" };
     }
-    this.accountThrottle.reset(accountKey);
+    await this.accountThrottle.reset(accountKey);
     if (this.deps.hasher.needsRehash(user.passwordHash ?? "")) {
       await this.deps.store.setPassword(user.id, await this.deps.hasher.hash(parsed.data.password));
     }
@@ -394,14 +394,14 @@ export class AuthService {
     const email = parsed.data.trim().toLowerCase();
     const accountKey = this.accountKey("reset", email);
     const ipKey = this.ipKey(info);
-    const blocked = [this.accountThrottle.check(accountKey), this.ipThrottle.check(ipKey)].find(
-      (c) => c.blocked,
-    );
+    const blocked = (
+      await Promise.all([this.accountThrottle.check(accountKey), this.ipThrottle.check(ipKey)])
+    ).find((c) => c.blocked);
     if (blocked !== undefined)
       return { ok: false, error: "rate_limited", retryAfterSeconds: blocked.retryAfterSeconds };
     // Every request counts, so mail cannot be used to flood one inbox.
-    this.accountThrottle.recordFailure(accountKey);
-    this.ipThrottle.recordFailure(ipKey);
+    await this.accountThrottle.recordFailure(accountKey);
+    await this.ipThrottle.recordFailure(ipKey);
     const user = await this.deps.store.findUserByEmail(email);
     if (user !== null && !user.isDisabled) {
       const token = await this.issueEmailToken(

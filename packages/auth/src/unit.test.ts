@@ -129,34 +129,34 @@ describe("throttle", () => {
     return { t, advance: (s: number) => (at += s * 1000) };
   }
 
-  it("locks on the Nth failure, once, with progressive delay up to the cap", () => {
+  it("locks on the Nth failure, once, with progressive delay up to the cap", async () => {
     const { t, advance } = make();
-    expect(t.recordFailure("k").blocked).toBe(false);
-    expect(t.recordFailure("k").blocked).toBe(false);
-    const third = t.recordFailure("k");
+    expect((await t.recordFailure("k")).blocked).toBe(false);
+    expect((await t.recordFailure("k")).blocked).toBe(false);
+    const third = await t.recordFailure("k");
     expect(third).toMatchObject({ blocked: true, justLocked: true, retryAfterSeconds: 10 });
-    expect(t.check("k").blocked).toBe(true);
+    expect((await t.check("k")).blocked).toBe(true);
     advance(11);
-    expect(t.check("k").blocked).toBe(false);
-    const fourth = t.recordFailure("k");
+    expect((await t.check("k")).blocked).toBe(false);
+    const fourth = await t.recordFailure("k");
     expect(fourth).toMatchObject({ blocked: true, justLocked: false, retryAfterSeconds: 20 });
     advance(21);
-    expect(t.recordFailure("k").retryAfterSeconds).toBe(40);
+    expect((await t.recordFailure("k")).retryAfterSeconds).toBe(40);
     advance(41);
-    expect(t.recordFailure("k").retryAfterSeconds).toBe(40);
+    expect((await t.recordFailure("k")).retryAfterSeconds).toBe(40);
   });
 
-  it("forgets old failures after the window and on reset, and keeps keys separate", () => {
+  it("forgets old failures after the window and on reset, and keeps keys separate", async () => {
     const { t, advance } = make();
-    t.recordFailure("a");
-    t.recordFailure("a");
+    await t.recordFailure("a");
+    await t.recordFailure("a");
     advance(601);
-    expect(t.recordFailure("a").failures).toBe(1);
-    t.recordFailure("a");
-    t.reset("a");
-    expect(t.recordFailure("a").failures).toBe(1);
-    t.recordFailure("b");
-    expect(t.check("a").blocked).toBe(false);
+    expect((await t.recordFailure("a")).failures).toBe(1);
+    await t.recordFailure("a");
+    await t.reset("a");
+    expect((await t.recordFailure("a")).failures).toBe(1);
+    await t.recordFailure("b");
+    expect((await t.check("a")).blocked).toBe(false);
   });
 });
 

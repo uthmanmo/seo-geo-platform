@@ -29,6 +29,7 @@ export type {
   SessionSummary,
   UserRecord,
 } from "./store.ts";
+export { PgThrottleStore } from "./pg-throttle.ts";
 export { InMemoryThrottleStore, Throttle, type ThrottleStore } from "./throttle.ts";
 export {
   LocalListBreachedChecker,
