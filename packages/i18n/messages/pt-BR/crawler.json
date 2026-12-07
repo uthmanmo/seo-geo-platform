@@ -1,0 +1,47 @@
+{
+  "title": null,
+  "status": null,
+  "purpose": {
+    "title": null,
+    "body": null
+  },
+  "scope": {
+    "title": null,
+    "body": null
+  },
+  "fetches": {
+    "title": null,
+    "body": null
+  },
+  "notDo": {
+    "title": null,
+    "body": null
+  },
+  "robots": {
+    "title": null,
+    "body": null
+  },
+  "rate": {
+    "title": null,
+    "body": null
+  },
+  "block": {
+    "title": null,
+    "body": null
+  },
+  "verify": {
+    "title": null,
+    "body": null
+  },
+  "name": {
+    "label": null,
+    "unset": null
+  },
+  "ua": {
+    "label": null
+  },
+  "contact": {
+    "title": null,
+    "body": null
+  }
+}

@@ -12,6 +12,7 @@ describe("usesPublicHeader", () => {
       "/en/terms",
       "/ar/privacy",
       "/en/contact",
+      "/ar/crawler",
     ]) {
       expect(usesPublicHeader(p)).toBe(true);
     }

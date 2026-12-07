@@ -19,6 +19,7 @@ const PUBLIC = new Set([
   "terms",
   "privacy",
   "contact",
+  "crawler",
 ]);
 
 export function usesPublicHeader(pathname: string): boolean {
