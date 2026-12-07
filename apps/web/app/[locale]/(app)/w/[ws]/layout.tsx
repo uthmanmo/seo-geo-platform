@@ -27,6 +27,7 @@ export default async function WorkspaceLayout({
   const lang = resolveLocale(locale)?.lang ?? "en";
   const base = `/${lang}/w/${ws}`;
   const tabs = [
+    { href: `${base}/today`, label: translate(lang, "nav.today") },
     { href: `${base}/sites`, label: translate(lang, "sites.title") },
     { href: `${base}/members`, label: translate(lang, "members.title") },
     { href: `${base}/settings`, label: translate(lang, "nav.settings") },

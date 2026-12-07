@@ -1031,3 +1031,9 @@ Other open items outside the list: the "outside the Kingdom" transfer sentence i
 - Credits is deliberately NOT in the tabs: what a "credit" means is an open owner decision (item 5).
 - Behaviour unchanged: same forms, actions, selectors and roles. Browser tests pass (ar-mobile run).
 - Known gaps: the left sidebar still lists only Today and Sites; the credits page and the remaining restyles (Today, onboarding, audit results, empty/error states, Lucide icons) are not done.
+
+## 2026-12-07: UI slice: Today page with real data
+
+- The workspace Today page now shows real data only: a next-best-action card (admins and owners only: add a site, then invite a teammate), a setup checklist (account, email, workspace always done; site and invite from real counts), the workspace's sites with status, the credit balance when the ledger can be read, and the member count. Logic in apps/web/lib/today-view.ts with tests. Today is added to the workspace tab bar.
+- No invented numbers. Two-step verification and preferences steps are left out of the checklist because nothing records them. The old mock scenarios and archive button are gone from Today (the credits page still uses WorkspaceScreen).
+- Known gaps: checklist state is a symbol-only badge (screen readers get no word, needs a catalog key); no audit insights yet (audit crawl is disabled); the greeting and sky cards in the catalog are unused; the left sidebar still lists only Today and Sites; Arabic wording reuses existing catalog text.
