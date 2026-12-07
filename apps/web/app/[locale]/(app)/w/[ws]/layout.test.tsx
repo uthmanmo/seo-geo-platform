@@ -8,10 +8,26 @@ const state: {
   asked: string[];
 } = { session: null, workspaces: [], asked: [] };
 
+vi.mock("next/link", () => ({
+  default: ({
+    href,
+    children,
+    ...rest
+  }: {
+    href: string;
+    children: React.ReactNode;
+    "aria-current"?: "page";
+  }) => (
+    <a href={href} {...rest}>
+      {children}
+    </a>
+  ),
+}));
 vi.mock("next/navigation", () => ({
   notFound: () => {
     throw new Error("NEXT_NOT_FOUND");
   },
+  usePathname: () => "/en/w/acme/members",
 }));
 vi.mock("../../../../../lib/session", () => ({
   getSession: () => Promise.resolve(state.session),
@@ -27,7 +43,7 @@ vi.mock("../../../../../lib/tenancy-service", () => ({
 
 async function renderFor(ws: string) {
   const tree = await WorkspaceLayout({
-    params: Promise.resolve({ ws }),
+    params: Promise.resolve({ locale: "en", ws }),
     children: <p>{"tenant-content"}</p>,
   });
   return render(tree);
@@ -44,6 +60,13 @@ describe("workspace layout", () => {
     await renderFor("acme");
     expect(screen.getByText("tenant-content")).toBeInTheDocument();
     expect(state.asked).toEqual(["u1"]);
+  });
+
+  it("shows workspace section links and marks the current one", async () => {
+    await renderFor("acme");
+    expect(screen.getByRole("link", { name: "Members" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: "Sites" })).toHaveAttribute("href", "/en/w/acme/sites");
+    expect(screen.getByRole("link", { name: "Settings" })).not.toHaveAttribute("aria-current");
   });
 
   it("returns 404 for another tenant's slug and for a slug that does not exist alike", async () => {

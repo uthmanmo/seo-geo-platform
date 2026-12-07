@@ -1,5 +1,9 @@
 import { translate } from "@seo-geo/i18n";
 import { notFound } from "next/navigation";
+import { Badge } from "../../../../../../components/ui/badge";
+import { Button } from "../../../../../../components/ui/button";
+import { Notice, PageFrame, Section } from "../../../../../../components/ui/card";
+import { FIELD_CLASS, Input } from "../../../../../../components/ui/input";
 import { ProfileForm } from "../../../../../../components/profile-form";
 import { resolveLocale } from "../../../../../../lib/locale";
 import { loadSettings } from "../../../../../../lib/settings-data";
@@ -23,10 +27,9 @@ export default async function SettingsPage({
   const data = await loadSettings();
   if (data === null)
     return (
-      <div>
-        <h1>{t("nav.settings")}</h1>
-        <p role="alert">{t("settings.profile.error.generic")}</p>
-      </div>
+      <PageFrame title={t("nav.settings")}>
+        <Notice tone="error">{t("settings.profile.error.generic")}</Notice>
+      </PageFrame>
     );
   const exportErrors: Record<string, string> = {
     password: t("settings.exportData.errorPassword"),
@@ -41,13 +44,11 @@ export default async function SettingsPage({
     numberingSystem: data.preferences.numberingSystem,
   });
   return (
-    <div>
-      <h1>{t("nav.settings")}</h1>
+    <PageFrame title={t("nav.settings")}>
       {query.error === "rateLimited" ? (
-        <p role="alert">{t("settings.profile.error.rateLimited")}</p>
+        <Notice tone="error">{t("settings.profile.error.rateLimited")}</Notice>
       ) : null}
-      <section aria-labelledby="profile-title">
-        <h2 id="profile-title">{t("settings.profile.title")}</h2>
+      <Section id="profile" title={t("settings.profile.title")}>
         <ProfileForm
           action={saveProfileAction.bind(null, lang, ws)}
           justSaved={query.saved === "1"}
@@ -71,43 +72,51 @@ export default async function SettingsPage({
             rateLimited: t("settings.profile.error.rateLimited"),
           }}
         />
-      </section>
-      <section aria-labelledby="export-title">
-        <h2 id="export-title">{t("settings.privacy.title")}</h2>
-        <p>{t("settings.exportData.note")}</p>
-        {exportError === null ? null : <p role="alert">{exportError}</p>}
-        <form method="post" action="/api/account/export">
+      </Section>
+      <Section id="export" title={t("settings.privacy.title")} hint={t("settings.exportData.note")}>
+        {exportError === null ? null : <Notice tone="error">{exportError}</Notice>}
+        <form method="post" action="/api/account/export" className="flex flex-col gap-4">
           <input type="hidden" name="lang" value={lang} />
           <input type="hidden" name="ws" value={ws} />
-          <label>
+          <label className={FIELD_CLASS}>
             {t("settings.exportData.password")}
-            <input type="password" name="password" autoComplete="current-password" required />
-          </label>{" "}
-          <button type="submit">{t("settings.privacy.export")}</button>
+            <Input type="password" name="password" autoComplete="current-password" required />
+          </label>
+          <Button type="submit" variant="secondary" className="self-start">
+            {t("settings.privacy.export")}
+          </Button>
         </form>
-      </section>
-      <section aria-labelledby="sessions-title">
-        <h2 id="sessions-title">{t("settings.sessions.title")}</h2>
-        <ul>
+      </Section>
+      <Section id="sessions" title={t("settings.sessions.title")}>
+        <ul className="m-0 flex list-none flex-col divide-y divide-prism-border p-0">
           {data.sessions.map((row) => (
-            <li key={row.sessionId}>
-              <span>{row.userAgent ?? t("settings.sessions.unknownDevice")}</span>{" "}
-              <span>
-                {t("settings.sessions.lastSeen")}:{" "}
-                <time dateTime={row.lastSeenAt.toISOString()}>{when.format(row.lastSeenAt)}</time>
-              </span>{" "}
+            <li
+              key={row.sessionId}
+              className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
+            >
+              <div className="flex flex-col gap-0.5">
+                <span className="font-medium">
+                  {row.userAgent ?? t("settings.sessions.unknownDevice")}
+                </span>
+                <span className="text-sm text-prism-muted">
+                  {t("settings.sessions.lastSeen")}:{" "}
+                  <time dateTime={row.lastSeenAt.toISOString()}>{when.format(row.lastSeenAt)}</time>
+                </span>
+              </div>
               {row.current ? (
-                <strong>{t("settings.sessions.current")}</strong>
+                <Badge tone="accent">{t("settings.sessions.current")}</Badge>
               ) : (
                 <form action={revokeSessionAction.bind(null, lang, ws)}>
                   <input type="hidden" name="sessionId" value={row.sessionId} />
-                  <button type="submit">{t("settings.sessions.revoke")}</button>
+                  <Button type="submit" variant="secondary" size="sm">
+                    {t("settings.sessions.revoke")}
+                  </Button>
                 </form>
               )}
             </li>
           ))}
         </ul>
-      </section>
-    </div>
+      </Section>
+    </PageFrame>
   );
 }

@@ -1023,3 +1023,11 @@ The numbers below are the list numbers in that section. Main's per-message item 
 | 15  | Lawyer review                | decided: nothing opens before review                                                                      | lawyer and scope                                                                                                       |
 
 Other open items outside the list: the "outside the Kingdom" transfer sentence in the privacy draft assumes Saudi law; X05b deletion stays blocked (grace period, ownership policy, archive-only rule change, legal opinion D-18); old GitHub token revocation is the owner's.
+
+## 2026-12-07: UI slice: settings and members restyle, workspace section tabs
+
+- Settings and Members pages use the v4 card style. New shared blocks in apps/web/components/ui: card.tsx (PageFrame, Section, Notice) and select.tsx. Buttons, inputs and selects now inherit the page font.
+- New workspace tab bar (Sites, Members, Settings) from the /w/[ws] layout, with aria-current on the current section. New catalog key nav.workspace (Arabic wording needs native review; 780 keys now).
+- Credits is deliberately NOT in the tabs: what a "credit" means is an open owner decision (item 5).
+- Behaviour unchanged: same forms, actions, selectors and roles. Browser tests pass (ar-mobile run).
+- Known gaps: the left sidebar still lists only Today and Sites; the credits page and the remaining restyles (Today, onboarding, audit results, empty/error states, Lucide icons) are not done.

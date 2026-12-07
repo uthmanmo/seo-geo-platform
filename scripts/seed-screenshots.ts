@@ -216,6 +216,7 @@ try {
     shots.push([`site-verified-${lang}`, `/${lang}/w/${slug}/sites/${ids.verified}`]);
     shots.push([`site-pending-${lang}`, `/${lang}/w/${slug}/sites/${ids.pending}`]);
     shots.push([`settings-${lang}`, `/${lang}/w/${slug}/settings`]);
+    shots.push([`members-${lang}`, `/${lang}/w/${slug}/members`]);
     shots.push([
       `settings-export-error-${lang}`,
       `/${lang}/w/${slug}/settings?exportError=password`,
@@ -250,7 +251,9 @@ try {
     );
   };
   await afterStart("wide", 1280);
+  const only = process.env.SHOT_ONLY === undefined ? null : new RegExp(process.env.SHOT_ONLY);
   for (const [name, path] of shots) {
+    if (only !== null && !only.test(name)) continue;
     for (const [label, width] of [
       ["wide", 1280],
       ["narrow", 420],

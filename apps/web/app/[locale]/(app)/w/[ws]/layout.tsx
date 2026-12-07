@@ -1,5 +1,8 @@
 import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
+import { translate } from "@seo-geo/i18n";
+import { WorkspaceTabs } from "../../../../../components/workspace-tabs";
+import { resolveLocale } from "../../../../../lib/locale";
 import { getSession } from "../../../../../lib/session";
 import { getWorkspaceService } from "../../../../../lib/tenancy-service";
 import { findMembership } from "../../../../../lib/workspace-access";
@@ -13,13 +16,25 @@ export default async function WorkspaceLayout({
   params,
 }: {
   children: ReactNode;
-  params: Promise<{ ws: string }>;
+  params: Promise<{ locale: string; ws: string }>;
 }): Promise<ReactNode> {
-  const { ws } = await params;
+  const { locale, ws } = await params;
   const session = await getSession();
   if (session === null) notFound();
   const service = getWorkspaceService();
   const membership = await findMembership(session.userId, ws, (id) => service.listWorkspaces(id));
   if (membership === null) notFound();
-  return children;
+  const lang = resolveLocale(locale)?.lang ?? "en";
+  const base = `/${lang}/w/${ws}`;
+  const tabs = [
+    { href: `${base}/sites`, label: translate(lang, "sites.title") },
+    { href: `${base}/members`, label: translate(lang, "members.title") },
+    { href: `${base}/settings`, label: translate(lang, "nav.settings") },
+  ];
+  return (
+    <>
+      <WorkspaceTabs tabs={tabs} label={translate(lang, "nav.workspace")} />
+      {children}
+    </>
+  );
 }
