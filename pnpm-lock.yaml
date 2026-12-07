@@ -299,6 +299,9 @@ importers:
       '@types/react-dom':
         specifier: 19.3.0
         version: 19.3.0(@types/react@19.3.0)
+      axe-core:
+        specifier: 4.14.1
+        version: 4.14.1
       jsdom:
         specifier: 31.0.1
         version: 31.0.1
@@ -4806,6 +4809,7 @@ snapshots:
       magic-string: 1.4.5
     optionalDependencies:
       vite: 8.4.1(@types/node@22.20.5)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1)
+    optional: true
 
   '@vitest/spy@5.1.1': {}
 
@@ -5994,6 +5998,7 @@ snapshots:
       napi-windows-process-start-time: 0.1.0
       tsx: 4.23.15
       yaml: 2.9.1
+    optional: true
 
   vitest@5.1.1(@opentelemetry/api@1.10.0)(@types/node@22.20.5)(jsdom@31.0.1)(vite@8.4.1(@types/node@22.20.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)):
     dependencies:
@@ -6040,6 +6045,7 @@ snapshots:
       jsdom: 31.0.1
     transitivePeerDependencies:
       - msw
+    optional: true
 
   w3c-xmlserializer@6.0.0:
     dependencies:
