@@ -728,3 +728,9 @@ Migration 0024: `sv_job_overview(user)`, staff only, counts only, definer with f
 - Approved deployment values recorded in `docs/runbooks/jobs-config.md` (owner "موافق", 2026-12-07 06:20): dispatch every minute, min age 30 s, limit 20; reaper every 5 minutes, margin 20 min, limit 50; retention 90 days at 03:00 UTC daily. The retention LIMIT was not given: open, retention stays off until set. Cron time zone (UTC by pg-boss default) TO VERIFY.
 - Also recorded from the same answer: primary button is solid #635BFF with white text (gradient for glow and decoration only); `/en` and `/ar` prefixes stay for now, English at root later before launch; stack approved (shadcn/ui, Motion, Recharts, cmdk, Lucide) with exact pins older than 14 days.
 - Next migration number: 0026.
+
+## 2026-12-07: fix createAuditRun same-key race
+
+- Bug (real, found by CI flake on PR 148): ten identical requests at once could raise ActiveRunExistsError instead of replaying. The loser can trip the one-active index before the key arbiter does. Reproduced locally with a repeated-race test: 2 of 3 runs failed before the fix, 0 of 5 after.
+- Fix: insert under a savepoint; on a one-active clash, roll back to it and look the key up. A hit is a replay (created: false). No hit is still ActiveRunExistsError. No assertion was weakened; one stricter test was added.
+- Not run: the full CI postgres 18.7 matrix (local embedded PG only).
