@@ -926,3 +926,16 @@ Migration 0024: `sv_job_overview(user)`, staff only, counts only, definer with f
 - DECIDED (owner, relayed by Main): the trial lasts 7 days, with limited credits, and asks for no card or payment details.
 - Accepted with it (structure only): small fixed credits, a small page cap per audit, the trial ends when the credits run out, email verification is required, one trial per account.
 - Open: the exact credit amount and the exact page cap (config only, never invented); the number of free sites (Main proposed 1, awaiting the owner's answer). The live page already says 7 days, so no copy change. No trial code or billing code is built.
+
+## 2026-12-07: owner decision: free trial (item 6), SUPERSEDES the entry above: NO free trial (provisional)
+
+- DECIDED (owner words relayed by Main: "الغي التجربه", cancel the trial): there is no free trial. PROVISIONAL until Main confirms the owner's reading. The 7-day, limited-credits and no-card terms in the entry above are void if confirmed.
+- Nothing served has changed. Removal should be one clean step once confirmed. Every place that mentions the trial today:
+  - Served pages (apps/web): app/[locale]/free-trial/page.tsx, app/[locale]/page.tsx (home), app/[locale]/(auth)/signup/page.tsx, components/site-header.tsx (+ test), components/trial-banner-host.tsx, app/[locale]/(app)/layout.tsx (+ test), app/sitemap.ts, app/robots.ts.
+  - UI patterns: packages/ui/patterns/trial-landing.{tsx,css,test.tsx}, trial-banner.{tsx,test.tsx}; mention in packages/ui/motion/motion.test.tsx.
+  - Config and code limits: packages/config/trial.defaults.json (enabled true, lengthDays 7, requireCard false, limits incl. sites 1, auditPagesPerRun 500, fullAuditsPerTrial 2), trial.ts, trial.test.ts, package.json and tsconfig entries; packages/core/src/trial-events.ts (+ test); trial plan row in packages/db/src/sv-providers.integration.test.ts; packages/auth/src/auth.integration.test.ts.
+  - Email: packages/providers/src/email/{templates/trial.ts, catalog.ts, types.ts, preview.ts, messages/en.json, messages/ar.json, templates.test.ts, snapshot}, packages/providers/src/index.ts.
+  - i18n keys: packages/i18n/messages/en/trial.json, meta.json (freeTrial) in all 10 locales, email.json (trial keys) in all 10 locales. The "beta" word in ar/common.json is unrelated.
+  - Docs: docs/product/{semrush-lp-teardown-and-trial-spec,owner-decisions-v2,decisions-addendum-2026-12-03,master-implementation-plan-v2,executable-implementation-backlog-ar,owner-docs-outdated-notes-2026-12-07}.md, docs/architecture/{payments-architecture,mcp-and-ai-integrations}.md, docs/specs/{zero-cost-data-plan-unified-v2,search-visibility-spec,geo-eval-dataset-spec}.md, docs/qa/qa-matrix.md, docs/build/work-orders/remaining-v2.md.
+  - Not found in the served legal draft text (apps/web/content/legal-draft-ar.json).
+- Removal touches the catalog key count (779) and the key-count test, the browser e2e journey and public-pages tests (free-trial page), and the sitemap. Plan those together in the removal PR.
