@@ -15,7 +15,9 @@ const OPTIONS = { rules: { "color-contrast": { enabled: false }, region: { enabl
 async function violations(ui: ReactElement): Promise<string[]> {
   const { container } = render(ui);
   const result = await axe.run(container, OPTIONS);
-  return result.violations.map((v) => `${v.id} (${v.impact ?? "n/a"}): ${v.nodes.length} node(s)`);
+  return result.violations.map(
+    (v) => `${v.id} (${v.impact ?? "n/a"}): ${String(v.nodes.length)} node(s)`,
+  );
 }
 
 afterEach(() => {
