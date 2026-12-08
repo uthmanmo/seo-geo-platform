@@ -42,10 +42,20 @@ export default async function HomePage({
       <MarketingHero
         brand={<bdi>رصد {/* jsx-literal:allow brand lockup */}</bdi>}
         title={translate(lang, "trial.lp.title")}
-        startFree={translate(lang, "marketing.cta.startFree")}
-        startHref={signup}
-        checkSite={translate(lang, "marketing.cta.checkSite")}
-        checkHref={signup}
+        actions={
+          <>
+            <Button asChild>
+              <Link href={signup} className="no-underline">
+                {translate(lang, "marketing.cta.startFree")}
+              </Link>
+            </Button>
+            <Button asChild variant="secondary">
+              <Link href={signup} className="no-underline">
+                {translate(lang, "marketing.cta.checkSite")}
+              </Link>
+            </Button>
+          </>
+        }
         visual={<RadarSweep label={translate(lang, "marketing.illustrationLabel")} />}
       />
       <section
