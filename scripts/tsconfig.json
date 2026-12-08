@@ -12,6 +12,7 @@
     "e2e-docker.ts",
     "e2e-pooler.ts",
     "seed-screenshots.ts",
+    "e2e-audit-proof.ts",
     "email-test-send.ts",
     "../packages/providers/src/email/**/*.ts",
     "../packages/providers/src/file-email-provider.ts",
