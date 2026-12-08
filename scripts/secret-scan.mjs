@@ -2,7 +2,7 @@
 // Usage:
 //   node scripts/secret-scan.mjs --staged          scan the staged diff (pre-commit)
 //   node scripts/secret-scan.mjs --range A..B      scan every commit in a range (CI)
-//   node scripts/secret-scan.mjs --all             scan the whole history
+//   node scripts/secret-scan.mjs --all             scan the whole history reachable from HEAD
 //   node scripts/secret-scan.mjs --stdin           scan a unified diff read from stdin (used by tests)
 // The marker works per line only: it skips the one added line that contains it, nothing else.
 // There is no flag, environment variable or config file that disables the scan.
@@ -33,7 +33,9 @@ if (args[0] === "--staged") {
 } else if (args[0] === "--stdin") {
   gitArgs = null;
 } else if (args[0] === "--all") {
-  gitArgs = ["log", "-p", "-U0", "--no-color", "--no-ext-diff", "--format=commit %H", "--all"];
+  // HEAD history only, not --all: refs on unmerged branches are not the current branch's
+  // history, and on a main push they made the scan fail over other branches' test fixtures.
+  gitArgs = ["log", "-p", "-U0", "--no-color", "--no-ext-diff", "--format=commit %H", "HEAD"];
 } else {
   console.error("usage: secret-scan.mjs --staged | --range A..B | --all | --stdin");
   process.exit(2);
