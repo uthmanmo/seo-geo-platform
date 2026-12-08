@@ -75,7 +75,7 @@ export default async function LocaleLayout({
             <LocaleSwitcher
               locale={resolved.lang}
               label={translate(resolved.lang, "i18n.switcher.label")}
-              buttonClassName="h-9 rounded-prism-pill border border-prism-border bg-prism-bg px-4 font-[inherit] text-sm font-medium text-prism-fg transition duration-200 ease-prism hover:bg-prism-track motion-reduce:transition-none"
+              buttonClassName="h-9 rounded-prism-button border border-prism-border bg-prism-bg px-4 font-[inherit] text-sm font-medium text-prism-fg transition duration-200 ease-prism hover:bg-prism-track motion-reduce:transition-none"
             />
           </header>
         </PublicOnly>

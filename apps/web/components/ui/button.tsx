@@ -8,7 +8,7 @@ import { cn } from "../../lib/cn";
 // end of the gradient fails WCAG AA. Logical properties only; press scale and transitions are
 // off under prefers-reduced-motion.
 const button = cva(
-  "inline-flex items-center justify-center gap-2 font-[inherit] rounded-prism-pill font-medium whitespace-nowrap transition duration-200 ease-prism outline-offset-2 focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)] active:scale-[0.96] motion-reduce:transition-none motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-50",
+  "inline-flex items-center justify-center gap-2 font-[inherit] rounded-prism-button font-medium whitespace-nowrap transition duration-200 ease-prism outline-offset-2 focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)] active:scale-[0.96] motion-reduce:transition-none motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-50",
   {
     variants: {
       variant: {
@@ -20,9 +20,9 @@ const button = cva(
           "border border-transparent bg-prism-danger text-prism-on-accent hover:brightness-95",
       },
       size: {
-        sm: "h-9 px-4 text-sm",
-        md: "h-11 px-6 text-base",
-        lg: "h-12 px-8 text-base",
+        sm: "h-8 px-3 text-sm",
+        md: "h-9 px-4 text-sm",
+        lg: "h-11 px-6 text-base",
       },
     },
     defaultVariants: { variant: "primary", size: "md" },

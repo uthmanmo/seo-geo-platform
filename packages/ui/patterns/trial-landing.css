@@ -23,14 +23,14 @@
   color: var(--ink);
 }
 
-/* Pill call to action. White on the prism violet is AA-safe (same pairing as the app button). */
+/* Call to action: subtle corner radius (owner decision 2026-12-08). White on the prism violet is AA-safe (same pairing as the app button). */
 .trial-cta {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-block-size: 2.75rem;
-  padding-inline: 1.5rem;
-  border-radius: var(--prism-radius-pill);
+  min-block-size: 2.5rem;
+  padding-inline: 1.25rem;
+  border-radius: var(--prism-radius-button);
   background: var(--prism-accent);
   color: var(--prism-on-accent);
   font-weight: 500;
@@ -47,14 +47,14 @@
   outline-offset: 2px;
 }
 
-/* Goal chips: bordered pills, not bare links. */
+/* Goal chips: bordered rounded rectangles, not bare links. */
 .trial-goal-link {
   display: inline-flex;
   align-items: center;
   min-block-size: 2.25rem;
   padding-inline: 1rem;
   border: 1px solid var(--border);
-  border-radius: var(--prism-radius-pill);
+  border-radius: var(--prism-radius-button);
   background: var(--bg);
   color: var(--ink);
   font-weight: 500;
