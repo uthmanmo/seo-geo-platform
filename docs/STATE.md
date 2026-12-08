@@ -1129,3 +1129,8 @@ Answers keyed to the numbered open-values list. Status per item:
 
 - The /free-trial landing page now carries the owner-approved free-trial limits (08:24 approval) in a "What the free trial includes" section after the honesty line: one site, no card, no time limit; up to 50 pages per audit, about 4 audits per month; overall score and findings summary with the first five recommendations in detail; exports, alerts and history reserved for paid plans. New keys trial.lp.limits.* in all 10 locales (en and ar text, the rest null; Arabic flagged for native review, rows 747-751 in docs/reviews/arabic-review.csv). TrialLandingView gained optional limitsTitle and limits props (rendered only when provided, so other uses are unchanged) with a muted plain list, axe-clean per the pattern test.
 - Not in this slice: visitor-country auto-detection for pricing and paid-plan limits (not yet decided).
+
+## 2026-12-08: sidebar lists every workspace destination
+
+- The app sidebar (and mobile tab bar) now lists Today, Sites, Members, Credits and Settings, matching the workspace tab bar; geo and reports stay behind their flags. The three new top-level links land on redirect pages (same pattern as Today and Sites) that send the user to their first workspace's page, or to onboarding when there is no workspace. The redirect logic is shared in apps/web/lib/first-workspace.ts and the Today/Sites pages now use it too. This closes the "left sidebar lists only Today and Sites" known gap from the earlier entries.
+- Icons: Lucide Users (members), Coins (credits), Settings (settings). Labels reuse existing catalog keys (members.title, nav.credits, nav.settings); no new keys.

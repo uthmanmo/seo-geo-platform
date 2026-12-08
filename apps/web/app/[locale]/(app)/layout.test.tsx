@@ -64,6 +64,13 @@ describe("app layout", () => {
     expect(screen.getByRole("button", { name: "Log out" })).toBeInTheDocument();
   });
 
+  it("lists every workspace destination in the sidebar", async () => {
+    const { container } = await renderLayout(true);
+    for (const href of ["/en/today", "/en/sites", "/en/members", "/en/credits", "/en/settings"]) {
+      expect(container.querySelector(`a[href="${href}"]`), href).not.toBeNull();
+    }
+  });
+
   it("hides the trial banner when there is no trial data, admin shell still renders", async () => {
     const { container } = await renderLayout(true);
     expect(container.querySelector(BANNER)).toBeNull();
