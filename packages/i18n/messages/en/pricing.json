@@ -4,6 +4,25 @@
     "label": "Currency",
     "note": "The final amount in your currency is shown at checkout."
   },
+  "features": {
+    "title": "What's inside:",
+    "sites": "Sites to monitor: {count}",
+    "credits": "Credits each month: {count}",
+    "pages": "Pages per crawl: {count}",
+    "keywordTracking": "Keyword tracking",
+    "exports": "Exports (CSV and PDF)",
+    "alerts": "Alerts",
+    "history": "History: {months} months",
+    "historyUnlimited": "History: unlimited",
+    "seats": "Team seats: {count}",
+    "aiVisibility": "AI visibility checks",
+    "competitorReports": "Competitor reports",
+    "apiMcp": "API and MCP access",
+    "whiteLabel": "White-label scheduled PDF reports",
+    "rollover": "Credit rollover",
+    "included": "Included",
+    "excluded": "Not included"
+  },
   "free": {
     "body": "1 site, a fixed usage limit, no card.",
     "name": "Free"

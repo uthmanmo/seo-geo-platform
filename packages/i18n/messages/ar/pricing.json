@@ -4,6 +4,25 @@
     "label": "العملة",
     "note": "يظهر المبلغ النهائي بعملتك عند الدفع."
   },
+  "features": {
+    "title": "المميزات:",
+    "sites": "مواقع للمراقبة: {count}",
+    "credits": "رصيد شهري: {count}",
+    "pages": "صفحات في الزحف الواحد: {count}",
+    "keywordTracking": "تتبع الكلمات المفتاحية",
+    "exports": "التصدير (CSV وPDF)",
+    "alerts": "التنبيهات",
+    "history": "السجل: {months} أشهر",
+    "historyUnlimited": "سجل غير محدود",
+    "seats": "مقاعد الفريق: {count}",
+    "aiVisibility": "فحوص الظهور في الذكاء الاصطناعي",
+    "competitorReports": "تقارير المنافسين",
+    "apiMcp": "الوصول إلى API وMCP",
+    "whiteLabel": "تقارير PDF مجدولة بعلامتك التجارية",
+    "rollover": "ترحيل الأرصدة",
+    "included": "متضمَّن",
+    "excluded": "غير متضمَّن"
+  },
   "free": {
     "body": "موقع واحد وحد استخدام ثابت دون بطاقة.",
     "name": "مجانية"
