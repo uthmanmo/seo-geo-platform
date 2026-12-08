@@ -21,6 +21,7 @@
   --color-prism-accent-soft: var(--prism-accent-soft);
   --color-prism-danger: var(--prism-danger);
   --color-prism-warn: var(--prism-warn);
+  --radius-prism-button: var(--prism-radius-button);
   --radius-prism-card: var(--prism-radius-card);
   --radius-prism-card-lg: var(--prism-radius-card-lg);
   --radius-prism-input: var(--prism-radius-input);

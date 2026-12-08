@@ -23,7 +23,7 @@ export function WorkspaceTabs({ tabs, label }: { tabs: readonly WorkspaceTab[]; 
                 href={tab.href}
                 {...(current ? { "aria-current": "page" as const } : {})}
                 className={cn(
-                  "inline-flex h-9 items-center rounded-prism-pill px-4 text-sm font-medium no-underline outline-offset-2 transition duration-200 ease-prism focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)] motion-reduce:transition-none",
+                  "inline-flex h-9 items-center rounded-prism-button px-4 text-sm font-medium no-underline outline-offset-2 transition duration-200 ease-prism focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)] motion-reduce:transition-none",
                   current
                     ? "bg-prism-accent-soft text-prism-accent"
                     : "text-prism-muted hover:bg-prism-track hover:text-prism-fg",

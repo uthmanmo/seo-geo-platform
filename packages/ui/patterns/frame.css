@@ -169,7 +169,7 @@
   inset-block-start: 8px;
 }
 
-/* Header controls (language menu, palette trigger, sign out): pill buttons on prism tokens. */
+/* Header controls (language menu, palette trigger, sign out): rounded-rectangle buttons on prism tokens (owner decision 2026-12-08). */
 .ui-topbar button,
 .ui-topbar .ui-button {
   min-block-size: 36px;
@@ -179,7 +179,7 @@
   font-size: 0.875rem;
   background: var(--prism-bg);
   border: 1px solid var(--prism-border);
-  border-radius: var(--prism-radius-pill);
+  border-radius: var(--prism-radius-button);
   cursor: pointer;
   transition: background 160ms var(--prism-ease);
 }
