@@ -7,8 +7,16 @@
   padding-inline: 1.5rem;
 }
 
-.marketing-hero p {
+.marketing-hero .lead {
+  font-size: clamp(1.125rem, 2.5vw, 1.375rem);
+  line-height: 1.6;
+  max-inline-size: 44ch;
+  margin-block: 0;
+}
+
+.marketing-hero .actions {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
+  margin-block: 0;
 }

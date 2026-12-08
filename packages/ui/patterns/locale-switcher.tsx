@@ -14,6 +14,7 @@ export function LocaleMenu({
   choices,
   onSelect,
   onPrefetch,
+  buttonClassName,
 }: {
   label: string;
   /** The name of the current language, shown on the button. */
@@ -21,6 +22,8 @@ export function LocaleMenu({
   choices: readonly LocaleChoice[];
   onSelect: (id: string) => void;
   onPrefetch: (href: string) => void;
+  /** Extra classes for the trigger button (for example on pages without the app frame styles). */
+  buttonClassName?: string | undefined;
 }) {
   const prefetchAll = (): void => {
     for (const choice of choices) onPrefetch(choice.href);
@@ -29,7 +32,7 @@ export function LocaleMenu({
     <MenuTrigger>
       <div onMouseEnter={prefetchAll} onFocus={prefetchAll}>
         <Button
-          className="ui-button"
+          className={buttonClassName === undefined ? "ui-button" : `ui-button ${buttonClassName}`}
           // The accessible name starts with the visible text (WCAG 2.5.3 label in name).
           aria-label={`${current}, ${label}`}
           onHoverStart={prefetchAll}

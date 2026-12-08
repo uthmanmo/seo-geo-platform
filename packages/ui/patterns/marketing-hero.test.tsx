@@ -9,10 +9,12 @@ describe("MarketingHero", () => {
       <MarketingHero
         brand={<bdi>رصد</bdi>}
         title="See how Google and AI see your business."
-        startFree="Start free"
-        startHref="/en/signup"
-        checkSite="Check your site"
-        checkHref="/en/signup"
+        actions={
+          <>
+            <a href="/en/signup">Start free</a>
+            <a href="/en/signup">Check your site</a>
+          </>
+        }
         visual={<span role="img" aria-label="Illustration" />}
       />,
     );

@@ -16,10 +16,13 @@ export function LocaleSwitcher({
   locale,
   label,
   signedIn = false,
+  buttonClassName,
 }: {
   locale: AppLocale;
   label: string;
   signedIn?: boolean;
+  /** Extra classes for the trigger button (the public header styles its own). */
+  buttonClassName?: string;
 }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -33,6 +36,7 @@ export function LocaleSwitcher({
       label={label}
       current={nativeLanguageName(locale)}
       choices={choices}
+      buttonClassName={buttonClassName}
       onPrefetch={(href) => {
         router.prefetch(href);
       }}
