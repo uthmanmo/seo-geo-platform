@@ -1142,3 +1142,11 @@ Answers keyed to the numbered open-values list. Status per item:
 ## 2026-12-08: /reset/[token] visually verified
 
 - The seed screenshot run now covers the reset-password page: /reset/seed-token in en and ar, wide and narrow. The token is only checked when the form is submitted, so a seed token renders the real form; no database fixture is needed. This closes the "/reset/[token] not visually verified" gap from the auth pages check. The invalid-token state is still only covered by the auth-screen unit tests (it needs the API to answer, a mock-scenario shot would only exercise the mock).
+
+## 2026-12-08: credits page shows the approved "what credits buy" table
+
+- The credits page placeholder ended: the owner approved the credit definition at 08:24 (recorded above), so the page now has a "What credits buy" section with the fixed table (one page crawled and analyzed, SEO/GEO/AEO together: 1 credit; keyword research query: 1 credit; AI visibility check: 5 credits; competitor report: 10 credits) next to the real ledger balance. New keys credits.buy.* in all 10 locales (en and ar text, the rest null; Arabic flagged for native review, rows 754-757 in docs/reviews/arabic-review.csv). Still open: the activity list and the cost preview (the ledger has no activity read yet).
+
+## 2026-12-08: AR screenshot anomaly was a Chrome capture artifact, not a page bug
+
+- The first Arabic credits captures (u17) looked broken (wide: sidebar missing; narrow: list lines clipped at the inline-start edge) and PR #193 was opened DO-NOT-MERGE while investigated. A CDP layout probe on the live seeded page showed documentElement.scrollWidth == clientWidth at 1280 and 420 in both directions, no element exceeding the viewport, and .ui-sidebar painted at the RTL inline-start. Re-capturing with Page.captureScreenshot captureBeyondViewport:false produced fully correct AR images (u18b set, committed on the credits branch). Conclusion: Chrome headless's captureBeyondViewport shifts RTL pages; the seed-screenshots script still uses captureBeyondViewport:true, so Arabic signed-in captures can show this artifact until the script is changed (follow-up, not yet decided).
