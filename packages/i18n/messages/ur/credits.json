@@ -7,6 +7,12 @@
   "activity.empty": null,
   "activity.used": null,
   "balance": null,
+  "buy": {
+    "ai": null,
+    "competitor": null,
+    "keyword": null,
+    "page": null
+  },
   "costPreview": null,
   "error": null,
   "low": null,
