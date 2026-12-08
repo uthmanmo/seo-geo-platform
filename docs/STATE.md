@@ -1189,3 +1189,7 @@ Answers keyed to the numbered open-values list. Status per item:
 - Audit runs now reserve the page cap, charge analyzed pages of a completed run and release the rest. Failed and canceled runs are free. Short balance fails the run before any fetch. See docs/security-reviews/credits-debit.md.
 - grantMonthlyCredits added (config allowances, idempotent per period), not wired to payments.
 - Open: month-end expiry (no rollover) needs a new ledger kind, because negative adjustments are forbidden. Owner/ADR decision.
+
+## 2026-12-08 local end-to-end audit proof
+
+- scripts/e2e-audit-proof.ts: throwaway Postgres, built web app, real worker with the crawl on only through the test hook (shipped constant still false), fixture site through an injected fetcher (no network). Result: start button, queued job, completed run, 6 pages checked, 21 findings, 100 credits granted, 96 left (4 analyzed pages charged; the 404 and the off-site redirect were free). Not a real-network run.
