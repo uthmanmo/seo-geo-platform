@@ -51,6 +51,19 @@ describe("buildAuditReport", () => {
     expect(buildAuditReport(many, { sampleSize: 0 }).groups[0]?.sampleUrls).toEqual([]);
     expect(buildAuditReport(many, { sampleSize: -4 }).groups[0]?.sampleUrls).toEqual([]);
   });
+  it("counts distinct pages with a high-severity finding once, even with several high findings", () => {
+    const r = buildAuditReport(
+      [
+        { url: "https://a.test/1", code: "noindex" },
+        { url: "https://a.test/1", code: "title_missing" },
+        { url: "https://a.test/2", code: "description_missing" },
+      ],
+      { sampleSize: 2 },
+    );
+    expect(r.pagesWithHigh).toBe(1);
+    expect(r.pagesWithFindings).toBe(2);
+    expect(buildAuditReport([], { sampleSize: 2 }).pagesWithHigh).toBe(0);
+  });
   it("an empty input is an empty report, not an error", () => {
     expect(buildAuditReport([], { sampleSize: 3 })).toMatchObject({
       totalFindings: 0,

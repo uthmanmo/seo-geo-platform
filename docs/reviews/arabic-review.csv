@@ -817,3 +817,8 @@
 817,catalog,pricing.features.whiteLabel,White-label scheduled PDF reports,تقارير PDF مجدولة بعلامتك التجارية,pricing plan cards: apps/web/app/[locale]/pricing/page.tsx,,,
 819,catalog,pricing.features.included,Included,متضمَّن,pricing plan cards: apps/web/app/[locale]/pricing/page.tsx,,,
 820,catalog,pricing.features.excluded,Not included,غير متضمَّن,pricing plan cards: apps/web/app/[locale]/pricing/page.tsx,,,
+822,catalog,audit.page.healthTitle,Pages without a high-severity problem,صفحات بلا مشكلة عالية الخطورة,apps/web/app/[locale]/(app)/w/[ws]/sites/[siteId]/audit/page.tsx,,,
+823,catalog,audit.page.severityTitle,Problems by severity,المشكلات حسب الخطورة,apps/web/app/[locale]/(app)/w/[ws]/sites/[siteId]/audit/page.tsx,,,
+824,catalog,audit.page.areasTitle,Problems by area,المشكلات حسب المجال,apps/web/app/[locale]/(app)/w/[ws]/sites/[siteId]/audit/page.tsx,,,
+825,catalog,audit.page.fixFirst,Fix first,ابدأ بإصلاح هذه,apps/web/app/[locale]/(app)/w/[ws]/sites/[siteId]/audit/page.tsx,,,
+826,catalog,audit.page.areaClean,No problems found,لا توجد مشكلات,apps/web/app/[locale]/(app)/w/[ws]/sites/[siteId]/audit/page.tsx,,,

@@ -127,7 +127,12 @@
       "rate_limited": null,
       "invalid": null,
       "generic": null
-    }
+    },
+    "healthTitle": null,
+    "severityTitle": null,
+    "areasTitle": null,
+    "fixFirst": null,
+    "areaClean": null
   },
   "area": {
     "seo": null,

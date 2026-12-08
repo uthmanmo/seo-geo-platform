@@ -8,10 +8,19 @@ import { resolveLocale } from "../../../../../../../../lib/locale";
 import { getSiteAudit } from "../../../../../../../../lib/sites-service";
 import { runFailureKey } from "../../../../../../../../lib/sites-view";
 import { getWorkspaceContext } from "../../../../../../../../lib/workspace-context";
-import { Badge } from "../../../../../../../../components/ui/badge";
 import { Button } from "../../../../../../../../components/ui/button";
 import { Notice, PageFrame, Section } from "../../../../../../../../components/ui/card";
+import { CircleCheck } from "lucide-react";
 import { cancelAuditAction, startAuditAction } from "./actions";
+import {
+  AreaCards,
+  AreaIcon,
+  AuditSummary,
+  FixFirst,
+  SeverityBadgeRow,
+  SeverityStrip,
+  findingEdge,
+} from "./audit-results";
 
 const ERRORS = [
   "forbidden",
@@ -22,13 +31,6 @@ const ERRORS = [
   "generic",
 ] as const;
 const NOTICES = ["started", "existing", "cancelRequested", "cancelFinished"] as const;
-
-const SEVERITY_TONE = {
-  high: "danger",
-  medium: "neutral",
-  low: "neutral",
-  info: "accent",
-} as const;
 
 // P1-05. Owners and admins can start an audit on a verified site and cancel a waiting or running
 // one. Starting only creates the run: nothing is crawled before the crawl switch is on (owner
@@ -147,33 +149,33 @@ export default async function AuditPage({
         </Section>
       ) : report === null ? null : (
         <Section id="report" title={t("audit.page.results")}>
-          <dl className="m-0 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
-            <div>
-              <dt className="text-prism-muted">{t("audit.page.pagesChecked")}</dt>
-              <dd className="m-0 text-lg font-semibold">{run.pagesFound}</dd>
-            </div>
-            <div>
-              <dt className="text-prism-muted">{t("audit.page.pagesWithFindings")}</dt>
-              <dd className="m-0 text-lg font-semibold">{report.pagesWithFindings}</dd>
-            </div>
-            <div>
-              <dt className="text-prism-muted">{t("audit.page.totalFindings")}</dt>
-              <dd className="m-0 text-lg font-semibold">{audit.total}</dd>
-            </div>
-            {run.finishedAt === null ? null : (
-              <div>
-                <dt className="text-prism-muted">{t("audit.page.finishedAt")}</dt>
-                <dd dir="ltr" className="m-0 text-lg font-semibold">
-                  {run.finishedAt.toISOString().slice(0, 16).replace("T", " ")} UTC
-                </dd>
-              </div>
-            )}
-          </dl>
+          <AuditSummary
+            t={t}
+            report={report}
+            pagesChecked={run.pagesFound}
+            total={audit.total}
+            extra={
+              run.finishedAt === null ? null : (
+                <div>
+                  <dt className="text-prism-muted">{t("audit.page.finishedAt")}</dt>
+                  <dd dir="ltr" className="m-0 text-lg font-semibold">
+                    {run.finishedAt.toISOString().slice(0, 16).replace("T", " ")} UTC
+                  </dd>
+                </div>
+              )
+            }
+          />
           {report.groups.length === 0 ? (
-            <p className="text-sm text-prism-muted">{t("audit.page.noFindings")}</p>
+            <p className="flex items-center gap-2 text-sm text-prism-muted">
+              <CircleCheck className="size-5 text-prism-accent" aria-hidden="true" />
+              {t("audit.page.noFindings")}
+            </p>
           ) : (
             <>
               {audit.truncated ? <Notice tone="ok">{t("audit.page.partial")}</Notice> : null}
+              <SeverityStrip t={t} report={report} />
+              <FixFirst t={t} report={report} />
+              <AreaCards t={t} report={report} />
               {AREAS.map((area) => {
                 const inArea = report.groups.filter((g) => g.area === area);
                 if (inArea.length === 0) return null;
@@ -183,19 +185,21 @@ export default async function AuditPage({
                     aria-labelledby={`area-${area}`}
                     className="flex flex-col gap-2"
                   >
-                    <h3 id={`area-${area}`} className="text-base font-semibold">
+                    <h3
+                      id={`area-${area}`}
+                      className="flex scroll-mt-4 items-center gap-2 text-base font-semibold"
+                    >
+                      <AreaIcon area={area} />
                       {t(`audit.area.${area}`)}
                     </h3>
                     <ul className="m-0 flex list-none flex-col gap-2 p-0">
                       {inArea.map((g) => (
                         <li
                           key={g.code}
-                          className="flex flex-col gap-1 rounded-prism-input border border-prism-border p-3 text-sm"
+                          className={`flex flex-col gap-1 rounded-prism-input border border-s-4 border-prism-border p-3 text-sm ${findingEdge(g.severity)}`}
                         >
                           <div className="flex flex-wrap items-center gap-2">
-                            <Badge tone={SEVERITY_TONE[g.severity]}>
-                              {t(`audit.severity.${g.severity}`)}
-                            </Badge>
+                            <SeverityBadgeRow t={t} severity={g.severity} />
                             <span>{t(g.messageKey)}</span>
                             <span className="text-prism-muted">
                               {t("audit.page.pagesAffected")}: {g.pages}
