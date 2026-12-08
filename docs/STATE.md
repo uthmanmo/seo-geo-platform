@@ -1138,3 +1138,7 @@ Answers keyed to the numbered open-values list. Status per item:
 ## 2026-12-08: today checklist state has words for screen readers
 
 - The setup checklist badges on Today were symbol-only (a check mark or a dash); screen readers got no word (known gap from the earlier Today entry). The symbol is now aria-hidden and each badge carries a visually hidden state word: new keys today.checklist.done and today.checklist.pending in all 10 locales (en and ar text, the rest null; Arabic flagged for native review, rows 752-753 in docs/reviews/arabic-review.csv). No visual change.
+
+## 2026-12-08: /reset/[token] visually verified
+
+- The seed screenshot run now covers the reset-password page: /reset/seed-token in en and ar, wide and narrow. The token is only checked when the form is submitted, so a seed token renders the real form; no database fixture is needed. This closes the "/reset/[token] not visually verified" gap from the auth pages check. The invalid-token state is still only covered by the auth-screen unit tests (it needs the API to answer, a mock-scenario shot would only exercise the mock).
