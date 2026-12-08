@@ -1,21 +1,24 @@
-import { readNumbering } from "../../../../../../lib/settings-data";
+import { translate } from "@seo-geo/i18n";
+import { notFound } from "next/navigation";
+import { Notice, PageFrame, Section } from "../../../../../../components/ui/card";
 import { readBalanceLabel } from "../../../../../../lib/credits-balance";
 import { getLedger } from "../../../../../../lib/credits-service";
-import { getWorkspaceContext, toScreenRole } from "../../../../../../lib/workspace-context";
-import { WorkspaceScreen } from "../../../../../../components/workspace-screen";
-import type { ScreenScenario } from "../../../../../../mocks/workspace";
+import { resolveLocale } from "../../../../../../lib/locale";
+import { readNumbering } from "../../../../../../lib/settings-data";
+import { getWorkspaceContext } from "../../../../../../lib/workspace-context";
 
+// Placeholder until the owner decides what a credit buys: the page shows only the real balance
+// from the ledger, no activity list and no cost preview (the ledger has no activity read yet).
 export default async function CreditsPage({
   params,
-  searchParams,
 }: {
   params: Promise<{ locale: string; ws: string }>;
-  searchParams: Promise<{ scenario?: ScreenScenario }>;
 }): Promise<React.ReactNode> {
   const { locale, ws } = await params;
+  const resolved = resolveLocale(locale);
+  if (resolved === null) notFound();
+  const lang = resolved.lang;
   const workspace = await getWorkspaceContext(ws);
-  const role = toScreenRole(workspace.role);
-  const lang = locale === "en" ? "en" : "ar";
   const digits = await readNumbering();
   const credits = await readBalanceLabel(
     workspace.workspaceId,
@@ -23,14 +26,15 @@ export default async function CreditsPage({
     (id) => getLedger().balance(id),
     digits,
   );
-  const query = await searchParams;
   return (
-    <WorkspaceScreen
-      locale={locale === "en" ? "en" : "ar"}
-      title="credits"
-      scenario={query.scenario ?? "success"}
-      role={role}
-      {...(credits === null ? {} : { credits })}
-    />
+    <PageFrame title={translate(lang, "credits.title")} width="2xl">
+      <Section id="balance" title={translate(lang, "credits.balance")}>
+        {credits === null ? (
+          <Notice tone="error">{translate(lang, "credits.error")}</Notice>
+        ) : (
+          <p className="m-0 text-2xl font-semibold">{credits.balanceLabel}</p>
+        )}
+      </Section>
+    </PageFrame>
   );
 }

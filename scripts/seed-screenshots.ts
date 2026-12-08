@@ -229,6 +229,7 @@ try {
     shots.push([`site-pending-${lang}`, `/${lang}/w/${slug}/sites/${ids.pending}`]);
     shots.push([`settings-${lang}`, `/${lang}/w/${slug}/settings`]);
     shots.push([`members-${lang}`, `/${lang}/w/${slug}/members`]);
+    shots.push([`credits-${lang}`, `/${lang}/w/${slug}/credits`]);
     shots.push([
       `settings-export-error-${lang}`,
       `/${lang}/w/${slug}/settings?exportError=password`,
