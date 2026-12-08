@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { latestRun, recentRuns, runFindings } from "./sv-audit-read.js";
+import { latestRun, recentRuns, runCreditsCharged, runFindings } from "./sv-audit-read.js";
 import {
   createMigratedDatabase,
   inTenant,
@@ -108,5 +108,25 @@ describe("audit reads", () => {
     // A silly limit is clamped, not passed to the database as given.
     const clamped = await asWs(ids.ws, (c) => recentRuns(c, ids.ws, ids.site, 100000));
     expect(clamped).toHaveLength(2);
+  });
+});
+
+describe("credits charged for a run", () => {
+  it("reads the commit entry's actual, null without one, and never across workspaces", async () => {
+    expect(await asWs(ids.ws, (c) => runCreditsCharged(c, ids.ws, ids.run2))).toBeNull();
+    const resv = randomUUID();
+    await withClient(db.admin, async (c) => {
+      await c.query(
+        "insert into credit_reservations (id, workspace_id, amount, status, expires_at) values ($1,$2,10,'committed', now() + interval '1 hour')",
+        [resv, ids.ws],
+      );
+      await c.query(
+        "insert into credit_ledger (workspace_id, kind, amount, reservation_id, idempotency_key, meta) values ($1,'commit',0,$2,$3,'{\"actual\":4}')",
+        [ids.ws, resv, `audit-run:${ids.run2}:commit`],
+      );
+    });
+    expect(await asWs(ids.ws, (c) => runCreditsCharged(c, ids.ws, ids.run2))).toBe(4);
+    expect(await asWs(ids.ws2, (c) => runCreditsCharged(c, ids.ws2, ids.run2))).toBeNull();
+    expect(await asWs(ids.ws, (c) => runCreditsCharged(c, ids.ws, ids.run1))).toBeNull();
   });
 });
