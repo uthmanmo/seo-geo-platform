@@ -68,3 +68,60 @@ export function formatUsd(amount: number): string {
     maximumFractionDigits: 0,
   }).format(amount);
 }
+
+/**
+ * One row of a plan's feature list. `key` is the suffix under pricing.features in the catalog;
+ * rows with a {count}/{months} placeholder carry `value`. Included rows render with a check,
+ * excluded with a cross (Semrush-style comparison, owner decision 2026-12-08).
+ */
+export interface PlanFeatureRow {
+  key: string;
+  included: boolean;
+  value?: number;
+}
+
+/** Approved plan feature lists (owner, 2026-12-08, v2). Presentation only: no enforcement yet. */
+export const PLAN_FEATURES: Record<PaidPlan, PlanFeatureRow[]> = {
+  basic: [
+    { key: "sites", included: true, value: 5 },
+    { key: "credits", included: true, value: 1000 },
+    { key: "pages", included: true, value: 100 },
+    { key: "keywordTracking", included: true },
+    { key: "exports", included: true },
+    { key: "alerts", included: true },
+    { key: "history", included: true, value: 3 },
+    { key: "seats", included: true, value: 1 },
+    { key: "aiVisibility", included: false },
+    { key: "competitorReports", included: false },
+    { key: "apiMcp", included: false },
+    { key: "whiteLabel", included: false },
+  ],
+  pro: [
+    { key: "sites", included: true, value: 15 },
+    { key: "credits", included: true, value: 5000 },
+    { key: "pages", included: true, value: 250 },
+    { key: "keywordTracking", included: true },
+    { key: "exports", included: true },
+    { key: "alerts", included: true },
+    { key: "history", included: true, value: 12 },
+    { key: "seats", included: true, value: 3 },
+    { key: "aiVisibility", included: true },
+    { key: "competitorReports", included: true },
+    { key: "apiMcp", included: true },
+    { key: "whiteLabel", included: false },
+  ],
+  agency: [
+    { key: "sites", included: true, value: 40 },
+    { key: "credits", included: true, value: 20000 },
+    { key: "pages", included: true, value: 1000 },
+    { key: "keywordTracking", included: true },
+    { key: "exports", included: true },
+    { key: "alerts", included: true },
+    { key: "historyUnlimited", included: true },
+    { key: "seats", included: true, value: 10 },
+    { key: "aiVisibility", included: true },
+    { key: "competitorReports", included: true },
+    { key: "apiMcp", included: true },
+    { key: "whiteLabel", included: true },
+  ],
+};

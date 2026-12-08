@@ -4,6 +4,24 @@
     "label": null,
     "note": null
   },
+  "features": {
+    "title": null,
+    "sites": null,
+    "credits": null,
+    "pages": null,
+    "keywordTracking": null,
+    "exports": null,
+    "alerts": null,
+    "history": null,
+    "historyUnlimited": null,
+    "seats": null,
+    "aiVisibility": null,
+    "competitorReports": null,
+    "apiMcp": null,
+    "whiteLabel": null,
+    "included": null,
+    "excluded": null
+  },
   "free": {
     "body": null,
     "name": null

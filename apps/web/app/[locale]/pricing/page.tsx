@@ -1,4 +1,4 @@
-import { translate } from "@seo-geo/i18n";
+import { translate, translateRaw } from "@seo-geo/i18n";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import Link from "next/link";
@@ -6,7 +6,14 @@ import { notFound } from "next/navigation";
 import { Badge } from "../../../components/ui/badge";
 import { Button } from "../../../components/ui/button";
 import { resolveLocale } from "../../../lib/locale";
-import { formatUsd, MONTHLY_USD, PAID_PLANS, priceGroupForCountry } from "../../../lib/pricing";
+import {
+  formatUsd,
+  MONTHLY_USD,
+  PAID_PLANS,
+  PLAN_FEATURES,
+  priceGroupForCountry,
+  type PlanFeatureRow,
+} from "../../../lib/pricing";
 import { marketingSignupHref } from "../../../lib/marketing";
 import { publicMetadata } from "../../../lib/public-metadata";
 
@@ -29,6 +36,11 @@ export default async function PricingPage({
   if (resolved === null) notFound();
   const lang = resolved.lang;
   const t = (key: string): string => translate(lang, key);
+  const featureText = (row: PlanFeatureRow): string => {
+    const raw = translateRaw(lang, `pricing.features.${row.key}`);
+    if (row.value === undefined) return raw;
+    return raw.replace("{count}", String(row.value)).replace("{months}", String(row.value));
+  };
   // The middleware forwards the platform-detected visitor country; absent means unknown, and the
   // approved fallback group is "us" (docs/STATE.md, 2026-12-08).
   const visitorGroup = priceGroupForCountry((await headers()).get("x-visitor-country"));
@@ -68,11 +80,11 @@ export default async function PricingPage({
         {PAID_PLANS.map((plan) => (
           <li
             key={plan}
-            className="flex flex-col gap-3 rounded-prism-card border border-prism-border bg-prism-bg p-5 shadow-prism-card sm:p-6"
+            className="flex flex-col gap-4 rounded-prism-card border border-prism-border bg-prism-bg p-5 shadow-prism-card sm:p-6"
           >
-            <h2 className="m-0 text-lg font-semibold">{t(`pricing.plans.${plan}`)}</h2>
+            <h2 className="m-0 text-xl font-semibold">{t(`pricing.plans.${plan}`)}</h2>
             <p className="m-0">
-              <span className="text-2xl font-semibold">
+              <span className="text-3xl font-semibold">
                 {formatUsd(MONTHLY_USD[visitorGroup][plan])}
               </span>{" "}
               <span className="text-sm text-prism-muted">{t("pricing.perMonth")}</span>
@@ -80,6 +92,30 @@ export default async function PricingPage({
             <Button asChild variant="secondary" className="self-start no-underline">
               <Link href={marketingSignupHref(lang)}>{t("pricing.cta")}</Link>
             </Button>
+            <div className="flex flex-col gap-2 border-t border-prism-border pt-4">
+              <p className="m-0 text-sm font-semibold">{t("pricing.features.title")}</p>
+              <ul className="m-0 flex list-none flex-col gap-2 p-0">
+                {PLAN_FEATURES[plan].map((row) => (
+                  <li
+                    key={row.key}
+                    className={`flex items-start gap-2 text-sm leading-6 ${row.included ? "" : "text-prism-muted"}`}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={`font-semibold ${row.included ? "text-prism-accent" : "text-prism-muted"}`}
+                    >
+                      {row.included ? "✓" : "✗"}
+                    </span>
+                    <span className="sr-only">
+                      {row.included
+                        ? t("pricing.features.included")
+                        : t("pricing.features.excluded")}
+                    </span>
+                    <span>{featureText(row)}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </li>
         ))}
       </ul>
