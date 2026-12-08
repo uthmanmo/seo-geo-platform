@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatUsd, MONTHLY_USD, PAID_PLANS, PRICE_GROUPS } from "./pricing";
+import { formatUsd, MONTHLY_USD, PAID_PLANS, PRICE_GROUPS, priceGroupForCountry } from "./pricing";
 
 describe("pricing config", () => {
   it("matches the owner's table exactly", () => {
@@ -22,5 +22,21 @@ describe("pricing config", () => {
   it("formats whole dollars with Latin digits", () => {
     expect(formatUsd(29)).toBe("$29");
     expect(formatUsd(199)).toBe("$199");
+  });
+});
+
+describe("priceGroupForCountry", () => {
+  it("maps the approved lists (owner, 2026-12-08) and falls back to us", () => {
+    for (const code of ["us", "gb", "ca", "au", "nz", "ie", "US", "Gb"]) {
+      expect(priceGroupForCountry(code)).toBe("us");
+    }
+    for (const code of ["de", "fr", "se", "ae", "qa", "kw", "bh", "om"]) {
+      expect(priceGroupForCountry(code)).toBe("eu");
+    }
+    expect(priceGroupForCountry("sa")).toBe("sa");
+    expect(priceGroupForCountry("eg")).toBe("eg");
+    expect(priceGroupForCountry("jp")).toBe("us");
+    expect(priceGroupForCountry(null)).toBe("us");
+    expect(priceGroupForCountry("")).toBe("us");
   });
 });
