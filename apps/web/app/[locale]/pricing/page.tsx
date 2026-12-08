@@ -6,13 +6,7 @@ import { notFound } from "next/navigation";
 import { Badge } from "../../../components/ui/badge";
 import { Button } from "../../../components/ui/button";
 import { resolveLocale } from "../../../lib/locale";
-import {
-  formatUsd,
-  MONTHLY_USD,
-  PAID_PLANS,
-  PRICE_GROUPS,
-  priceGroupForCountry,
-} from "../../../lib/pricing";
+import { formatUsd, MONTHLY_USD, PAID_PLANS, priceGroupForCountry } from "../../../lib/pricing";
 import { marketingSignupHref } from "../../../lib/marketing";
 import { publicMetadata } from "../../../lib/public-metadata";
 
@@ -38,6 +32,8 @@ export default async function PricingPage({
   // The middleware forwards the platform-detected visitor country; absent means unknown, and the
   // approved fallback group is "us" (docs/STATE.md, 2026-12-08).
   const visitorGroup = priceGroupForCountry((await headers()).get("x-visitor-country"));
+  // Owner decision (docs/STATE.md, 2026-12-08): each visitor sees only their own country group's
+  // prices. No comparison across country groups and no group name on the page.
   return (
     <main
       id="main"
@@ -68,49 +64,25 @@ export default async function PricingPage({
           <Link href={marketingSignupHref(lang)}>{t("pricing.cta")}</Link>
         </Button>
       </section>
-      <div
-        role="region"
-        aria-label={t("pricing.caption")}
-        // reason: a scrollable region must be reachable by keyboard.
-        tabIndex={0}
-        className="overflow-x-auto rounded-prism-card border border-prism-border shadow-prism-card outline-offset-2 focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)]"
-      >
-        <table className="w-full min-w-[40rem] border-collapse text-start">
-          <caption className="sr-only">{t("pricing.caption")}</caption>
-          <thead>
-            <tr className="bg-prism-track">
-              <th scope="col" className="p-4 text-start text-sm font-semibold">
-                {t("pricing.plan")}
-              </th>
-              {PRICE_GROUPS.map((group) => (
-                <th key={group} scope="col" className="p-4 text-start text-sm font-semibold">
-                  <span className="flex flex-col items-start gap-1">
-                    {t(`pricing.groups.${group}`)}
-                    {group === visitorGroup ? <Badge>{t("pricing.yourGroup")}</Badge> : null}
-                  </span>
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {PAID_PLANS.map((plan) => (
-              <tr key={plan} className="border-t border-prism-border">
-                <th scope="row" className="p-4 text-start font-semibold">
-                  {t(`pricing.plans.${plan}`)}
-                </th>
-                {PRICE_GROUPS.map((group) => (
-                  <td key={group} className="p-4">
-                    <span className="text-xl font-semibold">
-                      {formatUsd(MONTHLY_USD[group][plan])}
-                    </span>{" "}
-                    <span className="text-sm text-prism-muted">{t("pricing.perMonth")}</span>
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <ul className="m-0 grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-3">
+        {PAID_PLANS.map((plan) => (
+          <li
+            key={plan}
+            className="flex flex-col gap-3 rounded-prism-card border border-prism-border bg-prism-bg p-5 shadow-prism-card sm:p-6"
+          >
+            <h2 className="m-0 text-lg font-semibold">{t(`pricing.plans.${plan}`)}</h2>
+            <p className="m-0">
+              <span className="text-2xl font-semibold">
+                {formatUsd(MONTHLY_USD[visitorGroup][plan])}
+              </span>{" "}
+              <span className="text-sm text-prism-muted">{t("pricing.perMonth")}</span>
+            </p>
+            <Button asChild variant="secondary" className="self-start no-underline">
+              <Link href={marketingSignupHref(lang)}>{t("pricing.cta")}</Link>
+            </Button>
+          </li>
+        ))}
+      </ul>
       <p className="m-0 flex items-center gap-2 text-sm text-prism-muted">
         <Badge>{t("pricing.limits")}</Badge>
       </p>

@@ -1,5 +1,4 @@
 {
-  "caption": "Monthly price by plan and country group",
   "cta": "Start free",
   "currency": {
     "label": "Currency",
@@ -16,12 +15,6 @@
     "site": "One site, no card, no time limit.",
     "title": "What the free trial includes"
   },
-  "groups": {
-    "eg": "Egypt",
-    "eu": "Europe and Gulf",
-    "sa": "Saudi Arabia",
-    "us": "USA and English-speaking countries"
-  },
   "intro": "Monthly prices in US dollars. The amount depends on your country.",
   "limits": "1 credit = one page crawled and analyzed. Keyword research query: 1 credit. AI visibility check: 5 credits. Competitor report: 10 credits.",
   "perMonth": "per month",
@@ -32,6 +25,5 @@
     "basic": "Basic",
     "pro": "Pro"
   },
-  "title": "Pricing",
-  "yourGroup": "Your country group"
+  "title": "Pricing"
 }

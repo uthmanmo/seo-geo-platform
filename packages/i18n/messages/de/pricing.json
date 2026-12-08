@@ -1,5 +1,4 @@
 {
-  "caption": null,
   "cta": null,
   "currency": {
     "label": null,
@@ -16,12 +15,6 @@
     "site": null,
     "title": null
   },
-  "groups": {
-    "eg": null,
-    "eu": null,
-    "sa": null,
-    "us": null
-  },
   "intro": null,
   "limits": null,
   "perMonth": null,
@@ -32,6 +25,5 @@
     "basic": null,
     "pro": null
   },
-  "title": null,
-  "yourGroup": null
+  "title": null
 }
