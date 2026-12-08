@@ -12,7 +12,7 @@ import { LedgerError } from "./errors.ts";
 const KEY = /^[A-Za-z0-9:_.-]{1,190}$/;
 
 export type LedgerKind =
-  "grant" | "purchase" | "reserve" | "commit" | "release" | "refund" | "adjust";
+  "grant" | "purchase" | "reserve" | "commit" | "release" | "refund" | "adjust" | "period_expiry";
 
 interface Row {
   id: string;
@@ -193,6 +193,47 @@ export class Ledger {
     input: { amount: number; key: string; actorUserId: string; reason: string },
   ): Promise<Operation> {
     return this.single("adjust", workspaceId, input);
+  }
+
+  /**
+   * Month-end expiry (no rollover). Writes one `period_expiry` row of -min(balance, maxAmount), so
+   * the balance never goes below 0 and credits held by open reservations are untouched (they are
+   * already out of the balance). The caller passes `maxAmount` (the period's allowance), which keeps
+   * credits bought on top from being expired. One expiry per workspace and period: a replay does
+   * nothing. When there is nothing to expire no row is written.
+   */
+  async expirePeriod(
+    workspaceId: string,
+    input: { period: string; maxAmount: number; actorUserId: string },
+  ): Promise<{ replay: boolean; expired: number }> {
+    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(input.period)) throw new LedgerError("invalid_key");
+    const maxAmount = this.checkAmount(input.maxAmount);
+    if (!isUuid(input.actorUserId)) throw new LedgerError("invalid_key");
+    const key = `monthly:${input.period}:expiry`;
+    const fp = fingerprint({
+      kind: "period_expiry",
+      period: input.period,
+      actor: input.actorUserId,
+    });
+    return this.tx(workspaceId, async (c) => {
+      const prior = await this.existing(c, workspaceId, key);
+      if (prior !== undefined) {
+        this.sameOrConflict(prior, fp);
+        return { replay: true, expired: Math.abs(Number(prior.amount)) };
+      }
+      const amount = Math.min(await this.balanceIn(c, workspaceId), maxAmount);
+      if (amount <= 0) return { replay: false, expired: 0 };
+      const reason = `period ${input.period} ended, unused credits expire (no rollover)`;
+      await this.insert(c, workspaceId, "period_expiry", -amount, key, null, fp, {
+        reason,
+        meta: { period: input.period },
+      });
+      await c.query(
+        "insert into audit_log (workspace_id, actor_user_id, action, target_type, target_id, meta) values ($1, $2, 'credits.period_expiry', 'credit_ledger', $3, $4)",
+        [workspaceId, input.actorUserId, key, JSON.stringify({ amount, period: input.period })],
+      );
+      return { replay: false, expired: amount };
+    });
   }
 
   async reserve(
