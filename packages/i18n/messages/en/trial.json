@@ -25,6 +25,13 @@
       "title": "What do you want to see first?"
     },
     "honesty": "We show how we measure. AI answers vary, so we run them more than once.",
+    "limits": {
+      "audit": "Crawl up to 50 pages per audit, about 4 audits per month.",
+      "locked": "Exports, alerts and history are part of the paid plans.",
+      "results": "See your overall score and findings summary, with the first five recommendations in detail.",
+      "site": "One site, no card, no time limit.",
+      "title": "What the free trial includes"
+    },
     "noCard": "No card needed",
     "subtitle": "Audit your site, check your AI readiness and track your visibility, for free.",
     "title": "See how Google and AI see your business."

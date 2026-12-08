@@ -116,3 +116,13 @@
   display: grid;
   gap: 1rem;
 }
+
+/* Limits list: plain rows, muted like the body copy. */
+.trial-limits {
+  display: grid;
+  gap: 0.5rem;
+  list-style: none;
+  margin: 0;
+  padding-inline: 0;
+  color: var(--ink-muted);
+}

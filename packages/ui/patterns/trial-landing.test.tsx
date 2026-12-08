@@ -13,6 +13,8 @@ const copy = {
   goalTitle: "What do you want to see first?",
   honesty: "We show how we measure.",
   finalCta: "Ready to be found? Start free.",
+  limitsTitle: "What the free trial includes",
+  limits: ["One site, no card, no time limit.", "Up to 50 pages per audit."],
   login: "Log in",
 };
 
@@ -33,6 +35,10 @@ describe("TrialLandingView", () => {
     );
     expect(serious).toEqual([]);
     expect(container.querySelector("[data-proof='empty']")?.textContent).toBe("");
+    expect(screen.getByRole("heading", { name: copy.limitsTitle })).toBeInTheDocument();
+    for (const item of copy.limits) {
+      expect(screen.getByText(item)).toBeInTheDocument();
+    }
     expect(screen.getByRole("link", { name: copy.cta })).toHaveAttribute(
       "href",
       "/en/signup?trial=1",

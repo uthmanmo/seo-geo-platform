@@ -51,6 +51,13 @@ export default async function FreeTrialPage({
       }))}
       honesty={translate(lang, "trial.lp.honesty")}
       finalCta={translate(lang, "trial.lp.finalCta")}
+      limitsTitle={translate(lang, "trial.lp.limits.title")}
+      limits={[
+        translate(lang, "trial.lp.limits.site"),
+        translate(lang, "trial.lp.limits.audit"),
+        translate(lang, "trial.lp.limits.results"),
+        translate(lang, "trial.lp.limits.locked"),
+      ]}
       visual={<RadarSweep label={translate(lang, "marketing.illustrationLabel")} />}
       login={translate(lang, "marketing.cta.login")}
       loginHref={`/${lang}/login`}

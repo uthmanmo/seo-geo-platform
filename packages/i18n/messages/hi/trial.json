@@ -25,6 +25,13 @@
       "title": null
     },
     "honesty": null,
+    "limits": {
+      "audit": null,
+      "locked": null,
+      "results": null,
+      "site": null,
+      "title": null
+    },
     "noCard": null,
     "subtitle": null,
     "title": null
