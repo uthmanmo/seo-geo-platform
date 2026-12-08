@@ -1206,3 +1206,8 @@ Answers keyed to the numbered open-values list. Status per item:
 ## 2026-12-08 month-end credit expiry (no rollover)
 
 - Owner approval Dec 8 17:27 (item 3). Migration 0027 adds ledger kind `period_expiry` (negative, no reservation, reason required). Ledger.expirePeriod and expireMonthlyCredits (capped by balance and plan allowance, idempotent per period, audit row). Append-only unchanged. Not wired to a scheduler or payments. Open: allowance-first assumption, ADR-005 follow-up note. See docs/security-reviews/credits-debit.md.
+
+## 2026-12-08 AI check price 10 credits and tracking pricing copy
+
+- Owner approval Dec 8 20:04 and 20:07. Copy only (en and ar): the AI visibility check line now says 3 runs, 10 credits (15 on premium engines); new line for scheduled tracking (5 credits per prompt, engine and weekly run, 8 on premium engines); the pricing page shows the plan tracking limits (Pro 30 prompts and 3 engines, Agency 150 prompts and 5 engines, not in Basic). New keys credits.buy.track and pricing.trackingLimits (others null). Arabic rows 827-828 for native review; rows 746 and 756 were updated in place (previous text replaced).
+- Config table and the UNVERIFIED margin check: docs/architecture/ai-visibility-credit-config.md. Enforcement comes with the AI-visibility build, not here. The old "5 credits" line in the entry above (credit definition) is superseded for the AI check.
