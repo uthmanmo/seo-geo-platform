@@ -1,11 +1,18 @@
 import { translate } from "@seo-geo/i18n";
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Badge } from "../../../components/ui/badge";
 import { Button } from "../../../components/ui/button";
 import { resolveLocale } from "../../../lib/locale";
-import { formatUsd, MONTHLY_USD, PAID_PLANS, PRICE_GROUPS } from "../../../lib/pricing";
+import {
+  formatUsd,
+  MONTHLY_USD,
+  PAID_PLANS,
+  PRICE_GROUPS,
+  priceGroupForCountry,
+} from "../../../lib/pricing";
 import { marketingSignupHref } from "../../../lib/marketing";
 import { publicMetadata } from "../../../lib/public-metadata";
 
@@ -28,6 +35,9 @@ export default async function PricingPage({
   if (resolved === null) notFound();
   const lang = resolved.lang;
   const t = (key: string): string => translate(lang, key);
+  // The middleware forwards the platform-detected visitor country; absent means unknown, and the
+  // approved fallback group is "us" (docs/STATE.md, 2026-12-08).
+  const visitorGroup = priceGroupForCountry((await headers()).get("x-visitor-country"));
   return (
     <main
       id="main"
@@ -74,7 +84,10 @@ export default async function PricingPage({
               </th>
               {PRICE_GROUPS.map((group) => (
                 <th key={group} scope="col" className="p-4 text-start text-sm font-semibold">
-                  {t(`pricing.groups.${group}`)}
+                  <span className="flex flex-col items-start gap-1">
+                    {t(`pricing.groups.${group}`)}
+                    {group === visitorGroup ? <Badge>{t("pricing.yourGroup")}</Badge> : null}
+                  </span>
                 </th>
               ))}
             </tr>

@@ -4,6 +4,52 @@
 export const PRICE_GROUPS = ["us", "eu", "sa", "eg"] as const;
 export type PriceGroup = (typeof PRICE_GROUPS)[number];
 
+// Visitor country groups approved by the owner on 2026-12-08 (docs/STATE.md): "us" is the USA and
+// English-speaking countries, "eu" is the EU member states plus the Gulf without Saudi Arabia,
+// "sa" is Saudi Arabia, "eg" is Egypt, and every other country falls into "us" by default.
+const US_GROUP_COUNTRIES = ["us", "gb", "ca", "au", "nz", "ie"] as const;
+const EU_MEMBER_STATES = [
+  "at",
+  "be",
+  "bg",
+  "hr",
+  "cy",
+  "cz",
+  "dk",
+  "ee",
+  "fi",
+  "fr",
+  "de",
+  "gr",
+  "hu",
+  "it",
+  "lv",
+  "lt",
+  "lu",
+  "mt",
+  "nl",
+  "pl",
+  "pt",
+  "ro",
+  "sk",
+  "si",
+  "es",
+  "se",
+] as const;
+const GULF_WITHOUT_SA = ["ae", "qa", "kw", "bh", "om"] as const;
+
+/** Maps an ISO 3166-1 alpha-2 country code (any case) to its price group; unknown codes fall into "us". */
+export function priceGroupForCountry(country: string | null): PriceGroup {
+  const code = country?.toLowerCase() ?? "";
+  if (code === "sa") return "sa";
+  if (code === "eg") return "eg";
+  if ((EU_MEMBER_STATES as readonly string[]).includes(code)) return "eu";
+  if ((GULF_WITHOUT_SA as readonly string[]).includes(code)) return "eu";
+  // Explicit for readability: the approved default for every other country is the "us" group.
+  if ((US_GROUP_COUNTRIES as readonly string[]).includes(code)) return "us";
+  return "us";
+}
+
 export const PAID_PLANS = ["basic", "pro", "agency"] as const;
 export type PaidPlan = (typeof PAID_PLANS)[number];
 
