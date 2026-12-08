@@ -27,7 +27,9 @@ function prismBlock(): string {
   for (const [token, value] of Object.entries(prism.shadow)) {
     lines.push(`  --prism-shadow-${token}: ${value};`);
   }
-  lines.push(`  --prism-gradient-brand: ${prism.gradient.brand};`);
+  for (const [token, value] of Object.entries(prism.gradient)) {
+    lines.push(`  --prism-gradient-${token}: ${value};`);
+  }
   lines.push(`  --prism-ease: ${prism.ease};`);
   return `:root {\n${lines.join("\n")}\n}`;
 }

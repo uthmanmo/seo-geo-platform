@@ -11,6 +11,7 @@ describe("prism tokens (v4 spec section 3)", () => {
     expect(css).toContain("--prism-accent: #635BFF;");
     expect(css).toContain("--prism-radius-card: 16px;");
     expect(css).toContain("--prism-gradient-brand:");
+    expect(css).toContain("--prism-gradient-page:");
     expect(css).toContain("--ink:");
   });
 
