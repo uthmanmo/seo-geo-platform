@@ -1,9 +1,11 @@
-import { translate } from "@seo-geo/i18n";
-import { PageHeader } from "../../../../../../packages/ui/patterns/app-frame";
+import { notFound, redirect } from "next/navigation";
 import { resolveLocale } from "../../../../lib/locale";
-import { notFound } from "next/navigation";
+import { getSession } from "../../../../lib/session";
+import { getWorkspaceService } from "../../../../lib/tenancy-service";
 
-export default async function TodayPage({
+// The sidebar Today link lands here: send the user to their first workspace's Today page, or to
+// onboarding when there is no workspace yet (same rule as the onboarding page itself).
+export default async function TodayRedirectPage({
   params,
 }: {
   params: Promise<{ locale: string }>;
@@ -11,5 +13,13 @@ export default async function TodayPage({
   const { locale } = await params;
   const resolved = resolveLocale(locale);
   if (resolved === null) notFound();
-  return <PageHeader title={translate(resolved.lang, "nav.today")} />;
+  const lang = resolved.lang;
+  const session = await getSession();
+  if (session === null) notFound();
+  const mine = await getWorkspaceService()
+    .listWorkspaces(session.userId)
+    .catch(() => []);
+  const first = mine[0];
+  if (first === undefined) redirect(`/${lang}/onboarding`);
+  redirect(`/${lang}/w/${first.slug}/today`);
 }
