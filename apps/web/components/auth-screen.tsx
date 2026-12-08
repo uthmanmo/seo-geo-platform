@@ -87,7 +87,7 @@ export function AuthScreen({
       <AuthCard>
         <h1 className={TITLE_CLASS}>{copy.verify.title}</h1>
         {token === undefined || preview ? (
-          <p>{scenario === "existing" ? copy.verify.used : copy.verify.success}</p>
+          <p>{scenario === "existing" ? copy.verify.used : copy.verify.sent}</p>
         ) : outcome === "pending" ? (
           <p role="status" className="text-sm text-prism-muted">
             {copy.signup.submitting}

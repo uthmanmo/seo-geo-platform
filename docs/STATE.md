@@ -1112,3 +1112,10 @@ Answers keyed to the numbered open-values list. Status per item:
 - DECIDED (owner, Dec 8 08:29, WhatsApp, message id wamid.HBgMOTY2NTY3NzY0Njk0FQIAEhgUM0I3Njg3NTU0QjEzRTYyRTQwNkQA): put the 18+ confirmation into the Terms of Service and keep a single default checkbox (agree to Terms of Service and Privacy Policy). This replaces the separate "I confirm I am 18 or older" checkbox he approved at 08:17 the same morning.
 - Implemented in PR #183 (retitled): the terms draft section 2 (الموافقة والأهلية) gained the clause "الخدمة مخصصة لمن يبلغ 18 عامًا أو أكثر... بإنشاء حساب أو الموافقة على هذه الشروط، تقر بأنك تبلغ 18 عامًا أو أكثر، وهذا الإقرار يكفي ولا نطلب إثبات هوية" (needs native review); the served legal JSON carries it (pages stay gated). The sign-up form keeps exactly one checkbox. The separate-checkbox code was removed from that unmerged branch before merge; no adultConfirmed field ships.
 - The privacy draft section 10 (الأطفال والقرارات الآلية) still holds a TO FILL marker for audience and minimum age; left for the lawyer review since it is privacy text, not the terms the owner named.
+
+## 2026-12-08: UI slice: auth pages check (login, forgot, verify, mfa)
+
+- Checked the auth pages visually (seeded local run, en+ar, wide+narrow). Login and forgot are properly styled. Two findings fixed or explained:
+- FIXED: the no-token /verify page (the post-signup landing) claimed "Email verified. Let's set up your workspace." before any verification. It now shows a new catalog key auth.verify.sent ("We sent you a verification link. Open it to continue."; Arabic needs native review; 801 keys). A test pins the no-token state.
+- EXPLAINED: bare /reset and /mfa 404 by design; the real routes are /reset/[token] and /login/mfa. The seed script now captures /login/mfa; /reset/[token] needs a real reset token and is not screenshot-covered yet.
+- Known gaps: the mfa mode shows only a title and subtitle (no code form yet); the resend-verification copy exists but is not wired; /reset/[token] not visually verified.
