@@ -235,7 +235,7 @@ try {
     ]);
     shots.push([`audit-empty-${lang}`, `/${lang}/w/${slug}/sites/${ids.verified}/audit`]);
     shots.push([`audit-pending-${lang}`, `/${lang}/w/${slug}/sites/${ids.pending}/audit`]);
-    for (const page of ["terms", "privacy", "contact", "signup", "crawler"]) {
+    for (const page of ["terms", "privacy", "contact", "signup", "crawler", "free-trial"]) {
       shots.push([`${page}-${lang}`, `/${lang}/${page}`]);
     }
     shots.push([`audit-queued-${lang}`, `/${lang}/w/${slug}/sites/${ids.queuedSite}/audit`]);

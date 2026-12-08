@@ -42,12 +42,16 @@ export function TrialLandingView({
     <>
       <section className="trial-hero" data-scene="night">
         <p>
-          <a href={loginHref}>{login}</a>
+          <a className="trial-login" href={loginHref}>
+            {login}
+          </a>
         </p>
         <h1>{title}</h1>
-        <p>{subtitle}</p>
+        <p className="lead">{subtitle}</p>
         <p>
-          <a href={ctaHref}>{cta}</a>
+          <a className="trial-cta" href={ctaHref}>
+            {cta}
+          </a>
         </p>
         <p>
           {noCard} · {cancelAnytime} · {bilingual}
@@ -60,7 +64,9 @@ export function TrialLandingView({
           <ul className="trial-goals">
             {goals.map((goal) => (
               <li key={goal.id}>
-                <a href={goal.href}>{goal.label}</a>
+                <a className="trial-goal-link" href={goal.href}>
+                  {goal.label}
+                </a>
               </li>
             ))}
           </ul>
@@ -68,7 +74,9 @@ export function TrialLandingView({
         <p>{honesty}</p>
         <section data-proof="empty" />
         <p>
-          <a href={ctaHref}>{finalCta}</a>
+          <a className="trial-cta" href={ctaHref}>
+            {finalCta}
+          </a>
         </p>
       </div>
     </>

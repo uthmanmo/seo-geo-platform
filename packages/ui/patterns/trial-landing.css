@@ -7,6 +7,60 @@
   padding-inline: 1.5rem;
 }
 
+.trial-hero .lead {
+  font-size: clamp(1.125rem, 2.5vw, 1.375rem);
+  line-height: 1.6;
+  max-inline-size: 44ch;
+  margin-block: 0;
+}
+
+.trial-login {
+  color: var(--ink-muted);
+  text-decoration: none;
+}
+
+.trial-login:hover {
+  color: var(--ink);
+}
+
+/* Pill call to action. White on the prism violet is AA-safe (same pairing as the app button). */
+.trial-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 2.75rem;
+  padding-inline: 1.5rem;
+  border-radius: var(--prism-radius-pill);
+  background: var(--prism-accent);
+  color: var(--prism-on-accent);
+  font-weight: 500;
+  text-decoration: none;
+  transition: filter 200ms var(--prism-ease);
+}
+
+.trial-cta:hover {
+  filter: brightness(0.95);
+}
+
+.trial-cta:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.trial-goal-link {
+  color: var(--info);
+}
+
+.trial-goal-link:hover {
+  text-decoration: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trial-cta {
+    transition: none;
+  }
+}
+
 .trial-goals {
   display: flex;
   flex-wrap: wrap;
