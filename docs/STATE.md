@@ -1113,6 +1113,13 @@ Answers keyed to the numbered open-values list. Status per item:
 - Implemented in PR #183 (retitled): the terms draft section 2 (الموافقة والأهلية) gained the clause "الخدمة مخصصة لمن يبلغ 18 عامًا أو أكثر... بإنشاء حساب أو الموافقة على هذه الشروط، تقر بأنك تبلغ 18 عامًا أو أكثر، وهذا الإقرار يكفي ولا نطلب إثبات هوية" (needs native review); the served legal JSON carries it (pages stay gated). The sign-up form keeps exactly one checkbox. The separate-checkbox code was removed from that unmerged branch before merge; no adultConfirmed field ships.
 - The privacy draft section 10 (الأطفال والقرارات الآلية) still holds a TO FILL marker for audience and minimum age; left for the lawyer review since it is privacy text, not the terms the owner named.
 
+## 2026-12-08: UI slice: auth pages check (login, forgot, verify, mfa)
+
+- Checked the auth pages visually (seeded local run, en+ar, wide+narrow). Login and forgot are properly styled. Two findings fixed or explained:
+- FIXED: the no-token /verify page (the post-signup landing) claimed "Email verified. Let's set up your workspace." before any verification. It now shows a new catalog key auth.verify.sent ("We sent you a verification link. Open it to continue."; Arabic needs native review; 801 keys). A test pins the no-token state.
+- EXPLAINED: bare /reset and /mfa 404 by design; the real routes are /reset/[token] and /login/mfa. The seed script now captures /login/mfa; /reset/[token] needs a real reset token and is not screenshot-covered yet.
+- Known gaps: the mfa mode shows only a title and subtitle (no code form yet); the resend-verification copy exists but is not wired; /reset/[token] not visually verified.
+
 ## 2026-12-08: trial limits and credit definition now served on the pricing page
 
 - Implements the owner's 08:24 approval (recorded above): the pricing page free section now lists the approved free-trial limits (1 site, no card, no time limit; up to 50 pages per audit, about 4 audits per month; overall score and findings summary with the first five recommendations in detail; exports, alerts and history reserved for paid plans) and the bottom badge now carries the approved credit definition (1 credit = one page crawled and analyzed; keyword research query 1 credit; AI visibility check 5 credits; competitor report 10 credits). New keys pricing.freeLimits.* in all 10 locales (en and ar text, the rest null; Arabic flagged for native review, rows 741-746 in docs/reviews/arabic-review.csv). The old pricing.placeholder key is no longer served; it stays in the catalog (zero-delete) and is listed in docs/reviews/unused-i18n-keys-2026-12-08.md.
