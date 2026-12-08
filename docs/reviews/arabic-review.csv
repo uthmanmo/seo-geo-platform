@@ -822,3 +822,4 @@
 824,catalog,audit.page.areasTitle,Problems by area,المشكلات حسب المجال,apps/web/app/[locale]/(app)/w/[ws]/sites/[siteId]/audit/page.tsx,,,
 825,catalog,audit.page.fixFirst,Fix first,ابدأ بإصلاح هذه,apps/web/app/[locale]/(app)/w/[ws]/sites/[siteId]/audit/page.tsx,,,
 826,catalog,audit.page.areaClean,No problems found,لا توجد مشكلات,apps/web/app/[locale]/(app)/w/[ws]/sites/[siteId]/audit/page.tsx,,,
+821,catalog,audit.page.creditsUsed,Credits used,الأرصدة المستخدمة,audit results page: apps/web/app/[locale]/(app)/w/[ws]/sites/[siteId]/audit/page.tsx,,,

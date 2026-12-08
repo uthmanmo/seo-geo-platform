@@ -135,9 +135,12 @@ describe("audit results page states", () => {
       },
       total: 9000,
       truncated: true,
+      creditsCharged: 4,
     };
     await show();
     expect(screen.getByText("9000")).toBeTruthy();
+    expect(screen.getByText("Credits used")).toBeTruthy();
+    expect(screen.getByText("4")).toBeTruthy();
     expect(screen.getByText(/Only the first findings/)).toBeTruthy();
     expect(screen.getByText(/first proposal/)).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Search (SEO)" })).toBeTruthy();
@@ -158,8 +161,10 @@ describe("audit results page states", () => {
       },
       total: 0,
       truncated: false,
+      creditsCharged: null,
     };
     await show("ar");
+    expect(screen.queryByText("الأرصدة المستخدمة")).toBeNull();
     expect(screen.getByText("لم نجد مشكلات في الصفحات التي فحصناها.")).toBeTruthy();
   });
   it("error: a failed read shows an alert, not a blank page", async () => {

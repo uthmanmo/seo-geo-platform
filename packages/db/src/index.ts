@@ -40,6 +40,7 @@ export {
 export {
   latestRun,
   recentRuns,
+  runCreditsCharged,
   runFindings,
   type AuditRunRow,
   type RunFindings,

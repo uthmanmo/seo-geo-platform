@@ -155,14 +155,22 @@ export default async function AuditPage({
             pagesChecked={run.pagesFound}
             total={audit.total}
             extra={
-              run.finishedAt === null ? null : (
-                <div>
-                  <dt className="text-prism-muted">{t("audit.page.finishedAt")}</dt>
-                  <dd dir="ltr" className="m-0 text-lg font-semibold">
-                    {run.finishedAt.toISOString().slice(0, 16).replace("T", " ")} UTC
-                  </dd>
-                </div>
-              )
+              <>
+                {typeof audit.creditsCharged !== "number" ? null : (
+                  <div>
+                    <dt className="text-prism-muted">{t("audit.page.creditsUsed")}</dt>
+                    <dd className="m-0 text-lg font-semibold">{audit.creditsCharged}</dd>
+                  </div>
+                )}
+                {run.finishedAt === null ? null : (
+                  <div>
+                    <dt className="text-prism-muted">{t("audit.page.finishedAt")}</dt>
+                    <dd dir="ltr" className="m-0 text-lg font-semibold">
+                      {run.finishedAt.toISOString().slice(0, 16).replace("T", " ")} UTC
+                    </dd>
+                  </div>
+                )}
+              </>
             }
           />
           {report.groups.length === 0 ? (

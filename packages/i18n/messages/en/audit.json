@@ -87,6 +87,7 @@
       "time_limit": "The audit reached its time limit before it finished."
     },
     "pagesChecked": "Pages checked",
+    "creditsUsed": "Credits used",
     "pagesWithFindings": "Pages with findings",
     "totalFindings": "Findings",
     "finishedAt": "Finished",
