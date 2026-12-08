@@ -815,6 +815,5 @@
 815,catalog,pricing.features.competitorReports,Competitor reports,تقارير المنافسين,pricing plan cards: apps/web/app/[locale]/pricing/page.tsx,,,
 816,catalog,pricing.features.apiMcp,API and MCP access,الوصول إلى API وMCP,pricing plan cards: apps/web/app/[locale]/pricing/page.tsx,,,
 817,catalog,pricing.features.whiteLabel,White-label scheduled PDF reports,تقارير PDF مجدولة بعلامتك التجارية,pricing plan cards: apps/web/app/[locale]/pricing/page.tsx,,,
-818,catalog,pricing.features.rollover,Credit rollover,ترحيل الأرصدة,pricing plan cards: apps/web/app/[locale]/pricing/page.tsx,,,
 819,catalog,pricing.features.included,Included,متضمَّن,pricing plan cards: apps/web/app/[locale]/pricing/page.tsx,,,
 820,catalog,pricing.features.excluded,Not included,غير متضمَّن,pricing plan cards: apps/web/app/[locale]/pricing/page.tsx,,,

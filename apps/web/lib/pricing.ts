@@ -95,7 +95,6 @@ export const PLAN_FEATURES: Record<PaidPlan, PlanFeatureRow[]> = {
     { key: "competitorReports", included: false },
     { key: "apiMcp", included: false },
     { key: "whiteLabel", included: false },
-    { key: "rollover", included: false },
   ],
   pro: [
     { key: "sites", included: true, value: 15 },
@@ -110,7 +109,6 @@ export const PLAN_FEATURES: Record<PaidPlan, PlanFeatureRow[]> = {
     { key: "competitorReports", included: true },
     { key: "apiMcp", included: true },
     { key: "whiteLabel", included: false },
-    { key: "rollover", included: false },
   ],
   agency: [
     { key: "sites", included: true, value: 40 },
@@ -125,6 +123,5 @@ export const PLAN_FEATURES: Record<PaidPlan, PlanFeatureRow[]> = {
     { key: "competitorReports", included: true },
     { key: "apiMcp", included: true },
     { key: "whiteLabel", included: true },
-    { key: "rollover", included: false },
   ],
 };
