@@ -44,28 +44,18 @@ export async function grantMonthlyCredits(
 }
 
 /**
- * Month-end expiry for a period like 2026-12: removes the unused part of that period's allowance
- * (a `period_expiry` ledger row, see migration 0027). Never more than the plan allowance, so credits
- * bought on top stay, and never more than the balance. Idempotent per period. ASSUMPTION (owner to
- * confirm): usage is counted against the allowance first, so the expired part is min(balance, allowance).
- * Not wired to a scheduler or to payments.
+ * Month-end expiry for a period like 2026-12 (bucket model, owner decision Dec 8 19:58): only the
+ * unused part of that period's monthly allowance expires. Purchased credits never do, and usage is
+ * counted against the allowance first. See Ledger.expirePeriod. Idempotent per period. Run it after
+ * the period ends and before the next grant. Not wired to a scheduler or to payments.
  */
 export async function expireMonthlyCredits(
   ledger: Ledger,
-  input: {
-    workspaceId: string;
-    plan: string;
-    period: string;
-    allowances: PlanAllowances;
-    actorUserId: string;
-  },
+  input: { workspaceId: string; period: string; actorUserId: string },
 ): Promise<{ expired: number }> {
   if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(input.period)) throw new Error("invalid period");
-  const allowance = input.allowances[input.plan];
-  if (allowance === undefined) throw new Error("unknown plan");
   const r = await ledger.expirePeriod(input.workspaceId, {
     period: input.period,
-    maxAmount: allowance,
     actorUserId: input.actorUserId,
   });
   return { expired: r.replay ? 0 : r.expired };
