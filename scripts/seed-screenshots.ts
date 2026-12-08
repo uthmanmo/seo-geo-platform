@@ -257,7 +257,10 @@ try {
       expression: "document.querySelector('main form button:not([disabled])')?.click()",
     });
     await sleep(3000);
-    const shot = await cdp.send("Page.captureScreenshot", { format: "png" });
+    const shot = await cdp.send("Page.captureScreenshot", {
+      format: "png",
+      captureBeyondViewport: true,
+    });
     await writeFile(
       join(outDir, `${prefix}-audit-started-en-${label}.png`),
       Buffer.from(String(shot.data), "base64"),
@@ -279,7 +282,10 @@ try {
       });
       await cdp.send("Page.navigate", { url: `${base}${path}` });
       await sleep(2500);
-      const shot = await cdp.send("Page.captureScreenshot", { format: "png" });
+      const shot = await cdp.send("Page.captureScreenshot", {
+        format: "png",
+        captureBeyondViewport: true,
+      });
       await writeFile(
         join(outDir, `${prefix}-${name}-${label}.png`),
         Buffer.from(String(shot.data), "base64"),
