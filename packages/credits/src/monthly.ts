@@ -20,9 +20,7 @@ export function readPlanAllowances(env: Record<string, string | undefined>): Pla
 
 /**
  * Grant the monthly allowance for a period like 2026-12. The period key makes a second run for the
- * same period a no-op. KNOWN GAP: expiring the unused balance (no rollover) needs a new ledger kind,
- * because ADR-005 forbids negative adjustments and the ledger is append-only. That is a schema
- * decision, so it is not done here: see docs/STATE.md.
+ * same period a no-op. Run `expireMonthlyCredits` for the ending period BEFORE granting the next one.
  */
 export async function grantMonthlyCredits(
   ledger: Ledger,
@@ -43,4 +41,32 @@ export async function grantMonthlyCredits(
     actorUserId: input.actorUserId,
   });
   return { granted: g.replay ? 0 : allowance };
+}
+
+/**
+ * Month-end expiry for a period like 2026-12: removes the unused part of that period's allowance
+ * (a `period_expiry` ledger row, see migration 0027). Never more than the plan allowance, so credits
+ * bought on top stay, and never more than the balance. Idempotent per period. ASSUMPTION (owner to
+ * confirm): usage is counted against the allowance first, so the expired part is min(balance, allowance).
+ * Not wired to a scheduler or to payments.
+ */
+export async function expireMonthlyCredits(
+  ledger: Ledger,
+  input: {
+    workspaceId: string;
+    plan: string;
+    period: string;
+    allowances: PlanAllowances;
+    actorUserId: string;
+  },
+): Promise<{ expired: number }> {
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(input.period)) throw new Error("invalid period");
+  const allowance = input.allowances[input.plan];
+  if (allowance === undefined) throw new Error("unknown plan");
+  const r = await ledger.expirePeriod(input.workspaceId, {
+    period: input.period,
+    maxAmount: allowance,
+    actorUserId: input.actorUserId,
+  });
+  return { expired: r.replay ? 0 : r.expired };
 }

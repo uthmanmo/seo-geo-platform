@@ -1198,3 +1198,7 @@ Answers keyed to the numbered open-values list. Status per item:
 
 - Owner approval Dec 8 17:27. docs/architecture/citation-recommendations.md plus packages/core/src/citation-gaps.ts (tested). Takes citation observations as input, so it works on fixtures now and stored provider answers later. No provider call, no storage, no UI wired. Shows no data when there is none; never guesses a page for a prompt.
 - Open: storage table and provider calls need an owner decision (accounts, spend).
+
+## 2026-12-08 month-end credit expiry (no rollover)
+
+- Owner approval Dec 8 17:27 (item 3). Migration 0027 adds ledger kind `period_expiry` (negative, no reservation, reason required). Ledger.expirePeriod and expireMonthlyCredits (capped by balance and plan allowance, idempotent per period, audit row). Append-only unchanged. Not wired to a scheduler or payments. Open: allowance-first assumption, ADR-005 follow-up note. See docs/security-reviews/credits-debit.md.

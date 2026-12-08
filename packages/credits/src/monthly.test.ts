@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { grantMonthlyCredits, readPlanAllowances } from "./monthly.ts";
+import { expireMonthlyCredits, grantMonthlyCredits, readPlanAllowances } from "./monthly.ts";
 import type { Ledger } from "./ledger.ts";
 
 const fake = (): { ledger: Ledger; calls: { amount: number; key: string }[] } => {
@@ -38,6 +38,28 @@ describe("monthly credits", () => {
     ).rejects.toThrow();
     await expect(
       grantMonthlyCredits(ledger, { ...base, period: "2026-13", allowances: { pro: 1 } }),
+    ).rejects.toThrow();
+  });
+});
+
+describe("monthly expiry", () => {
+  it("expires at most the plan allowance, reports 0 on a replay, refuses bad input", async () => {
+    const seen: { period: string; maxAmount: number }[] = [];
+    const ledger = {
+      expirePeriod: (_w: string, i: { period: string; maxAmount: number }) => {
+        seen.push(i);
+        return Promise.resolve({ replay: seen.length > 1, expired: 30 });
+      },
+    } as unknown as Ledger;
+    const allowances = { pro: 50 };
+    expect(await expireMonthlyCredits(ledger, { ...base, allowances })).toEqual({ expired: 30 });
+    expect(await expireMonthlyCredits(ledger, { ...base, allowances })).toEqual({ expired: 0 });
+    expect(seen[0]).toEqual({ period: "2026-12", maxAmount: 50, actorUserId: "u" });
+    await expect(
+      expireMonthlyCredits(ledger, { ...base, plan: "x", allowances }),
+    ).rejects.toThrow();
+    await expect(
+      expireMonthlyCredits(ledger, { ...base, period: "2026-00", allowances }),
     ).rejects.toThrow();
   });
 });
