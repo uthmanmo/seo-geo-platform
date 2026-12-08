@@ -19,6 +19,8 @@ export function TrialLandingView({
   goals,
   honesty,
   finalCta,
+  limitsTitle,
+  limits,
   visual,
   login,
   loginHref,
@@ -34,6 +36,8 @@ export function TrialLandingView({
   goals: readonly TrialGoalLink[];
   honesty: string;
   finalCta: string;
+  limitsTitle?: string;
+  limits?: readonly string[];
   visual: ReactNode;
   login: string;
   loginHref: string;
@@ -72,6 +76,16 @@ export function TrialLandingView({
           </ul>
         </section>
         <p>{honesty}</p>
+        {limitsTitle !== undefined && limits !== undefined && limits.length > 0 ? (
+          <section>
+            <h2>{limitsTitle}</h2>
+            <ul className="trial-limits">
+              {limits.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
         <section data-proof="empty" />
         <p>
           <a className="trial-cta" href={ctaHref}>
