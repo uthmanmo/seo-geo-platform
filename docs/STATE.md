@@ -1134,3 +1134,7 @@ Answers keyed to the numbered open-values list. Status per item:
 
 - The app sidebar (and mobile tab bar) now lists Today, Sites, Members, Credits and Settings, matching the workspace tab bar; geo and reports stay behind their flags. The three new top-level links land on redirect pages (same pattern as Today and Sites) that send the user to their first workspace's page, or to onboarding when there is no workspace. The redirect logic is shared in apps/web/lib/first-workspace.ts and the Today/Sites pages now use it too. This closes the "left sidebar lists only Today and Sites" known gap from the earlier entries.
 - Icons: Lucide Users (members), Coins (credits), Settings (settings). Labels reuse existing catalog keys (members.title, nav.credits, nav.settings); no new keys.
+
+## 2026-12-08: today checklist state has words for screen readers
+
+- The setup checklist badges on Today were symbol-only (a check mark or a dash); screen readers got no word (known gap from the earlier Today entry). The symbol is now aria-hidden and each badge carries a visually hidden state word: new keys today.checklist.done and today.checklist.pending in all 10 locales (en and ar text, the rest null; Arabic flagged for native review, rows 752-753 in docs/reviews/arabic-review.csv). No visual change.

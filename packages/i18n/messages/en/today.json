@@ -2,8 +2,10 @@
   "allSet": "You're all set. We'll show your first insights here.",
   "checklist": {
     "account": "Create account",
+    "done": "Done",
     "invite": "Invite a teammate",
     "mfa": "Turn on two-step verification",
+    "pending": "Not done yet",
     "preferences": "Choose language and theme",
     "progress": "{done} of {total} done",
     "site": "Add a site",

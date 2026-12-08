@@ -82,7 +82,12 @@ export default async function TodayPage({
           {steps.map((step) => (
             <li key={step.key} className="flex items-center justify-between gap-3">
               <span>{t(STEP_KEY[step.key])}</span>
-              <Badge tone={step.done ? "accent" : "neutral"}>{step.done ? "✓" : "–"}</Badge>
+              <Badge tone={step.done ? "accent" : "neutral"}>
+                <span aria-hidden="true">{step.done ? "✓" : "–"}</span>
+                <span className="sr-only">
+                  {step.done ? t("today.checklist.done") : t("today.checklist.pending")}
+                </span>
+              </Badge>
             </li>
           ))}
         </ul>
