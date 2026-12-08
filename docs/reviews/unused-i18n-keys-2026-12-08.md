@@ -532,3 +532,11 @@ Total keys: 800. Referenced: 379. Candidate unused: 421.
 ## toast (1)
 
 - toast.languageChanged
+
+## Arabic review handoff
+
+X16 also asks that Arabic strings go to native review. The review package already exists:
+`docs/reviews/arabic-review.csv` carries every required field (id, source, key, english,
+arabic_now, where_it_appears, verdict (ok / change), corrected_arabic, notes) and
+`docs/reviews/arabic-review.md` explains how to fill it. Nothing more is produced here;
+the verdicts themselves belong to a native Arabic reviewer.
