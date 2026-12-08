@@ -215,6 +215,30 @@ try {
   });
 
   const cdp = await connectCdp();
+  // Full-page capture without captureBeyondViewport: Chrome's beyond-viewport compositing shifts
+  // RTL pages (u17 false alarm, docs/STATE.md 2026-12-08). Resize the viewport to the page's
+  // scroll height, then capture the viewport only.
+  const captureFullPage = async (
+    c: Awaited<ReturnType<typeof connectCdp>>,
+    width: number,
+  ): Promise<{ data: string }> => {
+    const measured = (await c.send("Runtime.evaluate", {
+      expression: "document.documentElement.scrollHeight",
+      returnByValue: true,
+    })) as { result?: { value?: number } };
+    const height = Math.min(Math.max(Math.ceil(measured.result?.value ?? 800), 800), 16000);
+    await c.send("Emulation.setDeviceMetricsOverride", {
+      width,
+      height,
+      deviceScaleFactor: 1,
+      mobile: false,
+    });
+    await sleep(500);
+    return (await c.send("Page.captureScreenshot", {
+      format: "png",
+      captureBeyondViewport: false,
+    })) as { data: string };
+  };
   await cdp.send("Network.enable");
   await cdp.send("Network.setCookie", { name: cookieName, value: cookieValue, url: base });
   await cdp.send("Page.enable");
@@ -270,13 +294,10 @@ try {
       expression: "document.querySelector('main form button:not([disabled])')?.click()",
     });
     await sleep(3000);
-    const shot = await cdp.send("Page.captureScreenshot", {
-      format: "png",
-      captureBeyondViewport: true,
-    });
+    const shot = await captureFullPage(cdp, width);
     await writeFile(
       join(outDir, `${prefix}-audit-started-en-${label}.png`),
-      Buffer.from(String(shot.data), "base64"),
+      Buffer.from(shot.data, "base64"),
     );
   };
   await afterStart("wide", 1280);
@@ -295,13 +316,10 @@ try {
       });
       await cdp.send("Page.navigate", { url: `${base}${path}` });
       await sleep(2500);
-      const shot = await cdp.send("Page.captureScreenshot", {
-        format: "png",
-        captureBeyondViewport: true,
-      });
+      const shot = await captureFullPage(cdp, width);
       await writeFile(
         join(outDir, `${prefix}-${name}-${label}.png`),
-        Buffer.from(String(shot.data), "base64"),
+        Buffer.from(shot.data, "base64"),
       );
     }
   };
