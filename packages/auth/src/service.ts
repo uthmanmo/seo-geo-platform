@@ -52,7 +52,7 @@ export type SignupResult =
   | {
       ok: false;
       error: "validation";
-      field: "password" | "email" | "name" | "terms" | "adult" | "bot";
+      field: "password" | "email" | "name" | "terms" | "bot";
       problem?: PasswordProblem;
     }
   | { ok: false; error: "rate_limited"; retryAfterSeconds: number };
@@ -200,9 +200,7 @@ export class AuthService {
               ? "email"
               : field === "name"
                 ? "name"
-                : field === "adultConfirmed"
-                  ? "adult"
-                  : "terms",
+                : "terms",
       };
     }
     if (this.deps.bot !== undefined && !(await this.deps.bot.verify(botToken, info.ip))) {

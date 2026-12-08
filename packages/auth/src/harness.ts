@@ -135,7 +135,6 @@ export function signupInput(
     email,
     password: STRONG,
     acceptTerms: true,
-    adultConfirmed: true,
     locale: "en",
     ...overrides,
   };
