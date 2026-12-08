@@ -4,7 +4,7 @@
   display: grid;
   grid-template-columns: auto 1fr;
   min-block-size: 100vh;
-  background: var(--prism-bg);
+  background: var(--prism-gradient-page) fixed;
   color: var(--prism-fg);
 }
 
@@ -129,7 +129,7 @@
 
 .ui-main {
   padding: 24px;
-  background: var(--prism-bg);
+  background: transparent;
 }
 
 @media (max-width: 899px) {

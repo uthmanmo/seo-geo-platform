@@ -20,7 +20,7 @@ function AuthCard({ children }: { children: ReactNode }) {
   return (
     <main
       id="main"
-      className="flex min-h-screen items-center justify-center bg-prism-bg px-4 py-10 text-prism-fg"
+      className="flex min-h-screen items-center justify-center bg-prism-page px-4 py-10 text-prism-fg"
     >
       <div className="flex w-full max-w-[26rem] flex-col gap-5 rounded-prism-card-lg border border-prism-border bg-prism-bg p-6 shadow-prism-card sm:p-8">
         {children}

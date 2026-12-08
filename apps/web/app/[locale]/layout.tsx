@@ -62,7 +62,7 @@ export default async function LocaleLayout({
       dir={resolved.dir}
       className={`${plex.variable} ${jakarta.variable} ${readex.variable}`}
     >
-      <body>
+      <body className="bg-prism-page">
         <PublicOnly>
           <a
             className="skip sr-only focus:not-sr-only focus:absolute focus:start-2 focus:top-2 focus:z-30 focus:rounded-prism-input focus:bg-prism-accent focus:px-3 focus:py-2 focus:text-prism-on-accent"

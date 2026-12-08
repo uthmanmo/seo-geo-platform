@@ -32,3 +32,9 @@
   --ease-prism: var(--prism-ease);
   --font-prism: var(--font-jakarta), var(--font-readex), system-ui, sans-serif;
 }
+
+/* Site-wide page background: a soft pastel wash (decorative only, per v4 spec). Surfaces
+   (cards, inputs, sidebar) keep the solid --prism-bg so content pops like the reference. */
+@utility bg-prism-page {
+  background: var(--prism-gradient-page) fixed;
+}
