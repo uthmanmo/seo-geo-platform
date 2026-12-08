@@ -211,7 +211,42 @@ try {
       "insert into sv_audit_runs (workspace_id, site_id, requested_by) values ($1, $2, $3)",
       [workspaceId, queuedSite, userId],
     );
-    return { verified, pending, queuedSite };
+    // A finished audit with a recorded ledger charge: 6 pages checked, 4 analyzed and charged.
+    const doneSite = await site("example-store.test", "verified");
+    const done = await c.query<{ id: string }>(
+      `insert into sv_audit_runs (workspace_id, site_id, requested_by)
+       values ($1, $2, $3) returning id`,
+      [workspaceId, doneSite, userId],
+    );
+    const doneRun = done.rows[0]?.id;
+    if (doneRun === undefined) throw new Error("done run");
+    await c.query("update sv_audit_runs set status='running', started_at=now() where id=$1", [
+      doneRun,
+    ]);
+
+    for (const [u, code] of [
+      ["https://example-store.test/", "title_missing"],
+      ["https://example-store.test/a", "title_missing"],
+      ["https://example-store.test/b", "h1_missing"],
+    ] as const) {
+      await c.query(
+        "insert into sv_audit_findings (workspace_id, run_id, url, source, code) values ($1,$2,$3,'html',$4)",
+        [workspaceId, doneRun, u, code],
+      );
+    }
+    await c.query(
+      "update sv_audit_runs set status='completed', pages_found=6, finished_at=now() where id=$1",
+      [doneRun],
+    );
+    const resv = await c.query<{ id: string }>(
+      "insert into credit_reservations (workspace_id, amount, status, expires_at) values ($1, 100, 'committed', now() + interval '1 hour') returning id",
+      [workspaceId],
+    );
+    await c.query(
+      "insert into credit_ledger (workspace_id, kind, amount, reservation_id, idempotency_key, meta) values ($1,'commit',0,$2,$3,$4)",
+      [workspaceId, resv.rows[0]?.id, `audit-run:${doneRun}:commit`, JSON.stringify({ actual: 4 })],
+    );
+    return { verified, pending, queuedSite, doneSite };
   });
 
   const cdp = await connectCdp();
@@ -274,6 +309,7 @@ try {
     ]) {
       shots.push([`${page}-${lang}`, `/${lang}/${page}`]);
     }
+    shots.push([`audit-done-${lang}`, `/${lang}/w/${slug}/sites/${ids.doneSite}/audit`]);
     shots.push([`audit-queued-${lang}`, `/${lang}/w/${slug}/sites/${ids.queuedSite}/audit`]);
     shots.push([`login-mfa-${lang}`, `/${lang}/login/mfa`]);
     // The token is only checked on submit, so a seed token renders the real reset form.

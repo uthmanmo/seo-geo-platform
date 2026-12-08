@@ -18,6 +18,7 @@ export { recordVerification, startVerification } from "./sv-verification.ts";
 export {
   latestRun,
   recentRuns,
+  runCreditsCharged,
   runFindings,
   type AuditRunRow,
   type RunFindings,

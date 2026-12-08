@@ -22,6 +22,7 @@ import {
   latestVerification,
   listSites,
   recordVerification,
+  runCreditsCharged,
   runFindings,
   startVerification,
   type AuditRunRow,
@@ -250,6 +251,8 @@ export interface SiteAudit {
   /** Findings in the run, all of them. */
   total: number;
   truncated: boolean;
+  /** Credits the ledger charged for the latest run (analyzed pages). Null when no charge is recorded. */
+  creditsCharged: number | null;
 }
 
 /** The newest audit of a site with its grouped report (completed runs only). Null: no such site. */
@@ -264,7 +267,7 @@ export async function getSiteAudit(
     const run = await latestRun(client, workspaceId, siteId);
     const runs = await recentRuns(client, workspaceId, siteId, RECENT_RUNS);
     if (run?.status !== "completed") {
-      return { site, run, runs, report: null, total: 0, truncated: false };
+      return { site, run, runs, report: null, total: 0, truncated: false, creditsCharged: null };
     }
     const found = await runFindings(client, workspaceId, run.id, FINDINGS_CAP);
     return {
@@ -274,6 +277,7 @@ export async function getSiteAudit(
       report: buildAuditReport(found.rows, { sampleSize: SAMPLE_URLS }),
       total: found.total,
       truncated: found.total > found.rows.length,
+      creditsCharged: await runCreditsCharged(client, workspaceId, run.id),
     };
   });
 }

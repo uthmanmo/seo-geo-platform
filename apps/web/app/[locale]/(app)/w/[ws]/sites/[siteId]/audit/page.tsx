@@ -152,6 +152,12 @@ export default async function AuditPage({
               <dt className="text-prism-muted">{t("audit.page.pagesChecked")}</dt>
               <dd className="m-0 text-lg font-semibold">{run.pagesFound}</dd>
             </div>
+            {typeof audit.creditsCharged !== "number" ? null : (
+              <div>
+                <dt className="text-prism-muted">{t("audit.page.creditsUsed")}</dt>
+                <dd className="m-0 text-lg font-semibold">{audit.creditsCharged}</dd>
+              </div>
+            )}
             <div>
               <dt className="text-prism-muted">{t("audit.page.pagesWithFindings")}</dt>
               <dd className="m-0 text-lg font-semibold">{report.pagesWithFindings}</dd>

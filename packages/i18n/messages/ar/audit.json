@@ -87,6 +87,7 @@
       "time_limit": "بلغ الفحص حدّه الزمني قبل أن ينتهي."
     },
     "pagesChecked": "الصفحات المفحوصة",
+    "creditsUsed": "الأرصدة المستخدمة",
     "pagesWithFindings": "الصفحات التي بها ملاحظات",
     "totalFindings": "الملاحظات",
     "finishedAt": "انتهى في",

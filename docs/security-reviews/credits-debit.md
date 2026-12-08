@@ -35,6 +35,10 @@ only when the crawl switch is on (it stays false in main).
 - The reserve uses the worker's page cap, not a per-plan cap: there is no billing or plan model yet.
 - If the worker dies mid-run, the reservation stays held until it expires (existing expireStale).
 
+## Display (Dec 8)
+
+- The audit results page reads the run's commit entry (`runCreditsCharged`, select only, scoped by workspace and RLS) and shows it as "Credits used". No new write path. A run without a commit entry shows no line. Test: sv-audit-read integration (value, null, cross-workspace).
+
 ## Month-end expiry, bucket model (Dec 8; owner rule 19:58: purchased credits are never zeroed)
 
 New ledger kind `period_expiry` (migration 0027). The ledger stays append-only: expiry is one new
