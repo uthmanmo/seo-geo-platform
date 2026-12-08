@@ -1,10 +1,18 @@
 import { render } from "@testing-library/react";
 import axe from "axe-core";
-import type { ReactElement } from "react";
+import type { ComponentProps, ReactElement } from "react";
 import { afterEach, describe, expect, it } from "vitest";
+import { vi } from "vitest";
 import { AuthScreen } from "./auth-screen";
 import { CrawlerPage } from "./crawler-page";
 import { LegalPage } from "./legal-page";
+import { OnboardingForm, type OnboardingLabels } from "./onboarding-form";
+import { ProfileForm, type ProfileLabels } from "./profile-form";
+import { WorkspaceTabs } from "./workspace-tabs";
+
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/en/w/demo/sites",
+}));
 
 // Accessibility checks with axe-core on the rendered markup (jsdom, no browser). axe cannot judge
 // colour contrast or layout in jsdom, so those rules are off here: contrast is covered by
@@ -37,6 +45,82 @@ describe("axe: public pages have no violations", () => {
     for (const mode of ["login", "signup", "forgot"] as const) {
       it(`auth ${mode} ${lang}`, async () => {
         expect(await violations(<AuthScreen locale={lang} mode={mode} />)).toEqual([]);
+      });
+    }
+  }
+});
+
+const ONBOARDING_LABELS: OnboardingLabels = {
+  name: "Workspace name",
+  slug: "Workspace URL",
+  slugHint: "Lowercase letters and dashes.",
+  submit: "Create workspace",
+  errors: {
+    invalid: "Check the fields.",
+    slugTaken: "That URL is taken.",
+    unverified: "Verify your email first.",
+    generic: "Something went wrong.",
+    rateLimited: "Too many tries.",
+  },
+};
+
+const PROFILE_LABELS: ProfileLabels = {
+  name: "Display name",
+  language: "Language",
+  languageAr: "Arabic",
+  languageEn: "English",
+  numerals: "Numerals",
+  numeralsLatn: "Western",
+  numeralsArab: "Arabic",
+  submit: "Save",
+  saved: "Saved.",
+  invalid: "Check the fields.",
+  failed: "Save failed.",
+  rateLimited: "Too many tries.",
+};
+
+const NOOP_ACTION: ComponentProps<typeof OnboardingForm>["action"] = (previous) =>
+  Promise.resolve(previous);
+const NOOP_PROFILE_ACTION: ComponentProps<typeof ProfileForm>["action"] = (previous) =>
+  Promise.resolve(previous);
+
+describe("axe: signed-in screens have no violations", () => {
+  it("onboarding form", async () => {
+    expect(
+      await violations(<OnboardingForm labels={ONBOARDING_LABELS} action={NOOP_ACTION} />),
+    ).toEqual([]);
+  });
+  it("profile form", async () => {
+    expect(
+      await violations(
+        <ProfileForm
+          labels={PROFILE_LABELS}
+          action={NOOP_PROFILE_ACTION}
+          initial={{ displayName: "Sam", locale: "en", numberingSystem: "latn" }}
+          justSaved={false}
+        />,
+      ),
+    ).toEqual([]);
+  });
+  it("workspace tab bar", async () => {
+    expect(
+      await violations(
+        <WorkspaceTabs
+          label="Workspace sections"
+          tabs={[
+            { href: "/en/w/demo/today", label: "Today" },
+            { href: "/en/w/demo/sites", label: "Sites" },
+            { href: "/en/w/demo/members", label: "Members" },
+            { href: "/en/w/demo/settings", label: "Settings" },
+          ]}
+        />,
+      ),
+    ).toEqual([]);
+  });
+  for (const lang of ["en", "ar"] as const) {
+    for (const mode of ["verify", "mfa", "reset"] as const) {
+      it(`auth ${mode} ${lang}`, async () => {
+        expect(await violations(<AuthScreen locale={lang} mode={mode} token="t1" />)).toEqual([]);
       });
     }
   }
