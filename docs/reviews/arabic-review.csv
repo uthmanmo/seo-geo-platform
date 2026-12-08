@@ -756,4 +756,3 @@
 755,catalog,credits.buy.keyword,Keyword research query: 1 credit.,استعلام بحث الكلمات المفتاحية: رصيد واحد.,credits page what-credits-buy: apps/web/app/[locale]/(app)/w/[ws]/credits/page.tsx,,,
 756,catalog,credits.buy.ai,AI visibility check: 5 credits.,فحص الظهور في الذكاء الاصطناعي: 5 أرصدة.,credits page what-credits-buy: apps/web/app/[locale]/(app)/w/[ws]/credits/page.tsx,,,
 757,catalog,credits.buy.competitor,Competitor report: 10 credits.,تقرير المنافسين: 10 أرصدة.,credits page what-credits-buy: apps/web/app/[locale]/(app)/w/[ws]/credits/page.tsx,,,
-758,catalog,pricing.yourGroup,Your country group,مجموعة دولتك السعرية,pricing page visitor group badge: apps/web/app/[locale]/pricing/page.tsx,,,
