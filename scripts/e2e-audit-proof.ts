@@ -1,0 +1,406 @@
+// TEST-ONLY, LOCAL-ONLY end-to-end audit proof. Throwaway PostgreSQL, the BUILT web app, a real
+// worker process-in-test with the crawl switch turned on ONLY through the test hook (the shipped
+// constant stays false), and a fixture site served by an injected fetcher: no network request is
+// made. It grants test credits, presses the real start button, waits for the worker to finish, then
+// screenshots the results and credits pages. Run after the web build, from the repo root:
+//   node --import tsx scripts/e2e-audit-proof.ts      Output: docs/reviews/screenshots/<SHOT_PREFIX>-*.png
+import { spawn } from "node:child_process";
+import { randomBytes } from "node:crypto";
+import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
+import { createRequire } from "node:module";
+import { dirname, join } from "node:path";
+import { setTimeout as sleep } from "node:timers/promises";
+import { fileURLToPath } from "node:url";
+import { Ledger } from "../packages/credits/src/index.ts";
+import { AUDIT_QUEUE, createBoss, installQueues } from "../packages/jobs/src/index.ts";
+import { startWorker } from "../apps/worker/src/worker.ts";
+import {
+  createMigratedDatabase,
+  startTestCluster,
+  withClient,
+} from "../packages/db/src/test-db.ts";
+
+const workerRequire = createRequire(
+  new URL("../apps/worker/package.json", import.meta.url).pathname,
+);
+const pg = workerRequire("pg") as {
+  Pool: new (c: object) => ConstructorParameters<typeof Ledger>[0]["pool"];
+};
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const webDir = join(root, "apps/web");
+const mailDir = join(webDir, "tmp/mail");
+const outDir = join(root, "docs/reviews/screenshots");
+const prefix = process.env.SHOT_PREFIX ?? "shot";
+const chromeBin = process.env.CHROME_BIN ?? "/usr/bin/google-chrome";
+const port = 3900 + Math.floor(Math.random() * 90);
+const debugPort = 9300 + Math.floor(Math.random() * 90);
+const base = `http://127.0.0.1:${String(port)}`;
+
+const cluster = await startTestCluster();
+const db = await createMigratedDatabase(cluster);
+await installQueues(db.owner, "app_user");
+const url = (c: {
+  user?: string | undefined;
+  password?: string | (() => string | Promise<string>) | undefined;
+  host?: string | undefined;
+  port?: number | undefined;
+  database?: string | undefined;
+}): string =>
+  `postgres://${encodeURIComponent(c.user ?? "")}:${encodeURIComponent(typeof c.password === "string" ? c.password : "")}@${c.host ?? "127.0.0.1"}:${String(c.port)}/${c.database ?? ""}`;
+
+const nextBin = createRequire(join(webDir, "package.json")).resolve("next/dist/bin/next");
+const server = spawn(process.execPath, [nextBin, "start", "-p", String(port)], {
+  cwd: webDir,
+  env: {
+    PATH: process.env.PATH,
+    NODE_ENV: "test",
+    DATABASE_URL: url(db.user),
+    DATABASE_URL_DIRECT: url(db.owner),
+    APP_URL: base,
+    AUTH_SECRET: randomBytes(24).toString("hex"),
+    ENCRYPTION_KEY_CURRENT: randomBytes(32).toString("base64"),
+    EMAIL_FROM: "noreply@example.test",
+    LOG_LEVEL: "silent",
+  },
+  stdio: "ignore",
+});
+const chrome = spawn(
+  chromeBin,
+  [
+    "--headless=new",
+    "--no-sandbox",
+    "--disable-gpu",
+    "--hide-scrollbars",
+    `--remote-debugging-port=${String(debugPort)}`,
+    "--user-data-dir=/tmp/rasad-scratch/chrome-seed-profile",
+    "about:blank",
+  ],
+  { stdio: "ignore" },
+);
+
+interface Cdp {
+  send: (method: string, params?: Record<string, unknown>) => Promise<Record<string, unknown>>;
+  close: () => void;
+}
+
+async function connectCdp(): Promise<Cdp> {
+  for (let i = 0; i < 60; i += 1) {
+    try {
+      const res = await fetch(`http://127.0.0.1:${String(debugPort)}/json/new?about:blank`, {
+        method: "PUT",
+      });
+      const target = (await res.json()) as { webSocketDebuggerUrl?: string };
+      if (target.webSocketDebuggerUrl !== undefined) {
+        const socket = new WebSocket(target.webSocketDebuggerUrl);
+        await new Promise<void>((resolve, reject) => {
+          socket.addEventListener("open", () => {
+            resolve();
+          });
+          socket.addEventListener("error", () => {
+            reject(new Error("cdp socket failed"));
+          });
+        });
+        let id = 0;
+        const waiting = new Map<number, (value: Record<string, unknown>) => void>();
+        socket.addEventListener("message", (event) => {
+          const data = JSON.parse(String(event.data)) as {
+            id?: number;
+            result?: Record<string, unknown>;
+          };
+          if (data.id !== undefined) waiting.get(data.id)?.(data.result ?? {});
+        });
+        return {
+          send: (method, params = {}) =>
+            new Promise((resolve) => {
+              id += 1;
+              waiting.set(id, resolve);
+              socket.send(JSON.stringify({ id, method, params }));
+            }),
+          close: () => {
+            socket.close();
+          },
+        };
+      }
+    } catch {
+      // Chrome is not ready yet.
+    }
+    await sleep(500);
+  }
+  throw new Error("chrome did not start");
+}
+
+let failed: unknown;
+try {
+  for (let i = 0; ; i += 1) {
+    try {
+      await fetch(`${base}/api/healthz`);
+      break;
+    } catch {
+      if (i > 80) throw new Error("server did not start within 40 seconds");
+      await sleep(500);
+    }
+  }
+  const post = (path: string, body: unknown): Promise<Response> =>
+    fetch(`${base}${path}`, {
+      method: "POST",
+      redirect: "manual",
+      headers: { "content-type": "application/json", origin: base },
+      body: JSON.stringify(body),
+    });
+  // Sign up and verify a throwaway user through the real auth API (the "email" is a file under
+  // apps/web/tmp/mail, nothing is sent), then log in and return the session cookie.
+  const signUpVerifiedUser = async (): Promise<{ email: string; name: string; value: string }> => {
+    const email = `seed-${randomBytes(4).toString("hex")}@example.test`;
+    const password = `seed-${randomBytes(9).toString("hex")}`;
+    const signup = await post("/api/auth/signup", {
+      name: "Seed User",
+      email,
+      password,
+      acceptTerms: true,
+      locale: "en",
+    });
+    if (signup.status !== 202) throw new Error(`signup ${String(signup.status)}`);
+    let token: string | undefined;
+    for (let i = 0; i < 20 && token === undefined; i += 1) {
+      for (const file of await readdir(mailDir).catch(() => [] as string[])) {
+        const text = await readFile(join(mailDir, file), "utf8");
+        if (text.includes(email)) token = /\/verify\/([A-Za-z0-9_-]+)/.exec(text)?.[1];
+      }
+      if (token === undefined) await sleep(250);
+    }
+    if ((await post("/api/auth/verify-email", { token })).status !== 200) throw new Error("verify");
+    const login = await post("/api/auth/login", { email, password });
+    const cookie = (login.headers.get("set-cookie") ?? "").split(";")[0] ?? "";
+    const name = cookie.split("=")[0] ?? "";
+    const value = cookie.slice(name.length + 1);
+    if (login.status !== 200 || name === "") throw new Error("login");
+    return { email, name, value };
+  };
+  const first = await signUpVerifiedUser();
+  const email = first.email;
+  const cookieName = first.name;
+  const cookieValue = first.value;
+
+  // Seed straight into the throwaway database as its owner (fake names, example domains only).
+  const slug = "demo";
+  const ids = await withClient(db.admin, async (c) => {
+    const user = await c.query<{ id: string }>("select id from users where email = $1", [email]);
+    const userId = user.rows[0]?.id;
+    if (userId === undefined) throw new Error("user not found");
+    const ws = await c.query<{ id: string }>(
+      "insert into workspaces (name, slug, created_by) values ('Demo workspace', $1, $2) returning id",
+      [slug, userId],
+    );
+    const workspaceId = ws.rows[0]?.id;
+    if (workspaceId === undefined) throw new Error("workspace");
+    await c.query(
+      "insert into memberships (workspace_id, user_id, role) values ($1, $2, 'owner')",
+      [workspaceId, userId],
+    );
+    const site = async (domain: string, status: string): Promise<string> => {
+      const r = await c.query<{ id: string }>(
+        `insert into sv_sites (workspace_id, domain, display_name, status, verified_at, created_by)
+         values ($1, $2, $3, $4, case when $4 = 'verified' then now() end, $5) returning id`,
+        [workspaceId, domain, domain, status, userId],
+      );
+      const id = r.rows[0]?.id;
+      if (id === undefined) throw new Error("site");
+      return id;
+    };
+    const verified = await site("example-shop.test", "verified");
+    return { verified };
+  });
+
+  // Fixture site: 5 pages, a few real problems, one 404 and one off-site redirect (both free).
+  const html = (title: string, body: string, lang = " lang='en'"): string =>
+    `<html${lang}><head>${title}</head><body>${body}</body></html>`;
+  const pagesByPath: Record<string, { status: number; body: string; location?: string }> = {
+    "/": {
+      status: 200,
+      body: html(
+        "<title>Example Shop</title>",
+        "<h1>Shop</h1><a href='/about'>a</a><a href='/products'>p</a><a href='/missing'>m</a><a href='/out'>o</a>",
+      ),
+    },
+    "/about": { status: 200, body: html("", "<p>About us, no title and no heading.</p>") },
+    "/products": {
+      status: 200,
+      body: html(
+        "<title>Products</title>",
+        "<h1>One</h1><h1>Two</h1><a href='/products/1'>1</a>",
+        "",
+      ),
+    },
+    "/products/1": { status: 200, body: html("<title>Product 1</title>", "<h1>Product 1</h1>") },
+  };
+  const fetchPage = (
+    u: string,
+  ): Promise<{
+    status: number;
+    contentType: string;
+    body: string;
+    url: string;
+    refusedRedirect?: string;
+  }> => {
+    const path = new URL(u).pathname;
+    if (path === "/robots.txt")
+      return Promise.resolve({ status: 404, contentType: "text/plain", body: "", url: u });
+    if (path === "/out")
+      return Promise.resolve({
+        status: 301,
+        contentType: "text/html",
+        body: "",
+        url: u,
+        refusedRedirect: "https://elsewhere.test/",
+      });
+    const p = pagesByPath[path];
+    if (p === undefined)
+      return Promise.resolve({ status: 404, contentType: "text/html", body: "", url: u });
+    return Promise.resolve({ status: p.status, contentType: "text/html", body: p.body, url: u });
+  };
+  const pool = new pg.Pool({ ...db.user, max: 4 });
+  const ledger = new Ledger({ pool });
+  const owner = await withClient(
+    db.admin,
+    async (c) =>
+      (await c.query<{ id: string }>("select id from users where email=$1", [email])).rows[0]?.id ??
+      "",
+  );
+  const wsId = await withClient(
+    db.admin,
+    async (c) =>
+      (await c.query<{ id: string }>("select id from workspaces where slug=$1", [slug])).rows[0]
+        ?.id ?? "",
+  );
+  await ledger.grant(wsId, { amount: 100, key: "proof-grant", actorUserId: owner });
+  const worker = await startWorker(db.user, {
+    crawlEnabled: true,
+    audit: { enabled: true, productToken: "ProofOnlyBot", maxPages: 10, maxDepth: 3, fetchPage },
+  });
+
+  const cdp = await connectCdp();
+  const captureFullPage = async (
+    c: Awaited<ReturnType<typeof connectCdp>>,
+    width: number,
+  ): Promise<{ data: string }> => {
+    const measured = (await c.send("Runtime.evaluate", {
+      expression: "document.documentElement.scrollHeight",
+      returnByValue: true,
+    })) as { result?: { value?: number } };
+    const height = Math.min(Math.max(Math.ceil(measured.result?.value ?? 800), 800), 16000);
+    await c.send("Emulation.setDeviceMetricsOverride", {
+      width,
+      height,
+      deviceScaleFactor: 1,
+      mobile: false,
+    });
+    await sleep(500);
+    return (await c.send("Page.captureScreenshot", {
+      format: "png",
+      captureBeyondViewport: false,
+    })) as { data: string };
+  };
+  await cdp.send("Network.enable");
+  await cdp.send("Network.setCookie", { name: cookieName, value: cookieValue, url: base });
+  await cdp.send("Page.enable");
+  await mkdir(outDir, { recursive: true });
+  const auditPath = `/en/w/${slug}/sites/${ids.verified}/audit`;
+  const shoot = async (name: string, path: string, width: number, label: string): Promise<void> => {
+    await cdp.send("Emulation.setDeviceMetricsOverride", {
+      width,
+      height: 800,
+      deviceScaleFactor: 1,
+      mobile: false,
+    });
+    await cdp.send("Page.navigate", { url: `${base}${path}` });
+    await sleep(2500);
+    const shot = await captureFullPage(cdp, width);
+    await writeFile(
+      join(outDir, `${prefix}-${name}-${label}.png`),
+      Buffer.from(shot.data, "base64"),
+    );
+  };
+  await cdp.send("Emulation.setDeviceMetricsOverride", {
+    width: 1280,
+    height: 800,
+    deviceScaleFactor: 1,
+    mobile: false,
+  });
+  await cdp.send("Page.navigate", { url: `${base}${auditPath}` });
+  await sleep(2500);
+  await cdp.send("Runtime.evaluate", {
+    expression: "document.querySelector('main form button:not([disabled])')?.click()",
+  });
+  // The dispatcher normally queues the job on a schedule; here the test queues it directly.
+  await sleep(1500);
+  const runId = await withClient(
+    db.admin,
+    async (c) =>
+      (
+        await c.query<{ id: string }>(
+          "select id from sv_audit_runs where site_id=$1 order by created_at desc limit 1",
+          [ids.verified],
+        )
+      ).rows[0]?.id ?? "",
+  );
+  const producer = createBoss(db.user, { supervise: false });
+  producer.on("error", () => undefined);
+  await producer.start();
+  await producer.send(AUDIT_QUEUE.name, { workspaceId: wsId, runId }, { singletonKey: runId });
+  await producer.stop({ graceful: false, close: true });
+  // Wait for the worker to finish the run (up to 60 s).
+  let status = "";
+  for (let i = 0; i < 120 && status !== "completed" && status !== "failed"; i += 1) {
+    await sleep(500);
+    status = await withClient(
+      db.admin,
+      async (c) =>
+        (
+          await c.query<{ s: string }>(
+            "select status::text as s from sv_audit_runs where site_id=$1 order by created_at desc limit 1",
+            [ids.verified],
+          )
+        ).rows[0]?.s ?? "none",
+    );
+  }
+  const counts = await withClient(db.admin, async (c) => {
+    const f = await c.query<{ n: number }>(
+      "select count(*)::int as n from sv_audit_findings f join sv_audit_runs r on r.id=f.run_id where r.site_id=$1",
+      [ids.verified],
+    );
+    const r = await c.query<{ pages_found: number }>(
+      "select pages_found from sv_audit_runs where site_id=$1 order by created_at desc limit 1",
+      [ids.verified],
+    );
+    return { findings: f.rows[0]?.n ?? 0, pages: r.rows[0]?.pages_found ?? 0 };
+  });
+  const balance = await ledger.balance(wsId);
+  process.stdout.write(
+    `PROOF status=${status} pages_found=${String(counts.pages)} findings=${String(counts.findings)} balance=${String(balance)} (granted 100)\n`,
+  );
+  for (const [label, width] of [
+    ["wide", 1280],
+    ["narrow", 420],
+  ] as const) {
+    await shoot("proof-audit-results-en", auditPath, width, label);
+    await shoot("proof-credits-en", `/en/w/${slug}/credits`, width, label);
+  }
+  cdp.close();
+  await worker.stop();
+  await pool.end();
+} catch (error) {
+  failed = error;
+} finally {
+  chrome.kill("SIGTERM");
+  server.kill("SIGTERM");
+  await db.drop().catch(() => undefined);
+  await cluster.stop().catch(() => undefined);
+}
+if (failed !== undefined) {
+  process.stderr.write(
+    `e2e-audit-proof failed: ${failed instanceof Error ? failed.message : "unknown"}\n`,
+  );
+  process.exit(1);
+}
+process.stdout.write("e2e-audit-proof: done\n");
+process.exit(0);
