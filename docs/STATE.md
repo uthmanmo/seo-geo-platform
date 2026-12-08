@@ -1202,3 +1202,7 @@ Answers keyed to the numbered open-values list. Status per item:
 ## 2026-12-08 audit results show "credits used"
 
 - Owner approval Dec 8 17:27 (item 2). The results page of a completed run shows "Credits used" next to "Pages checked". The number is read from the ledger commit entry of that run (key audit-run:<id>:commit, `actual`), so it is the number billing charged: analyzed pages only (checked 6, used 4 in the seed example). When no commit entry exists (a run from before credits were charged) the line is hidden, not shown as 0. New key audit.page.creditsUsed (en, ar; others null; Arabic row 821 in docs/reviews/arabic-review.csv, needs native review). Screenshots: docs/reviews/screenshots/credits-used-audit-done-{en,ar}-{wide,narrow}.png (seeded fake data).
+
+## 2026-12-08 month-end credit expiry (no rollover)
+
+- Owner approval Dec 8 17:27 (item 3). Migration 0027 adds ledger kind `period_expiry` (negative, no reservation, reason required). Ledger.expirePeriod and expireMonthlyCredits (capped by balance and plan allowance, idempotent per period, audit row). Append-only unchanged. Not wired to a scheduler or payments. Open: allowance-first assumption, ADR-005 follow-up note. See docs/security-reviews/credits-debit.md.

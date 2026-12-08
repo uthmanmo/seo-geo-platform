@@ -166,6 +166,7 @@ describe("migrations", () => {
       "0024_job_overview.sql",
       "0025_audit_retention_marks.sql",
       "0026_auth_throttle.sql",
+      "0027_ledger_period_expiry.sql",
     ]);
     expect(files.some((f) => /down|rollback|revert/i.test(f.name))).toBe(false);
     const again = await withClient(db.admin, (c) => migrate(c));
@@ -638,6 +639,15 @@ describe("credit ledger integrity (ADR-005)", () => {
     expect(await insert("release", 1, { reservation: ids.resA })).toBe("no error");
     expect(await insert("refund", 1)).toBe("no error");
     expect(await insert("adjust", 1, { reason: "manual correction" })).toBe("no error");
+  });
+
+  it("period_expiry: negative only, no reservation, reason required; a positive one is refused", async () => {
+    expect(await insert("period_expiry", -5, { reason: "period 2026-12 ended" })).toBe("no error");
+    expect(await insert("period_expiry", 5, { reason: "x" })).toBe("23514");
+    expect(await insert("period_expiry", 0, { reason: "x" })).toBe("23514");
+    expect(await insert("period_expiry", -5)).toBe("23514");
+    expect(await insert("period_expiry", -5, { reason: "  " })).toBe("23514");
+    expect(await insert("period_expiry", -5, { reason: "x", reservation: ids.resA })).toBe("23514");
   });
 
   it("requires a reservation for reserve, commit, release and a reason for adjust", async () => {

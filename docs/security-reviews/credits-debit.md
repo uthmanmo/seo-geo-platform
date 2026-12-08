@@ -29,13 +29,43 @@ only when the crawl switch is on (it stays false in main).
 
 ## Known gaps
 
-- Unused credits are not expired at month end. ADR-005 forbids negative adjustments and the ledger is
-  append-only, so no-rollover needs a new ledger kind (migration plus ADR). Owner decision needed.
-  Only the monthly grant is built (grantMonthlyCredits, idempotent per period, allowances from
-  CREDITS_MONTHLY_<PLAN> config). It is not wired to payments or a scheduler.
+- Month-end expiry is built (migration 0027, below) but not wired to a scheduler or to payments, and the
+  monthly grant (grantMonthlyCredits, allowances from CREDITS_MONTHLY_<PLAN> config) is not wired
+  either. Expiry for period P must run before the grant for P+1.
 - The reserve uses the worker's page cap, not a per-plan cap: there is no billing or plan model yet.
 - If the worker dies mid-run, the reservation stays held until it expires (existing expireStale).
 
 ## Display (Dec 8)
 
 - The audit results page reads the run's commit entry (`runCreditsCharged`, select only, scoped by workspace and RLS) and shows it as "Credits used". No new write path. A run without a commit entry shows no line. Test: sv-audit-read integration (value, null, cross-workspace).
+
+## Month-end expiry (Dec 8, owner-approved: no rollover)
+
+New ledger kind `period_expiry` (migration 0027). The ledger stays append-only: expiry is one new
+negative row, nothing is edited. ADR-005 is unchanged for `adjust` (still > 0 only); this is a separate
+kind. DB rules (CHECK): amount < 0, no reservation, a non-blank reason.
+
+Service: `Ledger.expirePeriod(workspace, { period, maxAmount, actorUserId })` under the per-workspace
+advisory lock writes -min(balance, maxAmount), key `monthly:<period>:expiry` (one per workspace and period),
+plus an audit row `credits.period_expiry`. `expireMonthlyCredits` passes the plan allowance as maxAmount.
+
+| Threat                                          | Control                                                     | Test                                                  |
+| ----------------------------------------------- | ----------------------------------------------------------- | ----------------------------------------------------- |
+| Balance driven negative                         | amount capped by the balance read under the lock            | ledger integration: caps, race with reserves          |
+| Expiring credits held for a running audit       | held credits are already out of the balance, so not touched | ledger integration: open reservation stays usable     |
+| Expiring purchased credits                      | capped at the period allowance                              | ledger integration: 500 purchased stay                |
+| Double expiry on retry                          | fixed key per period, replay writes nothing                 | ledger integration: replay, one row                   |
+| Same key, different actor                       | fingerprint check raises idempotency_conflict               | ledger integration                                    |
+| Positive, zero, reservation-bound or reasonless | CHECK constraints                                           | schema integration: period_expiry shape               |
+| Editing or deleting an expiry row               | append-only trigger, no UPDATE/DELETE grant                 | ledger integration: app_user and superuser refused    |
+| Another workspace's balance touched             | every call scoped to one workspace id, RLS on insert        | existing cross-workspace tests, workspace-scoped call |
+
+Open items (not decided by the owner, so not assumed as fact):
+
+- ASSUMPTION: usage draws from the allowance first, so the expired amount is min(balance, allowance).
+  If purchased credits must never be touched even when the allowance was spent, a bucket model is needed.
+- No scheduler yet. A missed run is caught up by running the periods in order; each period is idempotent.
+- Zero balance writes no row, so a later run for the same period could still expire credits added in
+  between (for example a purchase). Run expiry only after the period has ended.
+- ADR-005 text still says kinds are the seven listed; it needs a small follow-up note in its own PR
+  (ADR edits are not silent).

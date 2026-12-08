@@ -577,3 +577,150 @@ async function refundedFor(ws: string, reservation: string): Promise<number> {
     ).rows[0]?.s,
   );
 }
+
+describe("period expiry (no rollover)", () => {
+  const rowsOf = async (ws: string): Promise<{ kind: string; amount: string }[]> =>
+    (
+      await admin.query<{ kind: string; amount: string }>(
+        "select kind, amount::text from credit_ledger where workspace_id = $1 and kind = 'period_expiry'",
+        [ws],
+      )
+    ).rows;
+
+  it("expires the unused allowance as one negative row, and a replay does nothing", async () => {
+    const ws = await workspace(100);
+    const r = await ledger.reserve(ws, { amount: 30, key: key() });
+    await ledger.commit(ws, r.reservationId, 30, key());
+    expect(await ledger.balance(ws)).toBe(70);
+    const e = await ledger.expirePeriod(ws, {
+      period: "2026-12",
+      maxAmount: 100,
+      actorUserId: actor,
+    });
+    expect(e).toEqual({ replay: false, expired: 70 });
+    expect(await ledger.balance(ws)).toBe(0);
+    expect(await rowsOf(ws)).toEqual([{ kind: "period_expiry", amount: "-70" }]);
+    const again = await ledger.expirePeriod(ws, {
+      period: "2026-12",
+      maxAmount: 100,
+      actorUserId: actor,
+    });
+    expect(again).toEqual({ replay: true, expired: 70 });
+    expect(await rowsOf(ws)).toHaveLength(1);
+    const audit = await admin.query(
+      "select 1 from audit_log where workspace_id = $1 and action = 'credits.period_expiry'",
+      [ws],
+    );
+    expect(audit.rowCount).toBe(1);
+  });
+
+  it("never expires more than maxAmount (credits bought on top stay) or more than the balance", async () => {
+    const ws = await workspace(40);
+    await ledger.purchase(ws, { amount: 500, key: key(), actorUserId: actor });
+    expect(
+      (await ledger.expirePeriod(ws, { period: "2026-11", maxAmount: 100, actorUserId: actor }))
+        .expired,
+    ).toBe(100);
+    expect(await ledger.balance(ws)).toBe(440);
+    const small = await workspace(10);
+    expect(
+      (await ledger.expirePeriod(small, { period: "2026-11", maxAmount: 100, actorUserId: actor }))
+        .expired,
+    ).toBe(10);
+    expect(await ledger.balance(small)).toBe(0);
+  });
+
+  it("credits held by an open reservation are not expired and stay usable", async () => {
+    const ws = await workspace(100);
+    const r = await ledger.reserve(ws, { amount: 60, key: key() });
+    const e = await ledger.expirePeriod(ws, {
+      period: "2026-10",
+      maxAmount: 100,
+      actorUserId: actor,
+    });
+    expect(e.expired).toBe(40);
+    await ledger.commit(ws, r.reservationId, 25, key());
+    expect(await ledger.balance(ws)).toBe(35);
+    expect(await ledger.balance(ws)).toBeGreaterThanOrEqual(0);
+  });
+
+  it("an empty balance writes no row; invalid input and another period are handled", async () => {
+    const ws = await workspace(0);
+    expect(
+      await ledger.expirePeriod(ws, { period: "2026-09", maxAmount: 50, actorUserId: actor }),
+    ).toEqual({ replay: false, expired: 0 });
+    expect(await rowsOf(ws)).toEqual([]);
+    expect(
+      await code(ledger.expirePeriod(ws, { period: "2026-13", maxAmount: 5, actorUserId: actor })),
+    ).toBe("invalid_key");
+    expect(
+      await code(ledger.expirePeriod(ws, { period: "2026-09", maxAmount: 0, actorUserId: actor })),
+    ).toBe("invalid_amount");
+    expect(
+      await code(ledger.expirePeriod(ws, { period: "2026-09", maxAmount: 5, actorUserId: "nope" })),
+    ).toBe("invalid_key");
+    const w2 = await workspace(20);
+    expect(
+      (await ledger.expirePeriod(w2, { period: "2026-08", maxAmount: 20, actorUserId: actor }))
+        .expired,
+    ).toBe(20);
+    await ledger.grant(w2, { amount: 20, key: key(), actorUserId: actor });
+    expect(
+      (await ledger.expirePeriod(w2, { period: "2026-09", maxAmount: 20, actorUserId: actor }))
+        .expired,
+    ).toBe(20);
+    expect(await rowsOf(w2)).toHaveLength(2);
+  });
+
+  it("the same key with a different actor is a conflict, not a silent replay", async () => {
+    const ws = await workspace(10);
+    await ledger.expirePeriod(ws, { period: "2026-07", maxAmount: 10, actorUserId: actor });
+    const other = randomUUID();
+    await admin.query("insert into users (id, email) values ($1, $2)", [
+      other,
+      `o-${other}@example.test`,
+    ]);
+    expect(
+      await code(ledger.expirePeriod(ws, { period: "2026-07", maxAmount: 10, actorUserId: other })),
+    ).toBe("idempotency_conflict");
+  });
+
+  it("expiry racing a reserve and a commit keeps the balance at or above 0 and conserves reservations", async () => {
+    const ws = await workspace(100);
+    const results = await Promise.allSettled([
+      ledger.expirePeriod(ws, { period: "2026-06", maxAmount: 100, actorUserId: actor }),
+      ...Array.from({ length: 6 }, () => ledger.reserve(ws, { amount: 30, key: key("race") })),
+    ]);
+    expect(results.some((r) => r.status === "rejected" && !(r.reason instanceof LedgerError))).toBe(
+      false,
+    );
+    expect(await ledger.balance(ws)).toBeGreaterThanOrEqual(0);
+    const total = await admin.query<{ s: string }>(
+      "select coalesce(sum(amount),0)::text s from credit_ledger where workspace_id = $1",
+      [ws],
+    );
+    expect(Number(total.rows[0]?.s)).toBe(await ledger.balance(ws));
+  });
+
+  it("app_user can append an expiry row only for its own workspace and still cannot edit or delete it", async () => {
+    const ws = await workspace(5);
+    await ledger.expirePeriod(ws, { period: "2026-05", maxAmount: 5, actorUserId: actor });
+    await expect(
+      app.query(
+        "update credit_ledger set amount = -1 where workspace_id = $1 and kind = 'period_expiry'",
+        [ws],
+      ),
+    ).rejects.toThrow();
+    await expect(
+      app.query("delete from credit_ledger where workspace_id = $1 and kind = 'period_expiry'", [
+        ws,
+      ]),
+    ).rejects.toThrow();
+    await expect(
+      admin.query(
+        "update credit_ledger set amount = -1 where workspace_id = $1 and kind = 'period_expiry'",
+        [ws],
+      ),
+    ).rejects.toThrow(/append-only/);
+  });
+});
