@@ -1,0 +1,73 @@
+{
+  "assistants": {
+    "items": {
+      "chatgpt": "ChatGPT",
+      "claude": "Claude",
+      "copilot": "Microsoft Copilot",
+      "cursor": "Cursor",
+      "gemini": "Gemini",
+      "perplexity": "Perplexity"
+    },
+    "note": "Assistant names belong to their owners; listing means protocol compatibility.",
+    "sub": "Any MCP-compatible assistant can connect. Setup guides ship with the launch.",
+    "title": "Works with your favorite AI assistants"
+  },
+  "badge": "Coming soon",
+  "final": {
+    "sub": "Your audits today become the answers your assistant gives tomorrow.",
+    "title": "Be ready for Rasad MCP"
+  },
+  "hero": {
+    "sub": "Rasad MCP connects your Rasad data to MCP-compatible AI assistants like ChatGPT, Claude and Gemini. Ask in plain language, get answers from your own audits.",
+    "title": "Live SEO and AI-visibility data in your AI assistant"
+  },
+  "how": {
+    "step1": {
+      "body": "Sign up free and add your site. Your first audit runs in minutes.",
+      "title": "Create your account"
+    },
+    "step2": {
+      "body": "When Rasad MCP launches, link it to your MCP-compatible assistant from your settings.",
+      "title": "Connect your assistant"
+    },
+    "step3": {
+      "body": "Ask questions in chat and get answers built on your own Rasad data.",
+      "title": "Ask in plain language"
+    },
+    "title": "How to use Rasad MCP"
+  },
+  "mock": {
+    "answer1": "Your visibility improved after the latest fixes.",
+    "answer2": "Two pages still need work: title length and a missing FAQ section.",
+    "answer3": "Want the full list?",
+    "label": "Example",
+    "prompt": "How visible is my site in AI answers this week?"
+  },
+  "prompts": {
+    "audit": {
+      "body": "Find the pages that need work first.",
+      "prompt": "Using my Rasad audit for [site], list the five pages that need fixes first and explain why for each.",
+      "title": "Prioritize fixes"
+    },
+    "copied": "Copied",
+    "geo": {
+      "body": "See how AI assistants talk about your business.",
+      "prompt": "Using my Rasad AI-visibility data, summarize how AI assistants describe [business] and where competitors appear instead.",
+      "title": "Check AI visibility"
+    },
+    "report": {
+      "body": "Turn this month's data into three actions.",
+      "prompt": "Using my Rasad data for this month, summarize what changed in my visibility and give me three recommended actions.",
+      "title": "Summarize changes"
+    },
+    "sub": "Copy a prompt and paste it into your assistant once Rasad MCP is connected.",
+    "title": "Prompt ideas",
+    "try": "Copy this prompt"
+  },
+  "what": {
+    "p1": "MCP (Model Context Protocol) is an open standard that lets AI assistants connect to external tools and data sources.",
+    "p2": "Rasad MCP makes your audits, scores and recommendations available inside the assistant you already use.",
+    "p3": "It is in active development. The audits you run today are the data it will answer from.",
+    "title": "What is Rasad MCP?"
+  }
+}

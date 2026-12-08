@@ -8,6 +8,10 @@
     "description": "Audit your site, check your AI readiness and track your visibility.",
     "title": "See how Google and AI see your business"
   },
+  "mcp": {
+    "description": "Connect your Rasad audits and AI-visibility data to MCP-compatible AI assistants. Coming soon.",
+    "title": "Rasad MCP: your data in your AI assistant"
+  },
   "pricing": {
     "description": "Monthly plans by country, in US dollars. Start with the free plan.",
     "title": "Pricing"

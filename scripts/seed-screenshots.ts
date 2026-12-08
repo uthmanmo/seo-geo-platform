@@ -222,6 +222,7 @@ try {
   const shots: [string, string][] = [];
   for (const lang of ["en", "ar"]) {
     shots.push([`pricing-${lang}`, `/${lang}/pricing`]);
+    shots.push([`mcp-${lang}`, `/${lang}/mcp`]);
     shots.push([`home-${lang}`, `/${lang}`]);
     shots.push([`today-${lang}`, `/${lang}/w/${slug}/today`]);
     shots.push([`sites-${lang}`, `/${lang}/w/${slug}/sites`]);
