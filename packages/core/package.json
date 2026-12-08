@@ -19,6 +19,7 @@
     "./audit-runner": "./src/audit-runner.ts",
     "./audit-job": "./src/audit-job.ts",
     "./audit-report": "./src/audit-report.ts",
+    "./citation-gaps": "./src/citation-gaps.ts",
     "./crawler-config": "./src/crawler-config.ts"
   },
   "scripts": {
