@@ -8,7 +8,9 @@ import { resolveLocale } from "../../../../../../../../lib/locale";
 import { getSiteAudit } from "../../../../../../../../lib/sites-service";
 import { runFailureKey } from "../../../../../../../../lib/sites-view";
 import { getWorkspaceContext } from "../../../../../../../../lib/workspace-context";
+import { Badge } from "../../../../../../../../components/ui/badge";
 import { Button } from "../../../../../../../../components/ui/button";
+import { Notice, PageFrame, Section } from "../../../../../../../../components/ui/card";
 import { cancelAuditAction, startAuditAction } from "./actions";
 
 const ERRORS = [
@@ -20,6 +22,13 @@ const ERRORS = [
   "generic",
 ] as const;
 const NOTICES = ["started", "existing", "cancelRequested", "cancelFinished"] as const;
+
+const SEVERITY_TONE = {
+  high: "danger",
+  medium: "neutral",
+  low: "neutral",
+  info: "accent",
+} as const;
 
 // P1-05. Owners and admins can start an audit on a verified site and cancel a waiting or running
 // one. Starting only creates the run: nothing is crawled before the crawl switch is on (owner
@@ -46,10 +55,9 @@ export default async function AuditPage({
     audit = await getSiteAudit(workspace.userId, workspace.workspaceId, siteId);
   } catch {
     return (
-      <div>
-        <h1>{t("audit.page.title")}</h1>
-        <p role="alert">{t("sites.error.generic")}</p>
-      </div>
+      <PageFrame title={t("audit.page.title")}>
+        <Notice tone="error">{t("sites.error.generic")}</Notice>
+      </PageFrame>
     );
   }
   if (audit === null) notFound();
@@ -59,22 +67,31 @@ export default async function AuditPage({
   const canStart = canWrite && site.status === "verified" && !active;
   const pagePath = `/${lang}/w/${ws}/sites/${site.id}/audit`;
   return (
-    <div>
-      <p>
-        <Link href={`/${lang}/w/${ws}/sites/${site.id}`}>{t("sites.detail.back")}</Link>
-      </p>
-      <h1>{t("audit.page.title")}</h1>
-      <p dir="ltr">{site.domain}</p>
-      {error === undefined ? null : <p role="alert">{t(`audit.page.error.${error}`)}</p>}
-      {notice === undefined ? null : <p role="status">{t(`audit.page.notice.${notice}`)}</p>}
-      <section aria-label={t("audit.page.start")}>
+    <PageFrame title={t("audit.page.title")} width="5xl">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Link
+          href={`/${lang}/w/${ws}/sites/${site.id}`}
+          className="text-sm text-prism-muted no-underline hover:text-prism-fg"
+        >
+          {t("sites.detail.back")}
+        </Link>
+        <p dir="ltr" className="text-sm text-prism-muted">
+          {site.domain}
+        </p>
+      </div>
+      {error === undefined ? null : <Notice tone="error">{t(`audit.page.error.${error}`)}</Notice>}
+      {notice === undefined ? null : <Notice tone="ok">{t(`audit.page.notice.${notice}`)}</Notice>}
+      <Section id="start" title={t("audit.page.start")}>
         {canWrite ? (
-          <form action={startAuditAction.bind(null, lang, ws, site.id)}>
+          <form
+            action={startAuditAction.bind(null, lang, ws, site.id)}
+            className="flex flex-col gap-3"
+          >
             <input type="hidden" name="key" value={randomUUID()} />
-            <Button type="submit" disabled={!canStart}>
+            <Button type="submit" disabled={!canStart} className="self-start">
               {t("audit.page.start")}
             </Button>
-            <p>
+            <p className="text-sm text-prism-muted">
               {t(
                 site.status !== "verified"
                   ? "audit.page.needsVerification"
@@ -83,7 +100,7 @@ export default async function AuditPage({
             </p>
           </form>
         ) : (
-          <p>{t("audit.page.viewerHint")}</p>
+          <p className="text-sm text-prism-muted">{t("audit.page.viewerHint")}</p>
         )}
         {canWrite && active ? (
           <form action={cancelAuditAction.bind(null, lang, ws, site.id)}>
@@ -94,77 +111,104 @@ export default async function AuditPage({
           </form>
         ) : null}
         <p>
-          <Link href={pagePath}>{t("audit.page.refresh")}</Link>
+          <Link
+            href={pagePath}
+            className="text-sm text-prism-muted no-underline hover:text-prism-fg"
+          >
+            {t("audit.page.refresh")}
+          </Link>
         </p>
-      </section>
+      </Section>
       {run === null ? (
-        <section>
-          <h2>{t("audit.page.empty.title")}</h2>
-          <p>
+        <Section id="empty" title={t("audit.page.empty.title")}>
+          <p className="text-sm text-prism-muted">
             {t(
               site.status === "verified" ? "audit.page.empty.body" : "audit.page.needsVerification",
             )}
           </p>
-        </section>
+        </Section>
       ) : run.status === "queued" ? (
-        <div role="status">
-          <p>{t("audit.page.queued")}</p>
-          <p>{t("audit.page.queuedNote")}</p>
+        <div role="status" className="flex flex-col gap-1">
+          <p className="font-medium">{t("audit.page.queued")}</p>
+          <p className="text-sm text-prism-muted">{t("audit.page.queuedNote")}</p>
         </div>
       ) : run.status === "running" ? (
-        <div role="status">
-          <p>{t("audit.page.running")}</p>
-          <p>
+        <div role="status" className="flex flex-col gap-1">
+          <p className="font-medium">{t("audit.page.running")}</p>
+          <p className="text-sm text-prism-muted">
             {t("audit.page.pagesChecked")}: {run.pagesFound}
           </p>
         </div>
       ) : run.status === "canceled" ? (
-        <p>{t("audit.page.canceled")}</p>
+        <p className="text-sm text-prism-muted">{t("audit.page.canceled")}</p>
       ) : run.status === "failed" ? (
-        <section>
-          <h2>{t("audit.page.failed.title")}</h2>
-          <p role="alert">{t(runFailureKey(run.failureCode))}</p>
-        </section>
+        <Section id="failed" title={t("audit.page.failed.title")}>
+          <Notice tone="error">{t(runFailureKey(run.failureCode))}</Notice>
+        </Section>
       ) : report === null ? null : (
-        <section>
-          <dl>
-            <dt>{t("audit.page.pagesChecked")}</dt>
-            <dd>{run.pagesFound}</dd>
-            <dt>{t("audit.page.pagesWithFindings")}</dt>
-            <dd>{report.pagesWithFindings}</dd>
-            <dt>{t("audit.page.totalFindings")}</dt>
-            <dd>{audit.total}</dd>
+        <Section id="report" title={t("audit.page.results")}>
+          <dl className="m-0 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
+            <div>
+              <dt className="text-prism-muted">{t("audit.page.pagesChecked")}</dt>
+              <dd className="m-0 text-lg font-semibold">{run.pagesFound}</dd>
+            </div>
+            <div>
+              <dt className="text-prism-muted">{t("audit.page.pagesWithFindings")}</dt>
+              <dd className="m-0 text-lg font-semibold">{report.pagesWithFindings}</dd>
+            </div>
+            <div>
+              <dt className="text-prism-muted">{t("audit.page.totalFindings")}</dt>
+              <dd className="m-0 text-lg font-semibold">{audit.total}</dd>
+            </div>
             {run.finishedAt === null ? null : (
-              <>
-                <dt>{t("audit.page.finishedAt")}</dt>
-                <dd dir="ltr">{run.finishedAt.toISOString().slice(0, 16).replace("T", " ")} UTC</dd>
-              </>
+              <div>
+                <dt className="text-prism-muted">{t("audit.page.finishedAt")}</dt>
+                <dd dir="ltr" className="m-0 text-lg font-semibold">
+                  {run.finishedAt.toISOString().slice(0, 16).replace("T", " ")} UTC
+                </dd>
+              </div>
             )}
           </dl>
           {report.groups.length === 0 ? (
-            <p>{t("audit.page.noFindings")}</p>
+            <p className="text-sm text-prism-muted">{t("audit.page.noFindings")}</p>
           ) : (
             <>
-              {audit.truncated ? <p role="status">{t("audit.page.partial")}</p> : null}
+              {audit.truncated ? <Notice tone="ok">{t("audit.page.partial")}</Notice> : null}
               {AREAS.map((area) => {
                 const inArea = report.groups.filter((g) => g.area === area);
                 if (inArea.length === 0) return null;
                 return (
-                  <section key={area} aria-labelledby={`area-${area}`}>
-                    <h3 id={`area-${area}`}>{t(`audit.area.${area}`)}</h3>
-                    <ul>
+                  <section
+                    key={area}
+                    aria-labelledby={`area-${area}`}
+                    className="flex flex-col gap-2"
+                  >
+                    <h3 id={`area-${area}`} className="text-base font-semibold">
+                      {t(`audit.area.${area}`)}
+                    </h3>
+                    <ul className="m-0 flex list-none flex-col gap-2 p-0">
                       {inArea.map((g) => (
-                        <li key={g.code}>
-                          <strong>{t(`audit.severity.${g.severity}`)}</strong> {t(g.messageKey)}{" "}
-                          <span>
-                            {t("audit.page.pagesAffected")}: {g.pages}
-                          </span>
+                        <li
+                          key={g.code}
+                          className="flex flex-col gap-1 rounded-prism-input border border-prism-border p-3 text-sm"
+                        >
+                          <div className="flex flex-wrap items-center gap-2">
+                            <Badge tone={SEVERITY_TONE[g.severity]}>
+                              {t(`audit.severity.${g.severity}`)}
+                            </Badge>
+                            <span>{t(g.messageKey)}</span>
+                            <span className="text-prism-muted">
+                              {t("audit.page.pagesAffected")}: {g.pages}
+                            </span>
+                          </div>
                           {g.sampleUrls.length === 0 ? null : (
                             <details>
-                              <summary>{t("audit.page.examples")}</summary>
-                              <ul>
+                              <summary className="cursor-pointer text-prism-muted">
+                                {t("audit.page.examples")}
+                              </summary>
+                              <ul className="m-0 list-none p-0 pt-1">
                                 {g.sampleUrls.map((u) => (
-                                  <li key={u} dir="ltr">
+                                  <li key={u} dir="ltr" className="break-all">
                                     {u}
                                   </li>
                                 ))}
@@ -177,30 +221,31 @@ export default async function AuditPage({
                   </section>
                 );
               })}
-              {report.severityProvisional ? <p>{t("audit.page.provisional")}</p> : null}
+              {report.severityProvisional ? (
+                <p className="text-sm text-prism-muted">{t("audit.page.provisional")}</p>
+              ) : null}
             </>
           )}
-        </section>
+        </Section>
       )}
       {runs.length < 2 ? null : (
-        <section aria-labelledby="audit-history">
-          <h2 id="audit-history">{t("audit.page.history.title")}</h2>
-          <ul>
+        <Section id="audit-history" title={t("audit.page.history.title")}>
+          <ul className="m-0 flex list-none flex-col gap-2 p-0 text-sm">
             {runs.map((r) => (
-              <li key={r.id}>
+              <li key={r.id} className="flex flex-wrap items-center gap-2">
                 <strong>{t(`audit.page.status.${r.status}`)}</strong>{" "}
-                <span>{t("audit.page.history.requested")}: </span>
+                <span className="text-prism-muted">{t("audit.page.history.requested")}: </span>
                 <bdi dir="ltr">
                   {r.createdAt.toISOString().slice(0, 16).replace("T", " ")} UTC
                 </bdi>{" "}
-                <span>
+                <span className="text-prism-muted">
                   {t("audit.page.history.pages")}: {r.pagesFound}
                 </span>
               </li>
             ))}
           </ul>
-        </section>
+        </Section>
       )}
-    </div>
+    </PageFrame>
   );
 }
