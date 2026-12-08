@@ -210,6 +210,7 @@ export function AuthScreen({
       email: field(form, "email"),
       password: field(form, "password"),
       acceptTerms: form.get("acceptTerms") === "on" ? true : false,
+      adultConfirmed: form.get("adultConfirmed") === "on" ? true : false,
       locale,
     });
     if (!parsed.success) {
@@ -291,6 +292,12 @@ export function AuthScreen({
             autoComplete={mode === "signup" ? "new-password" : "current-password"}
           />
         </label>
+        {mode === "signup" ? (
+          <label className="flex items-center gap-2 text-sm text-prism-muted">
+            <input name="adultConfirmed" type="checkbox" className="size-4 accent-prism-accent" />
+            <span>{copy.signup.adult}</span>
+          </label>
+        ) : null}
         {mode === "signup" ? (
           <label className="flex items-center gap-2 text-sm text-prism-muted">
             <input name="acceptTerms" type="checkbox" className="size-4 accent-prism-accent" />

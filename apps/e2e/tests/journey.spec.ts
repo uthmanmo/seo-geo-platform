@@ -24,6 +24,7 @@ test("sign-up to sign-out", async ({ page }, info) => {
     await page.locator("input[name=name]").fill(account.name);
     await page.locator("input[name=email]").fill(account.email);
     await page.locator("input[name=password]").fill(account.password);
+    await page.locator("input[name=adultConfirmed]").check();
     await page.locator("input[name=acceptTerms]").check();
     await page.locator("button[type=submit]").click();
     await page.waitForURL(new RegExp(`/${lang}/verify$`));

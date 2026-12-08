@@ -148,6 +148,7 @@ try {
       email,
       password,
       acceptTerms: true,
+      adultConfirmed: true,
       locale: "en",
     });
     if (signup.status !== 202) throw new Error(`signup ${String(signup.status)}`);

@@ -6,6 +6,7 @@ export const signupBody = z.object({
   // Provisional minimum from p0-spec. TO VERIFY before it is treated as final.
   password: z.string().min(12).max(256),
   acceptTerms: z.literal(true),
+  adultConfirmed: z.literal(true),
   locale: z.enum(["ar", "en"]),
 });
 

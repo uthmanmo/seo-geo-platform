@@ -6,6 +6,7 @@ const signup = {
   email: "samira@example.com",
   password: "a long passphrase",
   acceptTerms: true as const,
+  adultConfirmed: true as const,
   locale: "ar" as const,
 };
 

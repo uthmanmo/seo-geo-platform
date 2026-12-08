@@ -118,7 +118,14 @@ try {
     `${String(anon.status)} ${anon.headers.get("location") ?? ""}`,
   );
 
-  const signupBody = { name: "E2E User", email, password, acceptTerms: true, locale: "en" };
+  const signupBody = {
+    name: "E2E User",
+    email,
+    password,
+    acceptTerms: true,
+    adultConfirmed: true,
+    locale: "en",
+  };
   check(
     "signup without Origin is refused",
     (

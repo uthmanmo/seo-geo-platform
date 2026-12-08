@@ -79,6 +79,7 @@ describe("signup", () => {
       [{ password: `${email.split("@")[0] ?? ""}-xyz-123` }, "password", "contains_email"],
       [{ email: "not-an-email" }, "email", undefined],
       [{ acceptTerms: false }, "terms", undefined],
+      [{ adultConfirmed: false }, "adult", undefined],
       [{ name: "" }, "name", undefined],
     ];
     for (const [override, field, problem] of cases) {
