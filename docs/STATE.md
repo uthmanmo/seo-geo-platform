@@ -1193,3 +1193,8 @@ Answers keyed to the numbered open-values list. Status per item:
 ## 2026-12-08 local end-to-end audit proof
 
 - scripts/e2e-audit-proof.ts: throwaway Postgres, built web app, real worker with the crawl on only through the test hook (shipped constant still false), fixture site through an injected fetcher (no network). Result: start button, queued job, completed run, 6 pages checked, 21 findings, 100 credits granted, 96 left (4 analyzed pages charged; the 404 and the off-site redirect were free). Not a real-network run.
+
+## 2026-12-08 citation-linked recommendations (design + pure module)
+
+- Owner approval Dec 8 17:27. docs/architecture/citation-recommendations.md plus packages/core/src/citation-gaps.ts (tested). Takes citation observations as input, so it works on fixtures now and stored provider answers later. No provider call, no storage, no UI wired. Shows no data when there is none; never guesses a page for a prompt.
+- Open: storage table and provider calls need an owner decision (accounts, spend).
