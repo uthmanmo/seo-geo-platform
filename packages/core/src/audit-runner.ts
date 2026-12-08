@@ -146,6 +146,8 @@ export function parseRetryAfter(value: string | undefined, nowMs: number): numbe
 export interface RunSummary {
   status: "completed" | "failed" | "canceled";
   pages: number;
+  /** Pages that returned 200 HTML and were analyzed: the only pages that cost credits. */
+  analyzedPages: number;
   findings: number;
   failureCode?: string;
 }
@@ -221,6 +223,7 @@ export async function runAudit(o: RunnerOptions): Promise<RunSummary> {
     }
   };
   let pages = 0;
+  let analyzed = 0;
   let total = 0;
   const emit = async (list: FindingRecord[]): Promise<void> => {
     if (list.length === 0) return;
@@ -237,8 +240,8 @@ export async function runAudit(o: RunnerOptions): Promise<RunSummary> {
         : { status, pagesFound: pages, failureCode },
     );
     return failureCode === undefined
-      ? { status, pages, findings: total }
-      : { status, pages, findings: total, failureCode };
+      ? { status, pages, analyzedPages: analyzed, findings: total }
+      : { status, pages, analyzedPages: analyzed, findings: total, failureCode };
   };
   await o.sink.start();
   try {
@@ -434,6 +437,7 @@ export async function runAudit(o: RunnerOptions): Promise<RunSummary> {
       if (!/^(text\/html|application\/xhtml\+xml)/i.test(res.contentType)) continue;
       try {
         const audit = auditHtml(res.body, res.url);
+        analyzed += 1;
         await emit(
           audit.findings.map((f) => ({
             url: item.url,
@@ -460,7 +464,13 @@ export async function runAudit(o: RunnerOptions): Promise<RunSummary> {
       /* the run stays open: the job layer must time it out */
     }
     if (e instanceof Error && e.name === "AbortError") throw e;
-    return { status: "failed", pages, findings: total, failureCode: "runner_error" };
+    return {
+      status: "failed",
+      pages,
+      analyzedPages: analyzed,
+      findings: total,
+      failureCode: "runner_error",
+    };
   }
 }
 
