@@ -251,6 +251,8 @@ try {
     }
     shots.push([`audit-queued-${lang}`, `/${lang}/w/${slug}/sites/${ids.queuedSite}/audit`]);
     shots.push([`login-mfa-${lang}`, `/${lang}/login/mfa`]);
+    // The token is only checked on submit, so a seed token renders the real reset form.
+    shots.push([`reset-${lang}`, `/${lang}/reset/seed-token`]);
   }
   // Press the real start button once (English, wide): it only creates a queued run in the
   // throwaway database. Nothing is crawled: the crawl switch is off and no worker runs.
