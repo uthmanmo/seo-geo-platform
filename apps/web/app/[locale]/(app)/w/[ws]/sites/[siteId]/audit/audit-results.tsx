@@ -43,7 +43,7 @@ const SEV = {
     Icon: CircleDot,
     chip: "bg-prism-track text-prism-muted",
     edge: "border-s-prism-border",
-    bar: "bg-prism-border",
+    bar: "bg-prism-muted",
   },
 } as const;
 
@@ -61,7 +61,11 @@ function HealthRing({ good, total }: { good: number; total: number }): ReactNode
   const c = 2 * Math.PI * r;
   const share = total === 0 ? 0 : good / total;
   return (
-    <div className="relative size-28 shrink-0" role="img" aria-label={`${good} / ${total}`}>
+    <div
+      className="relative size-28 shrink-0"
+      role="img"
+      aria-label={`${String(good)} / ${String(total)}`}
+    >
       <svg viewBox="0 0 100 100" className="size-full -rotate-90" aria-hidden="true">
         <circle cx="50" cy="50" r={r} fill="none" strokeWidth="9" className="stroke-prism-track" />
         <circle
@@ -71,7 +75,7 @@ function HealthRing({ good, total }: { good: number; total: number }): ReactNode
           fill="none"
           strokeWidth="9"
           strokeLinecap="round"
-          strokeDasharray={`${share * c} ${c}`}
+          strokeDasharray={`${String(share * c)} ${String(c)}`}
           className="stroke-prism-accent"
         />
       </svg>
@@ -169,10 +173,10 @@ export function AreaCards({ t, report }: { t: T; report: AuditReport }): ReactNo
           const clean = groups.length === 0;
           const worst = SEVERITIES.find((s) => counts[s] > 0);
           return (
-            <li key={area}>
+            <li key={area} className="flex">
               <a
                 href={clean ? undefined : `#area-${area}`}
-                className="flex h-full flex-col gap-3 rounded-prism-input border border-prism-border bg-prism-bg p-4 text-prism-fg no-underline"
+                className="flex min-w-0 flex-1 flex-col gap-3 rounded-prism-input border border-prism-border bg-prism-bg p-4 text-prism-fg no-underline"
               >
                 <span className="flex items-center gap-3">
                   <span
@@ -204,7 +208,7 @@ export function AreaCards({ t, report }: { t: T; report: AuditReport }): ReactNo
                           <span
                             key={s}
                             className={SEV[s].bar}
-                            style={{ width: `${(counts[s] / sum) * 100}%` }}
+                            style={{ width: `${String((counts[s] / sum) * 100)}%` }}
                           />
                         ),
                       )}

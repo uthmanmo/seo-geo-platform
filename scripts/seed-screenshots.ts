@@ -228,6 +228,17 @@ try {
       ["https://example-store.test/", "title_missing"],
       ["https://example-store.test/a", "title_missing"],
       ["https://example-store.test/b", "h1_missing"],
+      ["https://example-store.test/b", "noindex"],
+      ["https://example-store.test/c", "canonical_missing"],
+      ["https://example-store.test/c", "description_missing"],
+      ["https://example-store.test/", "description_missing"],
+      ["https://example-store.test/a", "jsonld_invalid"],
+      ["https://example-store.test/", "aeo_no_question_headings"],
+      ["https://example-store.test/b", "aeo_question_no_answer"],
+      ["https://example-store.test/", "ai_crawler_blocked"],
+      ["https://example-store.test/a", "nojs_no_content"],
+      ["https://example-store.test/c", "eeat_no_author"],
+      ["https://example-store.test/", "eeat_no_contact_link"],
     ] as const) {
       await c.query(
         "insert into sv_audit_findings (workspace_id, run_id, url, source, code) values ($1,$2,$3,'html',$4)",
