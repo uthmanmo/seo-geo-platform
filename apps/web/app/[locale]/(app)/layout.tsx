@@ -9,7 +9,7 @@ import { LocaleSwitcher } from "../../../components/locale-switcher";
 import { resolveLocale } from "../../../lib/locale";
 import { fillTrialDays } from "../../../lib/trial-banner";
 import { getTrialState } from "../../../lib/trial-state";
-import { FileText, Globe, LayoutDashboard, Radar } from "lucide-react";
+import { Coins, FileText, Globe, LayoutDashboard, Radar, Settings, Users } from "lucide-react";
 import { notFound, redirect } from "next/navigation";
 import { LogoutButton } from "../../../components/logout-button";
 import { NOINDEX } from "../../../lib/public-metadata";
@@ -29,6 +29,9 @@ export async function generateMetadata({
 const NAV: NavItem[] = [
   { href: "/today" },
   { href: "/sites" },
+  { href: "/members" },
+  { href: "/credits" },
+  { href: "/settings" },
   { href: "/geo", flag: "geo" },
   { href: "/reports", flag: "reports" },
 ];
@@ -36,6 +39,9 @@ const NAV: NavItem[] = [
 const NAV_ICON = {
   "/today": <LayoutDashboard size={18} aria-hidden />,
   "/sites": <Globe size={18} aria-hidden />,
+  "/members": <Users size={18} aria-hidden />,
+  "/credits": <Coins size={18} aria-hidden />,
+  "/settings": <Settings size={18} aria-hidden />,
   "/geo": <Radar size={18} aria-hidden />,
   "/reports": <FileText size={18} aria-hidden />,
 } as const;
@@ -43,6 +49,9 @@ const NAV_ICON = {
 const LABEL_KEY = {
   "/today": "nav.today",
   "/sites": "nav.sites",
+  "/members": "members.title",
+  "/credits": "nav.credits",
+  "/settings": "nav.settings",
   "/geo": "nav.geo",
   "/reports": "nav.reports",
 } as const;
