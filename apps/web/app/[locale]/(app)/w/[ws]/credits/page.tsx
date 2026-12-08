@@ -7,8 +7,8 @@ import { resolveLocale } from "../../../../../../lib/locale";
 import { readNumbering } from "../../../../../../lib/settings-data";
 import { getWorkspaceContext } from "../../../../../../lib/workspace-context";
 
-// Placeholder until the owner decides what a credit buys: the page shows only the real balance
-// from the ledger, no activity list and no cost preview (the ledger has no activity read yet).
+// The balance comes from the real ledger. The fixed cost table is the owner's 2026-12-08 decision
+// (docs/STATE.md). No activity list and no cost preview yet: the ledger has no activity read.
 export default async function CreditsPage({
   params,
 }: {
@@ -34,6 +34,14 @@ export default async function CreditsPage({
         ) : (
           <p className="m-0 text-2xl font-semibold">{credits.balanceLabel}</p>
         )}
+      </Section>
+      <Section id="what-they-buy" title={translate(lang, "credits.whatTheyBuy")}>
+        <ul className="m-0 flex list-none flex-col gap-2 p-0 text-sm text-prism-muted">
+          <li>{translate(lang, "credits.buy.page")}</li>
+          <li>{translate(lang, "credits.buy.keyword")}</li>
+          <li>{translate(lang, "credits.buy.ai")}</li>
+          <li>{translate(lang, "credits.buy.competitor")}</li>
+        </ul>
       </Section>
     </PageFrame>
   );

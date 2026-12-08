@@ -7,6 +7,12 @@
   "activity.empty": "No activity yet.",
   "activity.used": "Used",
   "balance": "Balance",
+  "buy": {
+    "ai": "AI visibility check: 5 credits.",
+    "competitor": "Competitor report: 10 credits.",
+    "keyword": "Keyword research query: 1 credit.",
+    "page": "One page crawled and analyzed (SEO, GEO and AEO together): 1 credit."
+  },
   "costPreview": "Uses {count, plural, one {# credit} other {# credits}}",
   "error": "We couldn't load your credits right now. Your balance is safe.",
   "low": "You're running low on credits.",
