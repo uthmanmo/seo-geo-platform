@@ -1206,3 +1206,7 @@ Answers keyed to the numbered open-values list. Status per item:
 ## 2026-12-08 month-end credit expiry (no rollover)
 
 - Owner approval Dec 8 17:27 (item 3). Migration 0027 adds ledger kind `period_expiry` (negative, no reservation, reason required). Ledger.expirePeriod and expireMonthlyCredits (capped by balance and plan allowance, idempotent per period, audit row). Append-only unchanged. Not wired to a scheduler or payments. Open: allowance-first assumption, ADR-005 follow-up note. See docs/security-reviews/credits-debit.md.
+
+## 2026-12-08 expiry changed to a bucket model
+
+- DECIDED (owner, Dec 8 19:58): purchased/extra credits are never zeroed at month end. Expiry now removes only the unused part of the monthly allowance (usage draws from the allowance first); the amount is derived from the ledger (grant of the period minus spending in its window), capped by the balance. Replaces the earlier min(balance, allowance) assumption. Ledger.expirePeriod no longer takes maxAmount; expireMonthlyCredits no longer takes plan or allowances. ADR-005 got a dated amendment for the new kind. Still not wired to a scheduler.

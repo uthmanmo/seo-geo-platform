@@ -109,3 +109,11 @@ Commit versus expire race: both go through the lock and the `status = 'held'` gu
 - Balance math is one function and one invariant, easy to test and audit.
 - Per-workspace serialization limits throughput of credit operations to one at a time per workspace, which is fine for P0 volumes.
 - Partial commits and refunds are expressible without editing history.
+
+## Amendment 2026-12-08: kind `period_expiry`
+
+Owner-approved no-rollover model (WhatsApp Dec 8, 17:27 and 19:58). The kind list in section 1 gains an eighth
+kind, `period_expiry`: `amount < 0`, no reservation, a reason is required (migration 0027). It removes the
+unused part of a period's monthly allowance at month end; purchased credits are never expired and usage draws
+from the allowance first. `adjust` is unchanged (still `> 0`, no negative adjustments). The ledger stays
+append-only and the balance is still `sum(amount)`. Details and tests: docs/security-reviews/credits-debit.md.
