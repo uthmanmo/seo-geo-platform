@@ -750,3 +750,5 @@
 749,catalog,trial.lp.limits.audit,"Crawl up to 50 pages per audit, about 4 audits per month.",حتى 50 صفحة في التدقيق الواحد، ونحو 4 تدقيقات في الشهر.,free-trial landing limits block: apps/web/app/[locale]/free-trial/page.tsx,,,
 750,catalog,trial.lp.limits.results,"See your overall score and findings summary, with the first five recommendations in detail.",اطّلع على نتيجتك الإجمالية وملخص النتائج، مع تفاصيل أول خمس توصيات.,free-trial landing limits block: apps/web/app/[locale]/free-trial/page.tsx,,,
 751,catalog,trial.lp.limits.locked,"Exports, alerts and history are part of the paid plans.",التصدير والتنبيهات والسجل جزء من الباقات المدفوعة.,free-trial landing limits block: apps/web/app/[locale]/free-trial/page.tsx,,,
+752,catalog,today.checklist.done,Done,تم,today checklist state badge: apps/web/app/[locale]/(app)/w/[ws]/today/page.tsx,,,
+753,catalog,today.checklist.pending,Not done yet,لم تُنجز بعد,today checklist state badge: apps/web/app/[locale]/(app)/w/[ws]/today/page.tsx,,,

@@ -2,8 +2,10 @@
   "allSet": null,
   "checklist": {
     "account": null,
+    "done": null,
     "invite": null,
     "mfa": null,
+    "pending": null,
     "preferences": null,
     "progress": null,
     "site": null,
