@@ -138,30 +138,39 @@ try {
       headers: { "content-type": "application/json", origin: base },
       body: JSON.stringify(body),
     });
-  const email = `seed-${randomBytes(4).toString("hex")}@example.test`;
-  const password = `seed-${randomBytes(9).toString("hex")}`;
-  const signup = await post("/api/auth/signup", {
-    name: "Seed User",
-    email,
-    password,
-    acceptTerms: true,
-    locale: "en",
-  });
-  if (signup.status !== 202) throw new Error(`signup ${String(signup.status)}`);
-  let token: string | undefined;
-  for (let i = 0; i < 20 && token === undefined; i += 1) {
-    for (const file of await readdir(mailDir).catch(() => [] as string[])) {
-      const text = await readFile(join(mailDir, file), "utf8");
-      if (text.includes(email)) token = /\/verify\/([A-Za-z0-9_-]+)/.exec(text)?.[1];
+  // Sign up and verify a throwaway user through the real auth API (the "email" is a file under
+  // apps/web/tmp/mail, nothing is sent), then log in and return the session cookie.
+  const signUpVerifiedUser = async (): Promise<{ email: string; name: string; value: string }> => {
+    const email = `seed-${randomBytes(4).toString("hex")}@example.test`;
+    const password = `seed-${randomBytes(9).toString("hex")}`;
+    const signup = await post("/api/auth/signup", {
+      name: "Seed User",
+      email,
+      password,
+      acceptTerms: true,
+      locale: "en",
+    });
+    if (signup.status !== 202) throw new Error(`signup ${String(signup.status)}`);
+    let token: string | undefined;
+    for (let i = 0; i < 20 && token === undefined; i += 1) {
+      for (const file of await readdir(mailDir).catch(() => [] as string[])) {
+        const text = await readFile(join(mailDir, file), "utf8");
+        if (text.includes(email)) token = /\/verify\/([A-Za-z0-9_-]+)/.exec(text)?.[1];
+      }
+      if (token === undefined) await sleep(250);
     }
-    if (token === undefined) await sleep(250);
-  }
-  if ((await post("/api/auth/verify-email", { token })).status !== 200) throw new Error("verify");
-  const login = await post("/api/auth/login", { email, password });
-  const cookie = (login.headers.get("set-cookie") ?? "").split(";")[0] ?? "";
-  const cookieName = cookie.split("=")[0] ?? "";
-  const cookieValue = cookie.slice(cookieName.length + 1);
-  if (login.status !== 200 || cookieName === "") throw new Error("login");
+    if ((await post("/api/auth/verify-email", { token })).status !== 200) throw new Error("verify");
+    const login = await post("/api/auth/login", { email, password });
+    const cookie = (login.headers.get("set-cookie") ?? "").split(";")[0] ?? "";
+    const name = cookie.split("=")[0] ?? "";
+    const value = cookie.slice(name.length + 1);
+    if (login.status !== 200 || name === "") throw new Error("login");
+    return { email, name, value };
+  };
+  const first = await signUpVerifiedUser();
+  const email = first.email;
+  const cookieName = first.name;
+  const cookieValue = first.value;
 
   // Seed straight into the throwaway database as its owner (fake names, example domains only).
   const slug = "demo";
@@ -255,8 +264,8 @@ try {
   };
   await afterStart("wide", 1280);
   const only = process.env.SHOT_ONLY === undefined ? null : new RegExp(process.env.SHOT_ONLY);
-  for (const [name, path] of shots) {
-    if (only !== null && !only.test(name)) continue;
+  const takeShot = async (name: string, path: string): Promise<void> => {
+    if (only !== null && !only.test(name)) return;
     for (const [label, width] of [
       ["wide", 1280],
       ["narrow", 420],
@@ -274,6 +283,18 @@ try {
         join(outDir, `${prefix}-${name}-${label}.png`),
         Buffer.from(String(shot.data), "base64"),
       );
+    }
+  };
+  for (const [name, path] of shots) {
+    await takeShot(name, path);
+  }
+  // Onboarding only shows to a signed-in user with no workspace: the seeded owner is
+  // redirected away from it, so these shots sign in as a second throwaway user.
+  if (only === null || only.test("onboarding-en") || only.test("onboarding-ar")) {
+    const second = await signUpVerifiedUser();
+    await cdp.send("Network.setCookie", { name: second.name, value: second.value, url: base });
+    for (const lang of ["en", "ar"]) {
+      await takeShot(`onboarding-${lang}`, `/${lang}/onboarding`);
     }
   }
   cdp.close();

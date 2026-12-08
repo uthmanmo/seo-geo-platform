@@ -1,6 +1,9 @@
 "use client";
 
 import { useActionState } from "react";
+import { Button } from "./ui/button";
+import { Notice } from "./ui/card";
+import { FIELD_CLASS, Input } from "./ui/input";
 
 export interface OnboardingLabels {
   name: string;
@@ -32,20 +35,20 @@ export function OnboardingForm({
 }) {
   const [state, run, pending] = useActionState(action, { error: null });
   return (
-    <form action={run}>
-      <label>
+    <form action={run} className="flex flex-col gap-4">
+      <label className={FIELD_CLASS}>
         {labels.name}
-        <input name="name" required maxLength={100} />
+        <Input name="name" required maxLength={100} />
       </label>
-      <label>
+      <label className={FIELD_CLASS}>
         {labels.slug}
-        <input name="slug" required dir="ltr" autoCapitalize="none" autoCorrect="off" />
+        <Input name="slug" required dir="ltr" autoCapitalize="none" autoCorrect="off" />
+        <span className="text-sm font-normal text-prism-muted">{labels.slugHint}</span>
       </label>
-      <p>{labels.slugHint}</p>
-      <button type="submit" disabled={pending}>
+      <Button type="submit" disabled={pending} className="self-start">
         {labels.submit}
-      </button>
-      {state.error === null ? null : <p role="alert">{labels.errors[state.error]}</p>}
+      </Button>
+      {state.error === null ? null : <Notice tone="error">{labels.errors[state.error]}</Notice>}
     </form>
   );
 }
