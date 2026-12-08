@@ -817,3 +817,4 @@
 817,catalog,pricing.features.whiteLabel,White-label scheduled PDF reports,تقارير PDF مجدولة بعلامتك التجارية,pricing plan cards: apps/web/app/[locale]/pricing/page.tsx,,,
 819,catalog,pricing.features.included,Included,متضمَّن,pricing plan cards: apps/web/app/[locale]/pricing/page.tsx,,,
 820,catalog,pricing.features.excluded,Not included,غير متضمَّن,pricing plan cards: apps/web/app/[locale]/pricing/page.tsx,,,
+821,catalog,audit.page.creditsUsed,Credits used,الأرصدة المستخدمة,audit results page: apps/web/app/[locale]/(app)/w/[ws]/sites/[siteId]/audit/page.tsx,,,

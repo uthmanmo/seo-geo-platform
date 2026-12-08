@@ -103,3 +103,24 @@ export async function runFindings(
     total: first === undefined ? 0 : Number(first.total),
   };
 }
+
+/**
+ * Credits charged for one run: the `actual` of its ledger commit entry (key audit-run:<id>:commit,
+ * written by the worker). The same number the ledger billed, so the page matches billing. Null when
+ * there is no commit entry (a run from before credits were charged, or one not settled yet).
+ */
+export async function runCreditsCharged(
+  db: Queryable,
+  workspaceId: string,
+  runId: string,
+): Promise<number | null> {
+  const r = await db.query(
+    `select (meta->>'actual')::bigint as actual
+       from credit_ledger
+      where workspace_id = $1 and kind = 'commit' and idempotency_key = $2`,
+    [workspaceId, `audit-run:${runId}:commit`],
+  );
+  const row = r.rows[0] as { actual: string | number | null } | undefined;
+  if (row === undefined || row.actual === null) return null;
+  return Number(row.actual);
+}
