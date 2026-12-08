@@ -8,6 +8,8 @@ const STORAGE_KEY = "rasad.sidebar.collapsed";
 export interface FrameItem {
   href: string;
   label: string;
+  /** Decorative icon (for example a Lucide glyph); always hidden from screen readers. */
+  icon?: ReactNode;
 }
 
 export function AppFrame({
@@ -83,7 +85,12 @@ export function Sidebar({
         {items.map((item) => (
           <li key={item.href}>
             <a href={item.href} aria-current={isCurrent(current, item.href) ? "page" : undefined}>
-              {item.label}
+              {item.icon === undefined ? null : (
+                <span className="ui-icon" aria-hidden="true">
+                  {item.icon}
+                </span>
+              )}
+              <span className="ui-label">{item.label}</span>
             </a>
           </li>
         ))}
@@ -111,7 +118,12 @@ export function MobileTabBar({
           href={item.href}
           aria-current={isCurrent(current, item.href) ? "page" : undefined}
         >
-          {item.label}
+          {item.icon === undefined ? null : (
+            <span className="ui-icon" aria-hidden="true">
+              {item.icon}
+            </span>
+          )}
+          <span className="ui-label">{item.label}</span>
         </a>
       ))}
     </nav>

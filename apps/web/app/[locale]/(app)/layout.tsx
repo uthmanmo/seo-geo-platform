@@ -9,6 +9,7 @@ import { LocaleSwitcher } from "../../../components/locale-switcher";
 import { resolveLocale } from "../../../lib/locale";
 import { fillTrialDays } from "../../../lib/trial-banner";
 import { getTrialState } from "../../../lib/trial-state";
+import { FileText, Globe, LayoutDashboard, Radar } from "lucide-react";
 import { notFound, redirect } from "next/navigation";
 import { LogoutButton } from "../../../components/logout-button";
 import { NOINDEX } from "../../../lib/public-metadata";
@@ -31,6 +32,13 @@ const NAV: NavItem[] = [
   { href: "/geo", flag: "geo" },
   { href: "/reports", flag: "reports" },
 ];
+
+const NAV_ICON = {
+  "/today": <LayoutDashboard size={18} aria-hidden />,
+  "/sites": <Globe size={18} aria-hidden />,
+  "/geo": <Radar size={18} aria-hidden />,
+  "/reports": <FileText size={18} aria-hidden />,
+} as const;
 
 const LABEL_KEY = {
   "/today": "nav.today",
@@ -56,6 +64,7 @@ export default async function AppLayout({
   const items = visibleNav(NAV).map((item) => ({
     href: `/${lang}${item.href}`,
     label: translate(lang, LABEL_KEY[item.href as keyof typeof LABEL_KEY]),
+    icon: NAV_ICON[item.href as keyof typeof NAV_ICON],
   }));
   return (
     <>

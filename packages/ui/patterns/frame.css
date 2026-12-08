@@ -44,11 +44,41 @@
 
 .ui-sidebar a,
 .ui-tabbar a {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 10px;
   padding: 10px 12px;
   color: var(--prism-muted);
   text-decoration: none;
   border-radius: var(--prism-radius-input);
+}
+
+.ui-icon {
+  display: inline-flex;
+  inline-size: 18px;
+  block-size: 18px;
+  flex-shrink: 0;
+}
+
+.ui-icon svg {
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+/* Collapsed: icons carry the navigation, labels hide. */
+.ui-sidebar[data-collapsed="true"] a {
+  justify-content: center;
+}
+
+.ui-sidebar[data-collapsed="true"] .ui-label {
+  display: none;
+}
+
+/* The mobile tab bar stacks the icon over the label. */
+.ui-tabbar a {
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.75rem;
 }
 
 .ui-sidebar a:hover,
