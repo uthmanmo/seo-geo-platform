@@ -1066,3 +1066,34 @@ Other open items outside the list: the "outside the Kingdom" transfer sentence i
 - Done in this change (served and catalog text): the /free-trial subtitle no longer says "for 7 days" (en, ar; the other 8 locales have no text yet). The banner label is now "Free trial" with no day count. The "trial has ended" title and email subjects now speak of the trial limit, not an end date or a day count (ending soon: "close to your trial limit", ended: "reached your trial limit", midpoint: "so far"). The upgrade prompt no longer says "after your trial". The email template for "ending soon" no longer takes or prints a day count. The legal draft text was not touched (it has no trial duration).
 - Left on purpose, needs the design pass: code config keys lengthDays and graceDays in packages/config/trial.defaults.json, the TRIAL banner props daysLeft and key names (trial.banner.daysLeft, email trialEndingSoon), packages/core trial-events, the trial plan row in db tests. They assume a time limit. Nothing served reads them (the trial state source returns nothing today). The old docs and specs that mention 7 days are history, not served.
 - Arabic wording above needs native review.
+
+## 2026-12-08: owner answers to the 10 open values (WhatsApp, relayed by Main)
+
+Answers keyed to the numbered open-values list. Status per item:
+
+1. Legal entity: LATER. Stays a placeholder (unchanged from the 2026-12-07 entry).
+2. Contact addresses: LATER. Stays a placeholder.
+3. Providers and data locations: LATER. Stays a placeholder.
+4. Prices: DECIDED, approved as recorded (the 2026-12-07 "plan prices (item 4, amounts)" table stands). New requirement: the visitor's country MUST be determined automatically (open build item, not yet implemented). Payment provider: to be researched separately; no payment code meanwhile.
+5. Credits (what a "credit" means): the owner delegates this to us; a research proposal is coming and the owner will choose from it. Nothing is invented meanwhile; the Credits page stays a placeholder.
+6. Free-trial limits: research and proposal coming; the owner will choose. Limits stay placeholders.
+7. Roles and permissions: DECIDED. The Owner role has all permissions, controls all permissions and can grant them to team members.
+8. Audience 18+ verification: PENDING. The owner asked what it means; Main is explaining, then will ask how to verify. (Resolved later the same morning; see the next section.)
+9. Retention: research and proposal coming; the owner will choose. ADR-011 targets stay unpublished.
+10. Lawyer review: the legal department is on the owner's side. Lawyer review stays a gate before legal pages or sign-up open.
+
+## 2026-12-08: owner decision: 18+ verification is a mandatory sign-up checkbox, DECIDED
+
+- DECIDED (owner "موافق", Dec 8, relayed by Main): 18+ verification is a mandatory sign-up checkbox "I confirm I am 18 or older" (self-declaration, no ID check). No new payment or identity code beyond the checkbox. This resolves item 8 of the open-values list above. To be implemented as a small PR with EN/AR screenshots.
+
+## 2026-12-08: owner edit: "خارج المملكة" removed from the privacy text, DONE
+
+- EXPLICIT owner edit instruction (Dec 8, relayed by Main): remove the phrase "خارج المملكة" ("outside the Kingdom") from the privacy text, and its English counterpart if any. Edit in place, keep other text.
+- Done, exact changes (before -> after):
+  - docs/legal/owner-draft-2026-12-07-terms-privacy-faq-ar.md line 18 (TO FILL note, item 3): "أساس وضمانات أي نقل خارج المملكة،" -> "أساس وضمانات أي نقل،".
+  - Same file, section heading (was line 220): "## 5\. الاستضافة والنقل خارج المملكة" -> "## 5\. الاستضافة والنقل".
+  - Same file, body sentence (was line 224): "يخضع نقل البيانات الشخصية خارج المملكة للائحة نقل البيانات الشخصية خارج المملكة، ..." -> "يخضع نقل البيانات الشخصية للائحة نقل البيانات الشخصية، ...".
+  - apps/web/content/legal-draft-ar.json (rebuilt via scripts/build-legal-content.mjs): privacy section title "الاستضافة والنقل خارج المملكة" -> "الاستضافة والنقل"; the paragraph loses both occurrences the same way.
+- Zero occurrences of the phrase remain in the source draft or the served JSON. No served English text contained the phrase (grep: the only English "outside the Kingdom" mentions were the gap notes in this file). The earlier gap note (2026-12-07, "the sentence assumes Saudi law applies") is closed by this edit.
+- NOT touched: the internal memo docs/governance/owner-memo-2026-12-07-decisions-and-policy-ar.md still contains the phrase in its list of open items; it is an internal record, not privacy text. Flagged to Main in case the owner wants it changed too.
+- Arabic result needs native review; the removal itself is verbatim per the instruction.
