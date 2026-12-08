@@ -54,6 +54,12 @@ describe("AuthScreen wired to /api/auth", () => {
     });
   });
 
+  it("verify page without a token says the link was sent, not that the email is verified", () => {
+    render(<AuthScreen locale="en" mode="verify" />);
+    expect(screen.getByText("We sent you a verification link. Open it to continue.")).toBeTruthy();
+    expect(screen.queryByText("Email verified. Let's set up your workspace.")).toBeNull();
+  });
+
   it("verify page confirms a good token and rejects a bad one", async () => {
     const calls = stubFetch(200, { ok: true });
     const view = render(<AuthScreen locale="en" mode="verify" token="t1" />);
