@@ -1,6 +1,7 @@
 import { translate } from "@seo-geo/i18n";
 import { notFound, redirect } from "next/navigation";
 import { OnboardingForm } from "../../../../components/onboarding-form";
+import { PageFrame, Section } from "../../../../components/ui/card";
 import { resolveLocale } from "../../../../lib/locale";
 import { getSession } from "../../../../lib/session";
 import { getWorkspaceService } from "../../../../lib/tenancy-service";
@@ -25,25 +26,29 @@ export default async function OnboardingPage({
     if (first !== undefined) redirect(`/${lang}/w/${first.slug}/today`);
   }
   return (
-    <div>
-      <h1>{translate(lang, "onboarding.workspace.title")}</h1>
-      <p>{translate(lang, "onboarding.workspace.hint")}</p>
-      <OnboardingForm
-        action={createWorkspaceAction.bind(null, lang)}
-        labels={{
-          name: translate(lang, "onboarding.workspace.name.label"),
-          slug: translate(lang, "onboarding.workspace.slug.label"),
-          slugHint: translate(lang, "onboarding.workspace.slug.hint"),
-          submit: translate(lang, "onboarding.workspace.submit"),
-          errors: {
-            invalid: translate(lang, "onboarding.workspace.error.invalid"),
-            slugTaken: translate(lang, "onboarding.workspace.error.slugTaken"),
-            unverified: translate(lang, "onboarding.workspace.error.unverified"),
-            generic: translate(lang, "onboarding.workspace.error.generic"),
-            rateLimited: translate(lang, "onboarding.workspace.error.rateLimited"),
-          },
-        }}
-      />
-    </div>
+    <PageFrame title={translate(lang, "onboarding.workspace.title")} width="2xl">
+      <Section
+        id="workspace"
+        title={translate(lang, "onboarding.step.workspace")}
+        hint={translate(lang, "onboarding.workspace.hint")}
+      >
+        <OnboardingForm
+          action={createWorkspaceAction.bind(null, lang)}
+          labels={{
+            name: translate(lang, "onboarding.workspace.name.label"),
+            slug: translate(lang, "onboarding.workspace.slug.label"),
+            slugHint: translate(lang, "onboarding.workspace.slug.hint"),
+            submit: translate(lang, "onboarding.workspace.submit"),
+            errors: {
+              invalid: translate(lang, "onboarding.workspace.error.invalid"),
+              slugTaken: translate(lang, "onboarding.workspace.error.slugTaken"),
+              unverified: translate(lang, "onboarding.workspace.error.unverified"),
+              generic: translate(lang, "onboarding.workspace.error.generic"),
+              rateLimited: translate(lang, "onboarding.workspace.error.rateLimited"),
+            },
+          }}
+        />
+      </Section>
+    </PageFrame>
   );
 }
