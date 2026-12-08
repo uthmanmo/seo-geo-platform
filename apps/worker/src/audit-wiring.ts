@@ -5,9 +5,10 @@
 // injected page fetcher (production: safeFetchPage).
 import type pg from "pg";
 import { createCancelSignal, createDbAuditSink, loadQueuedRun, type Queryable } from "@seo-geo/db";
-import { runAuditJob } from "@seo-geo/core/audit-job";
+import { runAuditJob, type CreditHooks } from "@seo-geo/core/audit-job";
 import type { PageFetcher, Politeness } from "@seo-geo/core/audit-runner";
 import type { AuditService } from "@seo-geo/jobs";
+import { Ledger, LedgerError } from "@seo-geo/credits";
 
 export interface AuditWiring {
   enabled: boolean;
@@ -51,7 +52,39 @@ export function jobQueryable(pool: pg.Pool, workspaceId: string): Queryable {
   };
 }
 
+/**
+ * One credit per analyzed page (owner-approved model, Dec 8): reserve up to the page cap before the
+ * crawl, charge the pages actually analyzed after it, release the rest. Both calls use one fixed
+ * key per run, so a retried job never reserves or charges twice (a replayed reserve returns the
+ * same reservation).
+ */
+export function creditHooks(ledger: Ledger, workspaceId: string): CreditHooks {
+  const reserveKey = (runId: string): string => `audit-run:${runId}:reserve`;
+  const held = new Map<string, { reservationId: string; amount: number }>();
+  return {
+    async reserve(runId, maxPages) {
+      try {
+        const r = await ledger.reserve(workspaceId, { amount: maxPages, key: reserveKey(runId) });
+        held.set(runId, { reservationId: r.reservationId, amount: maxPages });
+        return true;
+      } catch (error) {
+        if (error instanceof LedgerError && error.code === "insufficient_credits") return false;
+        throw error;
+      }
+    },
+    async settle(runId, analyzedPages) {
+      const h = held.get(runId);
+      if (h === undefined) return;
+      held.delete(runId);
+      // Never charge more than was reserved.
+      const actual = Math.min(analyzedPages, h.amount);
+      await ledger.commit(workspaceId, h.reservationId, actual, `audit-run:${runId}:commit`);
+    },
+  };
+}
+
 export function buildAuditService(pool: pg.Pool, w: AuditWiring): AuditService {
+  const ledger = new Ledger({ pool });
   return {
     enabled: w.enabled,
     async run({ workspaceId, runId }) {
@@ -69,6 +102,7 @@ export function buildAuditService(pool: pg.Pool, w: AuditWiring): AuditService {
         ...(w.maxRunMs === undefined ? {} : { maxRunMs: w.maxRunMs }),
         ...(w.politeness === undefined ? {} : { politeness: w.politeness }),
         // Stops before the next page once the run is canceled; partial findings stay.
+        credits: creditHooks(ledger, workspaceId),
         shouldStop: createCancelSignal(
           db,
           { workspaceId, runId },

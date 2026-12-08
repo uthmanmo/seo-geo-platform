@@ -121,3 +121,62 @@ describe("runAuditJob", () => {
     ]);
   });
 });
+
+describe("runAuditJob credits", () => {
+  const hooks = (ok = true) => {
+    const log: string[] = [];
+    return {
+      log,
+      credits: {
+        reserve: (id: string, n: number) => {
+          log.push(`reserve:${id}:${String(n)}`);
+          return Promise.resolve(ok);
+        },
+        settle: (id: string, n: number) => {
+          log.push(`settle:${id}:${String(n)}`);
+          return Promise.resolve();
+        },
+      },
+    };
+  };
+  it("reserves the page cap, crawls, then settles the analyzed count", async () => {
+    const h = hooks();
+    const { opts } = harness(RUN, { credits: h.credits, maxPages: 3 });
+    const r = await runAuditJob(opts);
+    expect(r.outcome).toBe("ran");
+    expect(h.log[0]).toBe("reserve:r1:3");
+    expect(h.log[1]).toMatch(/^settle:r1:[1-3]$/);
+  });
+  it("refuses with insufficient_credits and fetches nothing", async () => {
+    const h = hooks(false);
+    const { opts, calls } = harness(RUN, { credits: h.credits });
+    const r = await runAuditJob(opts);
+    expect(r).toEqual({ outcome: "refused", runId: "r1", reason: "insufficient_credits" });
+    expect(calls.fetched).toEqual([]);
+    expect(h.log).toEqual(["reserve:r1:5"]);
+    expect(calls.finish).toMatchObject({ status: "failed", failureCode: "insufficient_credits" });
+  });
+  it("settles 0 when the run is canceled", async () => {
+    const h = hooks();
+    const { opts } = harness(RUN, { credits: h.credits, shouldStop: () => true });
+    await runAuditJob(opts);
+    expect(h.log).toContain("settle:r1:0");
+  });
+  it("settles 0 and rethrows when the crawl throws", async () => {
+    const h = hooks();
+    const { opts } = harness(RUN, {
+      credits: h.credits,
+      makeSink: () => {
+        throw new Error("boom");
+      },
+    });
+    await expect(runAuditJob(opts)).rejects.toThrow("boom");
+    expect(h.log).toContain("settle:r1:0");
+  });
+  it("does not reserve for an unverified site", async () => {
+    const h = hooks();
+    const { opts } = harness({ ...RUN, siteVerified: false }, { credits: h.credits });
+    await runAuditJob(opts);
+    expect(h.log).toEqual([]);
+  });
+});

@@ -23,6 +23,19 @@ export interface QueuedRun {
   siteVerified: boolean;
 }
 
+/**
+ * Credits hooks (injected, so this file stays free of database code). `reserve` runs before any
+ * page is fetched and returns false when the balance is short: the run then ends as failed with
+ * code insufficient_credits and nothing is crawled. `settle` runs after the crawl with the number
+ * of pages that were analyzed (failed fetches, redirects and non-200 pages cost nothing) and must
+ * release whatever was not used. Only a completed run is charged: a failed or canceled run settles
+ * with 0 (owner rule: failed crawls are free).
+ */
+export interface CreditHooks {
+  reserve: (runId: string, maxPages: number) => Promise<boolean>;
+  settle: (runId: string, analyzedPages: number) => Promise<void>;
+}
+
 export interface AuditJobOptions {
   enabled: boolean;
   /** Next queued run for this job's workspace, or null. */
@@ -39,13 +52,19 @@ export interface AuditJobOptions {
   maxRunMs?: number;
   /** Crawl-delay cap, 5xx retries, rate halving (WO-P1-01E). Absent: off. */
   politeness?: Politeness;
+  /** Absent: no credits are charged (dev and tests only). */
+  credits?: CreditHooks;
 }
 
 export type AuditJobResult =
   | { outcome: "disabled" }
   | { outcome: "bad_settings"; reason: string }
   | { outcome: "nothing_to_do" }
-  | { outcome: "refused"; runId: string; reason: "site_not_verified" | "bad_domain" }
+  | {
+      outcome: "refused";
+      runId: string;
+      reason: "site_not_verified" | "bad_domain" | "insufficient_credits";
+    }
   | { outcome: "ran"; runId: string; summary: RunSummary };
 
 const TOKEN = /^[A-Za-z][A-Za-z0-9_-]{2,39}$/;
@@ -61,7 +80,9 @@ export async function runAuditJob(o: AuditJobOptions): Promise<AuditJobResult> {
     return { outcome: "bad_settings", reason: "max_depth" };
   const run = await o.claim();
   if (run === null) return { outcome: "nothing_to_do" };
-  const refuse = async (reason: "site_not_verified" | "bad_domain"): Promise<AuditJobResult> => {
+  const refuse = async (
+    reason: "site_not_verified" | "bad_domain" | "insufficient_credits",
+  ): Promise<AuditJobResult> => {
     const sink = o.makeSink(run.runId);
     await sink.start();
     await sink.finish({ status: "failed", pagesFound: 0, failureCode: reason });
@@ -69,18 +90,29 @@ export async function runAuditJob(o: AuditJobOptions): Promise<AuditJobResult> {
   };
   if (!run.siteVerified) return refuse("site_not_verified");
   if (!HOST.test(run.domain)) return refuse("bad_domain");
-  const summary = await runAudit({
-    // https only: a verified site is crawled over TLS, never plain http.
-    origin: `https://${run.domain}`,
-    fetchPage: o.fetchPage,
-    sink: o.makeSink(run.runId),
-    productToken: o.productToken,
-    maxPages: o.maxPages,
-    maxDepth: o.maxDepth,
-    ...(o.shouldStop === undefined ? {} : { shouldStop: o.shouldStop }),
-    ...(o.minDelayMs === undefined ? {} : { minDelayMs: o.minDelayMs }),
-    ...(o.maxRunMs === undefined ? {} : { maxRunMs: o.maxRunMs }),
-    ...(o.politeness ?? {}),
-  });
+  if (o.credits !== undefined && !(await o.credits.reserve(run.runId, o.maxPages)))
+    return refuse("insufficient_credits");
+  let summary: RunSummary;
+  try {
+    summary = await runAudit({
+      // https only: a verified site is crawled over TLS, never plain http.
+      origin: `https://${run.domain}`,
+      fetchPage: o.fetchPage,
+      sink: o.makeSink(run.runId),
+      productToken: o.productToken,
+      maxPages: o.maxPages,
+      maxDepth: o.maxDepth,
+      ...(o.shouldStop === undefined ? {} : { shouldStop: o.shouldStop }),
+      ...(o.minDelayMs === undefined ? {} : { minDelayMs: o.minDelayMs }),
+      ...(o.maxRunMs === undefined ? {} : { maxRunMs: o.maxRunMs }),
+      ...(o.politeness ?? {}),
+    });
+  } catch (error) {
+    // Nothing we can vouch for was analyzed: give every reserved credit back, then rethrow.
+    if (o.credits !== undefined) await o.credits.settle(run.runId, 0);
+    throw error;
+  }
+  if (o.credits !== undefined)
+    await o.credits.settle(run.runId, summary.status === "completed" ? summary.analyzedPages : 0);
   return { outcome: "ran", runId: run.runId, summary };
 }

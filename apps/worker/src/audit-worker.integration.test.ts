@@ -8,6 +8,8 @@ import {
   type TestDatabase,
 } from "@seo-geo/db/test-db";
 import { AUDIT_QUEUE, createBoss, installQueues } from "@seo-geo/jobs";
+import pg from "pg";
+import { Ledger } from "@seo-geo/credits";
 import { startWorker } from "./worker.js";
 import type { AuditWiring } from "./audit-wiring.js";
 
@@ -33,6 +35,31 @@ const wiring = (enabled: boolean): AuditWiring => ({
     return Promise.resolve({ status: 200, contentType: "text/html", body: PAGE, url });
   },
 });
+
+let testPool: pg.Pool | undefined;
+function ledgerFor(): Ledger {
+  testPool ??= new pg.Pool({ ...db.user, max: 2 });
+  return new Ledger({ pool: testPool });
+}
+let grantN = 0;
+async function grantCredits(amount: number): Promise<void> {
+  grantN += 1;
+  await ledgerFor().grant(ids.ws, {
+    amount,
+    key: `test-grant-${String(grantN)}`,
+    actorUserId: ids.owner,
+  });
+}
+const balance = (): Promise<number> => ledgerFor().balance(ids.ws);
+async function waitDone(run: string): Promise<string> {
+  const until = Date.now() + 30_000;
+  for (;;) {
+    const s = await runStatus(run);
+    if (["canceled", "completed", "failed"].includes(s)) return s;
+    if (Date.now() > until) throw new Error(`run ended as ${s}`);
+    await new Promise((r) => setTimeout(r, 250));
+  }
+}
 
 async function newRun(): Promise<string> {
   const id = randomUUID();
@@ -93,8 +120,10 @@ beforeAll(async () => {
       [ids.site, ids.ws, ids.owner],
     );
   });
+  await grantCredits(100);
 }, 120_000);
 afterAll(async () => {
+  await testPool?.end();
   await db.drop();
   await cluster.stop();
 });
@@ -166,6 +195,74 @@ describe("audit job", () => {
         c.query("select count(*)::int as n from sv_audit_findings where run_id = $1", [run]),
       );
       expect((found.rows[0] as { n: number }).n).toBeGreaterThan(0);
+    } finally {
+      await worker.stop();
+    }
+  }, 60_000);
+
+  it("credits: a completed run is charged for analyzed pages only and the rest is released", async () => {
+    const before = await balance();
+    const run = await newRun();
+    const worker = await startWorker(db.user, { audit: wiring(true) });
+    try {
+      await send({ workspaceId: ids.ws, runId: run });
+      expect(await waitDone(run)).toBe("completed");
+      // wiring(true) serves one HTML page with no links: exactly 1 analyzed page, cap was 3.
+      expect(await balance()).toBe(before - 1);
+      expect(await ledgerFor().reservedTotal(ids.ws)).toBe(0);
+    } finally {
+      await worker.stop();
+    }
+  }, 60_000);
+
+  it("credits: a canceled run is free", async () => {
+    const before = await balance();
+    const run = await newRun();
+    await withClient(db.admin, (c) =>
+      c.query("update sv_audit_runs set cancel_requested_at = now() where id = $1", [run]),
+    );
+    const worker = await startWorker(db.user, { audit: wiring(true) });
+    try {
+      await send({ workspaceId: ids.ws, runId: run });
+      expect(await waitDone(run)).toBe("canceled");
+      expect(await balance()).toBe(before);
+    } finally {
+      await worker.stop();
+    }
+  }, 60_000);
+
+  it("credits: too few credits refuses the run, fetches nothing and charges nothing", async () => {
+    const other = randomUUID();
+    const site = randomUUID();
+    await withClient(db.admin, async (c) => {
+      await c.query(
+        "insert into workspaces (id, name, slug, created_by) values ($1,'B','poor',$2)",
+        [other, ids.owner],
+      );
+      await c.query(
+        "insert into sv_sites (id, workspace_id, domain, display_name, created_by, status, verified_at) values ($1,$2,'b.example.test','B',$3,'verified', now())",
+        [site, other, ids.owner],
+      );
+    });
+    const run = randomUUID();
+    await withClient(db.admin, (c) =>
+      c.query("insert into sv_audit_runs (id, workspace_id, site_id) values ($1,$2,$3)", [
+        run,
+        other,
+        site,
+      ]),
+    );
+    const mark = seen.length;
+    const ledger = ledgerFor();
+    await ledger.grant(other, { amount: 2, key: "poor-grant", actorUserId: ids.owner });
+    const worker = await startWorker(db.user, { audit: wiring(true) });
+    try {
+      await send({ workspaceId: other, runId: run });
+      expect(await waitDone(run)).toBe("failed");
+      expect(seen.length).toBe(mark);
+      expect(await ledger.balance(other)).toBe(2);
+      // The first workspace's balance is untouched by the other workspace's run.
+      expect(await ledger.reservedTotal(ids.ws)).toBe(0);
     } finally {
       await worker.stop();
     }
