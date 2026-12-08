@@ -6,14 +6,21 @@
     "note": null
   },
   "free": {
-    "name": null,
-    "body": null
+    "body": null,
+    "name": null
+  },
+  "freeLimits": {
+    "audit": null,
+    "locked": null,
+    "results": null,
+    "site": null,
+    "title": null
   },
   "groups": {
-    "us": null,
+    "eg": null,
     "eu": null,
     "sa": null,
-    "eg": null
+    "us": null
   },
   "intro": null,
   "limits": null,
@@ -21,9 +28,9 @@
   "placeholder": null,
   "plan": null,
   "plans": {
+    "agency": null,
     "basic": null,
-    "pro": null,
-    "agency": null
+    "pro": null
   },
   "title": null
 }

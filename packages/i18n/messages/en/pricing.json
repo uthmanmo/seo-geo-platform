@@ -6,24 +6,31 @@
     "note": "The final amount in your currency is shown at checkout."
   },
   "free": {
-    "name": "Free",
-    "body": "1 site, a fixed usage limit, no card."
+    "body": "1 site, a fixed usage limit, no card.",
+    "name": "Free"
+  },
+  "freeLimits": {
+    "audit": "Crawl up to 50 pages per audit, about 4 audits per month.",
+    "locked": "Exports, alerts and history are part of the paid plans.",
+    "results": "See your overall score and findings summary, with the first five recommendations in detail.",
+    "site": "One site, no card, no time limit.",
+    "title": "What the free trial includes"
   },
   "groups": {
-    "us": "USA and English-speaking countries",
+    "eg": "Egypt",
     "eu": "Europe and Gulf",
     "sa": "Saudi Arabia",
-    "eg": "Egypt"
+    "us": "USA and English-speaking countries"
   },
   "intro": "Monthly prices in US dollars. The amount depends on your country.",
-  "limits": "Plan limits: to be announced.",
+  "limits": "1 credit = one page crawled and analyzed. Keyword research query: 1 credit. AI visibility check: 5 credits. Competitor report: 10 credits.",
   "perMonth": "per month",
   "placeholder": "Placeholder: limits are not set yet.",
   "plan": "Plan",
   "plans": {
+    "agency": "Agency",
     "basic": "Basic",
-    "pro": "Pro",
-    "agency": "Agency"
+    "pro": "Pro"
   },
   "title": "Pricing"
 }

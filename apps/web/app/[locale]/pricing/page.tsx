@@ -45,7 +45,15 @@ export default async function PricingPage({
           {t("pricing.free.name")}
         </h2>
         <p className="m-0">{t("pricing.free.body")}</p>
-        <p className="m-0 text-sm text-prism-muted">{t("pricing.placeholder")}</p>
+        <div className="flex flex-col gap-1 text-sm text-prism-muted">
+          <p className="m-0 font-semibold text-prism-fg">{t("pricing.freeLimits.title")}</p>
+          <ul className="m-0 flex list-none flex-col gap-1 p-0">
+            <li>{t("pricing.freeLimits.site")}</li>
+            <li>{t("pricing.freeLimits.audit")}</li>
+            <li>{t("pricing.freeLimits.results")}</li>
+            <li>{t("pricing.freeLimits.locked")}</li>
+          </ul>
+        </div>
         <Button asChild className="self-start no-underline">
           <Link href={marketingSignupHref(lang)}>{t("pricing.cta")}</Link>
         </Button>
