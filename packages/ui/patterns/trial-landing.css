@@ -47,12 +47,34 @@
   outline-offset: 2px;
 }
 
+/* Goal chips: bordered pills, not bare links. */
 .trial-goal-link {
-  color: var(--info);
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.25rem;
+  padding-inline: 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--prism-radius-pill);
+  background: var(--bg);
+  color: var(--ink);
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color 200ms var(--prism-ease);
 }
 
 .trial-goal-link:hover {
-  text-decoration: none;
+  background: var(--surface-1);
+}
+
+.trial-goal-link:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trial-goal-link {
+    transition: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -73,6 +95,24 @@
 .trial-body {
   display: grid;
   gap: 1.5rem;
-  padding-block: 2rem;
+  max-inline-size: 48rem;
+  margin-inline: auto;
+  padding-block: 2.5rem;
   padding-inline: 1.5rem;
+}
+
+.trial-body h2 {
+  margin-block: 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.trial-body p {
+  margin-block: 0;
+  color: var(--ink-muted);
+}
+
+.trial-body section {
+  display: grid;
+  gap: 1rem;
 }
