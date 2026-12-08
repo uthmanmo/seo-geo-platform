@@ -4,7 +4,7 @@ import { appOrigin } from "../lib/site-origin";
 export const dynamic = "force-dynamic";
 
 // Only pages that are public and not behind sign-in. Each has an Arabic and an English URL.
-const PUBLIC_PATHS = ["", "/free-trial"] as const;
+const PUBLIC_PATHS = ["", "/free-trial", "/mcp"] as const;
 const LANGS = ["ar", "en"] as const;
 
 export default function sitemap(): MetadataRoute.Sitemap {

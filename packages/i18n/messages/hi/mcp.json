@@ -1,0 +1,73 @@
+{
+  "assistants": {
+    "items": {
+      "chatgpt": null,
+      "claude": null,
+      "copilot": null,
+      "cursor": null,
+      "gemini": null,
+      "perplexity": null
+    },
+    "note": null,
+    "sub": null,
+    "title": null
+  },
+  "badge": null,
+  "final": {
+    "sub": null,
+    "title": null
+  },
+  "hero": {
+    "sub": null,
+    "title": null
+  },
+  "how": {
+    "step1": {
+      "body": null,
+      "title": null
+    },
+    "step2": {
+      "body": null,
+      "title": null
+    },
+    "step3": {
+      "body": null,
+      "title": null
+    },
+    "title": null
+  },
+  "mock": {
+    "answer1": null,
+    "answer2": null,
+    "answer3": null,
+    "label": null,
+    "prompt": null
+  },
+  "prompts": {
+    "audit": {
+      "body": null,
+      "prompt": null,
+      "title": null
+    },
+    "copied": null,
+    "geo": {
+      "body": null,
+      "prompt": null,
+      "title": null
+    },
+    "report": {
+      "body": null,
+      "prompt": null,
+      "title": null
+    },
+    "sub": null,
+    "title": null,
+    "try": null
+  },
+  "what": {
+    "p1": null,
+    "p2": null,
+    "p3": null,
+    "title": null
+  }
+}
