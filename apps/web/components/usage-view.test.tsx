@@ -79,14 +79,14 @@ describe("UsageView", () => {
     expect(container.textContent).not.toMatch(BANNED);
   });
 
-  it("hides the tracking block when the plan is unknown, and handles no allowance and no use", () => {
+  it("hides the tracking block when none is passed, and handles no allowance and no use", () => {
     const empty: UsageSummary = {
       ...summary,
       allowance: null,
       byAction: [],
       history: [],
       held: 0,
-      plan: null,
+      plan: "basic",
     };
     const { container } = render(
       <UsageView lang="en" digits="latn" summary={empty} tracking={null} />,

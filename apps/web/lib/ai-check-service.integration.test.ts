@@ -58,14 +58,13 @@ afterAll(async () => {
   await cluster.stop();
 });
 
-async function workspace(credits: number): Promise<string> {
+async function workspace(credits: number, plan = "pro"): Promise<string> {
   const id = randomUUID();
   await withClient(db.admin, async (c) => {
-    await c.query("insert into workspaces (id, name, slug, created_by) values ($1,'W',$2,$3)", [
-      id,
-      `w-${id.slice(0, 12)}`,
-      owner,
-    ]);
+    await c.query(
+      "insert into workspaces (id, name, slug, created_by, plan) values ($1,'W',$2,$3,$4)",
+      [id, `w-${id.slice(0, 12)}`, owner, plan],
+    );
     await c.query(
       "insert into memberships (workspace_id, user_id, role) values ($1,$2,'owner'), ($1,$3,'viewer')",
       [id, owner, viewer],
@@ -99,7 +98,6 @@ const base = (e: AnswerEngineProvider, extra: Record<string, unknown> = {}) => (
   live: true,
   limit: () => Promise.resolve(true),
   engineFor: () => e,
-  plan: () => Promise.resolve(null),
   ...extra,
 });
 const rows = async (ws: string): Promise<number> =>
@@ -218,7 +216,6 @@ describe("runAiCheck (inert backend, fake engine only)", () => {
       quota,
       live: true,
       limit: () => Promise.resolve(true),
-      plan: () => Promise.resolve(null),
     });
     expect(out).toEqual({ ok: false, error: "not_configured" });
     expect(await ledger.balance(ws)).toBe(50);
@@ -251,26 +248,34 @@ describe("runAiCheck (inert backend, fake engine only)", () => {
   it("the monthly cap refuses the next check with no engine call and no charge", async () => {
     const ws = await workspace(100);
     const e = engine();
-    const plan = { plan: () => Promise.resolve("pro") };
-    expect((await runAiCheck(owner, ws, input(), base(e, plan))).ok).toBe(true);
-    expect((await runAiCheck(owner, ws, input(), base(e, plan))).ok).toBe(true);
-    const out = await runAiCheck(owner, ws, input(), base(e, plan));
+    expect((await runAiCheck(owner, ws, input(), base(e))).ok).toBe(true);
+    expect((await runAiCheck(owner, ws, input(), base(e))).ok).toBe(true);
+    const out = await runAiCheck(owner, ws, input(), base(e));
     expect(out).toEqual({ ok: false, error: "monthly_check_limit", used: 2, limit: 2 });
     expect(e.calls).toBe(2);
     expect(await ledger.balance(ws)).toBe(80);
   });
 
   it("a plan without AI checks says not_in_plan", async () => {
-    const ws = await workspace(100);
+    const ws = await workspace(100, "basic");
     const e = engine();
-    const out = await runAiCheck(
-      owner,
-      ws,
-      input(),
-      base(e, { plan: () => Promise.resolve("basic") }),
-    );
+    const out = await runAiCheck(owner, ws, input(), base(e));
     expect(out).toEqual({ ok: false, error: "not_in_plan" });
     expect(e.calls).toBe(0);
+    expect(await ledger.balance(ws)).toBe(100);
+  });
+
+  it("the plan is the stored one: a workspace with no monthly grant still has a plan and a cap", async () => {
+    const ws = await workspace(100, "pro");
+    const e = engine();
+    expect((await runAiCheck(owner, ws, input(), base(e))).ok).toBe(true);
+    await withClient(db.admin, (c) =>
+      c.query("update workspaces set plan = 'basic' where id = $1", [ws]),
+    );
+    expect(await runAiCheck(owner, ws, input(), base(e))).toEqual({
+      ok: false,
+      error: "not_in_plan",
+    });
   });
 
   it("the per-user rate limit stops it before the engine", async () => {

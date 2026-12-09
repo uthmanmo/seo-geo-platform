@@ -182,3 +182,12 @@ Owner "Slice 5 GO" (WhatsApp 15:31, relayed by main): backend only. The UI and i
 - A partial result (fewer than 3 samples) is charged in proportion, rounded up, and flagged `partial`. A repeated check id returns the stored row with no second engine call. Refusals: `monthly_check_limit` (used and limit), `not_in_plan` (limit 0), `insufficient_credits`, `engine_failed`, `rate_limited`, `forbidden`, `invalid`.
 - `countMentions` and `collectSourceLinks` in `packages/providers/src/answer-engine/mentions.ts`.
 - UNVERIFIED: (1) the plan is inferred from this month's monthly grant (no plan column yet); (2) an unknown plan gets no monthly cap, credits are the only bound; (3) the rate limit of 20 per user per hour is a starting value; (4) the live path stays inert until a key arrives through the vault.
+
+## Addendum 2026-12-09 18:50: the plan is stored on the workspace
+
+Owner choice (relayed 18:46): slice C, a stored plan, replacing the plan guess from the monthly grant.
+
+- Migration 0030 adds `workspaces.plan` (`basic`, `pro` or `agency`, check constraint, default `basic`). Every workspace has a plan, so "unknown plan means no cap" can no longer happen. `readUsage` and the AI check read the stored plan; the usage view and the monthly cap use it.
+- The default `basic` has no AI checks and no tracking, so a workspace nobody has set yet cannot cost provider money. Existing workspaces are `basic` after the migration until billing (or an operator with the owner role) calls `setWorkspacePlan`, which also writes an `audit_log` row `workspace.plan_changed` with the old and new plan.
+- The app role could update or insert any column of `workspaces`, so a member could have upgraded their own plan. Migration 0030 narrows `app_user` to insert `(id, name, slug, created_by, created_at, updated_at)` and update `(name, slug, updated_at)`. A test proves a member cannot set or choose the plan and can still rename.
+- `planFromGrant` stays exported (with its tests) but is unused. UNVERIFIED: nothing sets a plan yet (no billing), so every workspace is `basic` and the AI check answers `not_in_plan` until an operator sets one.

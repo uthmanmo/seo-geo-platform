@@ -27,3 +27,10 @@ export {
   type UsageStatus,
   type UsageSummary,
 } from "./usage.ts";
+export {
+  WORKSPACE_PLANS,
+  isWorkspacePlan,
+  readWorkspacePlan,
+  setWorkspacePlan,
+  type WorkspacePlan,
+} from "./plan.ts";

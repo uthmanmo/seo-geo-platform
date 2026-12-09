@@ -9,8 +9,7 @@ import {
   Ledger,
   LedgerError,
   creditsForSamples,
-  readPlanAllowances,
-  readUsage,
+  readWorkspacePlan,
   runManualCheck,
 } from "@seo-geo/credits";
 import {
@@ -76,8 +75,8 @@ export interface AiCheckDeps {
   limit?: (userId: string) => Promise<boolean>;
   /** The engine for a cost class. The default has no key and throws NOT_CONFIGURED when used. */
   engineFor?: (cls: CostClass) => AnswerEngineProvider;
-  /** The plan name for the workspace, or null when unknown. */
-  plan?: (workspaceId: string, now: Date) => Promise<string | null>;
+  /** The stored plan of the workspace. */
+  plan?: (workspaceId: string, now: Date) => Promise<string>;
   now?: () => Date;
 }
 
@@ -166,16 +165,11 @@ export async function runAiCheck(
   const now = deps.now?.() ?? new Date();
   const ledger = deps.ledger ?? new Ledger({ pool });
   const quota = deps.quota ?? new AiQuota({ pool });
-  let plan: string | null;
+  let plan: string;
   try {
     plan = deps.plan
       ? await deps.plan(workspaceId, now)
-      : (
-          await readUsage(pool, workspaceId, {
-            period: now.toISOString().slice(0, 7),
-            allowances: readPlanAllowances(process.env),
-          })
-        ).plan;
+      : await readWorkspacePlan(pool, workspaceId);
   } catch {
     return { ok: false, error: "generic" };
   }
@@ -189,8 +183,7 @@ export async function runAiCheck(
       checkId: input.checkId,
       price,
       requested: AI_CHECK_SAMPLES,
-      // Unknown plan (no monthly grant yet): no cap is applied, credits are the only bound (UNVERIFIED choice).
-      ...(plan === null ? {} : { cap: { quota, plan, now } }),
+      cap: { quota, plan, now },
       run: async () => {
         const res = await engine.exec({
           prompt: input.prompt,

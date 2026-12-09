@@ -50,6 +50,7 @@ async function workspace(): Promise<string> {
 describe("usage summary", () => {
   it("separates plan credits from kept credits, groups use by action and folds refunds in", async () => {
     const ws = await workspace();
+    await admin.query("update workspaces set plan = 'pro' where id = $1", [ws]);
     await ledger.grant(ws, { amount: 5000, key: `monthly:${period}:grant`, actorUserId: actor });
     await ledger.purchase(ws, { amount: 500, key: "buy:1", actorUserId: actor });
     // an AI check: reserve 10, commit 10
@@ -98,17 +99,17 @@ describe("usage summary", () => {
     expect(u.allowance).toEqual({ granted: 100, used: 100, remaining: 0 });
     expect(u.balance).toBe(100 + 300 - 150 + 40);
     expect(u.keptCredits).toBe(u.balance);
-    expect(u.plan).toBe("starter");
+    expect(u.plan).toBe("basic");
     const item = u.history.find((i) => i.type === "action");
     expect(item).toMatchObject({ change: -110, status: "partly_returned" });
   });
 
-  it("a workspace with no grant has no allowance block and no plan", async () => {
+  it("a workspace with no grant has no allowance block, and still has its stored plan", async () => {
     const ws = await workspace();
     await ledger.purchase(ws, { amount: 25, key: "buy:3", actorUserId: actor });
     const u = await readUsage(app, ws, { period, allowances });
     expect(u.allowance).toBeNull();
-    expect(u.plan).toBeNull();
+    expect(u.plan).toBe("basic");
     expect(u.keptCredits).toBe(25);
     expect(u.resetsAt > new Date().toISOString()).toBe(true);
   });

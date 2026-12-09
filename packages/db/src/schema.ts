@@ -94,6 +94,7 @@ export const workspaces = pgTable("workspaces", {
     .references(() => users.id),
   createdAt: createdAt(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  plan: text("plan").notNull().default("basic"),
 });
 
 export const memberships = pgTable(
