@@ -133,3 +133,7 @@ Owner decisions on the open questions, 2026-12-09 09:34 (WhatsApp, relayed by th
 Owner decision (WhatsApp 09:47, relayed by the main agent, answer "موافق"): the premium-engine definition in `docs/architecture/ai-engine-comparison-2026-12-09.md` is approved. By estimated cost per sample (1 search): standard up to $0.020, premium above $0.020 and up to $0.035, above $0.035 not sold at the 10/15 and 5/8 credit prices. This supersedes the "still a proposal" note in the addendum above. Class is re-checked from measured cost after the first real usage.
 
 Slice 1 (types, cost class and credit table, live flag, fake engine, no network) is built in `packages/providers/src/answer-engine/`. Start with cheap (standard class) models only. No key, no call, no account. `AI_VISIBILITY_LIVE_ENABLED` stays false. Any customer UI stays held for the owner.
+
+## Addendum 2026-12-09 11:34: sources shown as links, engine name hidden
+
+Owner decision (WhatsApp 11:34, relayed by the main agent, answer "موافق" to the main agent's proposal): the customer UI shows the sources of an AI answer as clickable links, and does not show the engine name. This keeps the earlier Q4 decision (no engine label, no "may differ from the ChatGPT app" note) and meets the provider's display rule that web results are shown with inline citations as prominent clickable links (see the web search guide in Sources). Provider, model and method stay in internal records only. Any customer UI for this stays held for the owner (screenshots EN and AR, wide and narrow).
