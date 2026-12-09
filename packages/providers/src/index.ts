@@ -22,3 +22,4 @@ export { renderWeeklyDigest } from "./email/templates/weekly-digest.ts";
 export { EmailTemplateError, LOCALES, TEMPLATE_IDS } from "./email/types.ts";
 export type { Locale, RenderedEmail, TemplateId } from "./email/types.ts";
 export * from "./search-data/index.ts";
+export * from "./answer-engine/index.ts";
