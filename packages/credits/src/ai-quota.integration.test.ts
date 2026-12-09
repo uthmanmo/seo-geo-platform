@@ -28,8 +28,8 @@ beforeAll(async () => {
     pool: app,
     config: {
       plans: {
-        basic: { prompts: 0, engines: 0 },
-        pro: { prompts: 2, engines: 2 },
+        basic: { prompts: 0, engines: 0, checks: 0 },
+        pro: { prompts: 2, engines: 2, checks: 2 },
       },
     },
   });
@@ -338,5 +338,91 @@ describe("manual check with credits", () => {
     expect(again).toEqual({ replay: true, charged: null });
     expect(calls).toBe(1);
     expect(await ledger.balance(ws)).toBe(40);
+  });
+});
+
+describe("monthly AI check cap (owner 2026-12-09 12:53)", () => {
+  const ok = (returned: number) => () => Promise.resolve({ returned, data: { returned } });
+  const cap = () => ({ quota, plan: "pro" }); // the test config caps pro at 2 checks a month
+  const check = (ws: string, run: () => Promise<{ returned: number; data?: unknown }> = ok(3)) =>
+    runManualCheck(ledger, {
+      workspaceId: ws,
+      checkId: key("cap"),
+      price: 10,
+      requested: 3,
+      run,
+      cap: cap(),
+    });
+  const month = new Date().toISOString().slice(0, 7);
+
+  it("refuses the check after the cap, calls no engine, and spends nothing", async () => {
+    const ws = await workspace(100);
+    expect(await check(ws)).toMatchObject({ charged: 10 });
+    expect(await check(ws)).toMatchObject({ charged: 10 });
+    let calls = 0;
+    const out = await check(ws, () => {
+      calls += 1;
+      return Promise.resolve({ returned: 3 });
+    });
+    expect(out).toEqual({
+      replay: false,
+      refused: true,
+      reason: "monthly_check_limit",
+      used: 2,
+      limit: 2,
+    });
+    expect(calls).toBe(0);
+    expect(await ledger.balance(ws)).toBe(80);
+    expect(await quota.checkUsage(ws, "pro", month)).toEqual({ period: month, used: 2, limit: 2 });
+  });
+
+  it("does not count a check that was released in full, so a failed check gives the slot back", async () => {
+    const ws = await workspace(100);
+    expect(await check(ws, ok(0))).toMatchObject({ charged: 0 });
+    expect(await check(ws)).toMatchObject({ charged: 10 });
+    expect(await check(ws)).toMatchObject({ charged: 10 });
+    expect(await check(ws)).toMatchObject({ refused: true });
+  });
+
+  it("counts only this workspace and has no cap for a plan without one", async () => {
+    const a = await workspace(100);
+    const b = await workspace(100);
+    await check(a);
+    await check(a);
+    expect(await check(b)).toMatchObject({ charged: 10 });
+    const free = new AiQuota({
+      pool: app,
+      config: { plans: { pro: { prompts: 2, engines: 2, checks: null } } },
+    });
+    expect(await free.checkUsage(a, "pro", month)).toMatchObject({ used: 2, limit: null });
+  });
+
+  it("two checks racing for the last slot never both pass", async () => {
+    const ws = await workspace(100);
+    await check(ws);
+    const out = await Promise.all([check(ws), check(ws)]);
+    const passed = out.filter((o) => !("refused" in o)).length;
+    expect(passed).toBeLessThanOrEqual(1);
+    expect((await quota.checkUsage(ws, "pro", month)).used).toBeLessThanOrEqual(2);
+    expect(await ledger.reservedTotal(ws)).toBe(0);
+  });
+
+  it("a replayed check is not refused and does not call the engine again", async () => {
+    const ws = await workspace(100);
+    const id = key("rep");
+    const input = {
+      workspaceId: ws,
+      checkId: id,
+      price: 10,
+      requested: 3,
+      run: ok(3),
+      cap: cap(),
+    };
+    expect(await runManualCheck(ledger, input)).toMatchObject({ charged: 10 });
+    expect(await runManualCheck(ledger, input)).toEqual({ replay: true, charged: null });
+    // At the cap, the replay of a counted check is still a replay, and a new check is refused.
+    await check(ws);
+    expect(await runManualCheck(ledger, input)).toEqual({ replay: true, charged: null });
+    expect(await check(ws)).toMatchObject({ refused: true });
   });
 });

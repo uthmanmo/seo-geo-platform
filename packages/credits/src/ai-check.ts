@@ -2,6 +2,7 @@
 // manual checks). Reserve first, call the engine once, then commit the amount for what came back or
 // release. Same shape as ADR-015. The caller passes the engine call in, so this module has no
 // provider dependency and no network.
+import type { AiQuota } from "./ai-quota.ts";
 import type { Ledger } from "./ledger.ts";
 
 export interface ManualCheckResult {
@@ -12,6 +13,7 @@ export interface ManualCheckResult {
 }
 
 export type ManualCheckOutcome =
+  | { replay: false; refused: true; reason: "monthly_check_limit"; used: number; limit: number }
   | { replay: true; charged: null }
   | { replay: false; charged: number; returned: number; data: unknown };
 
@@ -36,15 +38,44 @@ export async function runManualCheck(
     requested: number;
     /** The engine call. Called at most once per checkId. */
     run: () => Promise<{ returned: number; data?: unknown }>;
+    /** Monthly check cap (owner 2026-12-09 12:53). Left out means no cap is applied. */
+    cap?: { quota: AiQuota; plan: string; now?: Date };
   },
 ): Promise<ManualCheckOutcome> {
   const base = `check:${input.checkId}`;
+  const period = (input.cap?.now ?? new Date()).toISOString().slice(0, 7);
+  const refuse = (used: number, limit: number): ManualCheckOutcome => ({
+    replay: false,
+    refused: true,
+    reason: "monthly_check_limit",
+    used,
+    limit,
+  });
+  // Early refusal writes nothing and spends nothing.
+  if (input.cap !== undefined) {
+    const u = await input.cap.quota.checkUsage(
+      input.workspaceId,
+      input.cap.plan,
+      period,
+      input.checkId,
+    );
+    if (u.limit !== null && u.used >= u.limit && u.counted !== true) return refuse(u.used, u.limit);
+  }
   const held = await ledger.reserve(input.workspaceId, {
     amount: input.price,
     key: `${base}:reserve`,
   });
   // A repeated request must not call the engine again: that would cost real money twice.
   if (held.replay) return { replay: true, charged: null };
+  // The count above and the reserve are two steps, so count again with this check included. Two checks
+  // racing at the last slot can both be refused; they can never both pass. A refusal releases in full.
+  if (input.cap !== undefined) {
+    const u = await input.cap.quota.checkUsage(input.workspaceId, input.cap.plan, period);
+    if (u.limit !== null && u.used > u.limit) {
+      await ledger.release(input.workspaceId, held.reservationId, `${base}:release`);
+      return refuse(u.used - 1, u.limit);
+    }
+  }
   let result: { returned: number; data?: unknown };
   try {
     result = await input.run();

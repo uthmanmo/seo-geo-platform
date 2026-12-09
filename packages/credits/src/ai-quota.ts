@@ -224,4 +224,42 @@ export class AiQuota {
       };
     });
   }
+
+  /**
+   * Manual AI checks in a calendar month (UTC) like 2026-12, against the plan cap. A check counts when its
+   * reservation is held or committed: one that was released in full or expired cost nothing and does not count.
+   * `limit` is null when the plan has no cap.
+   */
+  async checkUsage(
+    workspaceId: string,
+    plan: string,
+    period: string,
+    checkId?: string,
+  ): Promise<{ period: string; used: number; limit: number | null; counted?: boolean }> {
+    if (!PERIOD.test(period)) throw new AiQuotaError("invalid_input");
+    const limit = this.limitsFor(plan).checks;
+    const start = new Date(`${period}-01T00:00:00.000Z`);
+    const end = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + 1, 1));
+    return withSystemWorkspace(this.deps.pool, workspaceId, async (c) => {
+      const res = await c.query<{ n: string }>(
+        `select count(*)::text as n
+           from credit_ledger l
+           join credit_reservations r on r.id = l.reservation_id
+          where l.workspace_id = $1 and l.kind = 'reserve'
+            and l.idempotency_key like 'check:%' and r.status in ('held', 'committed')
+            and l.created_at >= $2 and l.created_at < $3`,
+        [workspaceId, start, end],
+      );
+      const used = Number(res.rows[0]?.n ?? "0");
+      if (checkId === undefined) return { period, used, limit };
+      // Is this very check already counted (a replay)? Then it must not be refused as over the cap.
+      const mine = await c.query(
+        `select 1 from credit_ledger l join credit_reservations r on r.id = l.reservation_id
+          where l.workspace_id = $1 and l.kind = 'reserve' and l.idempotency_key = $2
+            and r.status in ('held', 'committed') and l.created_at >= $3 and l.created_at < $4`,
+        [workspaceId, `check:${checkId}:reserve`, start, end],
+      );
+      return { period, used, limit, counted: mine.rowCount !== 0 };
+    });
+  }
 }

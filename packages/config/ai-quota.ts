@@ -8,6 +8,11 @@ export interface AiQuotaLimits {
   prompts: number;
   /** Distinct engines allowed in a period. */
   engines: number;
+  /**
+   * Most manual AI checks per calendar month (owner 2026-12-09 12:53: Agency 400, to guarantee profit).
+   * null means no cap beyond credits. 0 means the plan has no AI checks.
+   */
+  checks: number | null;
 }
 
 export interface AiQuotaConfig {
@@ -30,7 +35,14 @@ function nonNegativeInt(env: Env, key: string, fallback: number): number {
   return n;
 }
 
-/** Defaults, with `AI_QUOTA_<PLAN>_PROMPTS` and `AI_QUOTA_<PLAN>_ENGINES` overrides. Invalid values throw. */
+function checksLimit(env: Env, key: string, fallback: number | null): number | null {
+  const raw = env[key];
+  if (raw === undefined || raw === "") return fallback;
+  if (raw === "none") return null;
+  return nonNegativeInt(env, key, 0);
+}
+
+/** Defaults, with `AI_QUOTA_<PLAN>_PROMPTS`, `_ENGINES` and `_CHECKS` ("none" for no cap) overrides. Invalid values throw. */
 export function readAiQuotaConfig(env: Env = process.env): AiQuotaConfig {
   const plans: Record<string, AiQuotaLimits> = {};
   for (const [plan, d] of Object.entries(loadDefaults().plans)) {
@@ -38,7 +50,8 @@ export function readAiQuotaConfig(env: Env = process.env): AiQuotaConfig {
     const prompts = nonNegativeInt(env, `AI_QUOTA_${up}_PROMPTS`, d.prompts);
     const engines = nonNegativeInt(env, `AI_QUOTA_${up}_ENGINES`, d.engines);
     if ((prompts === 0) !== (engines === 0)) throw new Error(`invalid quota for ${plan}`);
-    plans[plan] = { prompts, engines };
+    const checks = checksLimit(env, `AI_QUOTA_${up}_CHECKS`, d.checks);
+    plans[plan] = { prompts, engines, checks };
   }
   return { plans };
 }
