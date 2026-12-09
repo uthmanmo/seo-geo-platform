@@ -6,3 +6,11 @@ export {
   type FakeAnswerEngineOptions,
   type ScriptedSample,
 } from "./fake-engine.ts";
+export {
+  OpenAiAnswerEngine,
+  buildOpenAiBody,
+  type HttpRequest,
+  type HttpResponse,
+  type HttpTransport,
+  type OpenAiAnswerEngineOptions,
+} from "./openai-engine.ts";
