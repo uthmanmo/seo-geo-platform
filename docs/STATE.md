@@ -1253,3 +1253,9 @@ Answers keyed to the numbered open-values list. Status per item:
 - Changed existing lines: `credits.buy.track` text in en and ar (hybrid model, tracking uses no credits); old balance block and two imports on the credits page.
 - UNVERIFIED: the plan is inferred from this month's monthly grant amount against `CREDITS_MONTHLY_<PLAN>` until billing exists. Action type comes from the reservation key prefix.
 - Screenshots: `docs/reviews/screenshots/usage-credits-{en,ar}-{wide,narrow}.png` (seeded fake data; seed script extended).
+
+## 2026-12-09 12:35: profit guard
+
+- Owner approved the 3 slice-4 choices (12:26) and required that every plan and action stays profitable. Added `profit-guard.ts`, its config and test, and `docs/architecture/profit-guard-2026-12-09.md`.
+- Weak cells (UNVERIFIED cost inputs, before payment fees): Agency premium check 29.6%, Agency plan worst case 2.0% (standard) and -8% (premium). Listed as owner-pending so CI stays green. Proposed fix: cap Agency checks at 600 a month.
+- Not assessed: page, keyword and competitor-report actions, purchased packs, payment fees.

@@ -14,3 +14,10 @@ export {
   type HttpTransport,
   type OpenAiAnswerEngineOptions,
 } from "./openai-engine.ts";
+export {
+  evaluateProfit,
+  guardProblems,
+  type GuardCell,
+  type GuardConfig,
+  type GuardPlan,
+} from "./profit-guard.ts";

@@ -147,3 +147,13 @@ Owner decision (WhatsApp 12:10, relayed by the main agent, "موافق" after th
 - Top-up price for extra prompts is not decided. It will be set from measured cost after the first real usage.
 
 Slice 4 (quota counters in `ai_tracking_runs`, manual-check credit path, fake engine only, no network, no key, no UI, `AI_VISIBILITY_LIVE_ENABLED` false) is described in `docs/architecture/ai-quota-metering-research-and-design-2026-12-09.md`. Any customer UI or pricing page copy for this stays held for the owner.
+
+## Addendum 2026-12-09 12:26: slice 4 choices approved, profit guard required
+
+Owner decision (WhatsApp 12:26, "موافق"): the three slice-4 choices are approved.
+
+1. A manual check with a partial result is charged in proportion to the samples returned, rounded up (2 of 3 samples at 10 credits is 7). No result is released in full.
+2. The quota period is the calendar month of the Monday of the ISO week.
+3. There is no daily cap on manual checks. Credits are the only bound. (See the profit guard below: a monthly cap on Agency checks is proposed, not decided.)
+
+The owner also requires that every plan and every action stays profitable. The profit guard (`docs/architecture/profit-guard-2026-12-09.md`) checks margin at the worst-case cost with config inputs and a failing test. The Agency premium check and the Agency plan-level worst case are below the proposed 30% floor and wait for an owner decision.
