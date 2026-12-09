@@ -71,6 +71,16 @@ export const RETENTION_QUEUE = spec("search.audit-retention-mark", {
   expireInSeconds: 600,
 });
 
+/**
+ * Weekly AI tracking job (ADR-016 slice B): one pass over the workspaces that have active prompts. No
+ * retry: a workspace that fails is skipped and the next scheduled pass (or a rerun in the same week)
+ * does the same work, because a stored result is never asked twice. Schedule comes from config.
+ */
+export const TRACKING_QUEUE = spec("ai.tracking-weekly", {
+  retryLimit: 0,
+  expireInSeconds: 3600,
+});
+
 export const QUEUES: readonly QueueSpec[] = [
   TEST_QUEUE,
   EXPIRY_QUEUE,
@@ -78,5 +88,6 @@ export const QUEUES: readonly QueueSpec[] = [
   DISPATCH_QUEUE,
   REAPER_QUEUE,
   RETENTION_QUEUE,
+  TRACKING_QUEUE,
 ];
 export const EXPIRY_CRON = "*/5 * * * *";

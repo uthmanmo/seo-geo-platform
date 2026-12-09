@@ -7,6 +7,7 @@ import {
   REAPER_QUEUE,
   RETENTION_QUEUE,
   TEST_QUEUE,
+  TRACKING_QUEUE,
 } from "./queues.js";
 
 export interface ExpiryService {
@@ -146,6 +147,40 @@ export async function markRetentionEligibleRuns(
   return config.mark(config.ageDays, config.limit);
 }
 
+export interface TrackingConfig {
+  /** Cron expression for the weekly tracking job. Owner decision: there is no default. */
+  cron: string;
+  /** Workspaces handled per pass. */
+  limit: number;
+  /** Workspaces with active prompts that are not on basic. */
+  list(limit: number): Promise<{ workspaceId: string; plan: string }[]>;
+  /** Runs one workspace's week. Throws on failure; the pass counts it and goes on. */
+  run(workspaceId: string, plan: string): Promise<void>;
+}
+
+export interface TrackingPassResult {
+  ran: number;
+  failed: number;
+}
+
+/** One tracking pass. A failing workspace is counted and skipped, so it cannot block the others. */
+export async function runTrackingPass(
+  config: Pick<TrackingConfig, "limit" | "list" | "run">,
+): Promise<TrackingPassResult> {
+  if (!Number.isInteger(config.limit) || config.limit < 1)
+    throw new Error("tracking limit must be a whole number, 1 or more");
+  const out: TrackingPassResult = { ran: 0, failed: 0 };
+  for (const w of await config.list(config.limit)) {
+    try {
+      await config.run(w.workspaceId, w.plan);
+      out.ran += 1;
+    } catch {
+      out.failed += 1;
+    }
+  }
+  return out;
+}
+
 export interface TestJobData {
   /** When true the handler throws, to prove retry and dead-letter. */
   fail?: boolean;
@@ -162,6 +197,7 @@ export async function registerWorkers(
     dispatch?: DispatchConfig;
     reaper?: ReaperConfig;
     retention?: RetentionConfig;
+    tracking?: TrackingConfig;
   },
 ): Promise<void> {
   await boss.work<TestJobData>(TEST_QUEUE.name, (jobs) => {
@@ -200,6 +236,11 @@ export async function registerWorkers(
       markRetentionEligibleRuns(retention).then(() => undefined),
     );
     await boss.schedule(RETENTION_QUEUE.name, retention.cron);
+  }
+  const tracking = deps.tracking;
+  if (tracking !== undefined) {
+    await boss.work(TRACKING_QUEUE.name, () => runTrackingPass(tracking).then(() => undefined));
+    await boss.schedule(TRACKING_QUEUE.name, tracking.cron);
   }
   await boss.schedule(EXPIRY_QUEUE.name, EXPIRY_CRON);
 }

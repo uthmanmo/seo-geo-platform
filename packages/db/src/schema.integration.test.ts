@@ -40,6 +40,7 @@ const TENANT_TABLES = [
 ] as const;
 const AUTH_TABLES = ["users", "oauth_accounts", "sessions", "email_tokens"] as const;
 const AUTH_FUNCTIONS = [
+  "ai_tracking_workspaces",
   "auth_consume_email_token",
   "auth_create_email_token",
   "auth_create_session",
@@ -177,6 +178,7 @@ describe("migrations", () => {
       "0030_workspace_plan.sql",
       "0031_engine_call_log.sql",
       "0032_ai_prompts_tracking_results.sql",
+      "0033_ai_tracking_workspaces.sql",
     ]);
     expect(files.some((f) => /down|rollback|revert/i.test(f.name))).toBe(false);
     const again = await withClient(db.admin, (c) => migrate(c));

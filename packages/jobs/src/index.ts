@@ -9,6 +9,7 @@ export {
   REAPER_QUEUE,
   RETENTION_QUEUE,
   TEST_QUEUE,
+  TRACKING_QUEUE,
   type QueueSpec,
 } from "./queues.js";
 export {
@@ -20,6 +21,7 @@ export {
   reaperAgeSeconds,
   reapStuckRuns,
   registerWorkers,
+  runTrackingPass,
   type AuditJobData,
   type AuditService,
   type DispatchConfig,
@@ -28,6 +30,8 @@ export {
   type ReaperConfig,
   type RetentionConfig,
   type TestJobData,
+  type TrackingConfig,
+  type TrackingPassResult,
 } from "./handlers.js";
 export {
   foldOverview,
