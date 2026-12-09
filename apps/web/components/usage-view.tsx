@@ -17,11 +17,14 @@ export function UsageView({
   digits,
   summary,
   tracking,
+  checks = null,
 }: {
   lang: Lang;
   digits: NumberingSystem;
   summary: UsageSummary;
   tracking: TrackingQuotaView | "none" | null;
+  /** Manual AI checks this month against the plan cap, or null when there is no cap to show. */
+  checks?: { used: number; limit: number } | null;
 }): React.ReactNode {
   const num = (n: number): string => formatNumber(n, lang, digits);
   const signed = (n: number): string =>
@@ -174,6 +177,34 @@ export function UsageView({
               </p>
             </>
           )}
+        </Section>
+      )}
+
+      {checks === null ? null : (
+        <Section id="ai-checks" title={translate(lang, "credits.usage.checks.title")}>
+          <p className="m-0 text-sm">
+            {fill(lang, "credits.usage.checks.count", {
+              used: num(checks.used),
+              limit: num(checks.limit),
+            })}
+          </p>
+          {checks.used >= checks.limit ? (
+            <p className="m-0 text-sm font-medium" role="status">
+              {fill(lang, "credits.usage.checks.reached", {
+                limit: num(checks.limit),
+                date: resets,
+              })}
+            </p>
+          ) : checks.used * 5 >= checks.limit * 4 ? (
+            <p className="m-0 text-sm font-medium" role="status">
+              {fill(lang, "credits.usage.checks.near", {
+                remaining: num(checks.limit - checks.used),
+              })}
+            </p>
+          ) : null}
+          <p className="m-0 text-sm text-prism-muted">
+            {fill(lang, "credits.usage.checks.resets", { date: resets })}
+          </p>
         </Section>
       )}
 

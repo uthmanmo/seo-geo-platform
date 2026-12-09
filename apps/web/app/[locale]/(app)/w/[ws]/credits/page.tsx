@@ -28,7 +28,13 @@ export default async function CreditsPage({
           <Notice tone="error">{translate(lang, "credits.usage.error")}</Notice>
         </Section>
       ) : (
-        <UsageView lang={lang} digits={digits} summary={usage.summary} tracking={usage.tracking} />
+        <UsageView
+          lang={lang}
+          digits={digits}
+          summary={usage.summary}
+          tracking={usage.tracking}
+          checks={usage.checks}
+        />
       )}
       <Section id="what-they-buy" title={translate(lang, "credits.whatTheyBuy")}>
         <ul className="m-0 flex list-none flex-col gap-2 p-0 text-sm text-prism-muted">

@@ -24,6 +24,8 @@ export interface UsagePayload {
   summary: UsageSummary;
   /** null: the plan is unknown or has no quota entry, so the block is hidden. "none": the plan has no tracking. */
   tracking: TrackingQuotaView | "none" | null;
+  /** Manual AI checks this month against the plan cap. null: unknown plan, no cap, or no AI checks. */
+  checks: { used: number; limit: number } | null;
 }
 
 /**
@@ -54,5 +56,14 @@ export async function getUsage(workspaceId: string, now: Date = new Date()): Pro
       tracking = null;
     }
   }
-  return { summary, tracking };
+  let checks: UsagePayload["checks"] = null;
+  if (summary.plan !== null) {
+    try {
+      const u = await new AiQuota({ pool }).checkUsage(workspaceId, summary.plan, period);
+      if (u.limit !== null && u.limit > 0) checks = { used: u.used, limit: u.limit };
+    } catch {
+      checks = null;
+    }
+  }
+  return { summary, tracking, checks };
 }

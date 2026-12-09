@@ -97,3 +97,48 @@ describe("UsageView", () => {
     expect(container.textContent).not.toContain("Held by running actions");
   });
 });
+
+describe("UsageView AI check limit", () => {
+  const view = (lang: "en" | "ar", checks: { used: number; limit: number } | null) =>
+    render(
+      <UsageView
+        lang={lang}
+        digits={lang === "ar" ? "arab" : "latn"}
+        summary={summary}
+        tracking={null}
+        checks={checks}
+      />,
+    );
+
+  it("shows used of limit and the reset date, no warning far from the limit", () => {
+    const { container } = view("en", { used: 120, limit: 400 });
+    expect(container.textContent).toContain("Checks this month: 120 of 400");
+    expect(container.textContent).toContain("Resets on January 1, 2027.");
+    expect(screen.queryByRole("status")).toBeNull();
+    expect(container.textContent).not.toMatch(BANNED);
+  });
+
+  it("warns near the limit and says what is left", () => {
+    view("en", { used: 320, limit: 400 });
+    expect(screen.getByRole("status").textContent).toBe(
+      "You are close to this month's limit. Checks remaining: 80.",
+    );
+  });
+
+  it("says the limit is reached, when more can run, and that credits are not affected", () => {
+    view("en", { used: 400, limit: 400 });
+    expect(screen.getByRole("status").textContent).toContain(
+      "You reached this month's limit of 400 checks. You can run more from January 1, 2027.",
+    );
+    expect(screen.getByRole("status").textContent).toContain("Your credits are not affected.");
+  });
+
+  it("shows nothing when the plan has no cap, and works in Arabic", () => {
+    const none = view("en", null);
+    expect(none.container.textContent).not.toContain("Checks this month");
+    none.unmount();
+    const { container } = view("ar", { used: 400, limit: 400 });
+    expect(container.textContent).toContain("وصلت إلى حد هذا الشهر");
+    expect(container.textContent).not.toMatch(/\{|\}/);
+  });
+});

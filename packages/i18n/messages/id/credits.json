@@ -73,7 +73,14 @@
       "status_partly_returned": null,
       "status_held": null
     },
-    "error": null
+    "error": null,
+    "checks": {
+      "title": null,
+      "count": null,
+      "resets": null,
+      "near": null,
+      "reached": null
+    }
   },
   "whatTheyBuy": null,
   "zero": null
