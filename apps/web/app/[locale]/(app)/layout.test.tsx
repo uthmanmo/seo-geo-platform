@@ -66,7 +66,14 @@ describe("app layout", () => {
 
   it("lists every workspace destination in the sidebar", async () => {
     const { container } = await renderLayout(true);
-    for (const href of ["/en/today", "/en/sites", "/en/members", "/en/credits", "/en/settings"]) {
+    for (const href of [
+      "/en/today",
+      "/en/sites",
+      "/en/members",
+      "/en/ai-check",
+      "/en/credits",
+      "/en/settings",
+    ]) {
       expect(container.querySelector(`a[href="${href}"]`), href).not.toBeNull();
     }
   });
