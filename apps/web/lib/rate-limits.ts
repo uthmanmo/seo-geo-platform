@@ -21,6 +21,8 @@ export const RULES = {
   aiCheck: { name: "ai.check", windowSeconds: 3600, max: 20 },
   // The export reads many rows and needs the password: a few per hour is enough. TO VERIFY with the owner.
   dataExport: { name: "data.export", windowSeconds: 3600, max: 3 },
+  // Accepting an invite takes a 256-bit token, so guessing is hopeless; the limit only stops a script from hammering the endpoint. TO VERIFY.
+  inviteAccept: { name: "invite.accept", windowSeconds: 600, max: 10 },
 } as const satisfies Record<string, RateRule>;
 
 let limiter: RateLimiter | undefined;
