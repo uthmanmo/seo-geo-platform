@@ -18,11 +18,17 @@ const report = buildAuditReport(
 describe("audit results components", () => {
   it("summary ring shows pages without a high-severity problem out of pages checked", () => {
     render(
-      <AuditSummary t={t} report={report} pagesChecked={5} total={4} extra={<div>extra</div>} />,
+      <AuditSummary
+        t={t}
+        report={report}
+        pagesChecked={5}
+        total={4}
+        extra={<div data-testid="extra" />}
+      />,
     );
     expect(screen.getByRole("img", { name: "3 / 5" })).toBeTruthy();
     expect(screen.getByText("Pages without a high-severity problem")).toBeTruthy();
-    expect(screen.getByText("extra")).toBeTruthy();
+    expect(screen.getByTestId("extra")).toBeTruthy();
   });
   it("never goes below zero if the page count is smaller than the pages with a finding", () => {
     render(<AuditSummary t={t} report={report} pagesChecked={1} total={4} extra={null} />);
