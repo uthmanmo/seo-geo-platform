@@ -1220,3 +1220,7 @@ Answers keyed to the numbered open-values list. Status per item:
 
 - Owner approval Dec 9 09:05 (WhatsApp, relayed by the main agent): he approved the Arabic translation for the pending review rows 822-939 ("اعتمد الترجمه العربيه"). Recorded in docs/reviews/arabic-review.csv: verdict `ok` and a note with the date on rows 822-939 (118 lines replaced, the empty verdict and notes cells filled; nothing else touched). Rows 1-821 are not covered by this approval and stay unreviewed, so `ARABIC_NEEDS_NATIVE_REVIEW` stays true.
 - Owner yes Dec 9 09:05 to start the AI visibility provider-layer design: docs/adr/ADR-016-ai-visibility-provider-layer.md (Proposed). Design only: no code, no migration, no key, no real call. OpenAI is one answer-engine provider through the existing registry, official API only. Open questions for the owner are listed in the ADR.
+
+## 2026-12-09 AI engine comparison (docs only)
+
+- Owner asked (Dec 9 09:32, relayed) which other engines have an official API with sources and what "premium" means. New doc docs/architecture/ai-engine-comparison-2026-12-09.md: OpenAI, Google Gemini, Anthropic and Perplexity compared from public docs (search price, sources returned, search cap, data default), cost per sample, a numeric premium definition (standard up to $0.020 per sample, premium up to $0.035, above that not sold at 10/15 and 5/8), and the margin on Pro and Agency. All costs are UNVERIFIED until real usage is measured. ADR-016 got a dated addendum (Q1, Q3, Q4 proposals). No code, no key, no call.

@@ -118,3 +118,14 @@ Prompts the user tracks are sent to OpenAI. OpenAI's data-controls page says API
 - Responses API reference: https://developers.openai.com/api/reference/resources/responses/methods/create
 - Pricing: https://developers.openai.com/api/docs/pricing (web search listed at $10.00 per 1k calls plus search content tokens at model rates, for the `web_search` tool with reasoning models)
 - Data controls: https://developers.openai.com/api/docs/guides/your-data
+
+## Addendum 2026-12-09: owner answers to the open questions
+
+Proposed by the main agent to the owner on 2026-12-09 at his request (his own wording was relayed; Q2 is research, see below):
+
+1. Q1: a tracked run is one sample per prompt per engine per week.
+2. Q2: other engines and the meaning of "premium class" are researched in `docs/architecture/ai-engine-comparison-2026-12-09.md` (official APIs, cost per sample, a numeric premium definition, margin check). Not yet decided by the owner.
+3. Q3: Zero Data Retention or Modified Abuse Monitoring is deferred. It is recorded as a condition that must be settled before the first real customer data goes to any engine (pre-launch condition), together with the sub-processor list and privacy page.
+4. Q4: the label is "OpenAI API with web search", with a plain note that results may differ from the ChatGPT app.
+
+Status of these answers: proposals unless the owner confirms them; the main agent reports his reply.
