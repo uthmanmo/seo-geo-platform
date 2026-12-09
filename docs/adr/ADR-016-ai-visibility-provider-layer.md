@@ -40,7 +40,7 @@ interface AnswerSample {
 }
 ```
 
-Capabilities (shown in the UI as the method label, per the addendum): `engine`, `method` (`api_grounded` for a search-enabled model call), `returnsCitations`, `liveSearch`, `premiumClass`.
+Capabilities (internal: used for routing, cost class and provenance records; NOT shown to customers, see section 7): `engine`, `method` (`api_grounded` for a search-enabled model call), `returnsCitations`, `liveSearch`, `premiumClass`.
 
 Mention detection is NOT done by the provider and NOT by an LLM. It is a pure function in `packages/core` over `AnswerSample` (brand names, domains, Arabic normalization already used elsewhere), so it is testable offline and costs nothing.
 
@@ -81,7 +81,7 @@ Three workspace-scoped tables under the ADR-004 RLS rules: `ai_prompts` (site, t
 
 ### 7. Honesty rules for the UI (later, owner-gated)
 
-- Label the engine as what it is: "OpenAI API with web search", not "ChatGPT". An API call is not the ChatGPT app and its answers can differ. The method label comes from capabilities.
+- Owner decision 2026-12-09 (Q4): the customer does NOT see an engine label such as "OpenAI API with web search", and does NOT see a note that results may differ from the ChatGPT app. No such text goes into the customer UI. The method, model and provider stay in internal provenance records (`sv_data_provenance`, run records) and in internal docs only.
 - Results are samples, not rankings. Never show a mention rate from fewer than 3 samples as a percentage. No invented benchmarks.
 - A failed or empty sample shows "no data", not 0 (existing `NO_DATA` rule).
 
@@ -103,7 +103,7 @@ Prompts the user tracks are sent to OpenAI. OpenAI's data-controls page says API
 1. Tracked run: one sample per prompt per engine per week. Confirm.
 2. Engines at launch for Pro (3) and Agency (5): OpenAI is the first. Which others, and which count as premium class (decided from measured cost, but the list needs a starting point).
 3. Apply for OpenAI Zero Data Retention or Modified Abuse Monitoring, or accept the default retention and disclose it?
-4. Is the "OpenAI API with web search" label acceptable instead of "ChatGPT"?
+4. (Answered by the owner on 2026-12-09, see the addendum: no engine label or disclaimer in the customer UI.)
 
 ## UNVERIFIED
 
@@ -121,11 +121,9 @@ Prompts the user tracks are sent to OpenAI. OpenAI's data-controls page says API
 
 ## Addendum 2026-12-09: owner answers to the open questions
 
-Proposed by the main agent to the owner on 2026-12-09 at his request (his own wording was relayed; Q2 is research, see below):
+Owner decisions on the open questions, 2026-12-09 09:34 (WhatsApp, relayed by the main agent):
 
-1. Q1: a tracked run is one sample per prompt per engine per week.
-2. Q2: other engines and the meaning of "premium class" are researched in `docs/architecture/ai-engine-comparison-2026-12-09.md` (official APIs, cost per sample, a numeric premium definition, margin check). Not yet decided by the owner.
-3. Q3: Zero Data Retention or Modified Abuse Monitoring is deferred. It is recorded as a condition that must be settled before the first real customer data goes to any engine (pre-launch condition), together with the sub-processor list and privacy page.
-4. Q4: the label is "OpenAI API with web search", with a plain note that results may differ from the ChatGPT app.
-
-Status of these answers: proposals unless the owner confirms them; the main agent reports his reply.
+1. Q1 (decided): a tracked run is one sample per prompt per engine per week.
+2. Q2 (proceed): other engines and the meaning of "premium class" are researched in `docs/architecture/ai-engine-comparison-2026-12-09.md` (official APIs, cost per sample, a numeric premium definition, margin check). The owner said to proceed; the premium definition itself is still a proposal until he confirms the numbers.
+3. Q3 (decided): Zero Data Retention or Modified Abuse Monitoring is deferred. It is a pre-launch condition that must be settled before the first real customer data goes to any engine, together with the sub-processor list and the privacy page.
+4. Q4 (decided): the customer must not see the label "OpenAI API with web search" or any note that results may differ from the ChatGPT app. Section 7 is changed accordingly. Provider, model and method are kept only in internal records and internal docs.

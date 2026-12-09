@@ -14,8 +14,8 @@ Date: 2026-12-09. Docs only. Source: public vendor docs and pricing pages read o
 
 Notes that matter for the product:
 
-- The Perplexity Agent API is a router: its catalog lists models from OpenAI, Anthropic, Google, xAI and others. Calling it with another vendor's model does not measure "what Perplexity answers". Which Perplexity model, if any, is its own answer engine was not verified here. Do not label a Perplexity-routed call as "Perplexity" without checking.
-- An API call is not the consumer app (ChatGPT, Gemini app, Claude app, Perplexity app). Answers can differ. The UI label must say what was called.
+- The Perplexity Agent API is a router: its catalog lists models from OpenAI, Anthropic, Google, xAI and others. Calling it with another vendor's model does not measure "what Perplexity answers". Which Perplexity model, if any, is its own answer engine was not verified here. Internal records must name the real model behind a routed call.
+- An API call is not the consumer app (ChatGPT, Gemini app, Claude app, Perplexity app), and answers can differ. Owner decision 2026-12-09: the customer UI shows no engine label and no such disclaimer. Internal records still name the real provider and model.
 - xAI (Grok) and others were not verified. The xAI models page I read lists token prices only; no search or citation facts were confirmed, so it is left out.
 
 ## 2. Cost per sample (one run of one prompt)
