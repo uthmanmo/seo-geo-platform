@@ -14,12 +14,12 @@ describe("catalog", () => {
     expect(ARABIC_NEEDS_NATIVE_REVIEW).toBe(true);
   });
 
-  it("has 879 keys in Arabic and English with the same placeholders", () => {
+  it("has 881 keys in Arabic and English with the same placeholders", () => {
     expect(catalogProblems("ar", "en")).toEqual([]);
     const strings = [...flattenMessages("en").values()].filter(
       (value) => typeof value === "string",
     );
-    expect(strings).toHaveLength(879);
+    expect(strings).toHaveLength(881);
   });
 });
 
@@ -66,6 +66,24 @@ describe("next-intl translator", () => {
   it("reads catalog keys for both locales", () => {
     expect(translate("en", "nav.skipToContent")).toBe("Skip to main content");
     expect(translate("ar", "nav.skipToContent")).toMatch(/[\u0600-\u06FF]/);
+  });
+});
+
+describe("AI credit copy (owner-approved Dec 8 20:07)", () => {
+  it("says 10 credits for the check and 5 (8 premium) for a tracked run, in both languages", () => {
+    for (const lang of ["en", "ar"] as const) {
+      const check = translate(lang, "credits.buy.ai");
+      const track = translate(lang, "credits.buy.track");
+      const limits = translate(lang, "pricing.limits");
+      expect(check).toMatch(/10/);
+      expect(check).toMatch(/15/);
+      expect(check).not.toMatch(/\b5\b/);
+      expect(track).toMatch(/\b5\b/);
+      expect(track).toMatch(/\b8\b/);
+      expect(limits).toMatch(/10/);
+      expect(translate(lang, "pricing.trackingLimits")).toMatch(/30/);
+      expect(translate(lang, "pricing.trackingLimits")).toMatch(/150/);
+    }
   });
 });
 
