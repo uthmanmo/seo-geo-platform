@@ -20,6 +20,7 @@
     "./audit-job": "./src/audit-job.ts",
     "./audit-report": "./src/audit-report.ts",
     "./citation-gaps": "./src/citation-gaps.ts",
+    "./geo-recommendations": "./src/geo-recommendations.ts",
     "./crawler-config": "./src/crawler-config.ts"
   },
   "scripts": {
