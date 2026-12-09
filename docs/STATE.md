@@ -1315,6 +1315,7 @@ Owner "موافق" (relayed 23:18): add Tracked prompts to the left sidebar and 
 ## 2026-12-10 00:05: Deploy readiness package (in-repo only, nothing deployed)
 
 Owner GO (relayed 23:58). Added: `apps/web/vercel.json` (weekly cron, Monday 03:00 UTC), `GET /api/cron/jobs` (closed unless `CRON_SECRET` is 24+ characters and sent as a bearer token; queues the expiry job and, only when `AI_TRACKING_LIMIT` is set, the weekly tracking job; drains the pg-boss queues in batches and stops starting batches at 240 s of a 300 s limit), `drainQueues` and `enqueueOncePerWindow` in `packages/jobs/src/drain.ts`, `scripts/ops/neon-setup.sql` (roles, extensions, grants, no passwords) and `docs/runbooks/vercel-neon-deploy.md` (numbered runbook, placeholders only). The tracking engine list stays empty, audit crawling stays off, no flag changes. UNVERIFIED: never run on Vercel or Neon; the drain against the real queue is covered by unit tests with a fake queue only.
+
 ## 2026-12-10 00:15: English legal drafts (DRAFT, not wired, not approved)
 
 Owner GO (relayed 23:58, legal drafts item). The Arabic drafts already exist (owner draft Dec 7, shown with a draft banner by the site). Added English renderings of the same Arabic subset as `docs/legal/drafts/terms-en-DRAFT.md` and `privacy-en-DRAFT.md`, plus `docs/legal/drafts/README.md`. No clause or claim added; sections that still need owner facts keep a `[TO FILL BEFORE PUBLICATION]` line. Docs only: no UI change, no new strings, no CSV rows needed, `LEGAL_PAGES_APPROVED` stays false. No native or legal review.
