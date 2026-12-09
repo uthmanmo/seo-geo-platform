@@ -7,6 +7,8 @@ export const PROVIDER_ERROR_CODES = [
   "UPSTREAM_ERROR",
   "TOS_BLOCKED",
   "NO_DATA",
+  /** No key or the live switch is off: nothing was sent. */
+  "NOT_CONFIGURED",
 ] as const;
 export type ProviderErrorCode = (typeof PROVIDER_ERROR_CODES)[number];
 
