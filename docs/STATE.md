@@ -1245,3 +1245,11 @@ Answers keyed to the numbered open-values list. Status per item:
 - Research and design: `docs/architecture/ai-quota-metering-research-and-design-2026-12-09.md`.
 - Not done: no scheduler, no real engine, no key, no UI, no pricing page copy. `AI_VISIBILITY_LIVE_ENABLED` stays false.
 - UNVERIFIED: partial-charge rule (proportional, rounded up) and period by the Monday of the ISO week are my choices, not owner decisions. Daily cap on manual checks not decided.
+
+## 2026-12-09 usage view (UI, HELD for owner approval)
+
+- Credits page now shows: usable balance split into this month's plan credits and bought credits (kept, never zeroed), plan allowance used vs left with reset date, credits by action with returned credits, scheduled AI tracking quota (questions and AI tools used vs limit, reset date), and per-item history including refunds. Plain AR/EN, no engine name.
+- Added: `packages/credits/src/usage.ts` (`readUsage`), `apps/web/components/usage-view.tsx`, `getUsage` in `apps/web/lib/credits-service.ts`, `usage` block in `credits.json` (en, ar; other 8 null), 40 rows in `docs/reviews/arabic-review.csv` (ids 940-979, not yet reviewed).
+- Changed existing lines: `credits.buy.track` text in en and ar (hybrid model, tracking uses no credits); old balance block and two imports on the credits page.
+- UNVERIFIED: the plan is inferred from this month's monthly grant amount against `CREDITS_MONTHLY_<PLAN>` until billing exists. Action type comes from the reservation key prefix.
+- Screenshots: `docs/reviews/screenshots/usage-credits-{en,ar}-{wide,narrow}.png` (seeded fake data; seed script extended).

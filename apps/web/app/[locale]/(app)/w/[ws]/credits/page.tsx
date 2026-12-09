@@ -1,8 +1,8 @@
 import { translate } from "@seo-geo/i18n";
 import { notFound } from "next/navigation";
+import { UsageView } from "../../../../../../components/usage-view";
 import { Notice, PageFrame, Section } from "../../../../../../components/ui/card";
-import { readBalanceLabel } from "../../../../../../lib/credits-balance";
-import { getLedger } from "../../../../../../lib/credits-service";
+import { getUsage } from "../../../../../../lib/credits-service";
 import { resolveLocale } from "../../../../../../lib/locale";
 import { readNumbering } from "../../../../../../lib/settings-data";
 import { getWorkspaceContext } from "../../../../../../lib/workspace-context";
@@ -20,21 +20,16 @@ export default async function CreditsPage({
   const lang = resolved.lang;
   const workspace = await getWorkspaceContext(ws);
   const digits = await readNumbering();
-  const credits = await readBalanceLabel(
-    workspace.workspaceId,
-    lang,
-    (id) => getLedger().balance(id),
-    digits,
-  );
+  const usage = await getUsage(workspace.workspaceId).catch(() => null);
   return (
     <PageFrame title={translate(lang, "credits.title")} width="2xl">
-      <Section id="balance" title={translate(lang, "credits.balance")}>
-        {credits === null ? (
-          <Notice tone="error">{translate(lang, "credits.error")}</Notice>
-        ) : (
-          <p className="m-0 text-2xl font-semibold">{credits.balanceLabel}</p>
-        )}
-      </Section>
+      {usage === null ? (
+        <Section id="balance" title={translate(lang, "credits.balance")}>
+          <Notice tone="error">{translate(lang, "credits.usage.error")}</Notice>
+        </Section>
+      ) : (
+        <UsageView lang={lang} digits={digits} summary={usage.summary} tracking={usage.tracking} />
+      )}
       <Section id="what-they-buy" title={translate(lang, "credits.whatTheyBuy")}>
         <ul className="m-0 flex list-none flex-col gap-2 p-0 text-sm text-prism-muted">
           <li>{translate(lang, "credits.buy.page")}</li>

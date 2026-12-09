@@ -24,6 +24,57 @@
   "notEnough": null,
   "title": null,
   "unit": null,
+  "usage": {
+    "now": {
+      "title": null,
+      "plan": null,
+      "kept": null,
+      "held": null
+    },
+    "allowance": {
+      "title": null,
+      "summary": null,
+      "ends": null,
+      "none": null,
+      "bar": null
+    },
+    "byAction": {
+      "title": null,
+      "action": null,
+      "credits": null,
+      "audit": null,
+      "ai_check": null,
+      "other": null,
+      "returned": null,
+      "total": null,
+      "empty": null
+    },
+    "tracking": {
+      "title": null,
+      "included": null,
+      "prompts": null,
+      "engines": null,
+      "resets": null,
+      "notIncluded": null
+    },
+    "history": {
+      "title": null,
+      "date": null,
+      "what": null,
+      "change": null,
+      "status": null,
+      "empty": null,
+      "planCredits": null,
+      "purchase": null,
+      "adjust": null,
+      "expiry": null,
+      "status_charged": null,
+      "status_returned": null,
+      "status_partly_returned": null,
+      "status_held": null
+    },
+    "error": null
+  },
   "whatTheyBuy": null,
   "zero": null
 }
