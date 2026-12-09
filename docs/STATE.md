@@ -1273,3 +1273,8 @@ Answers keyed to the numbered open-values list. Status per item:
 - Changed existing lines: the credits page `UsageView` call, i18n catalog-count test (1031 to 1036), csv row 945 (stale `{left}` placeholder in the Arabic column now `{remaining}`, matches the catalog).
 - Screenshots: `docs/reviews/screenshots/usagecap-cap-{near,full}-{en,ar}-{wide,narrow}.png` (seeded fake data, cropped just below the checks card).
 - UNVERIFIED: the plan is still inferred from the monthly grant. The cap is enforced in `runManualCheck`, which no route calls yet.
+
+## 2026-12-09 premium AI check is 16 credits
+
+- Owner (13:10) approved 15 to 16. Changed `AI_CREDIT_PRICES` (`pricing.ts`), the credits page and pricing page copy (en, ar), their tests, the credit config doc and the profit guard; ADR-016 addendum. Agency premium check 34.0%, owner-pending list now empty. Csv rows 985-986 record the changed strings (number only). Screenshots: `docs/reviews/screenshots/before16-*` and `after16-*` (credits and pricing, EN/AR, wide/narrow).
+- Old docs that say 15 are history and were left as they were.

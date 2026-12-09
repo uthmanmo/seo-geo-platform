@@ -166,3 +166,9 @@ Owner decision (WhatsApp 12:53, "موافق"): the owner delegated the Agency ca
 - `AiQuota.checkUsage` counts checks whose reservation is held or committed. A check released in full, or expired, does not count. `runManualCheck` takes an optional `cap` and refuses with `monthly_check_limit` before any credit or engine call.
 - Result at worst-case cost (UNVERIFIED inputs): Agency plan worst case 50.3% with standard checks and 41.2% with premium checks (before the cap: 2.0% and a loss). One cell is still under the floor: Agency premium check taken alone, 29.6%. It stays in `acknowledgedBelowMinimum` as owner-pending, because the plan-level worst case is above the floor with the cap.
 - The customer message near the limit and the cap on the usage page are UI and stay held for the owner.
+
+## Addendum 2026-12-09 13:10: premium check is 16 credits
+
+Owner decision (WhatsApp 13:10, "موافق"): the premium AI check costs 16 credits instead of 15. Only that number changes. The standard check stays 10, the tracked run prices are unchanged (and scheduled tracking uses no credits under the hybrid model). It lives in one place, `AI_CREDIT_PRICES` in `packages/providers/src/answer-engine/pricing.ts`; the credits page and pricing page copy show it.
+
+Profit guard (UNVERIFIED costs): the Agency premium check alone goes from 29.6% to 34.0%, so it is no longer under the 30% floor and is removed from `acknowledgedBelowMinimum` (the list is empty). Pro premium check 58.5%. Earlier ADR text and research documents that say 15 are the history of the decision, they are not edited.

@@ -76,7 +76,7 @@ describe("AI credit copy (owner-approved Dec 8 20:07)", () => {
       const track = translate(lang, "credits.buy.track");
       const limits = translate(lang, "pricing.limits");
       expect(check).toMatch(/10/);
-      expect(check).toMatch(/15/);
+      expect(check).toMatch(/16/);
       expect(check).not.toMatch(/\b5\b/);
       // Owner 2026-12-09 (hybrid model): tracking is a plan quota and uses no credits.
       expect(track).not.toMatch(/\b5\b/);

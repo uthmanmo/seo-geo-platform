@@ -68,9 +68,9 @@ describe("cost class (owner decision 2026-12-09)", () => {
 });
 
 describe("credit prices (owner decisions 2026-12-08)", () => {
-  it("Check 10 (premium 15), tracked run 5 (premium 8), 3 and 1 samples", () => {
+  it("Check 10 (premium 16), tracked run 5 (premium 8), 3 and 1 samples", () => {
     expect(AI_CREDIT_PRICES).toEqual({
-      check: { standard: 10, premium: 15 },
+      check: { standard: 10, premium: 16 },
       track: { standard: 5, premium: 8 },
     });
     expect(SAMPLES_PER_RUN).toEqual({ check: 3, track: 1 });

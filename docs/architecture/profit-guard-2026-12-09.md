@@ -59,3 +59,7 @@ The owner delegated the choice. Agency AI checks are capped at 400 a month (`max
 | Pro (no cap) | 50.6% standard, 44.3% premium plan worst case | unchanged, all above 30% |
 
 Basic has no AI checks. All numbers use UNVERIFIED costs and no payment fee. Option if the owner wants the last cell above the floor: price a premium check at 16 credits instead of 15 (about 34%). Not applied.
+
+## Update 2026-12-09 13:10: premium check at 16 credits
+
+The owner approved 16 credits for a premium check. Agency premium check alone: 34.0% (was 29.6%). Pro premium check: 58.5%. Plan worst cases are unchanged because the Agency cap is 400 checks a month. No cell is below the 30% floor and the owner-pending list is empty. Costs are still UNVERIFIED.
