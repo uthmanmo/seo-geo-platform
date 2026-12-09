@@ -265,6 +265,43 @@ export class AuthService {
     return marked ? { ok: true } : { ok: false, error: "invalid" };
   }
 
+  /**
+   * Sends a fresh verification link. The answer is the same for an unknown address, an already verified
+   * one, a disabled account and a real pending one, so it cannot enumerate accounts. Every request counts
+   * against the account and the source address (same limits as password reset), so it cannot flood an inbox.
+   * Mail goes through the mailer port: with no SMTP configured nothing is sent.
+   */
+  async resendVerification(emailInput: unknown, info: RequestInfo = {}): Promise<SimpleResult> {
+    const parsed = z.email().safeParse(emailInput);
+    if (!parsed.success) return { ok: false, error: "validation" };
+    const email = parsed.data.trim().toLowerCase();
+    const accountKey = this.accountKey("resend", email);
+    const ipKey = this.ipKey(info);
+    const blocked = (
+      await Promise.all([this.accountThrottle.check(accountKey), this.ipThrottle.check(ipKey)])
+    ).find((c) => c.blocked);
+    if (blocked !== undefined)
+      return { ok: false, error: "rate_limited", retryAfterSeconds: blocked.retryAfterSeconds };
+    await this.accountThrottle.recordFailure(accountKey);
+    await this.ipThrottle.recordFailure(ipKey);
+    const user = await this.deps.store.findUserByEmail(email);
+    if (user !== null && !user.isDisabled && user.emailVerifiedAt === null) {
+      const token = await this.issueEmailToken(
+        user,
+        "verify_email",
+        this.deps.config.verifyTokenTtlSeconds,
+      );
+      await this.safely(() =>
+        this.deps.mailer.sendVerify(
+          this.target(user),
+          token,
+          this.deps.config.verifyTokenTtlSeconds,
+        ),
+      );
+    }
+    return { ok: true };
+  }
+
   // ---- login --------------------------------------------------------------------------------
 
   async login(input: unknown, info: RequestInfo = {}): Promise<LoginResult> {

@@ -170,6 +170,15 @@ export function createAuthHandlers(options: AuthHandlerOptions) {
       return json(400, { code: "validation" });
     },
 
+    async resendVerification(request: Request): Promise<Response> {
+      const g = await guard(request);
+      if (g instanceof Response) return g;
+      const result = await service.resendVerification(field(g.body, "email"), info(request));
+      if (result.ok) return json(202, { code: "verification_sent" });
+      if (result.error === "rate_limited") return rateLimited(result.retryAfterSeconds ?? 0);
+      return json(400, { code: "validation" });
+    },
+
     async resetPassword(request: Request): Promise<Response> {
       const g = await guard(request);
       if (g instanceof Response) return g;
