@@ -201,3 +201,20 @@
     transition: none;
   }
 }
+
+/* Six destinations in the phone tab bar: share the width equally so none is pushed off screen. */
+.ui-tabbar {
+  gap: 0;
+  padding-inline: 4px;
+}
+
+.ui-tabbar a {
+  flex: 1 1 0;
+  min-inline-size: 0;
+  padding-inline: 2px;
+  text-align: center;
+}
+
+.ui-tabbar .ui-label {
+  overflow-wrap: anywhere;
+}
