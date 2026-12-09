@@ -71,6 +71,7 @@ describe("app layout", () => {
       "/en/sites",
       "/en/members",
       "/en/ai-check",
+      "/en/ai-prompts",
       "/en/credits",
       "/en/settings",
     ]) {

@@ -456,6 +456,7 @@ try {
     shots.push([`members-${lang}`, `/${lang}/w/${slug}/members`]);
     shots.push([`credits-${lang}`, `/${lang}/w/${slug}/credits`]);
     shots.push([`aiprompts-${lang}`, `/${lang}/w/${slug}/ai-prompts`]);
+    shots.push([`sidebar-aiprompts-${lang}`, `/${lang}/w/${slug}/ai-prompts`]);
     shots.push([`aiprompts-limit-${lang}`, `/${lang}/w/${slug}/ai-prompts?error=prompt_limit`]);
     shots.push([`aicheck-${lang}`, `/${lang}/w/${slug}/ai-check`]);
     shots.push([`aicheck-limit-${lang}`, `/${lang}/w/${slug}/ai-check?error=monthly_check_limit`]);
