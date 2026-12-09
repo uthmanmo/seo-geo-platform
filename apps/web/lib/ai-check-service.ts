@@ -25,6 +25,7 @@ import {
 import { TenantError, withMember } from "@seo-geo/tenancy";
 import type pg from "pg";
 import { getPool } from "./db-pool";
+import { createEngineFor } from "./ai-engine-service";
 import { RULES, withinLimit } from "./rate-limits";
 
 export const AI_CHECK_SAMPLES = 3;
@@ -73,7 +74,7 @@ export interface AiCheckDeps {
   quota?: AiQuota;
   live?: boolean;
   limit?: (userId: string) => Promise<boolean>;
-  /** The engine for a cost class. The default has no key and throws NOT_CONFIGURED when used. */
+  /** The engine for a cost class. The default is the guarded real engine; it throws NOT_CONFIGURED without complete settings. */
   engineFor?: (cls: CostClass) => AnswerEngineProvider;
   /** The stored plan of the workspace. */
   plan?: (workspaceId: string, now: Date) => Promise<string>;
@@ -81,10 +82,6 @@ export interface AiCheckDeps {
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-function defaultEngineFor(): AnswerEngineProvider {
-  throw new ProviderError("NOT_CONFIGURED", "answer_engine");
-}
 
 export function validateAiCheckInput(input: AiCheckInput): AiCheckInput | null {
   const prompt = input.prompt.trim();
@@ -176,7 +173,7 @@ export async function runAiCheck(
 
   let stored: StoredCheck | undefined;
   try {
-    const engine = (deps.engineFor ?? defaultEngineFor)("standard");
+    const engine = (deps.engineFor ?? createEngineFor({ pool }))("standard");
     const price = AI_CREDIT_PRICES.check[engine.costClass];
     const out = await runManualCheck(ledger, {
       workspaceId,

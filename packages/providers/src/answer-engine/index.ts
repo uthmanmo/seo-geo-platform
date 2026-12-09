@@ -22,3 +22,17 @@ export {
   type GuardPlan,
 } from "./profit-guard.ts";
 export { collectSourceLinks, countMentions, type SourceLink } from "./mentions.ts";
+export {
+  readAiEngineConfig,
+  type AiEngineConfig,
+  type AiEngineConfigResult,
+  type AiEngineRates,
+} from "./engine-config.ts";
+export {
+  GuardedAnswerEngine,
+  measuredUsd,
+  type EngineCallRecord,
+  type GuardedEngineOptions,
+  type SpendHooks,
+} from "./guarded-engine.ts";
+export { compareMeasuredToAssumed, type CostComparison, type CostRow } from "./cost-compare.ts";
