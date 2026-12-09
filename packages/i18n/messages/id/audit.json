@@ -133,7 +133,10 @@
     "severityTitle": null,
     "areasTitle": null,
     "fixFirst": null,
-    "areaClean": null
+    "areaClean": null,
+    "guideToggle": null,
+    "why": null,
+    "fix": null
   },
   "area": {
     "seo": null,
@@ -141,5 +144,223 @@
     "aeo": null,
     "voice": null,
     "trust": null
+  },
+  "guide": {
+    "title_missing": {
+      "why": null,
+      "fix": null
+    },
+    "title_empty": {
+      "why": null,
+      "fix": null
+    },
+    "title_multiple": {
+      "why": null,
+      "fix": null
+    },
+    "description_missing": {
+      "why": null,
+      "fix": null
+    },
+    "description_empty": {
+      "why": null,
+      "fix": null
+    },
+    "description_multiple": {
+      "why": null,
+      "fix": null
+    },
+    "canonical_missing": {
+      "why": null,
+      "fix": null
+    },
+    "canonical_multiple": {
+      "why": null,
+      "fix": null
+    },
+    "canonical_invalid": {
+      "why": null,
+      "fix": null
+    },
+    "canonical_other_origin": {
+      "why": null,
+      "fix": null
+    },
+    "h1_missing": {
+      "why": null,
+      "fix": null
+    },
+    "h1_multiple": {
+      "why": null,
+      "fix": null
+    },
+    "heading_skip": {
+      "why": null,
+      "fix": null
+    },
+    "noindex": {
+      "why": null,
+      "fix": null
+    },
+    "html_lang_missing": {
+      "why": null,
+      "fix": null
+    },
+    "viewport_missing": {
+      "why": null,
+      "fix": null
+    },
+    "hreflang_invalid": {
+      "why": null,
+      "fix": null
+    },
+    "hreflang_duplicate": {
+      "why": null,
+      "fix": null
+    },
+    "hreflang_no_self": {
+      "why": null,
+      "fix": null
+    },
+    "hreflang_no_x_default": {
+      "why": null,
+      "fix": null
+    },
+    "html_too_large": {
+      "why": null,
+      "fix": null
+    },
+    "redirect_other_origin": {
+      "why": null,
+      "fix": null
+    },
+    "robots_unreachable": {
+      "why": null,
+      "fix": null
+    },
+    "start_disallowed": {
+      "why": null,
+      "fix": null
+    },
+    "http_status": {
+      "why": null,
+      "fix": null
+    },
+    "fetch_failed": {
+      "why": null,
+      "fix": null
+    },
+    "jsonld_invalid": {
+      "why": null,
+      "fix": null
+    },
+    "jsonld_no_type": {
+      "why": null,
+      "fix": null
+    },
+    "jsonld_missing_property": {
+      "why": null,
+      "fix": null
+    },
+    "jsonld_faq_not_visible": {
+      "why": null,
+      "fix": null
+    },
+    "jsonld_org_no_id": {
+      "why": null,
+      "fix": null
+    },
+    "jsonld_org_no_sameas": {
+      "why": null,
+      "fix": null
+    },
+    "nojs_no_content": {
+      "why": null,
+      "fix": null
+    },
+    "ai_crawler_blocked": {
+      "why": null,
+      "fix": null
+    },
+    "aeo_no_question_headings": {
+      "why": null,
+      "fix": null
+    },
+    "aeo_question_no_answer": {
+      "why": null,
+      "fix": null
+    },
+    "eeat_not_https": {
+      "why": null,
+      "fix": null
+    },
+    "eeat_no_author": {
+      "why": null,
+      "fix": null
+    },
+    "eeat_no_date": {
+      "why": null,
+      "fix": null
+    },
+    "eeat_date_mismatch": {
+      "why": null,
+      "fix": null
+    },
+    "eeat_no_about_link": {
+      "why": null,
+      "fix": null
+    },
+    "eeat_no_contact_link": {
+      "why": null,
+      "fix": null
+    },
+    "eeat_no_policy_link": {
+      "why": null,
+      "fix": null
+    },
+    "voice_no_speakable": {
+      "why": null,
+      "fix": null
+    },
+    "voice_local_missing_property": {
+      "why": null,
+      "fix": null
+    },
+    "chunk_no_subheadings": {
+      "why": null,
+      "fix": null
+    },
+    "aeo_definition_not_first": {
+      "why": null,
+      "fix": null
+    },
+    "eeat_no_modified_date": {
+      "why": null,
+      "fix": null
+    },
+    "crawl_rate_limited": {
+      "why": null,
+      "fix": null
+    },
+    "crawl_time_limit": {
+      "why": null,
+      "fix": null
+    },
+    "canonical_host_redirect": {
+      "why": null,
+      "fix": null
+    },
+    "sitemap_missing": {
+      "why": null,
+      "fix": null
+    },
+    "sitemap_unreachable": {
+      "why": null,
+      "fix": null
+    },
+    "sitemap_url_not_crawlable": {
+      "why": null,
+      "fix": null
+    }
   }
 }

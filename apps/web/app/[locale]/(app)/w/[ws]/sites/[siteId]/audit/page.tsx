@@ -16,6 +16,7 @@ import {
   AreaCards,
   AreaIcon,
   AuditSummary,
+  FindingGuide,
   FixFirst,
   SeverityBadgeRow,
   SeverityStrip,
@@ -213,6 +214,7 @@ export default async function AuditPage({
                               {t("audit.page.pagesAffected")}: {g.pages}
                             </span>
                           </div>
+                          <FindingGuide t={t} messageKey={g.messageKey} />
                           {g.sampleUrls.length === 0 ? null : (
                             <details>
                               <summary className="cursor-pointer text-prism-muted">

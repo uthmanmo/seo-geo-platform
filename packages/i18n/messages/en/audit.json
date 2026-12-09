@@ -133,7 +133,10 @@
     "severityTitle": "Problems by severity",
     "areasTitle": "Problems by area",
     "fixFirst": "Fix first",
-    "areaClean": "No problems found"
+    "areaClean": "No problems found",
+    "guideToggle": "Why it matters and how to fix",
+    "why": "Why it matters",
+    "fix": "How to fix"
   },
   "area": {
     "seo": "Search (SEO)",
@@ -141,5 +144,223 @@
     "aeo": "Answers and structured data (AEO)",
     "voice": "Voice readiness",
     "trust": "Trust signals"
+  },
+  "guide": {
+    "title_missing": {
+      "why": "The title is the main line shown in search results and browser tabs. Without it, search engines and AI tools have to guess what the page is about.",
+      "fix": "Add one title tag in the page head that says what the page is, in about 50 to 60 characters."
+    },
+    "title_empty": {
+      "why": "An empty title gives search engines and people nothing to read in results and tabs.",
+      "fix": "Put a short, clear description of the page inside the title element."
+    },
+    "title_multiple": {
+      "why": "When a page has several titles, search engines pick one and it may not be the one you want.",
+      "fix": "Keep a single title tag in the head and remove the extra ones, often added by a plugin or a template."
+    },
+    "description_missing": {
+      "why": "The meta description is often used as the text under your link in search results. Without it, the engine picks a piece of the page.",
+      "fix": "Add a meta tag named description in the head with one or two sentences that sum up the page."
+    },
+    "description_empty": {
+      "why": "An empty description gives the engine nothing to show under your link.",
+      "fix": "Fill the content of the meta description with one or two sentences that sum up the page."
+    },
+    "description_multiple": {
+      "why": "With several descriptions the engine chooses one and ignores the rest.",
+      "fix": "Keep one meta description in the head and remove the duplicates."
+    },
+    "canonical_missing": {
+      "why": "The canonical link tells search engines which address is the main one when the same page can be reached in several ways.",
+      "fix": "Add a link tag with rel=\"canonical\" in the head. Its href should be the full address of the preferred version of the page."
+    },
+    "canonical_multiple": {
+      "why": "Several canonical links can contradict each other, so search engines may ignore them all.",
+      "fix": "Keep one canonical link in the head and remove the others."
+    },
+    "canonical_invalid": {
+      "why": "A canonical link that is not a real address cannot be followed, so it does not help.",
+      "fix": "Replace it with a full, valid address that starts with https:// and opens the preferred page."
+    },
+    "canonical_other_origin": {
+      "why": "This tells search engines that the main version of the page lives on another site, so this page may drop out of results.",
+      "fix": "If that is not intended, point the canonical link to this page's own address on your site."
+    },
+    "h1_missing": {
+      "why": "The main heading tells readers and machines what the page is about in one line.",
+      "fix": "Add one h1 heading near the top of the page that names its subject."
+    },
+    "h1_multiple": {
+      "why": "Several main headings blur the topic of the page.",
+      "fix": "Keep one h1 and turn the others into h2 or lower levels."
+    },
+    "heading_skip": {
+      "why": "Skipping heading levels, for example from h2 to h4, makes the outline harder for screen readers and crawlers to follow.",
+      "fix": "Use the levels in order: h1, then h2, then h3, without jumping over one."
+    },
+    "noindex": {
+      "why": "A noindex tag tells search engines to leave this page out of results. If it is not intended, the page cannot be found through search.",
+      "fix": "If the page should appear in search, remove the noindex value from the robots meta tag or from the X-Robots-Tag header."
+    },
+    "html_lang_missing": {
+      "why": "The language attribute helps search engines, screen readers and translation tools handle the text correctly.",
+      "fix": "Set the lang attribute on the html element, for example lang=\"ar\" or lang=\"en\"."
+    },
+    "viewport_missing": {
+      "why": "Without a viewport setting, phones may show the page zoomed out as a desktop page, which is hard to read.",
+      "fix": "Add a meta tag named viewport in the head, with the content width=device-width, initial-scale=1."
+    },
+    "hreflang_invalid": {
+      "why": "An invalid language code can make search engines ignore the alternate, so the wrong language version may be shown.",
+      "fix": "Use valid codes such as ar, en or ar-SA, written as language or language-region."
+    },
+    "hreflang_duplicate": {
+      "why": "Listing the same language twice can confuse search engines about which page to show.",
+      "fix": "Keep one alternate link for each language and remove the repeat."
+    },
+    "hreflang_no_self": {
+      "why": "Each language version should list itself and its alternates, otherwise search engines may not trust the link set.",
+      "fix": "Add an alternate link for this page's own language and address to the same list."
+    },
+    "hreflang_no_x_default": {
+      "why": "The x-default alternate tells search engines which page to show visitors whose language you do not list. It is optional, so this is for information.",
+      "fix": "Add an alternate link with hreflang=\"x-default\" that points to your general or main language page."
+    },
+    "html_too_large": {
+      "why": "Very large pages are slow to load and may be only partly read by crawlers, so we skipped checking this one.",
+      "fix": "Split the page into smaller pages, or remove inline data and scripts that make the HTML very large."
+    },
+    "redirect_other_origin": {
+      "why": "This page sends visitors to another site. We did not follow it, so its content was not checked.",
+      "fix": "If you want the page checked, link to the final address on your own site instead of redirecting away."
+    },
+    "robots_unreachable": {
+      "why": "When robots.txt cannot be read, we stop to avoid crawling pages you may have blocked.",
+      "fix": "Make sure /robots.txt opens in a browser and answers with status 200 (or 404 if you have none), then run the audit again."
+    },
+    "start_disallowed": {
+      "why": "Your robots.txt tells crawlers not to visit the home page, so we respected it and checked nothing.",
+      "fix": "If you want the site audited, allow the home page in robots.txt (remove the Disallow rule that covers it) and run the audit again."
+    },
+    "http_status": {
+      "why": "A page that answers with an error cannot be shown to visitors or indexed.",
+      "fix": "Open the page in a browser. Fix the server problem for 5xx codes, restore or redirect the page for 404, and update links that lead to it."
+    },
+    "fetch_failed": {
+      "why": "If the page cannot be fetched, visitors and search engines may not be able to reach it either.",
+      "fix": "Check that the address is correct, the server is up and no firewall blocks our requests, then run the audit again."
+    },
+    "jsonld_invalid": {
+      "why": "Structured data that cannot be parsed is ignored, so engines and AI tools lose facts you meant to give them.",
+      "fix": "Validate the JSON-LD block (commas, quotes and brackets) with a structured data validator and fix the syntax error."
+    },
+    "jsonld_no_type": {
+      "why": "Without @type, a machine cannot tell whether the data describes an article, a product or a business.",
+      "fix": "Add an @type such as Article, Product or Organization to the block."
+    },
+    "jsonld_missing_property": {
+      "why": "A type missing the fields it normally has gives a weaker picture, and some search features need those fields.",
+      "fix": "Add the missing property to the structured data, using the schema.org page for that type to see what it expects."
+    },
+    "jsonld_faq_not_visible": {
+      "why": "Search engines expect structured data to match what visitors can read. A question that appears only in the data can be treated as misleading markup.",
+      "fix": "Show the same question and answer in the visible page text, or remove it from the structured data."
+    },
+    "jsonld_org_no_id": {
+      "why": "An @id gives your organization a stable identity, so other data can point to it and AI tools can connect the pieces. It is optional.",
+      "fix": "Add an @id to the Organization block, for example your home page address followed by #organization."
+    },
+    "jsonld_org_no_sameas": {
+      "why": "sameAs links connect your organization to its profiles elsewhere, which helps engines and AI tools recognise it as the same entity. It is optional.",
+      "fix": "Add sameAs with the addresses of your official profiles, such as your social media pages or a business registry entry."
+    },
+    "nojs_no_content": {
+      "why": "Some crawlers, including many AI crawlers, do not run JavaScript. If the text only appears after scripts run, they may see an empty page.",
+      "fix": "Render the main content on the server (server-side rendering or static pages) so the first HTML already contains the text."
+    },
+    "ai_crawler_blocked": {
+      "why": "Blocking an AI crawler in robots.txt means that service may not read your page. Some sites do this on purpose.",
+      "fix": "If you want to be included, remove the Disallow rule for that crawler. If you want to stay blocked, no action is needed."
+    },
+    "aeo_no_question_headings": {
+      "why": "Answer engines look for clear questions followed by clear answers. Headings phrased as questions match how people ask.",
+      "fix": "Where it fits, turn a section heading into the question your reader would ask, and answer it right below."
+    },
+    "aeo_question_no_answer": {
+      "why": "A question heading with no direct answer under it gives answer engines nothing to quote.",
+      "fix": "Put a short paragraph, list or table with the answer straight after the heading."
+    },
+    "eeat_not_https": {
+      "why": "Browsers mark pages that are not on HTTPS as not secure, which lowers visitor trust.",
+      "fix": "Install a certificate (many hosts offer it free) and redirect all http:// addresses to https://."
+    },
+    "eeat_no_author": {
+      "why": "Readers and search systems look for who wrote an article as a sign of experience and trust.",
+      "fix": "Show the author's name on the article, ideally linked to a short author page."
+    },
+    "eeat_no_date": {
+      "why": "A visible publish date helps readers judge how current an article is.",
+      "fix": "Show the publish date on the article and in its structured data."
+    },
+    "eeat_date_mismatch": {
+      "why": "When the visible date and the one in the structured data differ, engines cannot tell which is right.",
+      "fix": "Make both show the same publish date."
+    },
+    "eeat_no_about_link": {
+      "why": "An About page tells visitors and search systems who is behind the site, which supports trust.",
+      "fix": "Add a clear link to an About page on the home page, for example in the header or footer."
+    },
+    "eeat_no_contact_link": {
+      "why": "A visible way to contact you shows that a real business stands behind the site.",
+      "fix": "Add a link to a Contact page on the home page, for example in the header or footer."
+    },
+    "eeat_no_policy_link": {
+      "why": "Privacy and terms pages show visitors how you handle their data and are expected on most business sites.",
+      "fix": "Add links to your privacy policy and terms on the home page, usually in the footer."
+    },
+    "voice_no_speakable": {
+      "why": "Speakable markup points voice assistants at the parts of an article suited to being read aloud. Support varies, so this is for information.",
+      "fix": "If you target voice answers, add Speakable markup to the headline and summary of the article."
+    },
+    "voice_local_missing_property": {
+      "why": "Voice answers to 'near me' questions rely on your phone number, address and opening hours.",
+      "fix": "Add the missing detail (telephone, address or openingHours) to your local business structured data."
+    },
+    "chunk_no_subheadings": {
+      "why": "AI tools often pick up a page in sections. Without sub-headings there are no natural sections to pick.",
+      "fix": "Break long text into sections with clear h2 or h3 headings that say what each part covers."
+    },
+    "aeo_definition_not_first": {
+      "why": "Answer engines favour a direct definition in the first sentence under a 'what is' question.",
+      "fix": "Start the answer with one sentence that defines the thing, then add details."
+    },
+    "eeat_no_modified_date": {
+      "why": "A last-updated date shows readers that the article is kept current.",
+      "fix": "Show a last-updated date on the article and keep it accurate."
+    },
+    "crawl_rate_limited": {
+      "why": "Your server asked us to slow down and kept refusing, so we stopped rather than overload it. Part of the site was not checked.",
+      "fix": "Raise the request limit for our audit, or allow it through your firewall or CDN, then run the audit again."
+    },
+    "crawl_time_limit": {
+      "why": "The check reached its time limit, so part of the site may not have been checked.",
+      "fix": "Run the audit again, or check a smaller part of the site. A faster server also helps."
+    },
+    "canonical_host_redirect": {
+      "why": "Your site redirects between the www and non-www forms. That is normal, and we followed it.",
+      "fix": "No action needed. Keep your links and canonical addresses on the form the site redirects to."
+    },
+    "sitemap_missing": {
+      "why": "A sitemap lists your pages for crawlers, which helps new and deep pages get found.",
+      "fix": "Create a sitemap.xml that lists your public pages and place it at /sitemap.xml. Most site builders can generate one."
+    },
+    "sitemap_unreachable": {
+      "why": "If crawlers cannot read your sitemap, it cannot help them find your pages.",
+      "fix": "Open the sitemap address in a browser, fix any error, and check that robots.txt does not block it."
+    },
+    "sitemap_url_not_crawlable": {
+      "why": "The sitemap invites crawlers to a page that robots.txt tells them not to visit. The two files contradict each other.",
+      "fix": "Either remove the page from the sitemap, or remove the robots.txt rule that blocks it."
+    }
   }
 }
