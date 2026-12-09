@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import {
   bigint,
   boolean,
+  foreignKey,
   customType,
   date,
   index,
@@ -376,6 +377,56 @@ export const aiCheckResults = pgTable(
   ],
 );
 
+export const aiPrompts = pgTable(
+  "ai_prompts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    workspaceId: uuid("workspace_id")
+      .notNull()
+      .references(() => workspaces.id),
+    prompt: text("prompt").notNull(),
+    lang: text("lang").notNull(),
+    target: text("target").notNull(),
+    active: boolean("active").notNull().default(true),
+    createdBy: uuid("created_by").references(() => users.id),
+    createdAt: createdAt(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    unique().on(t.workspaceId, t.id),
+    index("ai_prompts_ws_idx").on(t.workspaceId, t.active, t.createdAt),
+  ],
+);
+
+export const aiTrackingResults = pgTable(
+  "ai_tracking_results",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    workspaceId: uuid("workspace_id").notNull(),
+    promptId: uuid("prompt_id").notNull(),
+    engine: text("engine").notNull(),
+    week: text("week").notNull(),
+    runId: uuid("run_id")
+      .notNull()
+      .references(() => aiTrackingRuns.id),
+    returned: integer("returned").notNull(),
+    mentioned: integer("mentioned").notNull(),
+    sources: jsonb("sources")
+      .notNull()
+      .default(sql`'[]'::jsonb`),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    foreignKey({
+      columns: [t.workspaceId, t.promptId],
+      foreignColumns: [aiPrompts.workspaceId, aiPrompts.id],
+    }),
+    unique().on(t.workspaceId, t.promptId, t.engine, t.week),
+    unique().on(t.runId),
+    index("ai_tracking_results_prompt_idx").on(t.workspaceId, t.promptId, t.week.desc()),
+  ],
+);
+
 export const engineCallLog = pgTable("engine_call_log", {
   id: uuid("id").primaryKey().defaultRandom(),
   costClass: text("cost_class").notNull(),
@@ -560,6 +611,8 @@ export const SCHEMA_TABLES = {
   ai_tracking_runs: aiTrackingRuns,
   ai_check_results: aiCheckResults,
   engine_call_log: engineCallLog,
+  ai_prompts: aiPrompts,
+  ai_tracking_results: aiTrackingResults,
   sv_source_licenses: svSourceLicenses,
   sv_data_provenance: svDataProvenance,
   sv_score_configs: svScoreConfigs,

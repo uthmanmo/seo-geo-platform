@@ -203,3 +203,11 @@ Owner "نفذ" (relayed 21:58): wire the real engine inside Rasad, behind the sa
 - The key: the app cannot read the operator vault at run time, so the key is a deploy secret in `AI_ENGINE_API_KEY`, read at each call, never stored or logged. The owner supplies it at flip time through a vault link, and the deploy secret is set from it.
 - Operator command `pnpm workspace:set-plan <slug> <plan>` (owner role, writes the `workspace.plan_changed` audit row, never prints the URL).
 - UNVERIFIED: the per-sample estimates and rates are owner-supplied config with no default, so every cost number is unverified until measured; the OpenAI request and response shape was written from public docs and never run against the real API; the in-flight counter is per process, so several processes can overshoot the cap by one call each.
+
+## Addendum 2026-12-09 22:25: slice B, part 1 (prompts and the weekly tracking run, backend)
+
+Owner GO for slice B (relayed 22:21). Backend only, fake engines only, flag false. The weekly job (part 2) and the prompts UI (part 3, held for owner approval) are separate PRs.
+
+- Migration 0032: `ai_prompts` (switch off with `active`, never deleted; `app_user` may only insert and update `active`) and `ai_tracking_results` (append-only, one row per workspace, prompt, engine and ISO week, linked to the counted `ai_tracking_runs` row). No answer text is stored: a mentioned flag and source links only. The engine id is internal and never shown.
+- `AiTracking` (`packages/credits/src/ai-tracking.ts`): `createPrompt` and `setActive` enforce the plan's active-prompt limit under the workspace lock (Pro 30, Agency 150, Basic refused); `runWeek` takes each active prompt on each injected engine once per week, claims the quota (no credits), asks ONE sample, stores the result, and voids the claim when the engine fails or the store fails, so the slot is free again. A second run in the same week asks nothing again. `history` returns newest week first. Engines are a tiny structural interface, so the package knows no provider.
+- UNVERIFIED: which engines a plan runs on (the engine list comes from the job config in part 2); one stored result per slot means a failed week simply has no row (the UI will show "no data", never 0).

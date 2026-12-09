@@ -34,3 +34,13 @@ export {
   setWorkspacePlan,
   type WorkspacePlan,
 } from "./plan.ts";
+export {
+  AiTracking,
+  type AiTrackingDeps,
+  type PromptRefusal,
+  type PromptRow,
+  type TrackedAnswer,
+  type TrackingEngine,
+  type TrackingRunSummary,
+  type WeekHistoryRow,
+} from "./ai-tracking.ts";
