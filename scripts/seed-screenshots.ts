@@ -302,6 +302,32 @@ try {
         key: `track:seed:${String(i)}`,
       });
     }
+    // Two Agency-sized workspaces for the monthly AI check limit message: near (340 of 400) and full (400).
+    const agency: Record<string, string> = {};
+    for (const [name, checks] of [
+      ["near", 340],
+      ["full", 400],
+    ] as const) {
+      const id = await withClient(db.admin, async (c) => {
+        const w = await c.query<{ id: string }>(
+          "insert into workspaces (name, slug, created_by) values ($1, $2, $3) returning id",
+          [`Agency ${name}`, `cap-${name}`, actorUserId],
+        );
+        const wid = w.rows[0]?.id;
+        if (wid === undefined) throw new Error("agency workspace");
+        await c.query(
+          "insert into memberships (workspace_id, user_id, role) values ($1, $2, 'owner')",
+          [wid, actorUserId],
+        );
+        return wid;
+      });
+      await ledger.grant(id, { amount: 20000, key: `monthly:${period}:grant`, actorUserId });
+      for (let i = 0; i < checks; i += 1) {
+        const r = await ledger.reserve(id, { amount: 10, key: `check:cap${String(i)}:reserve` });
+        await ledger.commit(id, r.reservationId, 10, `check:cap${String(i)}:commit`);
+      }
+      agency[name] = id;
+    }
     await appPool.end();
   }
 
@@ -317,7 +343,19 @@ try {
       expression: "document.documentElement.scrollHeight",
       returnByValue: true,
     })) as { result?: { value?: number } };
-    const height = Math.min(Math.max(Math.ceil(measured.result?.value ?? 800), 800), 16000);
+    // Optional SHOT_CLIP_TO: stop the capture just below that element (a long history would bury it).
+    const clipTo = process.env.SHOT_CLIP_TO;
+    const clipped =
+      clipTo === undefined
+        ? null
+        : ((await c.send("Runtime.evaluate", {
+            expression: `(() => { const e = document.querySelector(${JSON.stringify(clipTo)}); return e ? Math.ceil(e.getBoundingClientRect().bottom + window.scrollY + 90) : null; })()`,
+            returnByValue: true,
+          })) as { result?: { value?: number | null } });
+    const height = Math.min(
+      Math.max(Math.ceil(clipped?.result?.value ?? measured.result?.value ?? 800), 400),
+      16000,
+    );
     await c.send("Emulation.setDeviceMetricsOverride", {
       width,
       height,
@@ -346,6 +384,8 @@ try {
     shots.push([`settings-${lang}`, `/${lang}/w/${slug}/settings`]);
     shots.push([`members-${lang}`, `/${lang}/w/${slug}/members`]);
     shots.push([`credits-${lang}`, `/${lang}/w/${slug}/credits`]);
+    shots.push([`cap-near-${lang}`, `/${lang}/w/cap-near/credits`]);
+    shots.push([`cap-full-${lang}`, `/${lang}/w/cap-full/credits`]);
     shots.push([
       `settings-export-error-${lang}`,
       `/${lang}/w/${slug}/settings?exportError=password`,

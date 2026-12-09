@@ -1265,3 +1265,11 @@ Answers keyed to the numbered open-values list. Status per item:
 - Owner (12:53) delegated the Agency cap: 400 AI checks a month. Config `checks` in `packages/config/ai-quota.defaults.json`, `AiQuota.checkUsage`, optional `cap` on `runManualCheck` (refuses with `monthly_check_limit` before any credit or engine call; a replayed check is not refused). Profit guard config and tests updated: Agency plan worst case 50.3% standard, 41.2% premium. Agency premium check alone (29.6%) is the one cell still under 30%, owner-pending.
 - Changed existing lines: ai-quota defaults json (reformatted), config test expectations, profit-guard test expectations, guard config note.
 - Not done: customer message near the limit and the cap on the usage page (UI, held with screenshots). No caller of `runManualCheck` exists yet, so nothing enforces the cap until the engine route is wired. `AI_VISIBILITY_LIVE_ENABLED` stays false.
+
+## 2026-12-09 usage page: monthly AI check limit (UI, HELD for owner approval)
+
+- The credits page shows "AI visibility checks": checks this month of the plan cap (Agency 400), reset date, a message near the limit (80% or more, with checks remaining) and at the limit (when more can run, credits not affected). Hidden when the plan has no cap. Plain AR/EN, no engine name.
+- Added: `checks` in `getUsage`, `checks` prop on `UsageView`, `credits.usage.checks.*` (en, ar; other 8 null), csv rows 980-984 (awaiting owner review). Seed script: Agency workspaces near and full, optional SHOT_CLIP_TO.
+- Changed existing lines: the credits page `UsageView` call, i18n catalog-count test (1031 to 1036), csv row 945 (stale `{left}` placeholder in the Arabic column now `{remaining}`, matches the catalog).
+- Screenshots: `docs/reviews/screenshots/usagecap-cap-{near,full}-{en,ar}-{wide,narrow}.png` (seeded fake data, cropped just below the checks card).
+- UNVERIFIED: the plan is still inferred from the monthly grant. The cap is enforced in `runManualCheck`, which no route calls yet.

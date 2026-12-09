@@ -73,7 +73,14 @@
       "status_partly_returned": "Partly returned",
       "status_held": "Held"
     },
-    "error": "We couldn't load this right now. Your credits are safe."
+    "error": "We couldn't load this right now. Your credits are safe.",
+    "checks": {
+      "title": "AI visibility checks",
+      "count": "Checks this month: {used} of {limit}",
+      "resets": "Resets on {date}.",
+      "near": "You are close to this month's limit. Checks remaining: {remaining}.",
+      "reached": "You reached this month's limit of {limit} checks. You can run more from {date}. Your credits are not affected."
+    }
   },
   "whatTheyBuy": "What credits buy",
   "zero": "You're out of credits. Actions that use credits are paused."
