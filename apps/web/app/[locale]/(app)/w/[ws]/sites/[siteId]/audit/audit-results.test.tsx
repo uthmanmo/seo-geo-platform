@@ -32,7 +32,9 @@ describe("audit results components", () => {
     render(<SeverityStrip t={t} report={report} />);
     const items = screen.getAllByRole("listitem");
     expect(items).toHaveLength(4);
-    expect(within(items[0] as HTMLElement).getByText("2")).toBeTruthy();
+    const first = items[0];
+    if (first === undefined) throw new Error("no severity tile");
+    expect(within(first).getByText("2")).toBeTruthy();
   });
   it("area cards: an area with no finding says so, others link to their section", () => {
     render(<AreaCards t={t} report={report} />);
