@@ -137,3 +137,13 @@ Slice 1 (types, cost class and credit table, live flag, fake engine, no network)
 ## Addendum 2026-12-09 11:34: sources shown as links, engine name hidden
 
 Owner decision (WhatsApp 11:34, relayed by the main agent, answer "موافق" to the main agent's proposal): the customer UI shows the sources of an AI answer as clickable links, and does not show the engine name. This keeps the earlier Q4 decision (no engine label, no "may differ from the ChatGPT app" note) and meets the provider's display rule that web results are shown with inline citations as prominent clickable links (see the web search guide in Sources). Provider, model and method stay in internal records only. Any customer UI for this stays held for the owner (screenshots EN and AR, wide and narrow).
+
+## Addendum 2026-12-09 12:10: hybrid metering approved, slice 4
+
+Owner decision (WhatsApp 12:10, relayed by the main agent, "موافق" after the pricing model comparison in `docs/architecture/pricing-model-comparison-2026-12-09.md`): the hybrid model is approved.
+
+- Scheduled AI tracking is a plan quota with no credit debit: Pro 30 prompts on 3 engines, Agency 150 prompts on 5 engines, Basic none. Cadence stays one sample per prompt per engine per week.
+- Credits stay for manual checks (10 standard, 15 premium), reports, audits and extra top-ups. Purchased credits are never zeroed; only the unused monthly allowance expires (ADR-005 and the Dec 8 decision are unchanged).
+- Top-up price for extra prompts is not decided. It will be set from measured cost after the first real usage.
+
+Slice 4 (quota counters in `ai_tracking_runs`, manual-check credit path, fake engine only, no network, no key, no UI, `AI_VISIBILITY_LIVE_ENABLED` false) is described in `docs/architecture/ai-quota-metering-research-and-design-2026-12-09.md`. Any customer UI or pricing page copy for this stays held for the owner.
