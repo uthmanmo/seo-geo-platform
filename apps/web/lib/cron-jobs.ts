@@ -5,19 +5,17 @@
 // shipped engine list is empty, so a pass that does run calls no engine. Audit crawling stays off.
 import { timingSafeEqual } from "node:crypto";
 import type pg from "pg";
-import { listTrackingWorkspaces, type Queryable } from "@seo-geo/db";
+import { listTrackingWorkspaces, type Queryable } from "@seo-geo/db/ai-tracking";
 import { AiQuota, AiTracking, Ledger } from "@seo-geo/credits";
 import {
   drainQueues,
   enqueueOncePerWindow,
-  EXPIRY_BATCH,
   EXPIRY_QUEUE,
-  runTrackingPass,
   TRACKING_QUEUE,
   type DrainBoss,
   type DrainHandler,
   type DrainResult,
-} from "@seo-geo/jobs";
+} from "@seo-geo/jobs/web";
 
 type Env = Record<string, string | undefined>;
 
@@ -25,6 +23,8 @@ export const MIN_CRON_SECRET_LENGTH = 24;
 /** Function limit on the host is 300 seconds. Stop starting batches well before it. */
 export const DRAIN_BUDGET_MS = 240_000;
 export const DRAIN_BATCH_SIZE = 10;
+/** Same batch as the worker's expiry job (packages/jobs EXPIRY_BATCH). */
+const EXPIRY_BATCH = 500;
 const WEEK_SECONDS = 6 * 24 * 60 * 60;
 const HOUR_SECONDS = 60 * 60;
 
@@ -67,17 +67,19 @@ export function buildCronHandlers(
   if (trackingLimit !== null) {
     const tracking = new AiTracking({ pool, quota: new AiQuota({ pool }) });
     const db = queryable(pool);
-    handlers[TRACKING_QUEUE.name] = () =>
-      runTrackingPass({
-        limit: trackingLimit,
-        list: (limit) => listTrackingWorkspaces(db, limit),
-        // No real tracking engine adapter exists yet: an empty list means nothing is called.
-        run: async (workspaceId, plan) => {
+    handlers[TRACKING_QUEUE.name] = async () => {
+      // Same pass as the worker's runTrackingPass: a failing workspace is skipped, the others go on.
+      for (const w of await listTrackingWorkspaces(db, trackingLimit)) {
+        try {
+          // No real tracking engine adapter exists yet: an empty list means nothing is called.
           const engines: never[] = [];
-          if (engines.length === 0) return;
-          await tracking.runWeek(workspaceId, { plan, engines, at: new Date() });
-        },
-      }).then(() => undefined);
+          if (engines.length === 0) continue;
+          await tracking.runWeek(w.workspaceId, { plan: w.plan, engines, at: new Date() });
+        } catch {
+          continue;
+        }
+      }
+    };
   }
   return handlers;
 }

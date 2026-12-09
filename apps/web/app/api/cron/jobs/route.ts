@@ -1,6 +1,6 @@
 import { connection } from "next/server";
 import { loadEnv } from "@seo-geo/core";
-import { createBoss } from "@seo-geo/jobs";
+import { createServerlessBoss } from "@seo-geo/jobs/web";
 import { authorizeCron, runCron } from "../../../../lib/cron-jobs";
 import { getPool } from "../../../../lib/db-pool";
 import { logger } from "../../../../lib/logger";
@@ -20,10 +20,7 @@ export async function GET(request: Request): Promise<Response> {
   const auth = authorizeCron(request.headers.get("authorization"));
   if (auth === "not-configured") return json(503, { status: "not configured" });
   if (auth === "unauthorized") return json(401, { status: "unauthorized" });
-  const boss = createBoss(
-    { connectionString: loadEnv().DATABASE_URL, max: 2 },
-    { supervise: false },
-  );
+  const boss = createServerlessBoss(loadEnv().DATABASE_URL);
   boss.on("error", () => undefined);
   try {
     await boss.start();

@@ -21,6 +21,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./sites": "./src/sites-entry.ts",
+    "./ai-tracking": "./src/ai-tracking-entry.ts",
     "./test-db": "./src/test-db.ts"
   }
 }
