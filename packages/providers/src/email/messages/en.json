@@ -3,6 +3,22 @@
     "body": "Your personal data will be deleted on {date}. Changed your mind? Log in before then to cancel.",
     "subject": "We received your account deletion request"
   },
+  "aiReport": {
+    "noData": "No tracked results this week because {reason}.",
+    "quiet": "No tracked prompt has a result yet.",
+    "recs": {
+      "declining": "Fewer answers mention you than last week.",
+      "improving": "More answers mention you than last week.",
+      "lost_visibility": "You were mentioned before, but not this week.",
+      "maintain": "You are mentioned in every answer. Keep it up.",
+      "never_mentioned": "No answer has mentioned you yet. Publish a page that answers this question directly.",
+      "no_data": "No result yet for this question.",
+      "not_mentioned_yet": "Not mentioned in the first check. We will check again next week.",
+      "partial_coverage": "Some answers mention you and some do not."
+    },
+    "recsTitle": "What to work on",
+    "subject": "Your weekly AI visibility report: {workspaceName}"
+  },
   "common": {
     "footer": {
       "manage": "Manage email preferences",

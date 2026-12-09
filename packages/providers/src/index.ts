@@ -19,6 +19,11 @@ export { renderSignupExisting } from "./email/templates/signup-existing.ts";
 export { renderVerify } from "./email/templates/verify.ts";
 export { renderTrialEmail } from "./email/templates/trial.ts";
 export { renderWeeklyDigest } from "./email/templates/weekly-digest.ts";
+export {
+  renderWeeklyAiReport,
+  type AiReportRecCode,
+  type WeeklyAiReportInput,
+} from "./email/templates/weekly-ai-report.ts";
 export { EmailTemplateError, LOCALES, TEMPLATE_IDS } from "./email/types.ts";
 export type { Locale, RenderedEmail, TemplateId } from "./email/types.ts";
 export * from "./search-data/index.ts";

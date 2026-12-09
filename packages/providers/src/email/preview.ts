@@ -17,6 +17,7 @@ import { renderSignupExisting } from "./templates/signup-existing.ts";
 import { renderVerify } from "./templates/verify.ts";
 import { renderTrialEmail } from "./templates/trial.ts";
 import { renderWeeklyDigest } from "./templates/weekly-digest.ts";
+import { renderWeeklyAiReport } from "./templates/weekly-ai-report.ts";
 
 const APP_URL = "https://example.com";
 
@@ -109,6 +110,26 @@ export function sampleEmail(id: TemplateId, locale: Locale): RenderedEmail {
           },
         ],
         nextAction: locale === "ar" ? "راجع عنوان الصفحة الرئيسية." : "Review the homepage title.",
+      });
+    case "weekly-ai-report":
+      return renderWeeklyAiReport({
+        locale,
+        appUrl: APP_URL,
+        name,
+        workspaceName: locale === "ar" ? "ورشة النور" : "Noor Studio",
+        stats: [
+          {
+            label: locale === "ar" ? "أسئلة متتبَّعة" : "Tracked questions",
+            value: "8",
+            delta: "0",
+          },
+        ],
+        recommendations: [
+          {
+            code: "lost_visibility",
+            promptText: locale === "ar" ? "أفضل أداة سيو بالعربية" : "best Arabic SEO tool",
+          },
+        ],
       });
     default: {
       const neverId: never = id;

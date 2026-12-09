@@ -16,6 +16,7 @@ export const TEMPLATE_IDS = [
   "trial-ending-soon",
   "trial-ended",
   "trial-winback",
+  "weekly-ai-report",
 ] as const;
 export type TemplateId = (typeof TEMPLATE_IDS)[number];
 
