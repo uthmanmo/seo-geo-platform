@@ -127,3 +127,9 @@ Owner decisions on the open questions, 2026-12-09 09:34 (WhatsApp, relayed by th
 2. Q2 (proceed): other engines and the meaning of "premium class" are researched in `docs/architecture/ai-engine-comparison-2026-12-09.md` (official APIs, cost per sample, a numeric premium definition, margin check). The owner said to proceed; the premium definition itself is still a proposal until he confirms the numbers.
 3. Q3 (decided): Zero Data Retention or Modified Abuse Monitoring is deferred. It is a pre-launch condition that must be settled before the first real customer data goes to any engine, together with the sub-processor list and the privacy page.
 4. Q4 (decided): the customer must not see the label "OpenAI API with web search" or any note that results may differ from the ChatGPT app. Section 7 is changed accordingly. Provider, model and method are kept only in internal records and internal docs.
+
+## Addendum 2026-12-09 09:47: premium-class definition decided, slice 1 started
+
+Owner decision (WhatsApp 09:47, relayed by the main agent, answer "موافق"): the premium-engine definition in `docs/architecture/ai-engine-comparison-2026-12-09.md` is approved. By estimated cost per sample (1 search): standard up to $0.020, premium above $0.020 and up to $0.035, above $0.035 not sold at the 10/15 and 5/8 credit prices. This supersedes the "still a proposal" note in the addendum above. Class is re-checked from measured cost after the first real usage.
+
+Slice 1 (types, cost class and credit table, live flag, fake engine, no network) is built in `packages/providers/src/answer-engine/`. Start with cheap (standard class) models only. No key, no call, no account. `AI_VISIBILITY_LIVE_ENABLED` stays false. Any customer UI stays held for the owner.
