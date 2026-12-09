@@ -157,3 +157,12 @@ Owner decision (WhatsApp 12:26, "موافق"): the three slice-4 choices are app
 3. There is no daily cap on manual checks. Credits are the only bound. (See the profit guard below: a monthly cap on Agency checks is proposed, not decided.)
 
 The owner also requires that every plan and every action stays profitable. The profit guard (`docs/architecture/profit-guard-2026-12-09.md`) checks margin at the worst-case cost with config inputs and a failing test. The Agency premium check and the Agency plan-level worst case are below the proposed 30% floor and wait for an owner decision.
+
+## Addendum 2026-12-09 12:53: Agency check cap, 400 a month
+
+Owner decision (WhatsApp 12:53, "موافق"): the owner delegated the Agency cap choice, with the aim of guaranteed profit in any case. Chosen: Agency may run at most 400 manual AI checks per calendar month (UTC). The safest of the 400, 500 and 600 options. The 30% margin floor stays.
+
+- The cap lives in `packages/config/ai-quota.defaults.json` (`checks`, override `AI_QUOTA_<PLAN>_CHECKS`, `none` removes it) so it can be raised after real costs are measured. Pro has no cap beyond credits, Basic has no AI checks.
+- `AiQuota.checkUsage` counts checks whose reservation is held or committed. A check released in full, or expired, does not count. `runManualCheck` takes an optional `cap` and refuses with `monthly_check_limit` before any credit or engine call.
+- Result at worst-case cost (UNVERIFIED inputs): Agency plan worst case 50.3% with standard checks and 41.2% with premium checks (before the cap: 2.0% and a loss). One cell is still under the floor: Agency premium check taken alone, 29.6%. It stays in `acknowledgedBelowMinimum` as owner-pending, because the plan-level worst case is above the floor with the cap.
+- The customer message near the limit and the cap on the usage page are UI and stay held for the owner.

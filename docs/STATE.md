@@ -1259,3 +1259,9 @@ Answers keyed to the numbered open-values list. Status per item:
 - Owner approved the 3 slice-4 choices (12:26) and required that every plan and action stays profitable. Added `profit-guard.ts`, its config and test, and `docs/architecture/profit-guard-2026-12-09.md`.
 - Weak cells (UNVERIFIED cost inputs, before payment fees): Agency premium check 29.6%, Agency plan worst case 2.0% (standard) and -8% (premium). Listed as owner-pending so CI stays green. Proposed fix: cap Agency checks at 600 a month.
 - Not assessed: page, keyword and competitor-report actions, purchased packs, payment fees.
+
+## 2026-12-09 Agency check cap and monthly counter (backend)
+
+- Owner (12:53) delegated the Agency cap: 400 AI checks a month. Config `checks` in `packages/config/ai-quota.defaults.json`, `AiQuota.checkUsage`, optional `cap` on `runManualCheck` (refuses with `monthly_check_limit` before any credit or engine call; a replayed check is not refused). Profit guard config and tests updated: Agency plan worst case 50.3% standard, 41.2% premium. Agency premium check alone (29.6%) is the one cell still under 30%, owner-pending.
+- Changed existing lines: ai-quota defaults json (reformatted), config test expectations, profit-guard test expectations, guard config note.
+- Not done: customer message near the limit and the cap on the usage page (UI, held with screenshots). No caller of `runManualCheck` exists yet, so nothing enforces the cap until the engine route is wired. `AI_VISIBILITY_LIVE_ENABLED` stays false.

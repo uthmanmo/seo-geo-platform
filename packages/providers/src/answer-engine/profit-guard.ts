@@ -14,6 +14,8 @@ export interface GuardPlan {
   trackingEngines: number;
   /** False for a plan that has no AI visibility at all (Basic). */
   aiChecks: boolean;
+  /** Most AI checks per calendar month (owner 2026-12-09 12:53), or null for no cap beyond credits. */
+  maxAiChecksPerMonth?: number | null;
 }
 
 export interface GuardConfig {
@@ -87,7 +89,8 @@ export function evaluateProfit(cfg: GuardConfig): GuardCell[] {
       p.trackingPrompts * p.trackingEngines * cfg.weeksPerPeriodMax * SAMPLES_PER_RUN.track;
     const trackingCost = trackingRuns * cfg.costPerSampleUsd.standard;
     for (const cls of classes) {
-      const checks = p.credits / AI_CREDIT_PRICES.check[cls];
+      const byCredits = p.credits / AI_CREDIT_PRICES.check[cls];
+      const checks = Math.min(byCredits, p.maxAiChecksPerMonth ?? byCredits);
       const checkCost = checks * SAMPLES_PER_RUN.check * cfg.costPerSampleUsd[cls];
       add(
         `${plan}:plan:all_credits_${cls}_checks`,

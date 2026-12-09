@@ -46,3 +46,16 @@ The three Agency cells stay listed in `acknowledgedBelowMinimum` so CI stays gre
 - All cost inputs: assumed token counts and list prices, not measured. See the margin check in `ai-visibility-credit-config.md`.
 - The 30% floor. The 5-week bound. Payment fee at 0.
 - Page, keyword and competitor-report costs: not in the guard.
+
+## Update 2026-12-09 12:53: Agency cap chosen (400 checks a month)
+
+The owner delegated the choice. Agency AI checks are capped at 400 a month (`maxAiChecksPerMonth` in `profit-guard.config.json`, enforced by `packages/config/ai-quota.defaults.json` `checks`; a test fails if the two differ).
+
+| Cell | Before | With the cap |
+| --- | --- | --- |
+| Agency plan worst case, standard checks | 2.0% | 50.3% |
+| Agency plan worst case, premium checks | -8% | 41.2% |
+| Agency check, premium, taken alone | 29.6% | 29.6% (still 0.4 points under the 30% floor, owner-pending) |
+| Pro (no cap) | 50.6% standard, 44.3% premium plan worst case | unchanged, all above 30% |
+
+Basic has no AI checks. All numbers use UNVERIFIED costs and no payment fee. Option if the owner wants the last cell above the floor: price a premium check at 16 credits instead of 15 (about 34%). Not applied.

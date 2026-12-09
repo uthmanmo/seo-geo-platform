@@ -23,12 +23,11 @@
       "credits": 20000,
       "trackingPrompts": 150,
       "trackingEngines": 5,
-      "aiChecks": true
+      "aiChecks": true,
+      "maxAiChecksPerMonth": 400
     }
   },
   "acknowledgedBelowMinimum": {
-    "agency:check:premium": "owner decision pending (2026-12-09): 29.6% at the premium class limit, 0.4 points under the minimum",
-    "agency:plan:all_credits_standard_checks": "owner decision pending (2026-12-09): full tracking quota plus every credit spent on checks leaves about 2%",
-    "agency:plan:all_credits_premium_checks": "owner decision pending (2026-12-09): the same case with premium checks is a loss"
+    "agency:check:premium": "owner decision pending (2026-12-09): 29.6% per premium check at the class limit, 0.4 points under the floor. The 400 checks a month cap keeps the Agency plan above the floor in the worst case (41.2%), so only a single premium check, taken alone, is under"
   }
 }

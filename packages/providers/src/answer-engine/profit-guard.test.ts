@@ -10,7 +10,7 @@ const cfg = JSON.parse(
 ) as GuardConfig;
 const quota = JSON.parse(
   readFileSync(join(here, "../../../config/ai-quota.defaults.json")).toString(),
-) as { plans: Record<string, { prompts: number; engines: number }> };
+) as { plans: Record<string, { prompts: number; engines: number; checks: number | null }> };
 
 const cell = (id: string) => {
   const c = evaluateProfit(cfg).find((x) => x.id === id);
@@ -30,10 +30,12 @@ describe("profit guard", () => {
 
   it("uses the same plan prices and tracking limits as the quota config", () => {
     for (const [plan, p] of Object.entries(cfg.plans)) {
-      expect(quota.plans[plan], plan).toEqual({
+      expect(quota.plans[plan], plan).toMatchObject({
         prompts: p.trackingPrompts,
         engines: p.trackingEngines,
       });
+      // The cap the guard assumes is the cap the product enforces (Basic has no AI checks).
+      if (p.aiChecks) expect(quota.plans[plan]?.checks, plan).toBe(p.maxAiChecksPerMonth ?? null);
     }
   });
 
@@ -43,8 +45,9 @@ describe("profit guard", () => {
     expect(cell("agency:check:standard").margin).toBeCloseTo(0.397, 2);
     expect(cell("agency:check:premium").margin).toBeCloseTo(0.296, 2);
     expect(cell("pro:plan:all_credits_standard_checks").margin).toBeCloseTo(0.506, 2);
-    expect(cell("agency:plan:all_credits_standard_checks").margin).toBeCloseTo(0.02, 2);
-    expect(cell("agency:plan:all_credits_premium_checks").margin).toBeLessThan(0);
+    // With the 400 checks a month cap (owner 2026-12-09 12:53) Agency stays above the floor.
+    expect(cell("agency:plan:all_credits_standard_checks").margin).toBeCloseTo(0.503, 2);
+    expect(cell("agency:plan:all_credits_premium_checks").margin).toBeCloseTo(0.412, 2);
   });
 
   it("goes red when a cost rises or a price falls", () => {
