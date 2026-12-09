@@ -30,6 +30,7 @@ const TENANT_TABLES = [
   "sv_provider_bindings",
   "sv_provider_usage",
   "ai_tracking_runs",
+  "ai_check_results",
   "sv_data_provenance",
   "sv_trg_notices",
   "sv_audit_runs",
@@ -169,6 +170,7 @@ describe("migrations", () => {
       "0026_auth_throttle.sql",
       "0027_ledger_period_expiry.sql",
       "0028_ai_tracking_runs.sql",
+      "0029_ai_check_results.sql",
     ]);
     expect(files.some((f) => /down|rollback|revert/i.test(f.name))).toBe(false);
     const again = await withClient(db.admin, (c) => migrate(c));
@@ -281,6 +283,7 @@ describe("catalog checks", () => {
     );
     expect(rows.rows.map((r) => r.relname).sort()).toEqual(
       [
+        "ai_check_results",
         "ai_tracking_runs",
         "audit_log",
         "credit_ledger",

@@ -345,6 +345,36 @@ export const aiTrackingRuns = pgTable(
   ],
 );
 
+export const aiCheckResults = pgTable(
+  "ai_check_results",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    workspaceId: uuid("workspace_id")
+      .notNull()
+      .references(() => workspaces.id),
+    checkId: uuid("check_id").notNull(),
+    requestedBy: uuid("requested_by")
+      .notNull()
+      .references(() => users.id),
+    prompt: text("prompt").notNull(),
+    lang: text("lang").notNull(),
+    target: text("target").notNull(),
+    costClass: text("cost_class").notNull(),
+    requested: integer("requested").notNull(),
+    returned: integer("returned").notNull(),
+    mentioned: integer("mentioned").notNull(),
+    creditsCharged: integer("credits_charged").notNull(),
+    sources: jsonb("sources")
+      .notNull()
+      .default(sql`'[]'::jsonb`),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    unique().on(t.workspaceId, t.checkId),
+    index("ai_check_results_ws_created_idx").on(t.workspaceId, t.createdAt.desc()),
+  ],
+);
+
 export const svSourceLicenses = pgTable("sv_source_licenses", {
   id: uuid("id").primaryKey().defaultRandom(),
   sourceKey: text("source_key").notNull().unique(),
@@ -512,6 +542,7 @@ export const SCHEMA_TABLES = {
   sv_provider_bindings: svProviderBindings,
   sv_provider_usage: svProviderUsage,
   ai_tracking_runs: aiTrackingRuns,
+  ai_check_results: aiCheckResults,
   sv_source_licenses: svSourceLicenses,
   sv_data_provenance: svDataProvenance,
   sv_score_configs: svScoreConfigs,

@@ -1283,3 +1283,5 @@ Answers keyed to the numbered open-values list. Status per item:
 
 - Owner (15:11) asked to fix the stale line. `pricing.limits` (en, ar) no longer says scheduled tracking costs 5 credits per prompt (8 premium); it says tracking is included in the plan and uses no credits. Checked pricing, home, credits and usage pages and the message catalog: no other copy says tracking costs credits (`credits.buy.track` and `pricing.trackingLimits` were already right).
 - Csv row 987 (awaiting owner review). Screenshots: `docs/reviews/screenshots/trackcopy-*` (pricing, EN/AR, wide/narrow).
+
+- Slice 5 backend (owner GO 15:31): inert manual AI check service and server action, migration 0029 `ai_check_results` (append-only, RLS), mention and source-link helpers, tests (unit and database). Live switch stays false, no key, no real call. UI is a separate held change. UNVERIFIED: plan inferred from the monthly grant, unknown plan means no cap, rate limit 20 per hour. Arabic review csv: all rows approved by the owner (15:31 rows 940-987, 15:35 the rest); row 746 left unmarked because row 987 replaces its text. See ADR-016 addendum 15:35.

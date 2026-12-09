@@ -172,3 +172,13 @@ Owner decision (WhatsApp 12:53, "موافق"): the owner delegated the Agency ca
 Owner decision (WhatsApp 13:10, "موافق"): the premium AI check costs 16 credits instead of 15. Only that number changes. The standard check stays 10, the tracked run prices are unchanged (and scheduled tracking uses no credits under the hybrid model). It lives in one place, `AI_CREDIT_PRICES` in `packages/providers/src/answer-engine/pricing.ts`; the credits page and pricing page copy show it.
 
 Profit guard (UNVERIFIED costs): the Agency premium check alone goes from 29.6% to 34.0%, so it is no longer under the 30% floor and is removed from `acknowledgedBelowMinimum` (the list is empty). Pro premium check 58.5%. Earlier ADR text and research documents that say 15 are the history of the decision, they are not edited.
+
+## Addendum 2026-12-09 15:35: slice 5 backend (inert manual AI check)
+
+Owner "Slice 5 GO" (WhatsApp 15:31, relayed by main): backend only. The UI and its copy stay held for owner approval.
+
+- `runAiCheck` (`apps/web/lib/ai-check-service.ts`) and the server action `runAiCheckAction` (`app/[locale]/(app)/w/[ws]/ai-check/actions.ts`, no page calls it). Order: validate input, owner or admin role, live switch, per-user rate limit, plan, then `runManualCheck` (cap, reserve, run, settle). While `AI_VISIBILITY_LIVE_ENABLED` is not "true" it answers `not_live` before any engine is built, any credit moves or any row is written. The default engine factory throws `NOT_CONFIGURED` (no key plumbing exists), mapped to `not_configured`. Nothing real is ever called.
+- Migration 0029 `ai_check_results`: append-only (trigger, also on truncate), RLS select and insert for `app_user`, one row per `(workspace_id, check_id)`. Stores prompt, target, counts, credits charged and source links (at most 20, url and title). No engine or model name. The row is written inside the run, so a failed write releases the reservation and charges nothing.
+- A partial result (fewer than 3 samples) is charged in proportion, rounded up, and flagged `partial`. A repeated check id returns the stored row with no second engine call. Refusals: `monthly_check_limit` (used and limit), `not_in_plan` (limit 0), `insufficient_credits`, `engine_failed`, `rate_limited`, `forbidden`, `invalid`.
+- `countMentions` and `collectSourceLinks` in `packages/providers/src/answer-engine/mentions.ts`.
+- UNVERIFIED: (1) the plan is inferred from this month's monthly grant (no plan column yet); (2) an unknown plan gets no monthly cap, credits are the only bound; (3) the rate limit of 20 per user per hour is a starting value; (4) the live path stays inert until a key arrives through the vault.

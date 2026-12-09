@@ -21,3 +21,4 @@ export {
   type GuardConfig,
   type GuardPlan,
 } from "./profit-guard.ts";
+export { collectSourceLinks, countMentions, type SourceLink } from "./mentions.ts";
