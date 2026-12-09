@@ -1215,3 +1215,8 @@ Answers keyed to the numbered open-values list. Status per item:
 ## 2026-12-08 expiry changed to a bucket model
 
 - DECIDED (owner, Dec 8 19:58): purchased/extra credits are never zeroed at month end. Expiry now removes only the unused part of the monthly allowance (usage draws from the allowance first); the amount is derived from the ledger (grant of the period minus spending in its window), capped by the balance. Replaces the earlier min(balance, allowance) assumption. Ledger.expirePeriod no longer takes maxAmount; expireMonthlyCredits no longer takes plan or allowances. ADR-005 got a dated amendment for the new kind. Still not wired to a scheduler.
+
+## 2026-12-09 Arabic review approval and AI visibility provider-layer design
+
+- Owner approval Dec 9 09:05 (WhatsApp, relayed by the main agent): he approved the Arabic translation for the pending review rows 822-939 ("اعتمد الترجمه العربيه"). Recorded in docs/reviews/arabic-review.csv: verdict `ok` and a note with the date on rows 822-939 (118 lines replaced, the empty verdict and notes cells filled; nothing else touched). Rows 1-821 are not covered by this approval and stay unreviewed, so `ARABIC_NEEDS_NATIVE_REVIEW` stays true.
+- Owner yes Dec 9 09:05 to start the AI visibility provider-layer design: docs/adr/ADR-016-ai-visibility-provider-layer.md (Proposed). Design only: no code, no migration, no key, no real call. OpenAI is one answer-engine provider through the existing registry, official API only. Open questions for the owner are listed in the ADR.
