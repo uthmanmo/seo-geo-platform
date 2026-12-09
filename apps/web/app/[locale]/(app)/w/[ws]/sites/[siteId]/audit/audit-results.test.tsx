@@ -1,8 +1,8 @@
 import { render, screen, within } from "@testing-library/react";
-import { buildAuditReport } from "@seo-geo/core/audit-report";
+import { buildAuditReport, FINDING_META, messageKeyFor } from "@seo-geo/core/audit-report";
 import { translate } from "@seo-geo/i18n";
 import { describe, expect, it } from "vitest";
-import { AreaCards, AuditSummary, FixFirst, SeverityStrip } from "./audit-results";
+import { AreaCards, AuditSummary, FindingGuide, FixFirst, SeverityStrip } from "./audit-results";
 
 const t = (key: string): string => translate("en", key);
 const report = buildAuditReport(
@@ -65,5 +65,31 @@ describe("audit results components", () => {
     const ar = (key: string): string => translate("ar", key);
     render(<SeverityStrip t={ar} report={report} />);
     expect(screen.getByText("المشكلات حسب الخطورة")).toBeTruthy();
+  });
+});
+
+describe("finding guidance", () => {
+  const codes = [...Object.keys(FINDING_META), "http_status_404", "fetch_timeout"];
+  it("every finding code has a why and a how-to-fix text in English and Arabic", () => {
+    for (const lang of ["en", "ar"] as const) {
+      for (const code of codes) {
+        const key = messageKeyFor(code).replace("audit.finding.", "audit.guide.");
+        for (const part of ["why", "fix"]) {
+          const text = translate(lang, `${key}.${part}`);
+          expect(text, `${lang} ${key}.${part}`).not.toBe(`${key}.${part}`);
+          expect(text.length).toBeGreaterThan(20);
+        }
+      }
+    }
+  });
+  it("shows why and fix for a known finding", () => {
+    render(<FindingGuide t={t} messageKey="audit.finding.noindex" />);
+    expect(screen.getByText("Why it matters")).toBeTruthy();
+    expect(screen.getByText("How to fix")).toBeTruthy();
+    expect(screen.getByText(t("audit.guide.noindex.fix"))).toBeTruthy();
+  });
+  it("shows nothing for a finding without a description yet", () => {
+    const { container } = render(<FindingGuide t={t} messageKey="audit.finding.unknown" />);
+    expect(container.innerHTML).toBe("");
   });
 });

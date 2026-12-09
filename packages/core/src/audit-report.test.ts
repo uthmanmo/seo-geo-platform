@@ -163,10 +163,11 @@ describe("i18n coverage", () => {
     for (const locale of ["en", "ar"]) {
       const m = load(locale);
       for (const k of keys) expect(typeof m[k], `${locale} ${k}`).toBe("string");
-      // page.* keys belong to the results screen (Z3.3) and are checked by its own tests.
+      // page.* keys belong to the results screen (Z3.3) and guide.* keys to the per-finding
+      // guidance; both are checked by the web audit-results tests.
       expect(
         Object.keys(m)
-          .filter((k) => !k.startsWith("page."))
+          .filter((k) => !k.startsWith("page.") && !k.startsWith("guide."))
           .sort(),
       ).toEqual([...keys].sort());
     }

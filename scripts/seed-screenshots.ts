@@ -364,6 +364,14 @@ try {
       });
       await cdp.send("Page.navigate", { url: `${base}${path}` });
       await sleep(2500);
+      if (process.env.SHOT_OPEN_DETAILS === "1") {
+        // Optional: expand every collapsed details block, so guidance text shows in the shot.
+        await cdp.send("Runtime.evaluate", {
+          expression:
+            "document.querySelectorAll('main details').forEach((d) => { d.open = true; })",
+        });
+        await sleep(300);
+      }
       const shot = await captureFullPage(cdp, width);
       await writeFile(
         join(outDir, `${prefix}-${name}-${label}.png`),

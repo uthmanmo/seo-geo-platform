@@ -3,6 +3,7 @@ import { AREAS } from "@seo-geo/core/audit-report";
 import {
   Globe,
   Info,
+  Lightbulb,
   CircleCheck,
   CircleDot,
   MessageCircleQuestion,
@@ -268,6 +269,31 @@ export function SeverityBadgeRow({ t, severity }: { t: T; severity: Severity }):
       <Icon className="size-3.5" aria-hidden="true" />
       {t(`audit.severity.${severity}`)}
     </span>
+  );
+}
+
+/** Why it matters and how to fix, for one finding group. Text is looked up by the finding's own key
+ * (the audit.finding prefix becomes audit.guide), so a code without guidance shows nothing. */
+export function FindingGuide({ t, messageKey }: { t: T; messageKey: string }): ReactNode {
+  const code = messageKey.replace("audit.finding.", "");
+  if (code === "unknown" || code === messageKey) return null;
+  return (
+    <details className="mt-1">
+      <summary className="flex cursor-pointer items-center gap-1.5 text-prism-accent">
+        <Lightbulb className="size-4" aria-hidden="true" />
+        {t("audit.page.guideToggle")}
+      </summary>
+      <dl className="m-0 mt-2 flex flex-col gap-2 rounded-prism-input bg-prism-accent-soft p-3">
+        <div>
+          <dt className="font-semibold">{t("audit.page.why")}</dt>
+          <dd className="m-0 text-prism-muted">{t(`audit.guide.${code}.why`)}</dd>
+        </div>
+        <div>
+          <dt className="font-semibold">{t("audit.page.fix")}</dt>
+          <dd className="m-0 text-prism-muted">{t(`audit.guide.${code}.fix`)}</dd>
+        </div>
+      </dl>
+    </details>
   );
 }
 
