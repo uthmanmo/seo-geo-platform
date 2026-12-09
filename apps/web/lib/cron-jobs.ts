@@ -1,0 +1,109 @@
+// Deploy readiness: the scheduled drain for a host that cannot keep a worker process alive (Vercel).
+// The host calls GET /api/cron/jobs on a schedule with `Authorization: Bearer <CRON_SECRET>`. The route
+// queues the weekly jobs (once per window), then drains the queues in batches inside the time budget.
+// Dormant by design: with AI_TRACKING_LIMIT unset the weekly tracking pass is not queued, and the
+// shipped engine list is empty, so a pass that does run calls no engine. Audit crawling stays off.
+import { timingSafeEqual } from "node:crypto";
+import type pg from "pg";
+import { listTrackingWorkspaces, type Queryable } from "@seo-geo/db/ai-tracking";
+import { AiQuota, AiTracking, Ledger } from "@seo-geo/credits";
+import {
+  drainQueues,
+  enqueueOncePerWindow,
+  EXPIRY_QUEUE,
+  TRACKING_QUEUE,
+  type DrainBoss,
+  type DrainHandler,
+  type DrainResult,
+} from "@seo-geo/jobs/web";
+
+type Env = Record<string, string | undefined>;
+
+export const MIN_CRON_SECRET_LENGTH = 24;
+/** Function limit on the host is 300 seconds. Stop starting batches well before it. */
+export const DRAIN_BUDGET_MS = 240_000;
+export const DRAIN_BATCH_SIZE = 10;
+/** Same batch as the worker's expiry job (packages/jobs EXPIRY_BATCH). */
+const EXPIRY_BATCH = 500;
+const WEEK_SECONDS = 6 * 24 * 60 * 60;
+const HOUR_SECONDS = 60 * 60;
+
+export type CronAuth = "ok" | "unauthorized" | "not-configured";
+
+/** Checks the bearer token. An unset or short secret means the route is closed, never open. */
+export function authorizeCron(header: string | null, env: Env = process.env): CronAuth {
+  const secret = env.CRON_SECRET;
+  if (secret === undefined || secret.length < MIN_CRON_SECRET_LENGTH) return "not-configured";
+  const expected = Buffer.from(`Bearer ${secret}`);
+  const given = Buffer.from(header ?? "");
+  if (given.length !== expected.length) return "unauthorized";
+  return timingSafeEqual(given, expected) ? "ok" : "unauthorized";
+}
+
+/** AI_TRACKING_LIMIT: a whole number, 1 or more. Unset or invalid means the tracking pass is off. */
+export function readTrackingLimit(env: Env = process.env): number | null {
+  const raw = env.AI_TRACKING_LIMIT?.trim();
+  if (raw === undefined || !/^\d+$/.test(raw)) return null;
+  const n = Number(raw);
+  return Number.isSafeInteger(n) && n >= 1 ? n : null;
+}
+
+function queryable(pool: pg.Pool): Queryable {
+  return {
+    async query(sql, params) {
+      const r = await pool.query(sql, params);
+      return { rows: r.rows as Record<string, unknown>[], rowCount: r.rowCount };
+    },
+  };
+}
+
+export function buildCronHandlers(
+  pool: pg.Pool,
+  trackingLimit: number | null,
+): Record<string, DrainHandler> {
+  const handlers: Record<string, DrainHandler> = {
+    [EXPIRY_QUEUE.name]: () => new Ledger({ pool }).expireStale(EXPIRY_BATCH).then(() => undefined),
+  };
+  if (trackingLimit !== null) {
+    const tracking = new AiTracking({ pool, quota: new AiQuota({ pool }) });
+    const db = queryable(pool);
+    handlers[TRACKING_QUEUE.name] = async () => {
+      // Same pass as the worker's runTrackingPass: a failing workspace is skipped, the others go on.
+      for (const w of await listTrackingWorkspaces(db, trackingLimit)) {
+        try {
+          // No real tracking engine adapter exists yet: an empty list means nothing is called.
+          const engines: never[] = [];
+          if (engines.length === 0) continue;
+          await tracking.runWeek(w.workspaceId, { plan: w.plan, engines, at: new Date() });
+        } catch {
+          continue;
+        }
+      }
+    };
+  }
+  return handlers;
+}
+
+export interface CronRunResult extends DrainResult {
+  queued: string[];
+}
+
+export async function runCron(
+  boss: DrainBoss,
+  pool: pg.Pool,
+  env: Env = process.env,
+): Promise<CronRunResult> {
+  const trackingLimit = readTrackingLimit(env);
+  const queued: string[] = [];
+  if (await enqueueOncePerWindow(boss, EXPIRY_QUEUE.name, HOUR_SECONDS)) queued.push("expiry");
+  if (
+    trackingLimit !== null &&
+    (await enqueueOncePerWindow(boss, TRACKING_QUEUE.name, WEEK_SECONDS))
+  )
+    queued.push("tracking");
+  const drained = await drainQueues(boss, buildCronHandlers(pool, trackingLimit), {
+    budgetMs: DRAIN_BUDGET_MS,
+    batchSize: DRAIN_BATCH_SIZE,
+  });
+  return { ...drained, queued };
+}
