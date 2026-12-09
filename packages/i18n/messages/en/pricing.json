@@ -34,7 +34,7 @@
     "title": "What the free trial includes"
   },
   "intro": "Monthly prices in US dollars. The amount depends on your country.",
-  "limits": "1 credit = one page crawled and analyzed. Keyword research query: 1 credit. AI visibility check: 5 credits. Competitor report: 10 credits.",
+  "limits": "1 credit = one page crawled and analyzed. Keyword research query: 1 credit. AI visibility check (3 runs): 10 credits, 15 on premium engines. Scheduled AI tracking: 5 credits per prompt, engine and weekly run, 8 on premium engines. Competitor report: 10 credits.",
   "perMonth": "per month",
   "placeholder": "Placeholder: limits are not set yet.",
   "plan": "Plan",
@@ -43,5 +43,6 @@
     "basic": "Basic",
     "pro": "Pro"
   },
-  "title": "Pricing"
+  "title": "Pricing",
+  "trackingLimits": "AI tracking limits, checked weekly: Pro up to 30 prompts on 3 engines, Agency up to 150 prompts on 5 engines. Not included in Basic."
 }

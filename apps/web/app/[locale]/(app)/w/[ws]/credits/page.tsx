@@ -40,6 +40,7 @@ export default async function CreditsPage({
           <li>{translate(lang, "credits.buy.page")}</li>
           <li>{translate(lang, "credits.buy.keyword")}</li>
           <li>{translate(lang, "credits.buy.ai")}</li>
+          <li>{translate(lang, "credits.buy.track")}</li>
           <li>{translate(lang, "credits.buy.competitor")}</li>
         </ul>
       </Section>

@@ -122,6 +122,7 @@ export default async function PricingPage({
       <p className="m-0 flex items-center gap-2 text-sm text-prism-muted">
         <Badge>{t("pricing.limits")}</Badge>
       </p>
+      <p className="m-0 text-sm text-prism-muted">{t("pricing.trackingLimits")}</p>
     </main>
   );
 }
