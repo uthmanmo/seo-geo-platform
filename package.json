@@ -14,6 +14,7 @@
     "build": "pnpm --filter @seo-geo/ui build:tokens && pnpm --filter @seo-geo/web build && node scripts/check-locale-html.mjs",
     "format": "prettier --write .",
     "typecheck": "turbo run typecheck && tsc --noEmit -p scripts/tsconfig.json",
+    "workspace:set-plan": "tsx --env-file-if-exists=.env packages/credits/src/set-plan-cli.ts",
     "email:preview": "tsx scripts/render-emails.ts",
     "e2e:http": "tsx scripts/e2e-http.ts && tsx scripts/e2e-docker.ts && tsx scripts/e2e-pooler.ts",
     "e2e:browser": "tsx scripts/e2e-browser.ts",

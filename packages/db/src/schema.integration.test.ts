@@ -63,6 +63,7 @@ const AUTH_FUNCTIONS = [
   "auth_update_profile",
   "can_bootstrap_owner",
   "current_member_role",
+  "engine_spend_this_month",
   "ledger_expired_reservations",
   "memberships_keep_owner",
   "rate_limit_hit",
@@ -172,6 +173,7 @@ describe("migrations", () => {
       "0028_ai_tracking_runs.sql",
       "0029_ai_check_results.sql",
       "0030_workspace_plan.sql",
+      "0031_engine_call_log.sql",
     ]);
     expect(files.some((f) => /down|rollback|revert/i.test(f.name))).toBe(false);
     const again = await withClient(db.admin, (c) => migrate(c));

@@ -9,6 +9,8 @@ export const PROVIDER_ERROR_CODES = [
   "NO_DATA",
   /** No key or the live switch is off: nothing was sent. */
   "NOT_CONFIGURED",
+  /** The platform spend cap for real engine calls is reached: nothing was sent. */
+  "BUDGET_EXCEEDED",
 ] as const;
 export type ProviderErrorCode = (typeof PROVIDER_ERROR_CODES)[number];
 
