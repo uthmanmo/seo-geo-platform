@@ -40,7 +40,7 @@ describe("email templates", () => {
         }
         expect(rendered.text).toContain("https://example.com/");
         expect(rendered.text).toContain(emailCopy(locale).common.footer.reason);
-        if (id === "weekly-digest" || id === "trial-winback") {
+        if (id === "weekly-digest" || id === "weekly-ai-report" || id === "trial-winback") {
           expect(rendered.headers?.["List-Unsubscribe"]).toContain(
             "https://example.com/email/unsubscribe",
           );
