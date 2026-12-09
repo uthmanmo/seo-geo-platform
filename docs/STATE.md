@@ -1311,3 +1311,7 @@ New page `/w/[ws]/ai-prompts` ("Tracked prompts"): usage line (used of plan limi
 ## 2026-12-09 23:28: Tracked prompts entry in the sidebar (HELD for owner approval)
 
 Owner "موافق" (relayed 23:18): add Tracked prompts to the left sidebar and the phone tab bar, same pattern as the AI visibility entry (#228). New destination `/ai-prompts` (redirects to the first workspace's page), list-check icon, existing approved string `aiprompts.nav`. Seven destinations still fit the phone tab bar. No new strings. Screenshots EN and AR, wide and narrow: `docs/reviews/screenshots/sidebar-aiprompts-*.png`. Do not merge until the owner approves.
+
+## 2026-12-10 00:15: English legal drafts (DRAFT, not wired, not approved)
+
+Owner GO (relayed 23:58, legal drafts item). The Arabic drafts already exist (owner draft Dec 7, shown with a draft banner by the site). Added English renderings of the same Arabic subset as `docs/legal/drafts/terms-en-DRAFT.md` and `privacy-en-DRAFT.md`, plus `docs/legal/drafts/README.md`. No clause or claim added; sections that still need owner facts keep a `[TO FILL BEFORE PUBLICATION]` line. Docs only: no UI change, no new strings, no CSV rows needed, `LEGAL_PAGES_APPROVED` stays false. No native or legal review.
