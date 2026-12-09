@@ -43,23 +43,18 @@ describe("monthly credits", () => {
 });
 
 describe("monthly expiry", () => {
-  it("expires at most the plan allowance, reports 0 on a replay, refuses bad input", async () => {
-    const seen: { period: string; maxAmount: number }[] = [];
+  it("passes the period, reports 0 on a replay, refuses a bad period", async () => {
+    const seen: { period: string; actorUserId: string }[] = [];
     const ledger = {
-      expirePeriod: (_w: string, i: { period: string; maxAmount: number }) => {
+      expirePeriod: (_w: string, i: { period: string; actorUserId: string }) => {
         seen.push(i);
         return Promise.resolve({ replay: seen.length > 1, expired: 30 });
       },
     } as unknown as Ledger;
-    const allowances = { pro: 50 };
-    expect(await expireMonthlyCredits(ledger, { ...base, allowances })).toEqual({ expired: 30 });
-    expect(await expireMonthlyCredits(ledger, { ...base, allowances })).toEqual({ expired: 0 });
-    expect(seen[0]).toEqual({ period: "2026-12", maxAmount: 50, actorUserId: "u" });
-    await expect(
-      expireMonthlyCredits(ledger, { ...base, plan: "x", allowances }),
-    ).rejects.toThrow();
-    await expect(
-      expireMonthlyCredits(ledger, { ...base, period: "2026-00", allowances }),
-    ).rejects.toThrow();
+    const input = { workspaceId: "w", period: "2026-12", actorUserId: "u" };
+    expect(await expireMonthlyCredits(ledger, input)).toEqual({ expired: 30 });
+    expect(await expireMonthlyCredits(ledger, input)).toEqual({ expired: 0 });
+    expect(seen[0]).toEqual({ period: "2026-12", actorUserId: "u" });
+    await expect(expireMonthlyCredits(ledger, { ...input, period: "2026-00" })).rejects.toThrow();
   });
 });

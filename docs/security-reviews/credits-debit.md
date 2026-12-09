@@ -39,33 +39,45 @@ only when the crawl switch is on (it stays false in main).
 
 - The audit results page reads the run's commit entry (`runCreditsCharged`, select only, scoped by workspace and RLS) and shows it as "Credits used". No new write path. A run without a commit entry shows no line. Test: sv-audit-read integration (value, null, cross-workspace).
 
-## Month-end expiry (Dec 8, owner-approved: no rollover)
+## Month-end expiry, bucket model (Dec 8; owner rule 19:58: purchased credits are never zeroed)
 
 New ledger kind `period_expiry` (migration 0027). The ledger stays append-only: expiry is one new
-negative row, nothing is edited. ADR-005 is unchanged for `adjust` (still > 0 only); this is a separate
-kind. DB rules (CHECK): amount < 0, no reservation, a non-blank reason.
+negative row, nothing is edited. `adjust` is still > 0 only (ADR-005); expiry is a separate kind. DB rules
+(CHECK): amount < 0, no reservation, a non-blank reason.
 
-Service: `Ledger.expirePeriod(workspace, { period, maxAmount, actorUserId })` under the per-workspace
-advisory lock writes -min(balance, maxAmount), key `monthly:<period>:expiry` (one per workspace and period),
-plus an audit row `credits.period_expiry`. `expireMonthlyCredits` passes the plan allowance as maxAmount.
+Buckets are derived from the ledger, not stored: the allowance bucket of period P is the monthly grant
+(key `monthly:P:grant`); purchased credits are everything else. Usage draws from the allowance first, so
+`Ledger.expirePeriod(workspace, { period, actorUserId })` computes, under the per-workspace advisory lock:
 
-| Threat                                          | Control                                                     | Test                                                  |
-| ----------------------------------------------- | ----------------------------------------------------------- | ----------------------------------------------------- |
-| Balance driven negative                         | amount capped by the balance read under the lock            | ledger integration: caps, race with reserves          |
-| Expiring credits held for a running audit       | held credits are already out of the balance, so not touched | ledger integration: open reservation stays usable     |
-| Expiring purchased credits                      | capped at the period allowance                              | ledger integration: 500 purchased stay                |
-| Double expiry on retry                          | fixed key per period, replay writes nothing                 | ledger integration: replay, one row                   |
-| Same key, different actor                       | fingerprint check raises idempotency_conflict               | ledger integration                                    |
-| Positive, zero, reservation-bound or reasonless | CHECK constraints                                           | schema integration: period_expiry shape               |
-| Editing or deleting an expiry row               | append-only trigger, no UPDATE/DELETE grant                 | ledger integration: app_user and superuser refused    |
-| Another workspace's balance touched             | every call scoped to one workspace id, RLS on insert        | existing cross-workspace tests, workspace-scoped call |
+    left    = max(0, grant(P) - spent)       spent = -(reserve + release + refund rows) from the P grant row
+                                              up to the next period's grant row (or now)
+    expired = min(left, balance)             one row of -expired, key monthly:P:expiry, plus audit row
 
-Open items (not decided by the owner, so not assumed as fact):
+Result: unused allowance expires; credits bought never do (they only go down when usage took them after the
+allowance was used up); held reservations are untouched; no grant for P or nothing left writes no row.
 
-- ASSUMPTION: usage draws from the allowance first, so the expired amount is min(balance, allowance).
-  If purchased credits must never be touched even when the allowance was spent, a bucket model is needed.
-- No scheduler yet. A missed run is caught up by running the periods in order; each period is idempotent.
-- Zero balance writes no row, so a later run for the same period could still expire credits added in
-  between (for example a purchase). Run expiry only after the period has ended.
-- ADR-005 text still says kinds are the seven listed; it needs a small follow-up note in its own PR
-  (ADR edits are not silent).
+| Threat                                            | Control                                                   | Test                                                 |
+| ------------------------------------------------- | --------------------------------------------------------- | ---------------------------------------------------- |
+| Purchased credits expired                         | expiry capped by the unused allowance, not by the balance | ledger integration: purchase stays whole (3 cases)   |
+| Balance driven negative                           | min with the balance read under the lock                  | ledger integration: race with 6 parallel reserves    |
+| Expiring credits held for a running audit         | held credits are already out of the balance               | ledger integration: open reservation stays usable    |
+| Failed/released work counted as usage             | release rows reduce `spent`                               | ledger integration: released reservation             |
+| Next period's usage counted against this period   | window ends at the next grant row                         | ledger integration: Dec to Jan, two periods in a row |
+| Double expiry on retry                            | fixed key per period, replay writes nothing               | ledger integration: replay, one row                  |
+| Same key, different actor                         | fingerprint check raises idempotency_conflict             | ledger integration                                   |
+| Positive, zero, reservation-bound, reasonless row | CHECK constraints                                         | schema integration: period_expiry shape              |
+| Editing or deleting an expiry row                 | append-only trigger, no UPDATE/DELETE grant               | ledger integration: app_user and superuser refused   |
+| Another workspace's data used                     | every query scoped to one workspace id, RLS on insert     | ledger integration: two workspaces                   |
+
+Open items:
+
+- Not wired to a scheduler or payments. Expiry for period P must run after P ends and before the grant for P+1
+  (the window is bounded by the next grant, so a late run is still right, but a run before the period ends
+  would expire credits still usable).
+- The monthly grant must go through `grantMonthlyCredits` (key `monthly:P:grant`); a grant under another key
+  is treated as purchased-like and never expires.
+- Credits returned by a release or refund after the expiry run (for example a reservation held across the
+  month end) stay in the balance and carry into the next period. Small and in the owner's favor.
+- Row timestamps are transaction start times; two operations racing at the exact boundary of a grant can
+  land on either side of the window.
+- ADR-005 kinds: see the amendment at the end of ADR-005.

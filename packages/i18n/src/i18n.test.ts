@@ -69,6 +69,24 @@ describe("next-intl translator", () => {
   });
 });
 
+describe("AI credit copy (owner-approved Dec 8 20:07)", () => {
+  it("says 10 credits for the check and 5 (8 premium) for a tracked run, in both languages", () => {
+    for (const lang of ["en", "ar"] as const) {
+      const check = translate(lang, "credits.buy.ai");
+      const track = translate(lang, "credits.buy.track");
+      const limits = translate(lang, "pricing.limits");
+      expect(check).toMatch(/10/);
+      expect(check).toMatch(/15/);
+      expect(check).not.toMatch(/\b5\b/);
+      expect(track).toMatch(/\b5\b/);
+      expect(track).toMatch(/\b8\b/);
+      expect(limits).toMatch(/10/);
+      expect(translate(lang, "pricing.trackingLimits")).toMatch(/30/);
+      expect(translate(lang, "pricing.trackingLimits")).toMatch(/150/);
+    }
+  });
+});
+
 describe("numerals and pseudo-locales", () => {
   it("switches Latin and Arabic-Indic digits", () => {
     expect(formatNumber(3, "en", "latn")).toBe("3");
