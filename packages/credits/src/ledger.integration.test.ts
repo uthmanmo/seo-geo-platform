@@ -578,34 +578,32 @@ async function refundedFor(ws: string, reservation: string): Promise<number> {
   );
 }
 
-describe("period expiry (no rollover)", () => {
+describe("period expiry, bucket model", () => {
   const rowsOf = async (ws: string): Promise<{ kind: string; amount: string }[]> =>
     (
       await admin.query<{ kind: string; amount: string }>(
-        "select kind, amount::text from credit_ledger where workspace_id = $1 and kind = 'period_expiry'",
+        "select kind, amount::text from credit_ledger where workspace_id = $1 and kind = 'period_expiry' order by created_at",
         [ws],
       )
     ).rows;
+  const monthly = async (ws: string, period: string, amount: number): Promise<void> => {
+    await ledger.grant(ws, { amount, key: `monthly:${period}:grant`, actorUserId: actor });
+  };
+  const spend = async (ws: string, amount: number): Promise<void> => {
+    const r = await ledger.reserve(ws, { amount, key: key("sp") });
+    await ledger.commit(ws, r.reservationId, amount, key("sp"));
+  };
+  const expire = (ws: string, period: string) =>
+    ledger.expirePeriod(ws, { period, actorUserId: actor });
 
   it("expires the unused allowance as one negative row, and a replay does nothing", async () => {
-    const ws = await workspace(100);
-    const r = await ledger.reserve(ws, { amount: 30, key: key() });
-    await ledger.commit(ws, r.reservationId, 30, key());
-    expect(await ledger.balance(ws)).toBe(70);
-    const e = await ledger.expirePeriod(ws, {
-      period: "2026-12",
-      maxAmount: 100,
-      actorUserId: actor,
-    });
-    expect(e).toEqual({ replay: false, expired: 70 });
+    const ws = await workspace(0);
+    await monthly(ws, "2026-12", 100);
+    await spend(ws, 30);
+    expect(await expire(ws, "2026-12")).toEqual({ replay: false, expired: 70 });
     expect(await ledger.balance(ws)).toBe(0);
     expect(await rowsOf(ws)).toEqual([{ kind: "period_expiry", amount: "-70" }]);
-    const again = await ledger.expirePeriod(ws, {
-      period: "2026-12",
-      maxAmount: 100,
-      actorUserId: actor,
-    });
-    expect(again).toEqual({ replay: true, expired: 70 });
+    expect(await expire(ws, "2026-12")).toEqual({ replay: true, expired: 70 });
     expect(await rowsOf(ws)).toHaveLength(1);
     const audit = await admin.query(
       "select 1 from audit_log where workspace_id = $1 and action = 'credits.period_expiry'",
@@ -614,81 +612,101 @@ describe("period expiry (no rollover)", () => {
     expect(audit.rowCount).toBe(1);
   });
 
-  it("never expires more than maxAmount (credits bought on top stay) or more than the balance", async () => {
-    const ws = await workspace(40);
+  it("purchased credits are never expired while the allowance is unused", async () => {
+    const ws = await workspace(0);
+    await monthly(ws, "2026-11", 100);
     await ledger.purchase(ws, { amount: 500, key: key(), actorUserId: actor });
-    expect(
-      (await ledger.expirePeriod(ws, { period: "2026-11", maxAmount: 100, actorUserId: actor }))
-        .expired,
-    ).toBe(100);
+    expect((await expire(ws, "2026-11")).expired).toBe(100);
+    expect(await ledger.balance(ws)).toBe(500);
+  });
+
+  it("usage draws from the allowance first: spending 100 of 100 + 500 leaves the purchase whole", async () => {
+    const ws = await workspace(0);
+    await monthly(ws, "2026-10", 100);
+    await ledger.purchase(ws, { amount: 500, key: key(), actorUserId: actor });
+    await spend(ws, 100);
+    expect(await expire(ws, "2026-10")).toEqual({ replay: false, expired: 0 });
+    expect(await ledger.balance(ws)).toBe(500);
+    expect(await rowsOf(ws)).toEqual([]);
+  });
+
+  it("spending past the allowance eats the purchase, and the allowance part is already gone", async () => {
+    const ws = await workspace(0);
+    await monthly(ws, "2026-09", 100);
+    await ledger.purchase(ws, { amount: 500, key: key(), actorUserId: actor });
+    await spend(ws, 160);
+    expect((await expire(ws, "2026-09")).expired).toBe(0);
     expect(await ledger.balance(ws)).toBe(440);
-    const small = await workspace(10);
-    expect(
-      (await ledger.expirePeriod(small, { period: "2026-11", maxAmount: 100, actorUserId: actor }))
-        .expired,
-    ).toBe(10);
-    expect(await ledger.balance(small)).toBe(0);
+  });
+
+  it("a failed or released reservation gives the credits back to the allowance bucket", async () => {
+    const ws = await workspace(0);
+    await monthly(ws, "2026-08", 100);
+    const r = await ledger.reserve(ws, { amount: 60, key: key() });
+    await ledger.release(ws, r.reservationId, key());
+    expect((await expire(ws, "2026-08")).expired).toBe(100);
   });
 
   it("credits held by an open reservation are not expired and stay usable", async () => {
-    const ws = await workspace(100);
+    const ws = await workspace(0);
+    await monthly(ws, "2026-07", 100);
     const r = await ledger.reserve(ws, { amount: 60, key: key() });
-    const e = await ledger.expirePeriod(ws, {
-      period: "2026-10",
-      maxAmount: 100,
-      actorUserId: actor,
-    });
-    expect(e.expired).toBe(40);
+    expect((await expire(ws, "2026-07")).expired).toBe(40);
     await ledger.commit(ws, r.reservationId, 25, key());
     expect(await ledger.balance(ws)).toBe(35);
-    expect(await ledger.balance(ws)).toBeGreaterThanOrEqual(0);
   });
 
-  it("an empty balance writes no row; invalid input and another period are handled", async () => {
+  it("no grant for the period, an empty balance, or bad input writes no row", async () => {
     const ws = await workspace(0);
-    expect(
-      await ledger.expirePeriod(ws, { period: "2026-09", maxAmount: 50, actorUserId: actor }),
-    ).toEqual({ replay: false, expired: 0 });
+    await ledger.purchase(ws, { amount: 50, key: key(), actorUserId: actor });
+    expect(await expire(ws, "2026-06")).toEqual({ replay: false, expired: 0 });
+    expect(await ledger.balance(ws)).toBe(50);
     expect(await rowsOf(ws)).toEqual([]);
-    expect(
-      await code(ledger.expirePeriod(ws, { period: "2026-13", maxAmount: 5, actorUserId: actor })),
-    ).toBe("invalid_key");
-    expect(
-      await code(ledger.expirePeriod(ws, { period: "2026-09", maxAmount: 0, actorUserId: actor })),
-    ).toBe("invalid_amount");
-    expect(
-      await code(ledger.expirePeriod(ws, { period: "2026-09", maxAmount: 5, actorUserId: "nope" })),
-    ).toBe("invalid_key");
-    const w2 = await workspace(20);
-    expect(
-      (await ledger.expirePeriod(w2, { period: "2026-08", maxAmount: 20, actorUserId: actor }))
-        .expired,
-    ).toBe(20);
-    await ledger.grant(w2, { amount: 20, key: key(), actorUserId: actor });
-    expect(
-      (await ledger.expirePeriod(w2, { period: "2026-09", maxAmount: 20, actorUserId: actor }))
-        .expired,
-    ).toBe(20);
-    expect(await rowsOf(w2)).toHaveLength(2);
+    expect(await code(expire(ws, "2026-13"))).toBe("invalid_key");
+    expect(await code(ledger.expirePeriod(ws, { period: "2026-06", actorUserId: "nope" }))).toBe(
+      "invalid_key",
+    );
+  });
+
+  it("two periods in a row: the next grant is not touched by the earlier expiry", async () => {
+    const ws = await workspace(0);
+    await monthly(ws, "2026-04", 20);
+    expect((await expire(ws, "2026-04")).expired).toBe(20);
+    await monthly(ws, "2026-05", 20);
+    await spend(ws, 5);
+    expect((await expire(ws, "2026-05")).expired).toBe(15);
+    expect(await rowsOf(ws)).toHaveLength(2);
+    expect(await ledger.balance(ws)).toBe(0);
+  });
+
+  it("the December to January rollover looks at the right next grant", async () => {
+    const ws = await workspace(0);
+    await monthly(ws, "2026-12", 30);
+    await monthly(ws, "2027-01", 30);
+    await spend(ws, 30);
+    // Spending after the January grant is January usage, not December usage.
+    expect((await expire(ws, "2026-12")).expired).toBe(30);
   });
 
   it("the same key with a different actor is a conflict, not a silent replay", async () => {
-    const ws = await workspace(10);
-    await ledger.expirePeriod(ws, { period: "2026-07", maxAmount: 10, actorUserId: actor });
+    const ws = await workspace(0);
+    await monthly(ws, "2026-03", 10);
+    await expire(ws, "2026-03");
     const other = randomUUID();
     await admin.query("insert into users (id, email) values ($1, $2)", [
       other,
       `o-${other}@example.test`,
     ]);
-    expect(
-      await code(ledger.expirePeriod(ws, { period: "2026-07", maxAmount: 10, actorUserId: other })),
-    ).toBe("idempotency_conflict");
+    expect(await code(ledger.expirePeriod(ws, { period: "2026-03", actorUserId: other }))).toBe(
+      "idempotency_conflict",
+    );
   });
 
-  it("expiry racing a reserve and a commit keeps the balance at or above 0 and conserves reservations", async () => {
-    const ws = await workspace(100);
+  it("expiry racing reserves keeps the balance at or above 0 and the ledger sum equal to the balance", async () => {
+    const ws = await workspace(0);
+    await monthly(ws, "2026-02", 100);
     const results = await Promise.allSettled([
-      ledger.expirePeriod(ws, { period: "2026-06", maxAmount: 100, actorUserId: actor }),
+      expire(ws, "2026-02"),
       ...Array.from({ length: 6 }, () => ledger.reserve(ws, { amount: 30, key: key("race") })),
     ]);
     expect(results.some((r) => r.status === "rejected" && !(r.reason instanceof LedgerError))).toBe(
@@ -702,9 +720,20 @@ describe("period expiry (no rollover)", () => {
     expect(Number(total.rows[0]?.s)).toBe(await ledger.balance(ws));
   });
 
-  it("app_user can append an expiry row only for its own workspace and still cannot edit or delete it", async () => {
-    const ws = await workspace(5);
-    await ledger.expirePeriod(ws, { period: "2026-05", maxAmount: 5, actorUserId: actor });
+  it("another workspace's grant, spending and purchases never count", async () => {
+    const a = await workspace(0);
+    const b = await workspace(0);
+    await monthly(a, "2026-01", 50);
+    await monthly(b, "2026-01", 70);
+    await spend(b, 70);
+    expect((await expire(a, "2026-01")).expired).toBe(50);
+    expect((await expire(b, "2026-01")).expired).toBe(0);
+  });
+
+  it("an expiry row cannot be edited or deleted by app_user or the superuser", async () => {
+    const ws = await workspace(0);
+    await monthly(ws, "2025-12", 5);
+    await expire(ws, "2025-12");
     await expect(
       app.query(
         "update credit_ledger set amount = -1 where workspace_id = $1 and kind = 'period_expiry'",

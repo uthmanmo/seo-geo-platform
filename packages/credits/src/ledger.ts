@@ -36,6 +36,15 @@ function fingerprint(parts: Record<string, string | number | boolean | null>): s
   return JSON.stringify(parts);
 }
 
+/** "2026-12" gives "2027-01". Throws invalid_key for anything that is not a YYYY-MM period. */
+function nextPeriod(period: string): string {
+  const m = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(period);
+  if (m === null) throw new LedgerError("invalid_key");
+  const y = Number(m[1]);
+  const mo = Number(m[2]);
+  return mo === 12 ? `${String(y + 1)}-01` : `${String(y)}-${String(mo + 1).padStart(2, "0")}`;
+}
+
 export class Ledger {
   private readonly config: LedgerConfig;
 
@@ -196,18 +205,22 @@ export class Ledger {
   }
 
   /**
-   * Month-end expiry (no rollover). Writes one `period_expiry` row of -min(balance, maxAmount), so
-   * the balance never goes below 0 and credits held by open reservations are untouched (they are
-   * already out of the balance). The caller passes `maxAmount` (the period's allowance), which keeps
-   * credits bought on top from being expired. One expiry per workspace and period: a replay does
-   * nothing. When there is nothing to expire no row is written.
+   * Month-end expiry, bucket model (owner decision Dec 8, 19:58): the monthly allowance bucket
+   * expires, credits bought (purchase) never do, and usage draws from the allowance first.
+   * The allowance bucket left at period end is derived from the ledger, never stored:
+   *   left = grant(period) - spent in the period window, floored at 0,
+   * where spent = -(sum of reserve, release and refund rows) from that grant's row up to the next
+   * period's grant row (or now). The expired amount is min(left, balance), so the balance never goes
+   * below 0, held reservations are untouched (already out of the balance) and purchased credits only
+   * go down by what usage took after the allowance was used up. One expiry per workspace and
+   * period (replay writes nothing); no grant for the period, or nothing left, writes no row.
+   * Run it after the period ends and before the next period's grant.
    */
   async expirePeriod(
     workspaceId: string,
-    input: { period: string; maxAmount: number; actorUserId: string },
+    input: { period: string; actorUserId: string },
   ): Promise<{ replay: boolean; expired: number }> {
-    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(input.period)) throw new LedgerError("invalid_key");
-    const maxAmount = this.checkAmount(input.maxAmount);
+    const next = nextPeriod(input.period);
     if (!isUuid(input.actorUserId)) throw new LedgerError("invalid_key");
     const key = `monthly:${input.period}:expiry`;
     const fp = fingerprint({
@@ -221,9 +234,26 @@ export class Ledger {
         this.sameOrConflict(prior, fp);
         return { replay: true, expired: Math.abs(Number(prior.amount)) };
       }
-      const amount = Math.min(await this.balanceIn(c, workspaceId), maxAmount);
+      const g = await c.query<{ amount: string; created_at: Date }>(
+        "select amount::text, created_at from credit_ledger where workspace_id = $1 and kind = 'grant' and idempotency_key = $2",
+        [workspaceId, `monthly:${input.period}:grant`],
+      );
+      const grant = g.rows[0];
+      if (grant === undefined) return { replay: false, expired: 0 };
+      const spentRes = await c.query<{ spent: string }>(
+        `select coalesce(-sum(amount), 0)::text as spent
+           from credit_ledger
+          where workspace_id = $1 and kind in ('reserve', 'release', 'refund')
+            and created_at >= $2
+            and created_at < coalesce(
+              (select created_at from credit_ledger where workspace_id = $1 and kind = 'grant' and idempotency_key = $3),
+              'infinity'::timestamptz)`,
+        [workspaceId, grant.created_at, `monthly:${next}:grant`],
+      );
+      const left = Math.max(0, Number(grant.amount) - Number(spentRes.rows[0]?.spent ?? "0"));
+      const amount = Math.min(left, await this.balanceIn(c, workspaceId));
       if (amount <= 0) return { replay: false, expired: 0 };
-      const reason = `period ${input.period} ended, unused credits expire (no rollover)`;
+      const reason = `period ${input.period} ended, unused allowance expires (no rollover; purchased credits are kept)`;
       await this.insert(c, workspaceId, "period_expiry", -amount, key, null, fp, {
         reason,
         meta: { period: input.period },
