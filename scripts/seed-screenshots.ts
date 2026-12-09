@@ -6,7 +6,7 @@
 // stays off. Run after `pnpm build`:  node --experimental-strip-types scripts/seed-screenshots.ts
 // (or tsx). Output: docs/reviews/screenshots/<SHOT_PREFIX>-*.png
 import { spawn } from "node:child_process";
-import { randomBytes } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
@@ -17,11 +17,13 @@ import {
   startTestCluster,
   withClient,
 } from "../packages/db/src/test-db.ts";
+import { AiQuota, Ledger } from "../packages/credits/src/index.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const webDir = join(root, "apps/web");
 const mailDir = join(webDir, "tmp/mail");
 const outDir = join(root, "docs/reviews/screenshots");
+const pg = createRequire(join(root, "packages/credits/package.json"))("pg") as typeof import("pg");
 const prefix = process.env.SHOT_PREFIX ?? "shot";
 const chromeBin = process.env.CHROME_BIN ?? "/usr/bin/google-chrome";
 const port = 3900 + Math.floor(Math.random() * 90);
@@ -52,6 +54,9 @@ const server = spawn(process.execPath, [nextBin, "start", "-p", String(port)], {
     ENCRYPTION_KEY_CURRENT: randomBytes(32).toString("base64"),
     EMAIL_FROM: "noreply@example.test",
     LOG_LEVEL: "silent",
+    CREDITS_MONTHLY_BASIC: "1000",
+    CREDITS_MONTHLY_PRO: "5000",
+    CREDITS_MONTHLY_AGENCY: "20000",
   },
   stdio: "ignore",
 });
@@ -259,6 +264,46 @@ try {
     );
     return { verified, pending, queuedSite, doneSite };
   });
+
+  // Usage view data (ADR-016 slice 4, owner 2026-12-09): a Pro-sized month with a plan grant, bought
+  // credits, a charged AI check, a fully returned one, a partly returned audit, a running action, and
+  // some tracking quota use. Fake data in the throwaway database only.
+  {
+    const appPool = new pg.Pool({ ...db.user, max: 2 });
+    const ledger = new Ledger({ pool: appPool });
+    const quota = new AiQuota({ pool: appPool });
+    const seeded = await withClient(db.admin, async (c) => {
+      const w = await c.query<{ id: string; created_by: string }>(
+        "select id, created_by from workspaces where slug = $1",
+        [slug],
+      );
+      return w.rows[0];
+    });
+    if (seeded === undefined) throw new Error("seeded workspace");
+    const wsId = seeded.id;
+    const actorUserId = seeded.created_by;
+    const period = new Date().toISOString().slice(0, 7);
+    await ledger.grant(wsId, { amount: 5000, key: `monthly:${period}:grant`, actorUserId });
+    await ledger.purchase(wsId, { amount: 500, key: "seed:purchase:1", actorUserId });
+    const chk = await ledger.reserve(wsId, { amount: 10, key: "check:seed1:reserve" });
+    await ledger.commit(wsId, chk.reservationId, 10, "check:seed1:commit");
+    await ledger.refund(wsId, chk.reservationId, 4, "check:seed1:refund");
+    const aud = await ledger.reserve(wsId, { amount: 50, key: "audit-run:seed2:reserve" });
+    await ledger.commit(wsId, aud.reservationId, 30, "audit-run:seed2:commit");
+    const failedCheck = await ledger.reserve(wsId, { amount: 10, key: "check:seed3:reserve" });
+    await ledger.release(wsId, failedCheck.reservationId, "check:seed3:release");
+    await ledger.reserve(wsId, { amount: 15, key: "check:seed4:reserve" });
+    for (let i = 0; i < 12; i += 1) {
+      await quota.claim(wsId, {
+        plan: "pro",
+        promptId: randomUUID(),
+        engine: i % 2 === 0 ? "seed-a" : "seed-b",
+        at: new Date(),
+        key: `track:seed:${String(i)}`,
+      });
+    }
+    await appPool.end();
+  }
 
   const cdp = await connectCdp();
   // Full-page capture without captureBeyondViewport: Chrome's beyond-viewport compositing shifts

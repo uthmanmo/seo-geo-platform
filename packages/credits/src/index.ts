@@ -17,3 +17,13 @@ export {
   type ClaimResult,
 } from "./ai-quota.ts";
 export { creditsForSamples, runManualCheck, type ManualCheckOutcome } from "./ai-check.ts";
+export {
+  planFromGrant,
+  readUsage,
+  type UsageAction,
+  type UsageByAction,
+  type UsageItem,
+  type UsageItemType,
+  type UsageStatus,
+  type UsageSummary,
+} from "./usage.ts";

@@ -12,7 +12,7 @@
     "competitor": "Competitor report: 10 credits.",
     "keyword": "Keyword research query: 1 credit.",
     "page": "One page crawled and analyzed (SEO, GEO and AEO together): 1 credit.",
-    "track": "Scheduled AI tracking: 5 credits per prompt, per engine, per weekly run (8 on premium engines)."
+    "track": "Scheduled AI tracking is included in your plan and does not use credits."
   },
   "costPreview": "Uses {count, plural, one {# credit} other {# credits}}",
   "error": "We couldn't load your credits right now. Your balance is safe.",
@@ -24,6 +24,57 @@
   "notEnough": "Not enough credits for this action.",
   "title": "Credits",
   "unit": "{count, plural, one {# credit} other {# credits}}",
+  "usage": {
+    "now": {
+      "title": "Credits you can use now",
+      "plan": "From this month's plan: {count}",
+      "kept": "Credits you bought or were added to your account: {count}. They stay until you use them.",
+      "held": "Held by running actions: {count}. They come back if an action fails."
+    },
+    "allowance": {
+      "title": "This month's plan credits",
+      "summary": "Your plan gives {granted} credits each month. Used: {used}. Left: {remaining}.",
+      "ends": "Unused plan credits end on {date} and do not carry over. Credits you bought are not affected.",
+      "none": "No plan credits this month.",
+      "bar": "Plan credits used"
+    },
+    "byAction": {
+      "title": "Where your credits went this month",
+      "action": "Action",
+      "credits": "Credits",
+      "audit": "Site audit",
+      "ai_check": "AI visibility check",
+      "other": "Other",
+      "returned": "Returned to you",
+      "total": "Total used",
+      "empty": "No credits used this month."
+    },
+    "tracking": {
+      "title": "Scheduled AI tracking",
+      "included": "Included in your plan. It does not use credits.",
+      "prompts": "Questions tracked: {used} of {limit}",
+      "engines": "AI tools covered: {used} of {limit}",
+      "resets": "Resets on {date}.",
+      "notIncluded": "Not included in your plan."
+    },
+    "history": {
+      "title": "History",
+      "date": "Date",
+      "what": "What happened",
+      "change": "Credits",
+      "status": "Status",
+      "empty": "Nothing yet.",
+      "planCredits": "Plan credits added",
+      "purchase": "Credits bought",
+      "adjust": "Adjustment by support",
+      "expiry": "Unused plan credits ended",
+      "status_charged": "Used",
+      "status_returned": "Returned",
+      "status_partly_returned": "Partly returned",
+      "status_held": "Held"
+    },
+    "error": "We couldn't load this right now. Your credits are safe."
+  },
   "whatTheyBuy": "What credits buy",
   "zero": "You're out of credits. Actions that use credits are paused."
 }
