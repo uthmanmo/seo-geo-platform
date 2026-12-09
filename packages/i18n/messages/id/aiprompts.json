@@ -1,0 +1,40 @@
+{
+  "title": null,
+  "intro": null,
+  "nav": null,
+  "notLive": null,
+  "noPlan": null,
+  "usage": null,
+  "form": {
+    "title": null,
+    "prompt": null,
+    "promptHint": null,
+    "target": null,
+    "submit": null
+  },
+  "list": {
+    "title": null,
+    "empty": null
+  },
+  "item": {
+    "paused": null,
+    "pause": null,
+    "resume": null,
+    "history": null,
+    "noHistory": null,
+    "week": null,
+    "noData": null
+  },
+  "notice": {
+    "added": null,
+    "updated": null
+  },
+  "error": {
+    "forbidden": null,
+    "invalid": null,
+    "plan_has_no_tracking": null,
+    "prompt_limit": null,
+    "not_found": null,
+    "generic": null
+  }
+}

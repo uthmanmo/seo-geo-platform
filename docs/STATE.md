@@ -1303,3 +1303,7 @@ Owner GO (relayed 22:21). Migration 0032 `ai_prompts` and `ai_tracking_results`,
 ## 2026-12-09 22:35: ADR-016 slice B part 2 (weekly tracking job)
 
 Queue `ai.tracking-weekly`, `runTrackingPass`, migration 0033 (`ai_tracking_workspaces`, owner select policy on `ai_prompts`), worker settings `AI_TRACKING_CRON` and `AI_TRACKING_LIMIT` (dormant unless both set). Shipped engine list is empty, so nothing runs while the flag is false. Fake engines only in tests. Next: part 3, the prompts UI (held for owner approval). Details: ADR-016 addendum 22:35.
+
+## 2026-12-09 22:55: ADR-016 slice B part 3 (tracked prompts page, HELD for owner approval)
+
+New page `/w/[ws]/ai-prompts` ("Tracked prompts"): usage line (used of plan limit), add form (owner or admin), list with pause and resume, and a weekly history per prompt ("Week N: mentioned in X of Y answers"). No engine name. Basic plan sees "not part of your current plan" and no form. A tab next to AI visibility (the left sidebar has no entry yet). Nothing runs from the page. 28 new keys (`aiprompts.*`, en and ar, other 8 locales null), csv rows 1015 to 1042 awaiting owner review of the Arabic. Screenshots EN and AR, wide and narrow, in `docs/reviews/screenshots/aiprompts-*.png`. Do not merge until the owner approves.

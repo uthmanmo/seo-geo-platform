@@ -17,7 +17,7 @@ import {
   startTestCluster,
   withClient,
 } from "../packages/db/src/test-db.ts";
-import { AiQuota, Ledger } from "../packages/credits/src/index.ts";
+import { AiQuota, AiTracking, Ledger } from "../packages/credits/src/index.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const webDir = join(root, "apps/web");
@@ -302,6 +302,42 @@ try {
         key: `track:seed:${String(i)}`,
       });
     }
+    // Tracked prompts page (ADR-016 slice B part 3): a Pro workspace with three prompts, one paused, and
+    // three weeks of fake results from fake engines (no network). Fake data in the throwaway database only.
+    await withClient(db.admin, (c) =>
+      c.query("update workspaces set plan = 'pro' where id = $1", [wsId]),
+    );
+    {
+      const tracking = new AiTracking({ pool: appPool, quota });
+      const mk = async (prompt: string, target: string, lang: "ar" | "en") => {
+        const r = await tracking.createPrompt(wsId, { plan: "pro", prompt, lang, target });
+        if (!r.ok) throw new Error("seed prompt");
+        return r.id;
+      };
+      await mk("best online shoe store in Jeddah", "acme-shoes.example", "en");
+      await mk("أفضل متجر أحذية إلكتروني في جدة", "acme-shoes.example", "ar");
+      const paused = await mk("cheap running shoes Saudi Arabia", "acme-shoes.example", "en");
+      let round = 0;
+      const engine = (id: string) => ({
+        id,
+        ask: () => {
+          round += 1;
+          return Promise.resolve({
+            mentioned: (round * 7) % 5 > 1,
+            sources: [{ url: "https://news.example.test/shoes" }],
+          });
+        },
+      });
+      for (const days of [14, 7, 0]) {
+        await tracking.runWeek(wsId, {
+          plan: "pro",
+          engines: [engine("seed-a"), engine("seed-b"), engine("seed-c")],
+          at: new Date(Date.now() - days * 86_400_000),
+        });
+      }
+      await mk("never tracked yet", "acme-shoes.example", "en");
+      await tracking.setActive(wsId, "pro", paused, false);
+    }
     // Two Agency-sized workspaces for the monthly AI check limit message: near (340 of 400) and full (400).
     const agency: Record<string, string> = {};
     for (const [name, checks] of [
@@ -419,6 +455,8 @@ try {
     shots.push([`settings-${lang}`, `/${lang}/w/${slug}/settings`]);
     shots.push([`members-${lang}`, `/${lang}/w/${slug}/members`]);
     shots.push([`credits-${lang}`, `/${lang}/w/${slug}/credits`]);
+    shots.push([`aiprompts-${lang}`, `/${lang}/w/${slug}/ai-prompts`]);
+    shots.push([`aiprompts-limit-${lang}`, `/${lang}/w/${slug}/ai-prompts?error=prompt_limit`]);
     shots.push([`aicheck-${lang}`, `/${lang}/w/${slug}/ai-check`]);
     shots.push([`aicheck-limit-${lang}`, `/${lang}/w/${slug}/ai-check?error=monthly_check_limit`]);
     shots.push([`cap-near-${lang}`, `/${lang}/w/cap-near/credits`]);

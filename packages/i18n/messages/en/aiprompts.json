@@ -1,0 +1,40 @@
+{
+  "title": "Tracked prompts",
+  "intro": "Add the questions your customers ask AI assistants. We check each one every week and keep the history, so you can see whether your brand starts to appear.",
+  "nav": "Tracked prompts",
+  "notLive": "Weekly tracking is not switched on yet. You can prepare your prompts now.",
+  "noPlan": "Weekly tracking is not part of your current plan.",
+  "usage": "{used} of {limit} prompts in use",
+  "form": {
+    "title": "Add a prompt",
+    "prompt": "Question to track",
+    "promptHint": "For example: the best online shoe store in Jeddah",
+    "target": "Brand or domain to look for",
+    "submit": "Add prompt"
+  },
+  "list": {
+    "title": "Your prompts",
+    "empty": "No prompts yet."
+  },
+  "item": {
+    "paused": "Paused",
+    "pause": "Pause",
+    "resume": "Resume",
+    "history": "Weekly history",
+    "noHistory": "No results yet. The first check runs in the next weekly pass.",
+    "week": "Week {week}: mentioned in {mentioned} of {returned} answers",
+    "noData": "Week {week}: no data"
+  },
+  "notice": {
+    "added": "The prompt was added.",
+    "updated": "The prompt was updated."
+  },
+  "error": {
+    "forbidden": "Only an owner or admin can change tracked prompts.",
+    "invalid": "Check the question and the brand, then try again.",
+    "plan_has_no_tracking": "Weekly tracking is not part of your current plan.",
+    "prompt_limit": "You have reached the prompt limit of your plan.",
+    "not_found": "That prompt was not found.",
+    "generic": "Something went wrong. Try again."
+  }
+}

@@ -31,6 +31,7 @@ export default async function WorkspaceLayout({
     { href: `${base}/sites`, label: translate(lang, "sites.title") },
     { href: `${base}/members`, label: translate(lang, "members.title") },
     { href: `${base}/ai-check`, label: translate(lang, "nav.geo") },
+    { href: `${base}/ai-prompts`, label: translate(lang, "aiprompts.nav") },
     { href: `${base}/credits`, label: translate(lang, "nav.credits") },
     { href: `${base}/settings`, label: translate(lang, "nav.settings") },
   ];
