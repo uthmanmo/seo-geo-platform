@@ -2,6 +2,7 @@
 
 import { randomUUID } from "node:crypto";
 import { isUuid } from "@seo-geo/tenancy";
+import { redirect } from "next/navigation";
 import { runAiCheck, type AiCheckOutcome } from "../../../../../../lib/ai-check-service";
 import { resolveLocale } from "../../../../../../lib/locale";
 import { getWorkspaceContext } from "../../../../../../lib/workspace-context";
@@ -30,4 +31,15 @@ export async function runAiCheckAction(
     target: text("target"),
     lang: resolved.lang === "ar" ? "ar" : "en",
   });
+}
+
+/** The form action: runs the check, then returns to the page with a notice or an error code. */
+export async function submitAiCheckAction(
+  locale: string,
+  ws: string,
+  form: FormData,
+): Promise<void> {
+  const lang = resolveLocale(locale)?.lang ?? "ar";
+  const result = await runAiCheckAction(locale, ws, form);
+  redirect(`/${lang}/w/${ws}/ai-check?${result.ok ? "notice=done" : `error=${result.error}`}`);
 }

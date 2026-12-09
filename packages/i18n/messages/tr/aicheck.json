@@ -1,0 +1,39 @@
+{
+  "title": null,
+  "intro": null,
+  "form": {
+    "prompt": null,
+    "promptHint": null,
+    "target": null,
+    "submit": null,
+    "cost": null
+  },
+  "notLive": null,
+  "notice": {
+    "done": null
+  },
+  "error": {
+    "forbidden": null,
+    "invalid": null,
+    "rate_limited": null,
+    "not_live": null,
+    "not_configured": null,
+    "not_in_plan": null,
+    "monthly_check_limit": null,
+    "insufficient_credits": null,
+    "engine_failed": null,
+    "generic": null
+  },
+  "results": {
+    "title": null,
+    "empty": null
+  },
+  "result": {
+    "mentions": null,
+    "mentionsValue": null,
+    "charged": null,
+    "partial": null,
+    "sources": null,
+    "noSources": null
+  }
+}

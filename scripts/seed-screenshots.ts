@@ -328,6 +328,41 @@ try {
       }
       agency[name] = id;
     }
+    // Two stored AI checks (ADR-016 slice 5 screens): a full one with sources and a partial one.
+    await withClient(db.admin, async (c) => {
+      const rows: [string, string, number, number, number, number, string][] = [
+        [
+          "best online shoe store in Jeddah",
+          "acme-shoes.example",
+          3,
+          3,
+          2,
+          10,
+          JSON.stringify([
+            { url: "https://news.example.test/shoe-guide", title: "Shoe buying guide" },
+            { url: "https://reviews.example.test/jeddah" },
+          ]),
+        ],
+        ["أفضل متجر أحذية إلكتروني في جدة", "acme-shoes.example", 3, 2, 1, 7, "[]"],
+      ];
+      for (const [prompt, target, requested, returned, mentioned, charged, sources] of rows) {
+        await c.query(
+          "insert into ai_check_results (workspace_id, check_id, requested_by, prompt, lang, target, cost_class, requested, returned, mentioned, credits_charged, sources) values ($1,$2,$3,$4,'en',$5,'standard',$6,$7,$8,$9,$10::jsonb)",
+          [
+            wsId,
+            randomUUID(),
+            actorUserId,
+            prompt,
+            target,
+            requested,
+            returned,
+            mentioned,
+            charged,
+            sources,
+          ],
+        );
+      }
+    });
     await appPool.end();
   }
 
@@ -384,6 +419,8 @@ try {
     shots.push([`settings-${lang}`, `/${lang}/w/${slug}/settings`]);
     shots.push([`members-${lang}`, `/${lang}/w/${slug}/members`]);
     shots.push([`credits-${lang}`, `/${lang}/w/${slug}/credits`]);
+    shots.push([`aicheck-${lang}`, `/${lang}/w/${slug}/ai-check`]);
+    shots.push([`aicheck-limit-${lang}`, `/${lang}/w/${slug}/ai-check?error=monthly_check_limit`]);
     shots.push([`cap-near-${lang}`, `/${lang}/w/cap-near/credits`]);
     shots.push([`cap-full-${lang}`, `/${lang}/w/cap-full/credits`]);
     shots.push([
