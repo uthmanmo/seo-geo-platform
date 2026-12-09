@@ -1307,3 +1307,7 @@ Queue `ai.tracking-weekly`, `runTrackingPass`, migration 0033 (`ai_tracking_work
 ## 2026-12-09 22:55: ADR-016 slice B part 3 (tracked prompts page, HELD for owner approval)
 
 New page `/w/[ws]/ai-prompts` ("Tracked prompts"): usage line (used of plan limit), add form (owner or admin), list with pause and resume, and a weekly history per prompt ("Week N: mentioned in X of Y answers"). No engine name. Basic plan sees "not part of your current plan" and no form. A tab next to AI visibility (the left sidebar has no entry yet). Nothing runs from the page. 28 new keys (`aiprompts.*`, en and ar, other 8 locales null), csv rows 1015 to 1042 awaiting owner review of the Arabic. Screenshots EN and AR, wide and narrow, in `docs/reviews/screenshots/aiprompts-*.png`. Do not merge until the owner approves.
+
+## 2026-12-09 23:28: Tracked prompts entry in the sidebar (HELD for owner approval)
+
+Owner "موافق" (relayed 23:18): add Tracked prompts to the left sidebar and the phone tab bar, same pattern as the AI visibility entry (#228). New destination `/ai-prompts` (redirects to the first workspace's page), list-check icon, existing approved string `aiprompts.nav`. Seven destinations still fit the phone tab bar. No new strings. Screenshots EN and AR, wide and narrow: `docs/reviews/screenshots/sidebar-aiprompts-*.png`. Do not merge until the owner approves.
