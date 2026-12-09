@@ -128,7 +128,12 @@
       "rate_limited": "Too many audits requested. Try again later.",
       "invalid": "That request was not valid.",
       "generic": "Something went wrong. Try again."
-    }
+    },
+    "healthTitle": "Pages without a high-severity problem",
+    "severityTitle": "Problems by severity",
+    "areasTitle": "Problems by area",
+    "fixFirst": "Fix first",
+    "areaClean": "No problems found"
   },
   "area": {
     "seo": "Search (SEO)",

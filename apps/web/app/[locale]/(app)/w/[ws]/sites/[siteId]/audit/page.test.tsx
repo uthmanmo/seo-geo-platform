@@ -117,6 +117,7 @@ describe("audit results page states", () => {
       runs: [],
       report: {
         pagesWithFindings: 2,
+        pagesWithHigh: 0,
         totalFindings: 3,
         bySeverity: { high: 0, medium: 2, low: 0, info: 0 },
         severityProvisional: true,
@@ -152,6 +153,7 @@ describe("audit results page states", () => {
       runs: [],
       report: {
         pagesWithFindings: 0,
+        pagesWithHigh: 0,
         totalFindings: 0,
         bySeverity: { high: 0, medium: 0, low: 0, info: 0 },
         severityProvisional: true,

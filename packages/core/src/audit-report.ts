@@ -150,6 +150,8 @@ export interface ReportGroup {
 
 export interface AuditReport {
   pagesWithFindings: number;
+  /** Distinct pages with at least one high-severity finding (severity labels are provisional). */
+  pagesWithHigh: number;
   totalFindings: number;
   bySeverity: Record<Severity, number>;
   groups: ReportGroup[];
@@ -166,6 +168,7 @@ export function buildAuditReport(
   const sample = Math.max(0, Math.floor(options.sampleSize));
   const byCode = new Map<string, Set<string>>();
   const allPages = new Set<string>();
+  const highPages = new Set<string>();
   for (const f of findings) {
     let set = byCode.get(f.code);
     if (set === undefined) {
@@ -180,6 +183,7 @@ export function buildAuditReport(
   for (const [code, urls] of byCode) {
     const meta = metaFor(code);
     bySeverity[meta.severity] += urls.size;
+    if (meta.severity === "high") for (const u of urls) highPages.add(u);
     groups.push({
       code,
       severity: meta.severity,
@@ -196,6 +200,7 @@ export function buildAuditReport(
   );
   return {
     pagesWithFindings: allPages.size,
+    pagesWithHigh: highPages.size,
     totalFindings: findings.length,
     bySeverity,
     groups,
