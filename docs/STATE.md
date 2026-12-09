@@ -1278,3 +1278,8 @@ Answers keyed to the numbered open-values list. Status per item:
 
 - Owner (13:10) approved 15 to 16. Changed `AI_CREDIT_PRICES` (`pricing.ts`), the credits page and pricing page copy (en, ar), their tests, the credit config doc and the profit guard; ADR-016 addendum. Agency premium check 34.0%, owner-pending list now empty. Csv rows 985-986 record the changed strings (number only). Screenshots: `docs/reviews/screenshots/before16-*` and `after16-*` (credits and pricing, EN/AR, wide/narrow).
 - Old docs that say 15 are history and were left as they were.
+
+## 2026-12-09 pricing copy: tracking uses no credits (HELD for owner approval)
+
+- Owner (15:11) asked to fix the stale line. `pricing.limits` (en, ar) no longer says scheduled tracking costs 5 credits per prompt (8 premium); it says tracking is included in the plan and uses no credits. Checked pricing, home, credits and usage pages and the message catalog: no other copy says tracking costs credits (`credits.buy.track` and `pricing.trackingLimits` were already right).
+- Csv row 987 (awaiting owner review). Screenshots: `docs/reviews/screenshots/trackcopy-*` (pricing, EN/AR, wide/narrow).
