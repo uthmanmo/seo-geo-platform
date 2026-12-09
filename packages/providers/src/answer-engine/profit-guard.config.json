@@ -27,7 +27,5 @@
       "maxAiChecksPerMonth": 400
     }
   },
-  "acknowledgedBelowMinimum": {
-    "agency:check:premium": "owner decision pending (2026-12-09): 29.6% per premium check at the class limit, 0.4 points under the floor. The 400 checks a month cap keeps the Agency plan above the floor in the worst case (41.2%), so only a single premium check, taken alone, is under"
-  }
+  "acknowledgedBelowMinimum": {}
 }

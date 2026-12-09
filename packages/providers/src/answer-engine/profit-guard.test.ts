@@ -41,9 +41,9 @@ describe("profit guard", () => {
 
   it("computes the known cells (worst-case cost = top of the cost class, UNVERIFIED inputs)", () => {
     expect(cell("pro:check:standard").margin).toBeCloseTo(0.62, 2);
-    expect(cell("pro:check:premium").margin).toBeCloseTo(0.557, 2);
+    expect(cell("pro:check:premium").margin).toBeCloseTo(0.585, 2);
     expect(cell("agency:check:standard").margin).toBeCloseTo(0.397, 2);
-    expect(cell("agency:check:premium").margin).toBeCloseTo(0.296, 2);
+    expect(cell("agency:check:premium").margin).toBeCloseTo(0.34, 2);
     expect(cell("pro:plan:all_credits_standard_checks").margin).toBeCloseTo(0.506, 2);
     // With the 400 checks a month cap (owner 2026-12-09 12:53) Agency stays above the floor.
     expect(cell("agency:plan:all_credits_standard_checks").margin).toBeCloseTo(0.503, 2);

@@ -44,7 +44,7 @@ export type RunKind = "check" | "track";
 
 /** Credits per run: Check = 3 samples of one prompt on one engine; track = one sample per prompt, engine and week. */
 export const AI_CREDIT_PRICES: Readonly<Record<RunKind, Readonly<Record<CostClass, number>>>> = {
-  check: { standard: 10, premium: 15 },
+  check: { standard: 10, premium: 16 },
   track: { standard: 5, premium: 8 },
 };
 

@@ -8,7 +8,7 @@ AI-visibility build (provider layer, scheduler, ledger charges) applies them in 
 | Item | Value |
 | --- | --- |
 | Manual check | 3 runs of one prompt on one engine, shown as "mentioned in N of 3" |
-| Manual check price | 10 credits (standard engines), 15 credits (premium-class engine) |
+| Manual check price | 10 credits (standard engines), 16 credits (premium-class engine) |
 | Scheduled tracking run | 5 credits per prompt, per engine, per run (standard), 8 (premium class) |
 | Tracking cadence | weekly; daily later as a separate add-on |
 | Search cap | 1 web search per run, enforced in the provider layer |
