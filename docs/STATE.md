@@ -1299,3 +1299,7 @@ Owner "نفذ" (relayed 21:58). Default engine factory with the guarded official
 ## 2026-12-09 22:25: ADR-016 slice B part 1 (prompts and weekly tracking run, backend)
 
 Owner GO (relayed 22:21). Migration 0032 `ai_prompts` and `ai_tracking_results`, `AiTracking` service (prompt limits by plan, weekly run on injected fake engines, claim and void through the quota log, history). Not scheduled and not in any UI. Flag false, no key, no real call. Next: part 2 the weekly job (pg-boss queue and cron from config), part 3 the prompts UI (held for owner approval with EN/AR screenshots). Details: ADR-016 addendum 22:25.
+
+## 2026-12-09 22:35: ADR-016 slice B part 2 (weekly tracking job)
+
+Queue `ai.tracking-weekly`, `runTrackingPass`, migration 0033 (`ai_tracking_workspaces`, owner select policy on `ai_prompts`), worker settings `AI_TRACKING_CRON` and `AI_TRACKING_LIMIT` (dormant unless both set). Shipped engine list is empty, so nothing runs while the flag is false. Fake engines only in tests. Next: part 3, the prompts UI (held for owner approval). Details: ADR-016 addendum 22:35.

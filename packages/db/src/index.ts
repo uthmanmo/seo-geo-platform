@@ -65,3 +65,4 @@ export {
 } from "./sv-audit-cancel.js";
 export { markRetentionEligible } from "./sv-audit-retention.js";
 export { listQueuedRunsForDispatch, type DispatchCandidate } from "./sv-audit-dispatch.js";
+export { listTrackingWorkspaces, type TrackingWorkspace } from "./ai-tracking-workspaces.js";

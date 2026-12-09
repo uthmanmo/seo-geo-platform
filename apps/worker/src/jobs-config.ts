@@ -5,16 +5,19 @@
 import type pg from "pg";
 import {
   listQueuedRunsForDispatch,
+  listTrackingWorkspaces,
   markRetentionEligible,
   reapStaleRuns,
   type Queryable,
 } from "@seo-geo/db";
-import type { DispatchConfig, ReaperConfig, RetentionConfig } from "@seo-geo/jobs";
+import { AiQuota, AiTracking, type TrackingEngine } from "@seo-geo/credits";
+import type { DispatchConfig, ReaperConfig, RetentionConfig, TrackingConfig } from "@seo-geo/jobs";
 
 export interface JobsSettings {
   dispatch?: { cron: string; minAgeSeconds: number; limit: number };
   reaper?: { cron: string; marginSeconds: number; limit: number };
   retention?: { cron: string; ageDays: number; limit: number };
+  tracking?: { cron: string; limit: number };
 }
 
 type Env = Record<string, string | undefined>;
@@ -95,6 +98,25 @@ export function readJobsSettings(env: Env): JobsSettings {
     1,
   );
   if (t !== null) out.retention = { cron: t.cron, ageDays: t.num, limit: t.limit };
+  // Weekly AI tracking: two variables, both or none. No default: with none set the job stays dormant.
+  const trackCron = read(env, "AI_TRACKING_CRON");
+  const trackLimit = read(env, "AI_TRACKING_LIMIT");
+  if (trackCron !== undefined || trackLimit !== undefined) {
+    const bad: string[] = [];
+    if (trackCron === undefined || trackLimit === undefined) {
+      const missing = [
+        trackCron === undefined ? "AI_TRACKING_CRON" : null,
+        trackLimit === undefined ? "AI_TRACKING_LIMIT" : null,
+      ].filter((v) => v !== null);
+      throw new Error(`jobs settings incomplete, set all or none. Missing: ${missing.join(", ")}`);
+    }
+    const limit = wholeNumber(trackLimit, 1);
+    if (!CRON_FIELDS.test(trackCron)) bad.push("AI_TRACKING_CRON (needs 5 cron fields)");
+    if (limit === null) bad.push("AI_TRACKING_LIMIT (whole number, 1 or more)");
+    if (bad.length > 0 || limit === null)
+      throw new Error(`jobs settings invalid: ${bad.join(", ")}`);
+    out.tracking = { cron: trackCron, limit };
+  }
   return out;
 }
 
@@ -108,12 +130,44 @@ function poolQueryable(pool: pg.Pool): Queryable {
   };
 }
 
+/**
+ * The engines the weekly tracking job asks. The shipped list is empty: no real tracking engine adapter
+ * exists yet and AI_VISIBILITY_LIVE_ENABLED is false, so a pass finds nothing to run and calls nothing.
+ * Tests inject fake engines here.
+ */
+export type TrackingEngines = () => readonly TrackingEngine[];
+export const NO_TRACKING_ENGINES: TrackingEngines = () => [];
+
 export function buildJobsConfigs(
   pool: pg.Pool,
   settings: JobsSettings,
-): { dispatch?: DispatchConfig; reaper?: ReaperConfig; retention?: RetentionConfig } {
+  trackingEngines: TrackingEngines = NO_TRACKING_ENGINES,
+  now: () => Date = () => new Date(),
+): {
+  dispatch?: DispatchConfig;
+  reaper?: ReaperConfig;
+  retention?: RetentionConfig;
+  tracking?: TrackingConfig;
+} {
   const db = poolQueryable(pool);
-  const out: { dispatch?: DispatchConfig; reaper?: ReaperConfig; retention?: RetentionConfig } = {};
+  const out: {
+    dispatch?: DispatchConfig;
+    reaper?: ReaperConfig;
+    retention?: RetentionConfig;
+    tracking?: TrackingConfig;
+  } = {};
+  if (settings.tracking !== undefined) {
+    const tracking = new AiTracking({ pool, quota: new AiQuota({ pool }) });
+    out.tracking = {
+      ...settings.tracking,
+      list: (limit) => listTrackingWorkspaces(db, limit),
+      run: async (workspaceId, plan) => {
+        const engines = trackingEngines();
+        if (engines.length === 0) return;
+        await tracking.runWeek(workspaceId, { plan, engines, at: now() });
+      },
+    };
+  }
   if (settings.dispatch !== undefined) {
     out.dispatch = {
       ...settings.dispatch,
