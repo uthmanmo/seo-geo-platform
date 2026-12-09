@@ -1,0 +1,7 @@
+{
+  "plans": {
+    "basic": { "prompts": 0, "engines": 0 },
+    "pro": { "prompts": 30, "engines": 3 },
+    "agency": { "prompts": 150, "engines": 5 }
+  }
+}

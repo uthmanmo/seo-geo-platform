@@ -320,6 +320,31 @@ export const svProviderUsage = pgTable(
   (t) => [index("sv_provider_usage_window_idx").on(t.workspaceId, t.providerId, t.occurredAt)],
 );
 
+export const aiTrackingRuns = pgTable(
+  "ai_tracking_runs",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    workspaceId: uuid("workspace_id")
+      .notNull()
+      .references(() => workspaces.id),
+    kind: text("kind").notNull(),
+    period: text("period").notNull(),
+    week: text("week").notNull(),
+    promptId: uuid("prompt_id").notNull(),
+    engine: text("engine").notNull(),
+    idempotencyKey: text("idempotency_key").notNull(),
+    voidOf: uuid("void_of"),
+    reason: text("reason"),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    unique().on(t.workspaceId, t.idempotencyKey),
+    unique().on(t.voidOf),
+    index("ai_tracking_runs_period_idx").on(t.workspaceId, t.period, t.kind),
+    index("ai_tracking_runs_slot_idx").on(t.workspaceId, t.promptId, t.engine, t.week),
+  ],
+);
+
 export const svSourceLicenses = pgTable("sv_source_licenses", {
   id: uuid("id").primaryKey().defaultRandom(),
   sourceKey: text("source_key").notNull().unique(),
@@ -486,6 +511,7 @@ export const SCHEMA_TABLES = {
   sv_plan_limits: svPlanLimits,
   sv_provider_bindings: svProviderBindings,
   sv_provider_usage: svProviderUsage,
+  ai_tracking_runs: aiTrackingRuns,
   sv_source_licenses: svSourceLicenses,
   sv_data_provenance: svDataProvenance,
   sv_score_configs: svScoreConfigs,

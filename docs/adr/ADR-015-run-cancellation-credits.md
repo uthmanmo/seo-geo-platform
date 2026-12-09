@@ -57,3 +57,7 @@
 | القبول      | G: run queued → W: إلغاء → T: حالة canceled و`finished_at` معبأ (قيد 0018) وحجز released. G: run running → W: إلغاء → T: commit بالمفحوص فقط. G: reaper لـrun معلق → T: release مرة واحدة. G: نفس طلب الإلغاء مرتين → T: نفس النتيجة، قيد ledger واحد. |
 | الاختبارات  | DB حقيقي، تزامن (إلغاء مع اكتمال)، فشل منتصف المعاملة                                                                                                                                                                                                  |
 | الاعتماديات | P1-01A..D، `packages/credits`                                                                                                                                                                                                                          |
+
+## Addendum 2026-12-09: manual AI checks follow this reserve, commit, release pattern
+
+Manual AI checks (ADR-016) use the same keys and flow as this ADR: `check:<id>:reserve`, `:commit`, `:release`. A repeated request does not call the engine again. Partial results are charged in proportion (rounded up), no result is released in full. Scheduled AI tracking does not use credits (owner decision 2026-12-09 12:10); it uses the quota log in `ai_tracking_runs`.

@@ -6,7 +6,8 @@
   "exports": {
     "./trial": "./trial.ts",
     "./ledger": "./ledger.ts",
-    "./trg": "./trg.ts"
+    "./trg": "./trg.ts",
+    "./ai-quota": "./ai-quota.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",

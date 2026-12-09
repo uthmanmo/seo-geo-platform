@@ -6,3 +6,14 @@ export {
   readPlanAllowances,
   type PlanAllowances,
 } from "./monthly.ts";
+export {
+  AiQuota,
+  AiQuotaError,
+  weekOf,
+  type AiQuotaDeps,
+  type AiQuotaErrorCode,
+  type AiQuotaUsage,
+  type ClaimRefusal,
+  type ClaimResult,
+} from "./ai-quota.ts";
+export { creditsForSamples, runManualCheck, type ManualCheckOutcome } from "./ai-check.ts";
