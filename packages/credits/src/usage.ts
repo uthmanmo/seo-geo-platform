@@ -37,8 +37,8 @@ export interface UsageSummary {
   /** Credits that are not part of this month's allowance. They never expire. */
   keptCredits: number;
   byAction: UsageByAction[];
-  /** Plan name matched from the grant amount, or null. A stop-gap until billing stores the plan. */
-  plan: string | null;
+  /** The plan stored on the workspace (migration 0030). Always set. */
+  plan: string;
   history: UsageItem[];
 }
 
@@ -58,7 +58,7 @@ function actionOf(prefix: string | null): UsageAction {
   return "other";
 }
 
-/** The plan whose configured allowance equals the grant, or null when none or more than one matches. */
+/** Not used any more: the plan is stored on the workspace (0030). Kept, with its tests, so nothing is deleted. */
 export function planFromGrant(
   granted: number | undefined,
   allowances: PlanAllowances,
@@ -82,12 +82,21 @@ interface LedgerRow {
 export async function readUsage(
   pool: pg.Pool,
   workspaceId: string,
-  input: { period: string; allowances: PlanAllowances },
+  input: {
+    period: string;
+    /** Ignored since the plan is stored (0030). Kept so older callers still compile. */
+    allowances?: PlanAllowances;
+  },
 ): Promise<UsageSummary> {
   if (!PERIOD.test(input.period)) throw new LedgerError("invalid_key");
   const start = new Date(`${input.period}-01T00:00:00Z`);
   const end = nextPeriodStart(input.period);
   return withSystemWorkspace(pool, workspaceId, async (c) => {
+    const planRow = await c.query<{ plan: string }>("select plan from workspaces where id = $1", [
+      workspaceId,
+    ]);
+    const plan = planRow.rows[0]?.plan;
+    if (plan === undefined) throw new LedgerError("invalid_key");
     const bal = await c.query<{ b: string }>("select credit_balance($1)::text as b", [workspaceId]);
     const balance = Number(bal.rows[0]?.b ?? "0");
     const heldRes = await c.query<{ t: string }>(
@@ -209,7 +218,7 @@ export async function readUsage(
       allowance,
       keptCredits: Math.max(0, balance - left),
       byAction: [...merged.values()],
-      plan: planFromGrant(allowance?.granted, input.allowances),
+      plan,
       history: items.slice(0, HISTORY_LIMIT),
     };
   });
