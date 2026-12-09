@@ -11,10 +11,22 @@ function fakeHandlers() {
     logoutAll: vi.fn(ok),
     requestPasswordReset: vi.fn(ok),
     resetPassword: vi.fn(ok),
+    resendVerification: vi.fn(ok),
   };
 }
 
 describe("createAuthPost", () => {
+  it("routes resend-verification to its handler", async () => {
+    const h = fakeHandlers();
+    const post = createAuthPost(h);
+    await post(
+      "resend-verification",
+      new Request("https://app.example.test/x", { method: "POST" }),
+    );
+    expect(h.resendVerification).toHaveBeenCalledTimes(1);
+    expect(h.requestPasswordReset).not.toHaveBeenCalled();
+  });
+
   it("routes each action to its handler", async () => {
     const h = fakeHandlers();
     const post = createAuthPost(h);

@@ -11,6 +11,7 @@ const ROUTES = new Map<string, keyof Handlers>(
     "logout-all": "logoutAll",
     "request-password-reset": "requestPasswordReset",
     "reset-password": "resetPassword",
+    "resend-verification": "resendVerification",
   } satisfies Record<string, keyof Handlers>),
 );
 
