@@ -1,0 +1,120 @@
+# ADR-016: AI visibility provider layer (OpenAI as the first answer engine)
+
+Status: Proposed (design only). Owner said yes to starting this design on 2026-12-09 09:05 (WhatsApp, relayed by the main agent). Nothing here is built. No code, no migration, no key, no account, no real call.
+
+## Scope and limits set by the owner
+
+- OpenAI is one provider among several. Official API only. Public docs may be read. No ChatGPT website or app, no Codex.
+- No account, no API key, no payment, no real API call until the owner supplies a key through a vault link.
+- Credit numbers come from `docs/architecture/ai-visibility-credit-config.md` (approved 2026-12-08): manual Check = 3 runs of one prompt on one engine ("mentioned in N of 3"), 10 credits (15 premium class); scheduled tracking run 5 credits (8 premium) per prompt, engine and weekly run; 1 web search per run; Pro 30 prompts and 3 engines, Agency 150 and 5, Basic none.
+
+## What already exists (read from the repo)
+
+- `packages/providers/src/search-data`: `Provider`, `ProviderResult` (with `Provenance` and `Usage`), `ProviderError` codes, `resolve`-style registry with breaker, quota hook (`allow`), usage hook (`recordUsage`), provenance hook, and a binding config schema (caps default to 0, nothing spends unless set). Categories already include `llm` and `answer_engine`.
+- `packages/providers/src/sdk-import-rule.ts`: third-party SDKs (including `openai`) may be imported only under `packages/providers/src`.
+- DB tables `sv_provider_bindings` (monthly and per-run USD caps), `sv_provider_usage`, `sv_provider_policies`.
+- `packages/credits` ledger: `reserve`, `commit`, `release`, `expire`, `refund`, with idempotency keys; ADR-015 defines the reserve/commit/release pattern for runs.
+- Addendum `docs/specs/search-visibility-spec-addendum-coverage-providers.md` (ب-2, ب-3) sketches `AnswerEngineProvider` and a `byok_openai` link that needs a client key.
+
+## Decision
+
+### 1. One interface, OpenAI as an implementation
+
+`AnswerEngineProvider` (category `answer_engine`) is the only way product code asks an AI engine anything.
+
+```ts
+interface AnswerRequest {
+  prompt: string; // the user's tracked prompt, unchanged
+  lang: "ar" | "en" | string;
+  country?: string; // ISO 3166-1 alpha-2, maps to the engine's approximate-location setting
+  samples: number; // 1 for a tracked run, 3 for a manual Check
+  maxSearchesPerSample: 1; // product rule, see section 4
+}
+interface AnswerSample {
+  text: string;
+  citations: { url: string; title?: string; start?: number; end?: number }[]; // cited in the text
+  sources: string[]; // every URL the engine consulted, when the API returns them
+  searchCalls: number; // counted from the response, not trusted from the request
+  usageTokens: { input: number; output: number };
+  model: string; // the model the API reports it used
+}
+```
+
+Capabilities (shown in the UI as the method label, per the addendum): `engine`, `method` (`api_grounded` for a search-enabled model call), `returnsCitations`, `liveSearch`, `premiumClass`.
+
+Mention detection is NOT done by the provider and NOT by an LLM. It is a pure function in `packages/core` over `AnswerSample` (brand names, domains, Arabic normalization already used elsewhere), so it is testable offline and costs nothing.
+
+### 2. OpenAI implementation (design)
+
+- Endpoint: the Responses API with the hosted `web_search` tool (the older `web_search_preview` is legacy and lacks newer controls). Citations come back as `url_citation` annotations (url, title, position). The full list of consulted URLs is available by asking for `web_search_call.action.sources` in `include`. `search_context_size` (low, medium, high) and `user_location` are request options. Source: OpenAI docs, links below.
+- No SDK. A small `fetch` client behind the provider, response parsed with zod (`packages/providers` already depends on zod), so there is no new dependency to pin and the SDK import rule stays as is. If the owner later prefers the official SDK, it goes in `packages/providers/src/answer-engine/openai/` only, exact-pinned.
+- The model id is configuration, not a constant. OpenAI retires models on a schedule (its web-search guide lists one that shut down on 2026-10-23), so the id lives in the binding config next to `premiumClass`. Which model is premium class is decided from measured cost, as the config doc already says.
+- Request defaults: `search_context_size: low`, one prompt per call, no conversation state, `store: false` where the API supports it (UNVERIFIED, check in the contract test), no tools other than `web_search`.
+- Errors map to the existing `ProviderError` codes. Add one code, `NOT_CONFIGURED`, for "no key present". Messages stay code plus provider id only: never upstream text, URLs or keys.
+
+### 3. Keys and kill switch
+
+- The key is read only from the server environment (set by deploy from the vault). Never in the DB, logs, error messages, client code, fixtures or screenshots. `pnpm prepush` secret scan stays on.
+- `AI_VISIBILITY_LIVE_ENABLED` defaults to `false`, same pattern as `AUDIT_CRAWL_ENABLED`. With it false, or with no key, the OpenAI provider reports `health().ok = false` with `NOT_CONFIGURED` and the registry skips it. The UI shows "not available yet", never a 0.
+- BYOK (customer-supplied key, the addendum's `byok_openai`) is a separate later decision. Not designed here.
+
+### 4. The one-search cap
+
+Owner condition: 1 web search per run, because 3 searches turn the Pro and Agency Check into a loss (config doc, margin table, UNVERIFIED). Enforcement in layers:
+
+1. Ask for one search in the request (`search_context_size: low`, an instruction in the system text).
+2. Count `web_search_call` items in the response. If `searchCalls > 1`, the sample is still returned, `usage` records the real count, the event is logged as `over_search_cap`, and an alert counter rises. The user is never charged more than the table price.
+3. Per-run and monthly USD caps from `sv_provider_bindings` stop spend before a call (`allow` hook). Caps default to 0.
+4. I could not confirm a hard request parameter that limits tool calls in the public reference I read. If one exists, use it as layer 1 and keep layers 2 and 3. UNVERIFIED.
+
+### 5. Credits and runs
+
+- A Check or a tracked run reserves its table price first (`ai:<runId>:reserve`), then commits for the samples that completed and releases the rest (`ai:<runId>:commit`, `ai:<runId>:release`), the same idempotent pattern as ADR-015. A failed run releases in full. A refund after commit stays a manual staff action with a written reason.
+- Prices (10/15, 5/8) are read from one config table. The table is the only place the numbers live. Enforcement of plan limits (prompts, engines, Basic excluded) happens when the run is created, before any reserve.
+- A manual Check = 3 samples of the same prompt on the same engine, issued as separate calls (so one failure does not void the others). The UI shows "mentioned in N of 3" and the count of samples that actually returned.
+- A tracked run = 1 sample per prompt per engine per week (assumption from the margin table, owner to confirm, see open questions). Weekly cadence uses the existing queue (ADR-003).
+- Work runs in the worker queue, not in a web request.
+
+### 6. Data model (proposal, no migration in this PR)
+
+Three workspace-scoped tables under the ADR-004 RLS rules: `ai_prompts` (site, text, lang, country, active), `ai_runs` (prompt, engine, kind check or tracked, status, reservation id, started and finished times), `ai_samples` (run, text, citations and sources as JSON, search calls, tokens, model, provenance). Provider usage still goes to `sv_provider_usage` (units, estimated USD). Retention follows ADR-011. Prompts and answers are customer content: they stay inside the workspace and are never used to train or benchmark across workspaces.
+
+### 7. Honesty rules for the UI (later, owner-gated)
+
+- Label the engine as what it is: "OpenAI API with web search", not "ChatGPT". An API call is not the ChatGPT app and its answers can differ. The method label comes from capabilities.
+- Results are samples, not rankings. Never show a mention rate from fewer than 3 samples as a percentage. No invented benchmarks.
+- A failed or empty sample shows "no data", not 0 (existing `NO_DATA` rule).
+
+### 8. Privacy and compliance (to review, not claims)
+
+Prompts the user tracks are sent to OpenAI. OpenAI's data-controls page says API data is not used to train its models unless the customer opts in, and that abuse-monitoring logs are kept by default, with Zero Data Retention and Modified Abuse Monitoring available to eligible customers. The privacy page and the DPA list need to name OpenAI as a sub-processor before the first real call. No compliance claim is made here. Owner to decide whether to apply for the retention controls.
+
+### 9. Tests and rollout slices
+
+1. Types, `AnswerEngineProvider`, the config table for prices and caps, and `FakeAnswerEngine` with hand-written fixtures. No network. A test fails if anything under `packages/` makes an HTTP call to an AI host.
+2. Pure mention detection in `packages/core`, Arabic and English.
+3. OpenAI client behind the provider, tested only against fixtures shaped from the public docs. A contract test file marked skipped until a key exists.
+4. Run creation, reserve/commit/release, plan-limit checks, queue job (migration, behind `AI_VISIBILITY_LIVE_ENABLED=false`).
+5. UI (owner-gated, screenshots EN and AR).
+6. First real call, only after the owner supplies a key through a vault link. Measure real cost, then replace the UNVERIFIED margin table.
+
+## Open questions for the owner
+
+1. Tracked run: one sample per prompt per engine per week. Confirm.
+2. Engines at launch for Pro (3) and Agency (5): OpenAI is the first. Which others, and which count as premium class (decided from measured cost, but the list needs a starting point).
+3. Apply for OpenAI Zero Data Retention or Modified Abuse Monitoring, or accept the default retention and disclose it?
+4. Is the "OpenAI API with web search" label acceptable instead of "ChatGPT"?
+
+## UNVERIFIED
+
+- Whether the request has a hard cap on search calls. Whether `store: false` is accepted on a web-search call.
+- Token counts per run (3,000 in, 800 out are assumptions from the config doc). Margins in the config doc.
+- Which model ids will be current when the key arrives.
+- Legal fitness of the data flow (sub-processor terms, Saudi PDPL). Not assessed.
+
+## Sources (public docs, read 2026-12-09)
+
+- Web search guide: https://developers.openai.com/api/docs/guides/tools-web-search (Responses API `web_search`, `url_citation` annotations, `sources` via `include`, `search_context_size`, `user_location`, `external_web_access`, `filters`, model retirement table)
+- Responses API reference: https://developers.openai.com/api/reference/resources/responses/methods/create
+- Pricing: https://developers.openai.com/api/docs/pricing (web search listed at $10.00 per 1k calls plus search content tokens at model rates, for the `web_search` tool with reasoning models)
+- Data controls: https://developers.openai.com/api/docs/guides/your-data
