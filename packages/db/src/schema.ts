@@ -376,6 +376,21 @@ export const aiCheckResults = pgTable(
   ],
 );
 
+export const engineCallLog = pgTable("engine_call_log", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  costClass: text("cost_class").notNull(),
+  samplesRequested: integer("samples_requested").notNull(),
+  samplesReturned: integer("samples_returned").notNull(),
+  estUsd: numeric("est_usd", { precision: 12, scale: 6 }).notNull(),
+  measuredUsd: numeric("measured_usd", { precision: 12, scale: 6 }),
+  inputTokens: integer("input_tokens").notNull().default(0),
+  outputTokens: integer("output_tokens").notNull().default(0),
+  searchCalls: integer("search_calls").notNull().default(0),
+  outcome: text("outcome").notNull(),
+  errorCode: text("error_code"),
+  createdAt: createdAt(),
+});
+
 export const svSourceLicenses = pgTable("sv_source_licenses", {
   id: uuid("id").primaryKey().defaultRandom(),
   sourceKey: text("source_key").notNull().unique(),
@@ -544,6 +559,7 @@ export const SCHEMA_TABLES = {
   sv_provider_usage: svProviderUsage,
   ai_tracking_runs: aiTrackingRuns,
   ai_check_results: aiCheckResults,
+  engine_call_log: engineCallLog,
   sv_source_licenses: svSourceLicenses,
   sv_data_provenance: svDataProvenance,
   sv_score_configs: svScoreConfigs,
