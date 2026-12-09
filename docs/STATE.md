@@ -1245,3 +1245,9 @@ Answers keyed to the numbered open-values list. Status per item:
 - Research and design: `docs/architecture/ai-quota-metering-research-and-design-2026-12-09.md`.
 - Not done: no scheduler, no real engine, no key, no UI, no pricing page copy. `AI_VISIBILITY_LIVE_ENABLED` stays false.
 - UNVERIFIED: partial-charge rule (proportional, rounded up) and period by the Monday of the ISO week are my choices, not owner decisions. Daily cap on manual checks not decided.
+
+## 2026-12-09 12:35: profit guard
+
+- Owner approved the 3 slice-4 choices (12:26) and required that every plan and action stays profitable. Added `profit-guard.ts`, its config and test, and `docs/architecture/profit-guard-2026-12-09.md`.
+- Weak cells (UNVERIFIED cost inputs, before payment fees): Agency premium check 29.6%, Agency plan worst case 2.0% (standard) and -8% (premium). Listed as owner-pending so CI stays green. Proposed fix: cap Agency checks at 600 a month.
+- Not assessed: page, keyword and competitor-report actions, purchased packs, payment fees.
