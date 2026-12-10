@@ -31,6 +31,7 @@ export function footerColumns(lang: AppLocale): readonly FooterColumn[] {
         { key: "freeTools", href: `/${lang}/free-audit` },
         { key: "pricing", href: `/${lang}/pricing` },
         { key: "mcp", href: `/${lang}/mcp` },
+        { key: "sampleReport", href: `/${lang}/sample-report` },
       ],
     },
     {

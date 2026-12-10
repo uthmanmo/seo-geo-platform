@@ -32,6 +32,8 @@ M2 offline Google selection ticket: binds temporary property inventory to the ex
 
 M2 offline Google selection composition: synthetic callback-to-inventory-to-selection flow uses private drafts and expected-revision writes. No route, draft DB adapter or provider transport.
 
+Public footer: the product column links to the existing labelled sample report, and the logo returns to the same-language home. No signup, crawler or release flag changes.
+
 ## Done
 
 - Setup: AGENTS.md, docs/00-master.md, docs/p0-spec.md, docs/STATE.md.
