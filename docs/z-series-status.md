@@ -58,3 +58,7 @@ Written 2026-12-05 from docs/STATE.md and the merged PRs #76 to #114 (refreshed 
 ## Safety rules held throughout
 
 Zero deletions (no tracked file, migration, data or branch removed). New tables are archive-only, with no DELETE grant. No secrets in code or logs. Every merge was pinned to the tested SHA with CI green. Security work has negative tests and a review file in docs/security-reviews/.
+
+## Update 2026-12-10 08:08: all values decided
+
+The owner approved every value in the list above with "موافق" (08:08). Final values, including the builder picks, are in `docs/product/owner-decisions-2026-12-10-z-series.md`. Still PENDING: items 4 (email account, sender, domain) and 10 (Saudi lawyer review, Google OAuth approval). The "Owner decisions waiting" list above is kept as history.
