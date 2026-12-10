@@ -1,0 +1,9 @@
+# M2 Google property selection review
+
+Scope: unmounted pure decisions for GSC/GA4 property selection, stale inventory rejection and disconnect state. No OAuth routes, database adapter, schema changes, real token or request. Both release flags remain false.
+
+The eventual authorized server must produce a fresh trusted inventory bound to the current tenant/site/provider, origin and selection revision, and enforce site ownership/verification on every transition. It must also bind pending inventory to the exact OAuth grant and active user/session, not take any inventory or scope directly from the browser, and perform an atomic compare-and-swap on selection/disconnect before persisting a new sealed token. The pure contract does not implement those storage or authorization guarantees. A stale callback must never replace an existing or disconnected selection.
+
+The initial GSC matcher accepts only an exact verified host domain value or root URL-prefix property for the exact origin; no implicit subpath or parent-domain grants. Even a Domain property includes wider coverage than a Rasad verified site, so scope downstream reads to the site origin/host, not the whole property. GA4 requires a separate host confirmation; each report must apply an approved host filter before any sync. If unsupported, report unavailable rather than property-wide totals. Disconnect only updates local status/revision; it does not revoke a Google grant or erase provider data. Release requires the persistent role/RLS-restricted store and a security review of the final hostname/report binding and offboarding path.
+
+Source: [Google Search Console site list](https://developers.google.com/webmaster-tools/v1/sites/list), [Google Analytics account summaries](https://developers.google.com/analytics/devguides/config/admin/v1/rest/v1beta/accountSummaries/list).
