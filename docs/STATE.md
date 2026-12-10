@@ -42,6 +42,8 @@ Marketing walkthrough: three selectable fictional views illustrate audit finding
 
 M2 private Google selection drafts: migration source and immutable handle adapter for synthetic DB tests. No deployed database changes, routes, provider calls or flags.
 
+M2 guarded Google connect CAS: offline HTTPS-only write path with current session, role, verified host, expiry and revision checks. No route or live migration.
+
 ## Done
 
 - Setup: AGENTS.md, docs/00-master.md, docs/p0-spec.md, docs/STATE.md.

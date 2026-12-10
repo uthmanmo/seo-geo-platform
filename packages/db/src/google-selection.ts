@@ -12,25 +12,35 @@ interface Selection extends Scope {
   hostFilter: string;
 }
 
-/** Call only in an authenticated owner/admin transaction with RLS context already set. */
+/** Calls the guarded database CAS inside a fresh authenticated tenant transaction. */
 export async function storeGoogleSelection(
   db: Queryable,
   selection: Selection,
   expectedRevision: number,
   actorId: string,
   sealed: string,
+  sessionId: string,
+  expiresAt: number,
 ): Promise<number | null> {
+  if (!Number.isSafeInteger(expiresAt) || expiresAt <= 0 || expiresAt > 8.64e15) return null;
+  if (!Number.isInteger(expectedRevision) || expectedRevision < 0 || expectedRevision >= 2147483647)
+    return null;
   const { workspaceId, siteId, provider, property, origin, hostFilter } = selection;
-  const values = [workspaceId, siteId, provider, property, origin, hostFilter, sealed, actorId];
-  const query =
-    expectedRevision === 0
-      ? `insert into sv_google_connections (workspace_id,site_id,provider,property_ref,origin,host_filter,sealed_grant,changed_by)
-     values ($1,$2,$3,$4,$5,$6,$7,$8) on conflict (workspace_id,site_id,provider) do nothing returning revision`
-      : `update sv_google_connections set property_ref=$4,origin=$5,host_filter=$6,sealed_grant=$7,changed_by=$8,status='connected',revision=revision+1
-     where workspace_id=$1 and site_id=$2 and provider=$3 and revision=$9 returning revision`;
-  const result = await db.query<{ revision: number }>(
-    query,
-    expectedRevision === 0 ? values : [...values, expectedRevision],
+  const result = await db.query<{ revision: number | null }>(
+    "select sv_google_commit_selection($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) as revision",
+    [
+      workspaceId,
+      siteId,
+      provider,
+      property,
+      origin,
+      hostFilter,
+      sealed,
+      actorId,
+      expectedRevision,
+      sessionId,
+      new Date(expiresAt),
+    ],
   );
   return result.rows[0]?.revision ?? null;
 }
