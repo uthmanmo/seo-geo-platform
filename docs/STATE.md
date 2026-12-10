@@ -10,6 +10,8 @@ Internal gap specs batch 2: keyword cannibalization signals, tracked-set SEO sha
 
 Internal gap specs batch 3: traffic/market, social, ads research and listings/reviews are decision memos only; no coding approved. The first-party analytics and no-auto-publish rules still apply.
 
+Internal gap specs batch 4: schema builder, sitemap generator and manual submission guide, internal linking and content decline monitor. No code, crawl, provider call or deployment.
+
 ## Done
 
 - Setup: AGENTS.md, docs/00-master.md, docs/p0-spec.md, docs/STATE.md.
