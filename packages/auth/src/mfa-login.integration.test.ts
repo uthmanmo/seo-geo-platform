@@ -54,6 +54,7 @@ async function enroll(userId: string): Promise<Buffer> {
   const begin = await mfaService.beginEnrollment(userId, "t@example.test");
   if (!begin.ok) throw new Error("begin");
   const secret = base32Decode(begin.secret);
+  if (secret === null) throw new Error("bad secret");
   const confirm = await mfaService.confirmEnrollment(userId, hotp(secret, totpCounter(h.now())));
   if (!confirm.ok) throw new Error("confirm");
   return secret;
