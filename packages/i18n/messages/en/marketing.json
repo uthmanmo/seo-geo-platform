@@ -4,5 +4,28 @@
     "login": "Log in",
     "startFree": "Start free"
   },
-  "illustrationLabel": "Illustration"
+  "illustrationLabel": "Illustration",
+  "site": {
+    "footer": {
+      "contact": "Contact",
+      "crawler": "About the Rasad crawler",
+      "label": "Footer",
+      "language": "Language",
+      "legal": "Legal",
+      "privacy": "Privacy Policy",
+      "product": "Product",
+      "rights": "© Rasad",
+      "terms": "Terms of Service"
+    },
+    "home": "Rasad home",
+    "menu": {
+      "close": "Close menu",
+      "open": "Open menu"
+    },
+    "nav": {
+      "label": "Main navigation",
+      "mcp": "AI apps (MCP)",
+      "pricing": "Pricing"
+    }
+  }
 }

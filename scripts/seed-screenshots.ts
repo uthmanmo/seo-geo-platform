@@ -617,6 +617,13 @@ try {
         });
         await sleep(300);
       }
+      if (process.env.SHOT_OPEN_MENU === "1") {
+        // Optional: open the narrow-screen header menu, so the sheet shows in the shot.
+        await cdp.send("Runtime.evaluate", {
+          expression: "document.querySelector('button[aria-controls=\"public-menu\"]')?.click()",
+        });
+        await sleep(300);
+      }
       const shot = await captureFullPage(cdp, width);
       await writeFile(
         join(outDir, `${prefix}-${name}-${label}.png`),

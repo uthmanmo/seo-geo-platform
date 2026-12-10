@@ -1073,3 +1073,18 @@
 1073,catalog,audit.page.diff.new,"New problem types","أنواع مشاكل جديدة","audit page, diff block",,,"pending owner review"
 1074,catalog,audit.page.diff.resolved,"Resolved problem types","أنواع مشاكل حُلَّت","audit page, diff block",,,"pending owner review"
 1075,catalog,audit.page.diff.none,"The same problem types as the previous audit.","أنواع المشاكل نفسها كما في الفحص السابق.","audit page, diff block",,,"pending owner review"
+1076,catalog,marketing.site.footer.contact,Contact,تواصل معنا,public footer,,,pending owner review
+1077,catalog,marketing.site.footer.crawler,About the Rasad crawler,عن زاحف رصد,public footer,,,pending owner review
+1078,catalog,marketing.site.footer.label,Footer,التذييل,public footer,,,pending owner review
+1079,catalog,marketing.site.footer.language,Language,اللغة,public footer,,,pending owner review
+1080,catalog,marketing.site.footer.legal,Legal,القانونية,public footer,,,pending owner review
+1081,catalog,marketing.site.footer.privacy,Privacy Policy,سياسة الخصوصية,public footer,,,pending owner review
+1082,catalog,marketing.site.footer.product,Product,المنتج,public footer,,,pending owner review
+1083,catalog,marketing.site.footer.rights,© Rasad,© رصد,public footer,,,pending owner review
+1084,catalog,marketing.site.footer.terms,Terms of Service,شروط الخدمة,public footer,,,pending owner review
+1085,catalog,marketing.site.home,Rasad home,الصفحة الرئيسية لرصد,"public header, logo link label",,,pending owner review
+1086,catalog,marketing.site.menu.close,Close menu,أغلق القائمة,"public header, mobile menu button",,,pending owner review
+1087,catalog,marketing.site.menu.open,Open menu,افتح القائمة,"public header, mobile menu button",,,pending owner review
+1088,catalog,marketing.site.nav.label,Main navigation,التنقل الرئيسي,"public header, desktop nav and mobile menu",,,pending owner review
+1089,catalog,marketing.site.nav.mcp,AI apps (MCP),تطبيقات الذكاء الاصطناعي (MCP),"public header, desktop nav and mobile menu",,,pending owner review
+1090,catalog,marketing.site.nav.pricing,Pricing,الأسعار,"public header, desktop nav and mobile menu",,,pending owner review

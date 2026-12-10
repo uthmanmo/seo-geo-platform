@@ -4,5 +4,28 @@
     "login": null,
     "startFree": null
   },
-  "illustrationLabel": null
+  "illustrationLabel": null,
+  "site": {
+    "footer": {
+      "contact": null,
+      "crawler": null,
+      "label": null,
+      "language": null,
+      "legal": null,
+      "privacy": null,
+      "product": null,
+      "rights": null,
+      "terms": null
+    },
+    "home": null,
+    "menu": {
+      "close": null,
+      "open": null
+    },
+    "nav": {
+      "label": null,
+      "mcp": null,
+      "pricing": null
+    }
+  }
 }

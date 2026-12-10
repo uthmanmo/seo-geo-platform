@@ -8,9 +8,14 @@ import { BilingualLockup } from "../../components/bilingual-lockup";
 import { PublicOnly } from "../../components/site-header";
 import { LocaleSuggest } from "../../components/locale-suggest";
 import { LocaleSwitcher } from "../../components/locale-switcher";
+import { PublicFooter } from "../../components/public-footer";
+import { PublicHeader } from "../../components/public-header";
 import { ThemeToggle } from "../../components/theme-toggle";
 import { parseTheme, THEME_COOKIE, THEME_INIT_SCRIPT } from "../../lib/theme";
 import { resolveLocale } from "../../lib/locale";
+import { publicSignupOpen } from "../../lib/legal";
+import { marketingSignupHref } from "../../lib/marketing";
+import { publicNav } from "../../lib/public-nav";
 import "../../../../packages/ui/dist-css/tokens.css";
 import "../../../../packages/ui/styles/base.css";
 import "../tailwind.css";
@@ -67,6 +72,13 @@ export default async function LocaleLayout({
     light: translate(resolved.lang, "settings.theme.light"),
     dark: translate(resolved.lang, "settings.theme.dark"),
   };
+  const switcher = (
+    <LocaleSwitcher
+      locale={resolved.lang}
+      label={translate(resolved.lang, "i18n.switcher.label")}
+      buttonClassName="h-9 rounded-prism-button border border-prism-border bg-prism-bg px-4 font-[inherit] text-sm font-medium text-prism-fg transition duration-200 ease-prism hover:bg-prism-track motion-reduce:transition-none"
+    />
+  );
   return (
     <html
       lang={resolved.lang}
@@ -84,17 +96,29 @@ export default async function LocaleLayout({
           >
             {translate(resolved.lang, "nav.skipToContent")}
           </a>
-          <header className="flex h-14 items-center justify-between gap-3 border-b border-prism-border px-4 text-prism-fg">
-            <BilingualLockup />
-            <div className="flex items-center gap-2">
-              <ThemeToggle labels={themeLabels} initial={theme} />
-              <LocaleSwitcher
-                locale={resolved.lang}
-                label={translate(resolved.lang, "i18n.switcher.label")}
-                buttonClassName="h-9 rounded-prism-button border border-prism-border bg-prism-bg px-4 font-[inherit] text-sm font-medium text-prism-fg transition duration-200 ease-prism hover:bg-prism-track motion-reduce:transition-none"
-              />
-            </div>
-          </header>
+          <PublicHeader
+            homeHref={`/${resolved.lang}`}
+            homeLabel={translate(resolved.lang, "marketing.site.home")}
+            navLabel={translate(resolved.lang, "marketing.site.nav.label")}
+            openLabel={translate(resolved.lang, "marketing.site.menu.open")}
+            closeLabel={translate(resolved.lang, "marketing.site.menu.close")}
+            links={publicNav(resolved.lang).map((item) => ({
+              key: item.key,
+              href: item.href,
+              label: translate(resolved.lang, `marketing.site.nav.${item.key}`),
+            }))}
+            startFree={{
+              href: marketingSignupHref(resolved.lang, publicSignupOpen()),
+              label: translate(resolved.lang, "marketing.cta.startFree"),
+            }}
+            logo={<BilingualLockup />}
+            controls={
+              <>
+                <ThemeToggle labels={themeLabels} initial={theme} />
+                {switcher}
+              </>
+            }
+          />
         </PublicOnly>
         <LocaleSuggest
           locale={resolved.lang}
@@ -103,6 +127,18 @@ export default async function LocaleLayout({
           stayTemplate={translateRaw(resolved.lang, "i18n.suggest.dismiss")}
         />
         {children}
+        <PublicOnly>
+          <PublicFooter
+            lang={resolved.lang}
+            logo={<BilingualLockup />}
+            controls={
+              <>
+                <ThemeToggle labels={themeLabels} initial={theme} />
+                {switcher}
+              </>
+            }
+          />
+        </PublicOnly>
       </body>
     </html>
   );
