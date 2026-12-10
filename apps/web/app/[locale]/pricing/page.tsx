@@ -14,6 +14,7 @@ import {
   priceGroupForCountry,
   type PlanFeatureRow,
 } from "../../../lib/pricing";
+import { publicSignupOpen } from "../../../lib/legal";
 import { marketingSignupHref } from "../../../lib/marketing";
 import { publicMetadata } from "../../../lib/public-metadata";
 
@@ -73,7 +74,7 @@ export default async function PricingPage({
           </ul>
         </div>
         <Button asChild className="self-start no-underline">
-          <Link href={marketingSignupHref(lang)}>{t("pricing.cta")}</Link>
+          <Link href={marketingSignupHref(lang, publicSignupOpen())}>{t("pricing.cta")}</Link>
         </Button>
       </section>
       <ul className="m-0 grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-3">
@@ -90,7 +91,7 @@ export default async function PricingPage({
               <span className="text-sm text-prism-muted">{t("pricing.perMonth")}</span>
             </p>
             <Button asChild variant="secondary" className="self-start no-underline">
-              <Link href={marketingSignupHref(lang)}>{t("pricing.cta")}</Link>
+              <Link href={marketingSignupHref(lang, publicSignupOpen())}>{t("pricing.cta")}</Link>
             </Button>
             <div className="flex flex-col gap-2 border-t border-prism-border pt-4">
               <p className="m-0 text-sm font-semibold">{t("pricing.features.title")}</p>
