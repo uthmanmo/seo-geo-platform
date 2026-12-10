@@ -44,3 +44,13 @@ export {
   type TrackingRunSummary,
   type WeekHistoryRow,
 } from "./ai-tracking.ts";
+export {
+  DEFAULT_KEYWORD_LIMITS,
+  KeywordTracking,
+  type KeywordChecker,
+  type KeywordRankRow,
+  type KeywordRefusal,
+  type KeywordRow,
+  type KeywordRunSummary,
+  type KeywordTrackingDeps,
+} from "./keyword-tracking.ts";

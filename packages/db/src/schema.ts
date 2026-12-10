@@ -454,6 +454,49 @@ export const aiTrackingResults = pgTable(
   ],
 );
 
+export const trackedKeywords = pgTable(
+  "tracked_keywords",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    workspaceId: uuid("workspace_id")
+      .notNull()
+      .references(() => workspaces.id),
+    keyword: text("keyword").notNull(),
+    lang: text("lang").notNull(),
+    country: text("country").notNull(),
+    domain: text("domain").notNull(),
+    active: boolean("active").notNull().default(true),
+    createdBy: uuid("created_by").references(() => users.id),
+    createdAt: createdAt(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    unique().on(t.workspaceId, t.id),
+    index("tracked_keywords_ws_idx").on(t.workspaceId, t.active, t.createdAt),
+  ],
+);
+
+export const keywordRanks = pgTable(
+  "keyword_ranks",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    workspaceId: uuid("workspace_id").notNull(),
+    keywordId: uuid("keyword_id").notNull(),
+    week: text("week").notNull(),
+    position: integer("position"),
+    source: text("source").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    foreignKey({
+      columns: [t.workspaceId, t.keywordId],
+      foreignColumns: [trackedKeywords.workspaceId, trackedKeywords.id],
+    }),
+    unique().on(t.workspaceId, t.keywordId, t.week),
+    index("keyword_ranks_keyword_idx").on(t.workspaceId, t.keywordId, t.week.desc()),
+  ],
+);
+
 export const engineCallLog = pgTable("engine_call_log", {
   id: uuid("id").primaryKey().defaultRandom(),
   costClass: text("cost_class").notNull(),
@@ -642,6 +685,8 @@ export const SCHEMA_TABLES = {
   engine_call_log: engineCallLog,
   ai_prompts: aiPrompts,
   ai_tracking_results: aiTrackingResults,
+  tracked_keywords: trackedKeywords,
+  keyword_ranks: keywordRanks,
   sv_source_licenses: svSourceLicenses,
   sv_data_provenance: svDataProvenance,
   sv_score_configs: svScoreConfigs,
