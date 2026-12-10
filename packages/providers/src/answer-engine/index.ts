@@ -36,3 +36,14 @@ export {
   type SpendHooks,
 } from "./guarded-engine.ts";
 export { compareMeasuredToAssumed, type CostComparison, type CostRow } from "./cost-compare.ts";
+export {
+  ENGINE_PLAN_CONFIG,
+  enginePlanProblems,
+  enginesForPlan,
+  resolvePlanEngines,
+  type AdapterStatus,
+  type EngineEntry,
+  type EngineId,
+  type EnginePlanConfig,
+  type PlanEngineResolution,
+} from "./engine-plans.ts";
