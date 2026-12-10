@@ -1,14 +1,14 @@
 # Social media toolkit
 
-## Owner decision required before coding
+## Owner decision
 
-Status: HELD. The PRD excludes v1 auto-publishing. Recommend no platform integrations now. If the owner wants to pursue the gap, pick between an editorial-only draft workspace and a later, separately approved read-only reporting pilot for one platform. Neither is an approval to post.
+Status: DEFERRED. The owner left this toolkit out of the current build. The following is reference material for a possible future decision, not an approved editor, reporting pilot, integration or publication. See the [owner decision](../owner-decisions-2026-12-10-local-social-ads.md).
 
 ## Reference and scope
 
 Semrush documents Social Poster, Tracker, Analytics and Content Insights, with limits by plan. These are distinct capabilities. Read access on one social platform does not prove publication or metrics rights on another. For example, Instagram's documentation ties publishing to professional account types and permissions, and LinkedIn offers a separate Community Management API.
 
-## If approved later
+## Reference options if reopened
 
 - Draft-only slice: authorized workspace member creates a campaign entry and drafts channel-appropriate text from existing workspace notes, marks it ready for human review, then copies or downloads it. Store workspace ID, campaign, platform label, locale, draft revision, author and review state. No connected accounts, images copied from external sites, scheduling, DMs, engagement automation, provider/AI calls or implied publish.
 - Read-only pilot: use one documented API and scope only after access review, external authority, data-retention terms and regional availability are checked. Store platform-specific aggregate metrics with units, time zone, window and coverage; keep different platforms separate. Never infer zero from permission loss. Keep author identities, private messages and audience-level raw data out of the store.

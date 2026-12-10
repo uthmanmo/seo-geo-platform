@@ -48,6 +48,8 @@ M2 Google HTTP boundary: unmounted begin/callback/select handlers exercise same-
 
 M2 Google assembly: the unmounted server composition connects verified Rasad cookie sessions and manager/site lookup to pending state, private drafts and guarded writes. Tested with synthetic provider responses and isolated PostgreSQL only.
 
+Owner roadmap decision: M6 adds review management and approval-gated Google Business Profile. Social tools and generation are deferred; Google Ads diagnostics are deferred until Google integration and payments prove out. See `docs/product/owner-decisions-2026-12-10-local-social-ads.md`. Docs only; no public availability or external action.
+
 ## Done
 
 - Setup: AGENTS.md, docs/00-master.md, docs/p0-spec.md, docs/STATE.md.

@@ -21,16 +21,16 @@ Internal roadmap only. Do not publish these comparisons. The docs below authoriz
 | SEO share of voice | [Volume-weighted tracked-set estimate](https://www.semrush.com/kb/549-position-tracking-overview-manual) | [Modeled share within an explicit cohort](specs/seo-share-of-voice.md); not measured traffic or market share |
 | Enterprise SSO | [SAML with domain verification controls](https://www.semrush.com/kb/1609-saml-sso) | [Enterprise SSO](specs/enterprise-sso.md); propose OIDC first, do not claim SAML or SCIM |
 
-## Dec 10, 2026 update: Held Semrush gaps
+## Dec 10, 2026 update: Semrush gap decisions
 
-These documents frame decisions only. Coding, external integrations and release are not approved.
+See the [owner decision](owner-decisions-2026-12-10-local-social-ads.md). The matrix does not authorize external integrations or release.
 
-| Gap | Public Semrush documentation | Held Rasad decision |
+| Gap | Public Semrush documentation | Rasad decision |
 | --- | --- | --- |
-| Traffic and market analytics | [Traffic estimate methodology](https://www.semrush.com/kb/1211-how-semrush-turns-traffic-data-into-traffic-intelligence) | [Traffic and market analytics](specs/traffic-market-analytics.md); require credible licensed inputs |
-| Social toolkit | [Social Toolkit plans and limits](https://www.semrush.com/kb/1544-social-toolkit-pricing-and-plans) | [Social toolkit](specs/social-media-toolkit.md); no auto-posting |
-| Advertising suite | [Advertising Toolkit](https://www.semrush.com/kb/801-advertising-toolkit) | [Advertising research suite](specs/advertising-suite.md); no ad management or spend |
-| Listings and review management | [Local listing API](https://developer.semrush.com/api/v4/local/listing-management/) | [Listings and review management](specs/listings-review-management.md); no provider writes |
+| Traffic and market analytics | [Traffic estimate methodology](https://www.semrush.com/kb/1211-how-semrush-turns-traffic-data-into-traffic-intelligence) | [Traffic and market analytics](specs/traffic-market-analytics.md); held pending a credible licensed source |
+| Social toolkit | [Social Toolkit plans and limits](https://www.semrush.com/kb/1544-social-toolkit-pricing-and-plans) | [Social toolkit](specs/social-media-toolkit.md); deferred |
+| Advertising suite | [Advertising Toolkit](https://www.semrush.com/kb/801-advertising-toolkit) | [Advertising research suite](specs/advertising-suite.md); separately held, no ad management or spend |
+| Listings and review management | [Local listing API](https://developer.semrush.com/api/v4/local/listing-management/) | [Listings and review management](specs/listings-review-management.md); review management added to M6, no provider writes |
 
 ## Dec 10, 2026 update: Rankdar technical tools
 
@@ -43,13 +43,13 @@ Rankdar evidence is from its [public descriptions](https://rankdar.com/), not si
 | Internal linking | Advertises internal links in content tooling | [Stored audit link graph and suggestions](specs/internal-linking-tool.md); no CMS writes |
 | Content decline monitor | Advertises content monitor and reminders; exact algorithm unverified | [First-party decline monitor](specs/content-decay-monitor.md); evidence and missing data visible |
 
-## Dec 10, 2026 update: Held Rankdar gaps
+## Dec 10, 2026 update: Rankdar gap decisions
 
-| Gap | Rankdar [public description](https://rankdar.com/) | Held Rasad decision |
+| Gap | Rankdar [public description](https://rankdar.com/) | Rasad decision |
 | --- | --- | --- |
-| Social content generator | Advertises social posts and short-video scripts | [Draft generator only if approved](specs/social-content-generator.md); no real AI or posts |
-| Business Profile | Advertises Maps and profile work | [Profile actions](specs/google-business-profile-actions.md); permission review, no automatic publication |
-| Google Ads agent | Advertises account reads and checks | [Ads diagnostics](specs/google-ads-account-agent.md); no changes or spend |
+| Social content generator | Advertises social posts and short-video scripts | [Social content generator](specs/social-content-generator.md); deferred |
+| Business Profile | Advertises Maps and profile work | [Profile actions](specs/google-business-profile-actions.md); M6, user approval for suggestions, replies and scheduling; never auto-publish |
+| Google Ads agent | Advertises account reads and checks | [Ads diagnostics](specs/google-ads-account-agent.md); deferred until Google integration and payments prove out in the market |
 
 ## Dec 10, 2026 update: Credit packs and M6 link review
 
@@ -111,8 +111,8 @@ Rankdar evidence is from its [public descriptions](https://rankdar.com/), not si
 | SERP features tracking | ? | ✓ | P5 | SERP provider | — |
 | Maps grid rank tracker | ✓ | ✓ Map Rank Tracker | P5, Credits per grid point | SERP/Maps provider TBD; Google Maps ToS TO VERIFY | heatmap + table fallback |
 | Listing management (directories) | ? | ✓ Listing Management | P6+ TO DECIDE | partner APIs TO VERIFY | likely partner, not build |
-| GBP management, posts, reviews | ? | ✓ (GBP AI agent) | P6, drafts only | Google Business Profile API (access approval TO VERIFY) | never auto-publish v1 |
-| Review generation/response | ? | ✓ | P6 drafts | GBP API | — |
+| GBP management, posts, reviews | ? | ✓ (GBP AI agent) | M6, drafts first | Google Business Profile API (access approval TO VERIFY) | explicit user approval for suggestions, replies and scheduling; never auto-publish |
+| Review generation/response | ? | ✓ | M6 review management, drafts first | GBP API (gated) | no connected writes |
 
 ## E. Competitors, traffic & market
 
@@ -143,8 +143,8 @@ Rankdar evidence is from its [public descriptions](https://rankdar.com/), not si
 | Writing assistant / content optimizer | ✓ | ✓ SEO Writing Assistant / Content Optimizer | P4 | own + BYOK | Arabic readability |
 | Content audit | ? | ✓ (Content Audit, TO VERIFY current) | P4 | GSC + crawler | — |
 | Content plans/calendar | ✓ | ? | P4 Free | own | — |
-| Content repurposing / social posts | ✓ | ✓ Content Repurposing / Social Toolkit | P4 drafts | BYOK | no auto-posting v1 |
-| Social scheduling & analytics | ? | ✓ Social Toolkit | P7+ TO DECIDE | platform APIs TO VERIFY | out of core scope |
+| Content repurposing / social posts | ✓ | ✓ Content Repurposing / Social Toolkit | Deferred | BYOK TO VERIFY | no work now |
+| Social scheduling & analytics | ? | ✓ Social Toolkit | Deferred | platform APIs TO VERIFY | no work now |
 | Digital PR / AI PR | — | ✓ AI PR Toolkit | P7+ TO DECIDE | — | — |
 
 ## H. Ads
@@ -153,7 +153,7 @@ Rankdar evidence is from its [public descriptions](https://rankdar.com/), not si
 |---|---|---|---|---|---|
 | Advertising research (competitor PPC) | ? | ✓ Advertising Toolkit | P7+ TO DECIDE | Provider TBD | — |
 | PLA / shopping research | — | ✓ (TO VERIFY current) | P7+ TO DECIDE | Provider TBD | — |
-| Google Ads AI agent | ✓ | ? | P7 TO DECIDE | Google Ads API (developer token approval TO VERIFY) | read-only suggestions first |
+| Google Ads AI agent | ✓ | ? | Deferred | Google Ads API (developer token approval TO VERIFY) | wait for Google integration and payments to prove out |
 
 ## I. Reporting, workflow, agency, platform
 
