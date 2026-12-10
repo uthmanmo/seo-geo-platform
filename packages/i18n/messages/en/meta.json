@@ -1,5 +1,9 @@
 {
   "brand": "Rasad",
+  "freeAudit": {
+    "description": "Enter your website address and get a free audit of how Google and AI assistants see it.",
+    "title": "Free website audit"
+  },
   "freeTrial": {
     "description": "Audit your site, check your AI readiness and track your visibility.",
     "title": "Start your free trial"

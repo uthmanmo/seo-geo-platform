@@ -1088,3 +1088,13 @@
 1088,catalog,marketing.site.nav.label,Main navigation,التنقل الرئيسي,"public header, desktop nav and mobile menu",,,pending owner review
 1089,catalog,marketing.site.nav.mcp,AI apps (MCP),تطبيقات الذكاء الاصطناعي (MCP),"public header, desktop nav and mobile menu",,,pending owner review
 1090,catalog,marketing.site.nav.pricing,Pricing,الأسعار,"public header, desktop nav and mobile menu",,,pending owner review
+1091,catalog,marketing.freeAudit.invalid,Enter a website address like example.com.,اكتب عنوان موقع مثل example.com.,/free-audit page,,,pending owner review
+1092,catalog,marketing.freeAudit.label,Your website,موقعك,/free-audit page,,,pending owner review
+1093,catalog,marketing.freeAudit.note,Running the audit needs an account for now. We keep your website address and take you to the next step.,تشغيل الفحص يتطلب حسابا حاليا. نحتفظ بعنوان موقعك وننقلك إلى الخطوة التالية.,/free-audit page,,,pending owner review
+1094,catalog,marketing.freeAudit.placeholder,example.com,example.com,/free-audit page,,,pending owner review
+1095,catalog,marketing.freeAudit.submit,Run free audit,ابدأ الفحص المجاني,/free-audit page,,,pending owner review
+1096,catalog,marketing.freeAudit.subtitle,Enter your website address and see what Google and AI assistants find.,اكتب عنوان موقعك لترى ما يجده جوجل ومساعدات الذكاء الاصطناعي.,/free-audit page,,,pending owner review
+1097,catalog,marketing.freeAudit.title,Run a free website audit,افحص موقعك مجانا,/free-audit page,,,pending owner review
+1098,catalog,marketing.site.nav.freeTools,Free tools,أدوات مجانية,public header and footer,,,pending owner review
+1099,catalog,meta.freeAudit.description,Enter your website address and get a free audit of how Google and AI assistants see it.,اكتب عنوان موقعك واحصل على فحص مجاني يوضح كيف يراه جوجل ومساعدات الذكاء الاصطناعي.,"/free-audit page, search result and tab title",,,pending owner review
+1100,catalog,meta.freeAudit.title,Free website audit,فحص مجاني للموقع,"/free-audit page, search result and tab title",,,pending owner review

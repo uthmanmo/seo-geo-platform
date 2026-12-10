@@ -4,6 +4,15 @@
     "login": "Log in",
     "startFree": "Start free"
   },
+  "freeAudit": {
+    "invalid": "Enter a website address like example.com.",
+    "label": "Your website",
+    "note": "Running the audit needs an account for now. We keep your website address and take you to the next step.",
+    "placeholder": "example.com",
+    "submit": "Run free audit",
+    "subtitle": "Enter your website address and see what Google and AI assistants find.",
+    "title": "Run a free website audit"
+  },
   "illustrationLabel": "Illustration",
   "site": {
     "footer": {
@@ -23,6 +32,7 @@
       "open": "Open menu"
     },
     "nav": {
+      "freeTools": "Free tools",
       "label": "Main navigation",
       "mcp": "AI apps (MCP)",
       "pricing": "Pricing"

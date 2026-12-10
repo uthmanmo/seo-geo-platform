@@ -478,6 +478,7 @@ try {
     shots.push([`pricing-${lang}`, `/${lang}/pricing`]);
     shots.push([`mcp-${lang}`, `/${lang}/mcp`]);
     shots.push([`home-${lang}`, `/${lang}`]);
+    shots.push([`free-audit-${lang}`, `/${lang}/free-audit?domain=Example.com`]);
     shots.push([`today-${lang}`, `/${lang}/w/${slug}/today`]);
     shots.push([`sites-${lang}`, `/${lang}/w/${slug}/sites`]);
     shots.push([`site-verified-${lang}`, `/${lang}/w/${slug}/sites/${ids.verified}`]);

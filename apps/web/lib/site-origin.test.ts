@@ -31,6 +31,8 @@ describe("origin, robots, sitemap", () => {
       "https://example.test/en/free-trial",
       "https://example.test/ar/mcp",
       "https://example.test/en/mcp",
+      "https://example.test/ar/free-audit",
+      "https://example.test/en/free-audit",
     ]);
     expect(urls.some((u) => /\/w\/|admin|api/.test(u))).toBe(false);
   });
