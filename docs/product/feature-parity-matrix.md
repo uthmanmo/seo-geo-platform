@@ -32,6 +32,17 @@ These documents frame decisions only. Coding, external integrations and release 
 | Advertising suite | [Advertising Toolkit](https://www.semrush.com/kb/801-advertising-toolkit) | [Advertising research suite](specs/advertising-suite.md); no ad management or spend |
 | Listings and review management | [Local listing API](https://developer.semrush.com/api/v4/local/listing-management/) | [Listings and review management](specs/listings-review-management.md); no provider writes |
 
+## Dec 10, 2026 update: Rankdar technical tools
+
+Rankdar evidence is from its [public descriptions](https://rankdar.com/), not signed-in testing.
+
+| Gap | Public evidence | Rasad internal build specification |
+| --- | --- | --- |
+| Schema builder | Advertises schema generation in plain words and WordPress application | [Local JSON-LD builder](specs/schema-builder.md); no install or publishing |
+| Sitemap generator and submission | Advertises sitemap generation, checking and steps to submit | [Verified-site sitemap export](specs/sitemap-generator-submission.md); submission adapter separately gated |
+| Internal linking | Advertises internal links in content tooling | [Stored audit link graph and suggestions](specs/internal-linking-tool.md); no CMS writes |
+| Content decline monitor | Advertises content monitor and reminders; exact algorithm unverified | [First-party decline monitor](specs/content-decay-monitor.md); evidence and missing data visible |
+
 ## A. Technical & on-page
 
 | Feature | Rankdar | Semrush | Our plan | Data source | Notes |
