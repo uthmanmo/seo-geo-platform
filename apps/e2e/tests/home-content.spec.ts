@@ -29,9 +29,16 @@ test("home example, pricing links and final domain entry", async ({ page, contex
     page.evaluate<boolean>("document.documentElement.scrollWidth <= window.innerWidth");
   await page.evaluate("document.fonts.ready.then(() => undefined)");
   expect(await fits()).toBe(true);
+  // Freeze the decorative sweep at its widest rotated bounds, not a random animation frame.
+  await page.addStyleTag({
+    content:
+      ".radar-section__sweep { animation: none !important; transform: rotate(45deg) !important; }",
+  });
+  expect(await fits()).toBe(true);
   await expectNoSeriousAxeViolations(page, "home example and content");
   if (process.env.RASAD_CAPTURE_HOME !== undefined) {
     const captures = [
+      ["radar", ".radar-section__visual"],
       ["overview", "#home-steps-title"],
       ["sample", "#home-sample-title"],
       ["features", "#home-features-title"],
