@@ -8,7 +8,7 @@ const nextConfig: NextConfig = {
   // serverless function has no messages and every localized page 500s.
   outputFileTracingRoot: path.join(__dirname, "../../"),
   outputFileTracingIncludes: {
-    "/**": ["./packages/i18n/messages/**/*"],
+    "/**": ["../../packages/i18n/messages/**/*"],
   },
   reactStrictMode: true,
   poweredByHeader: false,
