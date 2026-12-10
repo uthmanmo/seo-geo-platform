@@ -91,6 +91,20 @@ provider is allowed there (production stays SMTP-only). Email is NOT readable on
 4. Limits of the preview: no email at all (password reset, invites and notices do not arrive), no AI
    engine calls (flags off), no audit crawl (flag off), weekly cron only.
 
+## First real run (2026-12-10 preview): findings
+
+- Vercel CLI 68: `vercel deploy` now deploys to **production** by default. A preview deploy needs
+  `vercel deploy --yes --environment preview --token "$VERCEL_TOKEN"`.
+- The Neon `connection_uri` API returns the **pooler** host even without `pooled=true`. The direct
+  host is the same hostname minus `-pooler`. `pnpm deploy:prepare` needs the direct host: the pooler
+  rejects the `options=-c role=app_owner` startup parameter with `08P01`.
+- The Neon default admin (`neondb_owner`) cannot `SET ROLE app_owner` until it is a member:
+  `grant app_owner to neondb_owner;` once, before the first `deploy:prepare`.
+- Preview deploys need `EMAIL_PROVIDER=file` (allowed only when `VERCEL_ENV=preview`, see #258) and a
+  syntactically valid `EMAIL_FROM`; a verified owner login is created with
+  `MIGRATE_DATABASE_URL=<OWNER_URL_DB> pnpm user:create-verified <email> <password> [name]`.
+- Vercel deployment protection (SSO) blocks preview URLs until disabled for the project or bypassed.
+
 ## Known gaps
 
 - Never run on real accounts. Vercel plan limits and commercial terms, Neon region and PostgreSQL version are UNVERIFIED.
