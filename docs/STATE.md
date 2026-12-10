@@ -6,6 +6,8 @@ Marketing home v3 follow-up: clip the animated radar sweep within its visual fra
 
 Internal gap specs batch 1: GA4 connection, first-party history and Looker Studio CSV export are specified in `docs/product/specs/`. No Google access, release flags or deployment in this batch.
 
+Internal gap specs batch 2: keyword cannibalization signals, tracked-set SEO share of voice and enterprise SSO. These mark future release gates, not feature availability; no implementation or provider setup in this batch.
+
 ## Done
 
 - Setup: AGENTS.md, docs/00-master.md, docs/p0-spec.md, docs/STATE.md.
