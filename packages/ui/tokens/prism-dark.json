@@ -1,0 +1,23 @@
+{
+  "color": {
+    "bg": "#0B1030",
+    "fg": "#FFFFFF",
+    "muted": "#8D96D8",
+    "border": "#262B63",
+    "track": "#11163F",
+    "accent": "#635BFF",
+    "accent-2": "#00B8E6",
+    "pink": "#FF80AA",
+    "accent-soft": "rgba(99, 91, 255, 0.22)",
+    "danger": "#FF6B86",
+    "warn": "#F2B84B",
+    "on-accent": "#FFFFFF"
+  },
+  "shadow": {
+    "card": "0 1px 3px rgba(0, 0, 0, 0.4), 0 14px 36px rgba(0, 0, 0, 0.35)",
+    "hero": "0 30px 80px -20px rgba(0, 0, 0, 0.6)"
+  },
+  "gradient": {
+    "page": "linear-gradient(160deg, #070A1F 0%, #0B1030 100%)"
+  }
+}

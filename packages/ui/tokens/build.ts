@@ -6,6 +6,7 @@ import space from "./space.json" with { type: "json" };
 import shadow from "./shadow.json" with { type: "json" };
 import z from "./z.json" with { type: "json" };
 import prism from "./prism.json" with { type: "json" };
+import prismDark from "./prism-dark.json" with { type: "json" };
 
 function block(selector: string, theme: "light" | "dark"): string {
   const lines = Object.entries(colorTokens[theme]).map(
@@ -34,6 +35,21 @@ function prismBlock(): string {
   return `:root {\n${lines.join("\n")}\n}`;
 }
 
+/** Dark overrides for the prism tokens (marketing home v3 spec section 2). Only what changes. */
+function prismDarkBlock(): string {
+  const lines: string[] = [];
+  for (const [token, value] of Object.entries(prismDark.color)) {
+    lines.push(`  --prism-${token}: ${value};`);
+  }
+  for (const [token, value] of Object.entries(prismDark.shadow)) {
+    lines.push(`  --prism-shadow-${token}: ${value};`);
+  }
+  for (const [token, value] of Object.entries(prismDark.gradient)) {
+    lines.push(`  --prism-gradient-${token}: ${value};`);
+  }
+  return `:root[data-theme="dark"] {\n${lines.join("\n")}\n}`;
+}
+
 export function renderTokensCss(): string {
   const shared: string[] = [];
   for (const [token, value] of Object.entries(space))
@@ -57,6 +73,7 @@ export function renderTokensCss(): string {
     block('[data-theme="dark"], [data-scene="night"]', "dark"),
     `:root {\n${shared.join("\n")}\n}`,
     prismBlock(),
+    prismDarkBlock(),
     "",
   ].join("\n");
 }

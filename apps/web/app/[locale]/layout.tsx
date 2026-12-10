@@ -2,11 +2,14 @@ import type { ReactNode } from "react";
 import { translate, translateRaw } from "@seo-geo/i18n";
 import localFont from "next/font/local";
 import { notFound } from "next/navigation";
+import { cookies, headers } from "next/headers";
 import { connection } from "next/server";
 import { BilingualLockup } from "../../components/bilingual-lockup";
 import { PublicOnly } from "../../components/site-header";
 import { LocaleSuggest } from "../../components/locale-suggest";
 import { LocaleSwitcher } from "../../components/locale-switcher";
+import { ThemeToggle } from "../../components/theme-toggle";
+import { parseTheme, THEME_COOKIE, THEME_INIT_SCRIPT } from "../../lib/theme";
 import { resolveLocale } from "../../lib/locale";
 import "../../../../packages/ui/dist-css/tokens.css";
 import "../../../../packages/ui/styles/base.css";
@@ -56,12 +59,25 @@ export default async function LocaleLayout({
   if (resolved === null) {
     notFound();
   }
+  const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value);
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
+  const themeLabels = {
+    label: translate(resolved.lang, "settings.appearance.theme"),
+    system: translate(resolved.lang, "settings.theme.system"),
+    light: translate(resolved.lang, "settings.theme.light"),
+    dark: translate(resolved.lang, "settings.theme.dark"),
+  };
   return (
     <html
       lang={resolved.lang}
       dir={resolved.dir}
+      data-theme={theme === "system" ? undefined : theme}
+      suppressHydrationWarning
       className={`${plex.variable} ${jakarta.variable} ${readex.variable}`}
     >
+      <head>
+        <script nonce={nonce} dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body className="bg-prism-page">
         <PublicOnly>
           <a
@@ -72,11 +88,14 @@ export default async function LocaleLayout({
           </a>
           <header className="flex h-14 items-center justify-between gap-3 border-b border-prism-border px-4 text-prism-fg">
             <BilingualLockup />
-            <LocaleSwitcher
-              locale={resolved.lang}
-              label={translate(resolved.lang, "i18n.switcher.label")}
-              buttonClassName="h-9 rounded-prism-button border border-prism-border bg-prism-bg px-4 font-[inherit] text-sm font-medium text-prism-fg transition duration-200 ease-prism hover:bg-prism-track motion-reduce:transition-none"
-            />
+            <div className="flex items-center gap-2">
+              <ThemeToggle labels={themeLabels} initial={theme} />
+              <LocaleSwitcher
+                locale={resolved.lang}
+                label={translate(resolved.lang, "i18n.switcher.label")}
+                buttonClassName="h-9 rounded-prism-button border border-prism-border bg-prism-bg px-4 font-[inherit] text-sm font-medium text-prism-fg transition duration-200 ease-prism hover:bg-prism-track motion-reduce:transition-none"
+              />
+            </div>
           </header>
         </PublicOnly>
         <LocaleSuggest
