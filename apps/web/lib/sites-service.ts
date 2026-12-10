@@ -4,6 +4,7 @@
 import { resolveTxt } from "node:dns/promises";
 import type pg from "pg";
 import { readWorkspacePlan, type WorkspacePlan } from "@seo-geo/credits";
+import { diffLastCompletedRuns, type RunDiff } from "@seo-geo/db/sites";
 import { safeFetch } from "@seo-geo/core/net";
 import {
   createVerifier,
@@ -256,6 +257,8 @@ export interface SiteAudit {
   creditsCharged: number | null;
   /** The workspace plan (drives the audit page cap shown before a start). */
   plan: WorkspacePlan;
+  /** US-1.4: what changed between the two newest completed runs; null when run is not completed. */
+  diff: RunDiff | null;
 }
 
 /** The newest audit of a site with its grouped report (completed runs only). Null: no such site. */
@@ -280,6 +283,7 @@ export async function getSiteAudit(
         truncated: false,
         creditsCharged: null,
         plan,
+        diff: null,
       };
     }
     const found = await runFindings(client, workspaceId, run.id, FINDINGS_CAP);
@@ -292,6 +296,7 @@ export async function getSiteAudit(
       truncated: found.total > found.rows.length,
       creditsCharged: await runCreditsCharged(client, workspaceId, run.id),
       plan,
+      diff: await diffLastCompletedRuns(client, workspaceId, siteId),
     };
   });
 }

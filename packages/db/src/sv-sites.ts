@@ -14,10 +14,12 @@ export interface SiteRow {
   verifiedAt: Date | null;
   archivedAt: Date | null;
   createdAt: Date;
+  /** US-1.4: the workspace turned the weekly scheduled audit on for this site (0038). */
+  weeklyAuditEnabled: boolean;
 }
 
 const SITE_COLUMNS =
-  "id, domain::text as domain, display_name, status, verified_at, archived_at, created_at";
+  "id, domain::text as domain, display_name, status, verified_at, archived_at, created_at, weekly_audit_enabled";
 
 function asDate(value: unknown): Date | null {
   if (value instanceof Date) return value;
@@ -39,6 +41,7 @@ function toSite(row: Record<string, unknown>): SiteRow {
     verifiedAt: asDate(row.verified_at),
     archivedAt: asDate(row.archived_at),
     createdAt: mustDate(row.created_at),
+    weeklyAuditEnabled: row.weekly_audit_enabled === true,
   };
 }
 

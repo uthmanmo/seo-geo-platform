@@ -119,7 +119,9 @@
       "started": "The audit was requested.",
       "existing": "An audit for this site is already waiting or running.",
       "cancelRequested": "Cancel requested. A running audit stops at its next step.",
-      "cancelFinished": "That audit had already finished."
+      "cancelFinished": "That audit had already finished.",
+      "weeklyOn": "Weekly audit is on.",
+      "weeklyOff": "Weekly audit is off."
     },
     "error": {
       "forbidden": "Only owners and admins can do that.",
@@ -143,6 +145,19 @@
       "credits": "Credits: up to {cap} are reserved, 1 per analyzed page. Only analyzed pages are charged; a failed or canceled audit is free.",
       "balance": "Current balance: {balance} credits.",
       "lowBalance": "Your balance is below the {cap}-credit reservation. Starting now would fail at once and charge nothing."
+    },
+    "schedule": {
+      "on": "Weekly audit: on. A new audit starts by itself each week.",
+      "off": "Weekly audit: off. Audits start only when you start them.",
+      "turnOn": "Turn weekly audit on",
+      "turnOff": "Turn weekly audit off"
+    },
+    "diff": {
+      "title": "What changed since the previous audit",
+      "summary": "Pages checked: {pagesBefore} then, {pagesAfter} now. Findings: {totalBefore} then, {totalAfter} now.",
+      "new": "New problem types",
+      "resolved": "Resolved problem types",
+      "none": "The same problem types as the previous audit."
     }
   },
   "area": {

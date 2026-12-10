@@ -218,6 +218,36 @@ try {
     );
     // A finished audit with a recorded ledger charge: 6 pages checked, 4 analyzed and charged.
     const doneSite = await site("example-store.test", "verified");
+    // An older completed run with a slightly different findings set, so the audit page shows the
+    // what-changed diff (US-1.4): viewport_missing and eeat_no_date are resolved, the rest is new.
+    const prev = await c.query<{ id: string }>(
+      `insert into sv_audit_runs (workspace_id, site_id, requested_by, created_at)
+       values ($1, $2, $3, now() - interval '8 days') returning id`,
+      [workspaceId, doneSite, userId],
+    );
+    const prevRun = prev.rows[0]?.id;
+    if (prevRun === undefined) throw new Error("prev run");
+    await c.query(
+      "update sv_audit_runs set status='running', started_at=now() - interval '8 days' + interval '1 minute' where id=$1",
+      [prevRun],
+    );
+    for (const [u, code] of [
+      ["https://example-store.test/", "title_missing"],
+      ["https://example-store.test/a", "title_missing"],
+      ["https://example-store.test/b", "noindex"],
+      ["https://example-store.test/", "eeat_no_contact_link"],
+      ["https://example-store.test/d", "viewport_missing"],
+      ["https://example-store.test/a", "eeat_no_date"],
+    ] as const) {
+      await c.query(
+        "insert into sv_audit_findings (workspace_id, run_id, url, source, code, created_at) values ($1,$2,$3,'html',$4, now() - interval '8 days')",
+        [workspaceId, prevRun, u, code],
+      );
+    }
+    await c.query(
+      "update sv_audit_runs set status='completed', pages_found=5, finished_at=now() - interval '8 days' + interval '2 minutes' where id=$1",
+      [prevRun],
+    );
     const done = await c.query<{ id: string }>(
       `insert into sv_audit_runs (workspace_id, site_id, requested_by)
        values ($1, $2, $3) returning id`,

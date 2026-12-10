@@ -65,6 +65,7 @@ export {
 } from "./sv-audit-cancel.js";
 export { markRetentionEligible } from "./sv-audit-retention.js";
 export { listQueuedRunsForDispatch, type DispatchCandidate } from "./sv-audit-dispatch.js";
+export { diffLastCompletedRuns, type DiffCode, type RunDiff } from "./sv-audit-diff.js";
 export {
   createScheduledAuditRun,
   listDueWeeklyAuditSites,

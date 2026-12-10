@@ -14,7 +14,7 @@ import { getWorkspaceContext } from "../../../../../../../../lib/workspace-conte
 import { Button } from "../../../../../../../../components/ui/button";
 import { Notice, PageFrame, Section } from "../../../../../../../../components/ui/card";
 import { CircleCheck } from "lucide-react";
-import { cancelAuditAction, startAuditAction } from "./actions";
+import { cancelAuditAction, setWeeklyAuditAction, startAuditAction } from "./actions";
 import {
   AreaCards,
   AreaIcon,
@@ -34,7 +34,14 @@ const ERRORS = [
   "invalid",
   "generic",
 ] as const;
-const NOTICES = ["started", "existing", "cancelRequested", "cancelFinished"] as const;
+const NOTICES = [
+  "started",
+  "existing",
+  "cancelRequested",
+  "cancelFinished",
+  "weeklyOn",
+  "weeklyOff",
+] as const;
 
 // P1-05. Owners and admins can start an audit on a verified site and cancel a waiting or running
 // one. Starting only creates the run: nothing is crawled before the crawl switch is on (owner
@@ -144,6 +151,24 @@ export default async function AuditPage({
         ) : (
           <p className="text-sm text-prism-muted">{t("audit.page.viewerHint")}</p>
         )}
+        {canWrite && site.status === "verified" ? (
+          <form
+            action={setWeeklyAuditAction.bind(null, lang, ws, site.id)}
+            className="flex flex-col gap-1"
+          >
+            <input type="hidden" name="enabled" value={site.weeklyAuditEnabled ? "0" : "1"} />
+            <Button type="submit" variant="secondary" className="self-start">
+              {t(
+                site.weeklyAuditEnabled
+                  ? "audit.page.schedule.turnOff"
+                  : "audit.page.schedule.turnOn",
+              )}
+            </Button>
+            <p className="m-0 text-sm text-prism-muted">
+              {t(site.weeklyAuditEnabled ? "audit.page.schedule.on" : "audit.page.schedule.off")}
+            </p>
+          </form>
+        ) : null}
         {canWrite && active ? (
           <form action={cancelAuditAction.bind(null, lang, ws, site.id)}>
             <input type="hidden" name="runId" value={run.id} />
@@ -213,6 +238,50 @@ export default async function AuditPage({
               </>
             }
           />
+          {audit.diff === null ? null : (
+            <div className="flex flex-col gap-2 rounded-prism-card border border-prism-border bg-prism-bg p-5">
+              <h3 className="m-0 text-base font-semibold">{t("audit.page.diff.title")}</h3>
+              <p className="m-0 text-sm text-prism-muted">
+                {translateRaw(lang, "audit.page.diff.summary")
+                  .replace("{pagesBefore}", fmt(audit.diff.pagesBefore))
+                  .replace("{pagesAfter}", fmt(audit.diff.pagesAfter))
+                  .replace("{totalBefore}", fmt(audit.diff.totalBefore))
+                  .replace("{totalAfter}", fmt(audit.diff.totalAfter))}
+              </p>
+              {audit.diff.newCodes.length === 0 && audit.diff.resolvedCodes.length === 0 ? (
+                <p className="m-0 text-sm text-prism-muted">{t("audit.page.diff.none")}</p>
+              ) : (
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  {audit.diff.newCodes.length === 0 ? null : (
+                    <div className="flex flex-col gap-1">
+                      <p className="m-0 text-sm font-medium">{t("audit.page.diff.new")}</p>
+                      <ul className="m-0 flex list-none flex-col gap-1 p-0 text-sm text-prism-muted">
+                        {audit.diff.newCodes.map((c) => (
+                          <li key={c.code}>
+                            {translateRaw(lang, `audit.finding.${c.code}`)} —{" "}
+                            {t("audit.page.pagesAffected")}: {fmt(c.pages)}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                  {audit.diff.resolvedCodes.length === 0 ? null : (
+                    <div className="flex flex-col gap-1">
+                      <p className="m-0 text-sm font-medium">{t("audit.page.diff.resolved")}</p>
+                      <ul className="m-0 flex list-none flex-col gap-1 p-0 text-sm text-prism-muted">
+                        {audit.diff.resolvedCodes.map((c) => (
+                          <li key={c.code}>
+                            {translateRaw(lang, `audit.finding.${c.code}`)} —{" "}
+                            {t("audit.page.pagesAffected")}: {fmt(c.pages)}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
           {report.groups.length === 0 ? (
             <p className="flex items-center gap-2 text-sm text-prism-muted">
               <CircleCheck className="size-5 text-prism-accent" aria-hidden="true" />

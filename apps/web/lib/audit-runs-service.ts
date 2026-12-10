@@ -7,6 +7,7 @@ import {
   BadIdempotencyKeyError,
   createAuditRun,
   requestRunCancel,
+  setWeeklyAuditEnabled,
   SiteNotVerifiedError,
   type CancelOutcome,
 } from "@seo-geo/db/sites";
@@ -104,5 +105,43 @@ export async function cancelAudit(
     return outcome === "not_found" ? { ok: false, error: "not_found" } : { ok: true, outcome };
   } catch (error) {
     return { ok: false, error: mapCancelError(error) };
+  }
+}
+
+export type WeeklyAuditError = "forbidden" | "not_found" | "invalid" | "generic";
+
+export type WeeklyAuditResult = { ok: true } | { ok: false; error: WeeklyAuditError };
+
+/**
+ * US-1.4: turns the weekly scheduled audit on or off for one site. Owner or admin only (withMember
+ * "admin", then the database policy checks again). Scheduling only creates queued runs when the
+ * weekly pass fires; nothing is crawled while the crawl switch is off.
+ */
+export async function setWeeklyAudit(
+  userId: string,
+  workspaceId: string,
+  siteId: string,
+  enabled: boolean,
+  deps: StartAuditDeps = {},
+): Promise<WeeklyAuditResult> {
+  if (!UUID.test(siteId)) return { ok: false, error: "invalid" };
+  const exec =
+    deps.exec ??
+    (<T>(u: string, w: string, work: (client: pg.PoolClient) => Promise<T>) =>
+      withMember(getPool(), u, w, "admin", work));
+  try {
+    const changed = await exec(userId, workspaceId, (client) =>
+      setWeeklyAuditEnabled(client, { workspaceId, siteId, enabled }),
+    );
+    return changed ? { ok: true } : { ok: false, error: "not_found" };
+  } catch (error) {
+    if (error instanceof TenantError) return { ok: false, error: "forbidden" };
+    if (
+      typeof error === "object" &&
+      error !== null &&
+      (error as { code?: string }).code === "42501"
+    )
+      return { ok: false, error: "forbidden" };
+    return { ok: false, error: "generic" };
   }
 }

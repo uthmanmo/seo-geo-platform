@@ -119,7 +119,9 @@
       "started": null,
       "existing": null,
       "cancelRequested": null,
-      "cancelFinished": null
+      "cancelFinished": null,
+      "weeklyOn": null,
+      "weeklyOff": null
     },
     "error": {
       "forbidden": null,
@@ -143,6 +145,19 @@
       "credits": null,
       "balance": null,
       "lowBalance": null
+    },
+    "schedule": {
+      "on": null,
+      "off": null,
+      "turnOn": null,
+      "turnOff": null
+    },
+    "diff": {
+      "title": null,
+      "summary": null,
+      "new": null,
+      "resolved": null,
+      "none": null
     }
   },
   "area": {

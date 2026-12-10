@@ -21,12 +21,15 @@ vi.mock("../../../../../../../../lib/workspace-context", () => ({
 vi.mock("./actions", () => ({
   startAuditAction: () => Promise.resolve(),
   cancelAuditAction: () => Promise.resolve(),
+  setWeeklyAuditAction: () => Promise.resolve(),
 }));
 vi.mock("../../../../../../../../lib/sites-service", () => ({
   getSiteAudit: () =>
     state.audit instanceof Error
       ? Promise.reject(state.audit)
-      : Promise.resolve(state.audit === null ? null : { ...state.audit, plan: "basic" }),
+      : Promise.resolve(
+          state.audit === null ? null : { diff: null, ...state.audit, plan: "basic" },
+        ),
 }));
 vi.mock("../../../../../../../../lib/credits-service", () => ({
   getLedger: () => ({
@@ -40,7 +43,12 @@ vi.mock("../../../../../../../../lib/settings-data", () => ({
   readNumbering: () => Promise.resolve("latn"),
 }));
 
-const site = (status: string) => ({ id: SITE, domain: "a.example.test", status });
+const site = (status: string, weekly = false) => ({
+  id: SITE,
+  domain: "a.example.test",
+  status,
+  weeklyAuditEnabled: weekly,
+});
 const run = (status: string, extra: object = {}) => ({
   id: "r",
   status,
@@ -266,7 +274,7 @@ describe("start and cancel controls (P1-05)", () => {
     };
     await show();
     expect(document.body.textContent).not.toMatch(/Current balance/);
-    expect(screen.getByRole("button")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Start an audit" })).toBeTruthy();
   });
   it("cost preview: Arabic renders the cost preview", async () => {
     state.role = "admin";
@@ -281,6 +289,115 @@ describe("start and cancel controls (P1-05)", () => {
     await show("ar");
     expect(document.body.textContent).toContain("حتى 100");
     expect(document.body.textContent).toContain("الرصيد الحالي: 250");
+  });
+  it("weekly schedule: an admin sees the toggle on a verified site, off by default", async () => {
+    state.role = "admin";
+    state.audit = {
+      site: site("verified"),
+      run: null,
+      runs: [],
+      report: null,
+      total: 0,
+      truncated: false,
+      creditsCharged: null,
+    };
+    await show();
+    expect(screen.getByRole("button", { name: "Turn weekly audit on" })).toBeTruthy();
+    expect(screen.getByText(/Weekly audit: off/)).toBeTruthy();
+  });
+  it("weekly schedule: shows the on state and the turn-off button", async () => {
+    state.role = "admin";
+    state.audit = {
+      site: site("verified", true),
+      run: null,
+      runs: [],
+      report: null,
+      total: 0,
+      truncated: false,
+      creditsCharged: null,
+    };
+    await show();
+    expect(screen.getByRole("button", { name: "Turn weekly audit off" })).toBeTruthy();
+    expect(screen.getByText(/Weekly audit: on/)).toBeTruthy();
+  });
+  it("weekly schedule: a viewer sees no toggle", async () => {
+    state.audit = {
+      site: site("verified"),
+      run: null,
+      runs: [],
+      report: null,
+      total: 0,
+      truncated: false,
+      creditsCharged: null,
+    };
+    await show();
+    expect(screen.queryByRole("button", { name: /weekly audit/i })).toBeNull();
+  });
+  it("what changed: shows new and resolved problem types with counts", async () => {
+    state.audit = {
+      site: site("verified"),
+      run: run("completed"),
+      runs: [],
+      report: {
+        pagesWithFindings: 1,
+        pagesWithHigh: 0,
+        totalFindings: 1,
+        bySeverity: { high: 0, medium: 1, low: 0, info: 0 },
+        severityProvisional: false,
+        groups: [
+          {
+            code: "title_missing",
+            severity: "medium",
+            category: "content",
+            area: "seo",
+            pages: 1,
+            messageKey: "audit.finding.title_missing",
+            sampleUrls: ["https://a.example.test/x"],
+          },
+        ],
+      },
+      total: 1,
+      truncated: false,
+      creditsCharged: 12,
+      diff: {
+        previousRunId: "r0",
+        previousFinishedAt: new Date("2026-12-03T10:00:00Z"),
+        pagesBefore: 10,
+        pagesAfter: 12,
+        totalBefore: 5,
+        totalAfter: 7,
+        newCodes: [{ code: "title_missing", pages: 2 }],
+        resolvedCodes: [{ code: "canonical_missing", pages: 1 }],
+      },
+    };
+    await show();
+    expect(screen.getByText("What changed since the previous audit")).toBeTruthy();
+    expect(
+      screen.getByText(/Pages checked: 10 then, 12 now\. Findings: 5 then, 7 now\./),
+    ).toBeTruthy();
+    expect(screen.getByText("New problem types")).toBeTruthy();
+    expect(screen.getByText("Resolved problem types")).toBeTruthy();
+  });
+  it("what changed: hidden when there is no previous completed run", async () => {
+    state.audit = {
+      site: site("verified"),
+      run: run("completed"),
+      runs: [],
+      report: {
+        pagesWithFindings: 0,
+        pagesWithHigh: 0,
+        totalFindings: 0,
+        bySeverity: { high: 0, medium: 0, low: 0, info: 0 },
+        severityProvisional: false,
+        groups: [],
+      },
+      total: 0,
+      truncated: false,
+      creditsCharged: 12,
+      diff: null,
+    };
+    await show();
+    expect(screen.queryByText(/What changed since the previous audit/)).toBeNull();
   });
   it("an admin can start on a verified site", async () => {
     state.role = "admin";
