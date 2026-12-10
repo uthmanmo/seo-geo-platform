@@ -8,6 +8,8 @@ Internal gap specs batch 1: GA4 connection, first-party history and Looker Studi
 
 Internal gap specs batch 2: keyword cannibalization signals, tracked-set SEO share of voice and enterprise SSO. These mark future release gates, not feature availability; no implementation or provider setup in this batch.
 
+Internal gap specs batch 3: traffic/market, social, ads research and listings/reviews are decision memos only; no coding approved. The first-party analytics and no-auto-publish rules still apply.
+
 ## Done
 
 - Setup: AGENTS.md, docs/00-master.md, docs/p0-spec.md, docs/STATE.md.
