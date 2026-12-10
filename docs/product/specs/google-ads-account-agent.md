@@ -1,14 +1,14 @@
 # Google Ads account diagnostic agent
 
-## Owner decision required before coding
+## Owner decision
 
-Status: HELD. Recommend deferring to stay within the v1 ad-management non-goal. If pursued later, approve a read-only diagnostics pilot for a single verified account. No agent may execute changes, write to an ad account, or commit spend. Separate from the [advertising research suite](advertising-suite.md).
+Status: DEFERRED until the Google integration and payments prove out in the market. Reopening still needs a new scope decision. No account connection, diagnostics, spend or writes now. See the [owner decision](../owner-decisions-2026-12-10-local-social-ads.md).
 
 ## Reference and proposed slice
 
 Rankdar advertises daily account reads and prioritized checks such as disapproved ads and search terms with spend and no conversion. Its privacy notice says their broader `adwords` permission is used only to read. Google distinguishes developer token access levels and permissible uses. A wide scope is not authorization for changes. Do not copy counts, billing claims or account requirements from another product.
 
-## If approved later
+## Reference design if reopened
 
 - Require a workspace admin to select one account from a verified authorized identity. Bind report source, account, workspace, time zone, currency, report window, attribution configuration and a pinned check version. Encrypt tokens with versioned workspace context. Accept only a fixed query allowlist and bounded ranges; no mutation adapter, general Ads API client for end-users or terminal passthrough.
 - Start on synthetic fixtures with checks for reported ad disapproval and spend with no recorded conversion, conditioned on sufficient baseline and completed attribution window. Label conversion lag, credit adjustments and missing/partial data. Record a reviewable finding with rule, evidence and suggested manual investigation; never imply profitability or tell the agent to change bids. No scheduled Google calls until separately approved.

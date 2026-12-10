@@ -9,7 +9,9 @@ Draft 2026-12-03. Phases follow docs/00-master.md (Blueprint wins on conflict). 
 | P3 GEO visibility (BYOK) | provider adapters, prompt sets, runs, dashboard, answer viewer, citations, MCP read tools, API keys | **M3**: tracked prompts across ≥ 1 engine with variance (number of engines TO DECIDE by ToS review) | ToS review signed off per provider; injection tests; spend caps enforced |
 | P4 Content + reports | briefs, writing assistant, plan, report builder + PDF, tasks, agents, WordPress plugin, MCP write tools | **M4**: agency can send a branded AR/EN PDF report | AI disclosure labels; PDF RTL checks |
 | P5 Keywords/competitors/local | provider integration, rankings SERP, Maps grid, keyword tools, Chrome extension, Search Radar, Google updates | **M5** | provider attribution on every metric |
-| P6 Backlinks + local listings | backlink analytics/audit/gap/outreach, GBP drafts | **M6** | AUP enforcement |
+| P6 Backlinks + local listings | backlink analytics/audit/gap/outreach, review management, approval-gated GBP drafts | **M6** | AUP enforcement |
 | P7 Agency/API/extras | white-label, client portal, public API GA, ads/traffic research (if viable) | **M7** | API versioning + docs |
+
+[Owner decisions, Dec 10](owner-decisions-2026-12-10-local-social-ads.md): M6 adds review management and Google Business Profile. GBP suggestions, replies and scheduling require explicit user approval; never auto-publish. Social tools and generation are deferred. Ads diagnostics are deferred until Google integration and payments both prove out in the market. These decisions grant no connected or live action.
 
 Billing: ships when Blueprint schedules it (likely after P1 validation); payments-architecture.md + pen test before go-live.
