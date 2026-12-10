@@ -69,3 +69,5 @@ export {
 } from "./mfa-login.ts";
 
 export { createGoogleIntegrationHttp } from "./google-http.ts";
+export { createGoogleIntegrationContract } from "./google-integration.ts";
+export { createGoogleSelectionService } from "./google-selection-service.ts";

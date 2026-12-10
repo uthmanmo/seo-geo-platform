@@ -46,6 +46,8 @@ M2 guarded Google connect CAS: offline HTTPS-only write path with current sessio
 
 M2 Google HTTP boundary: unmounted begin/callback/select handlers exercise same-origin POST checks, bound identities, response allowlists and no-store fixture paths. No Next.js route or live integration.
 
+M2 Google assembly: the unmounted server composition connects verified Rasad cookie sessions and manager/site lookup to pending state, private drafts and guarded writes. Tested with synthetic provider responses and isolated PostgreSQL only.
+
 ## Done
 
 - Setup: AGENTS.md, docs/00-master.md, docs/p0-spec.md, docs/STATE.md.
