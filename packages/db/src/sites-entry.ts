@@ -41,3 +41,12 @@ export {
   type DueSite,
   type ScheduledRun,
 } from "./sv-audit-schedule.ts";
+export {
+  FREE_TOOL_AI_READINESS,
+  freeToolUrlHash,
+  latestFreeToolRun,
+  recordFreeToolRun,
+  type FreeToolFinding,
+  type FreeToolResult,
+  type FreeToolRun,
+} from "./free-tool-runs.ts";

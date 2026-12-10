@@ -2,6 +2,8 @@
 export const flags = {
   geo: false,
   reports: false,
+  /** US-1.5 public free tools (AI readiness). Off everywhere until the owner says go. */
+  freeTools: false,
 } as const;
 
 export type FlagName = keyof typeof flags;

@@ -510,6 +510,19 @@ export const keywordRanks = pgTable(
   ],
 );
 
+export const freeToolRuns = pgTable(
+  "free_tool_runs",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    tool: text("tool").notNull(),
+    urlHash: text("url_hash").notNull(),
+    url: text("url").notNull(),
+    result: jsonb("result").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("free_tool_runs_tool_url_hash_idx").on(t.tool, t.urlHash, t.createdAt)],
+);
+
 export const reports = pgTable(
   "reports",
   {
@@ -710,6 +723,7 @@ export const SCHEMA_TABLES = {
   auth_throttle: authThrottle,
   staff_members: staffMembers,
   sv_sites: svSites,
+  free_tool_runs: freeToolRuns,
   sv_site_verifications: svSiteVerifications,
   sv_data_providers: svDataProviders,
   sv_plan_limits: svPlanLimits,

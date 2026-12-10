@@ -22,7 +22,8 @@
     "./citation-gaps": "./src/citation-gaps.ts",
     "./geo-recommendations": "./src/geo-recommendations.ts",
     "./rank-tracking": "./src/rank-tracking.ts",
-    "./crawler-config": "./src/crawler-config.ts"
+    "./crawler-config": "./src/crawler-config.ts",
+    "./free-tool": "./src/free-tool.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",
