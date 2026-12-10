@@ -30,6 +30,8 @@ M2 Google grant handling: unmounted property/revision-bound encryption and expec
 
 M2 offline Google selection ticket: binds temporary property inventory to the exact encrypted grant and active manager/session context. Not a route or connected integration.
 
+M2 offline Google selection composition: synthetic callback-to-inventory-to-selection flow uses private drafts and expected-revision writes. No route, draft DB adapter or provider transport.
+
 ## Done
 
 - Setup: AGENTS.md, docs/00-master.md, docs/p0-spec.md, docs/STATE.md.
