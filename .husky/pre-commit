@@ -1,3 +1,4 @@
 #!/bin/sh
+node scripts/zero-delete.mjs || exit 1
 node scripts/secret-scan.mjs --staged || exit 1
 pnpm exec lint-staged

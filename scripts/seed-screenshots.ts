@@ -1,10 +1,10 @@
 // TEST-ONLY, LOCAL-ONLY. Starts a throwaway PostgreSQL, applies the migrations, starts the BUILT web
 // app against it, creates a fake verified user through the real auth API (the "email" is a file
-// under apps/web/tmp/mail, nothing is sent), seeds one workspace and three fake sites straight into
+// under the scratch run mailbox, nothing is sent), seeds one workspace and three fake sites straight into
 // the throwaway database, then drives headless Chrome with that session to screenshot the signed-in
 // Sites and Site detail screens in English and Arabic. Nothing leaves this computer. The crawl flag
 // stays off. Run after `pnpm build`:  node --experimental-strip-types scripts/seed-screenshots.ts
-// (or tsx). Output: docs/reviews/screenshots/<SHOT_PREFIX>-*.png
+// (or tsx). Output: /tmp/rasad-scratch/seed-screenshots-*/screenshots/<SHOT_PREFIX>-*.png
 import { spawn } from "node:child_process";
 import { randomBytes, randomUUID } from "node:crypto";
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
@@ -18,13 +18,16 @@ import {
   withClient,
 } from "../packages/db/src/test-db.ts";
 import { AiQuota, AiTracking, Ledger } from "../packages/credits/src/index.ts";
+import { makeScratchRun } from "./rasad-scratch.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const runDir = await makeScratchRun("seed-screenshots");
 const webDir = join(root, "apps/web");
-const mailDir = join(webDir, "tmp/mail");
-const outDir = join(root, "docs/reviews/screenshots");
+const mailDir = join(runDir, "mail");
+const outDir = join(runDir, "screenshots");
 const pg = createRequire(join(root, "packages/credits/package.json"))("pg") as typeof import("pg");
 const prefix = process.env.SHOT_PREFIX ?? "shot";
+if (!/^[a-zA-Z0-9_-]+$/.test(prefix)) throw new Error("Invalid SHOT_PREFIX");
 const chromeBin = process.env.CHROME_BIN ?? "/usr/bin/google-chrome";
 const port = 3900 + Math.floor(Math.random() * 90);
 const debugPort = 9300 + Math.floor(Math.random() * 90);
@@ -47,6 +50,8 @@ const server = spawn(process.execPath, [nextBin, "start", "-p", String(port)], {
   env: {
     PATH: process.env.PATH,
     NODE_ENV: "test",
+    TMPDIR: runDir,
+    RASAD_TEST_MAIL_DIR: join(runDir, "mail"),
     DATABASE_URL: url(db.user),
     DATABASE_URL_DIRECT: url(db.owner),
     APP_URL: base,
@@ -68,7 +73,7 @@ const chrome = spawn(
     "--disable-gpu",
     "--hide-scrollbars",
     `--remote-debugging-port=${String(debugPort)}`,
-    "--user-data-dir=/tmp/rasad-scratch/chrome-seed-profile",
+    `--user-data-dir=${join(runDir, "chrome")}`,
     "about:blank",
   ],
   { stdio: "ignore" },
@@ -144,7 +149,7 @@ try {
       body: JSON.stringify(body),
     });
   // Sign up and verify a throwaway user through the real auth API (the "email" is a file under
-  // apps/web/tmp/mail, nothing is sent), then log in and return the session cookie.
+  // the scratch run mailbox, nothing is sent), then log in and return the session cookie.
   const signUpVerifiedUser = async (): Promise<{ email: string; name: string; value: string }> => {
     const email = `seed-${randomBytes(4).toString("hex")}@example.test`;
     const password = `seed-${randomBytes(9).toString("hex")}`;
@@ -540,8 +545,8 @@ try {
       Buffer.from(shot.data, "base64"),
     );
   };
-  await afterStart("wide", 1280);
   const only = process.env.SHOT_ONLY === undefined ? null : new RegExp(process.env.SHOT_ONLY);
+  if (only === null || only.test("audit-started-en")) await afterStart("wide", 1280);
   // MFA enrollment state (slice 3): click Enable in the settings security section. The click calls
   // the real mfa-enroll-start endpoint on the throwaway database, so the QR and manual key render.
   // Arabic first: after enrollment starts, a second click restarts it, so both locales can shoot.
@@ -666,5 +671,5 @@ if (failed !== undefined) {
   );
   process.exit(1);
 }
-process.stdout.write("seed-screenshots: done\n");
+process.stdout.write(`seed-screenshots: done (${outDir})\n`);
 process.exit(0);

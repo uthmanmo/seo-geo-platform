@@ -7,6 +7,14 @@ import { defineConfig } from "@playwright/test";
 const baseURL = process.env.E2E_BASE_URL;
 if (baseURL === undefined) throw new Error("Run through scripts/e2e-browser.ts (E2E_BASE_URL)");
 
+const outputDir = process.env.E2E_ARTIFACTS;
+if (
+  outputDir === undefined ||
+  !/^\/tmp\/rasad-scratch\/e2e-browser-[a-zA-Z0-9]+\/artifacts$/.test(outputDir)
+) {
+  throw new Error("Run through scripts/e2e-browser.ts (scratch artifact directory required)");
+}
+
 const desktop = { width: 1280, height: 800 };
 const mobile = { width: 390, height: 800 };
 
@@ -31,7 +39,7 @@ export default defineConfig({
   timeout: 60_000,
   expect: { timeout: 10_000 },
   reporter: [["list"]],
-  outputDir: process.env.E2E_ARTIFACTS ?? "./artifacts",
+  outputDir,
   use: { baseURL, trace: "retain-on-failure", screenshot: "only-on-failure" },
   projects: [
     project("ar", "desktop"),
