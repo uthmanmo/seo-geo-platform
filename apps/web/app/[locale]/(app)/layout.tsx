@@ -6,6 +6,8 @@ import { AppFrame } from "../../../../../packages/ui/patterns/app-frame";
 import { CommandPaletteHost } from "../../../components/command-palette-host";
 import { TrialBannerHost } from "../../../components/trial-banner-host";
 import { LocaleSwitcher } from "../../../components/locale-switcher";
+import { ThemeToggle } from "../../../components/theme-toggle";
+import { parseTheme, THEME_COOKIE } from "../../../lib/theme";
 import { resolveLocale } from "../../../lib/locale";
 import { fillTrialDays } from "../../../lib/trial-banner";
 import { getTrialState } from "../../../lib/trial-state";
@@ -20,6 +22,7 @@ import {
   Settings,
   Users,
 } from "lucide-react";
+import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { LogoutButton } from "../../../components/logout-button";
 import { NOINDEX } from "../../../lib/public-metadata";
@@ -119,6 +122,16 @@ export default async function AppLayout({
                 empty: translate(lang, "command.noResults"),
                 shortcutsTitle: translate(lang, "nav.commandPalette"),
                 open: translate(lang, "nav.commandPalette"),
+              }}
+            />
+            <ThemeToggle
+              className="ui-button inline-flex items-center justify-center"
+              initial={parseTheme((await cookies()).get(THEME_COOKIE)?.value)}
+              labels={{
+                label: translate(lang, "settings.appearance.theme"),
+                system: translate(lang, "settings.theme.system"),
+                light: translate(lang, "settings.theme.light"),
+                dark: translate(lang, "settings.theme.dark"),
               }}
             />
             <LocaleSwitcher locale={lang} label={translate(lang, "i18n.switcher.label")} />

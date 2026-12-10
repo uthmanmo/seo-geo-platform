@@ -16,6 +16,7 @@ import { generateMetadata as authMeta } from "../app/[locale]/(auth)/layout";
 
 vi.mock("next/headers", () => ({
   headers: () => Promise.resolve(new Headers({ "x-nonce": "test-nonce" })),
+  cookies: () => Promise.resolve({ get: () => undefined }),
 }));
 vi.mock("next/server", () => ({ connection: () => Promise.resolve() }));
 vi.mock("next/navigation", () => ({

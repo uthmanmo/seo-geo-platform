@@ -7,6 +7,9 @@ import AppLayout from "./layout";
 const session: { value: { userId: string; emailVerified: boolean } | null } = {
   value: { userId: "u1", emailVerified: true },
 };
+vi.mock("next/headers", () => ({
+  cookies: () => Promise.resolve({ get: () => undefined }),
+}));
 vi.mock("../../../lib/session", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../../lib/session")>()),
   getSession: () => Promise.resolve(session.value),
