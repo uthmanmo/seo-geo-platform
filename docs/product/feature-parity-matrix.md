@@ -21,6 +21,17 @@ Internal roadmap only. Do not publish these comparisons. The docs below authoriz
 | SEO share of voice | [Volume-weighted tracked-set estimate](https://www.semrush.com/kb/549-position-tracking-overview-manual) | [Modeled share within an explicit cohort](specs/seo-share-of-voice.md); not measured traffic or market share |
 | Enterprise SSO | [SAML with domain verification controls](https://www.semrush.com/kb/1609-saml-sso) | [Enterprise SSO](specs/enterprise-sso.md); propose OIDC first, do not claim SAML or SCIM |
 
+## Dec 10, 2026 update: Held Semrush gaps
+
+These documents frame decisions only. Coding, external integrations and release are not approved.
+
+| Gap | Public Semrush documentation | Held Rasad decision |
+| --- | --- | --- |
+| Traffic and market analytics | [Traffic estimate methodology](https://www.semrush.com/kb/1211-how-semrush-turns-traffic-data-into-traffic-intelligence) | [Traffic and market analytics](specs/traffic-market-analytics.md); require credible licensed inputs |
+| Social toolkit | [Social Toolkit plans and limits](https://www.semrush.com/kb/1544-social-toolkit-pricing-and-plans) | [Social toolkit](specs/social-media-toolkit.md); no auto-posting |
+| Advertising suite | [Advertising Toolkit](https://www.semrush.com/kb/801-advertising-toolkit) | [Advertising research suite](specs/advertising-suite.md); no ad management or spend |
+| Listings and review management | [Local listing API](https://developer.semrush.com/api/v4/local/listing-management/) | [Listings and review management](specs/listings-review-management.md); no provider writes |
+
 ## A. Technical & on-page
 
 | Feature | Rankdar | Semrush | Our plan | Data source | Notes |
