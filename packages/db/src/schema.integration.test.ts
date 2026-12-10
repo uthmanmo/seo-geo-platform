@@ -27,6 +27,7 @@ const TENANT_TABLES = [
   "audit_log",
   "sv_sites",
   "sv_site_verifications",
+  "sv_google_connections",
   "sv_provider_bindings",
   "sv_provider_usage",
   "ai_tracking_runs",
@@ -211,6 +212,7 @@ describe("migrations", () => {
       "0038_site_weekly_audit.sql",
       "0039_free_tool_runs.sql",
       "0040_sv_google_pending.sql",
+      "0041_sv_google_connections.sql",
     ]);
     expect(files.some((f) => /down|rollback|revert/i.test(f.name))).toBe(false);
     const again = await withClient(db.admin, (c) => migrate(c));
@@ -339,6 +341,7 @@ describe("catalog checks", () => {
         "sv_audit_runs",
         "sv_data_provenance",
         "sv_google_pending",
+        "sv_google_connections",
         "sv_provider_bindings",
         "sv_provider_usage",
         "sv_site_verifications",

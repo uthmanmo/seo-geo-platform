@@ -732,6 +732,34 @@ export const svGooglePending = pgTable(
   ],
 );
 
+export const svGoogleConnections = pgTable(
+  "sv_google_connections",
+  {
+    workspaceId: uuid("workspace_id")
+      .notNull()
+      .references(() => workspaces.id),
+    siteId: uuid("site_id").notNull(),
+    provider: text("provider").notNull(),
+    propertyRef: text("property_ref").notNull(),
+    origin: text("origin").notNull(),
+    hostFilter: text("host_filter").notNull(),
+    sealedGrant: text("sealed_grant").notNull(),
+    revision: integer("revision").notNull().default(1),
+    status: text("status").notNull().default("connected"),
+    changedBy: uuid("changed_by")
+      .notNull()
+      .references(() => users.id),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.workspaceId, t.siteId, t.provider] }),
+    foreignKey({
+      columns: [t.siteId, t.workspaceId],
+      foreignColumns: [svSites.id, svSites.workspaceId],
+    }),
+  ],
+);
+
 export const SCHEMA_TABLES = {
   users,
   oauth_accounts: oauthAccounts,
@@ -751,6 +779,7 @@ export const SCHEMA_TABLES = {
   staff_members: staffMembers,
   sv_sites: svSites,
   sv_google_pending: svGooglePending,
+  sv_google_connections: svGoogleConnections,
   free_tool_runs: freeToolRuns,
   sv_site_verifications: svSiteVerifications,
   sv_data_providers: svDataProviders,
