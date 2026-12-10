@@ -1,0 +1,3 @@
+#!/bin/sh
+node scripts/zero-delete.mjs --push || exit 1
+pnpm prepush

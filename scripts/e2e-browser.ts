@@ -9,8 +9,10 @@ import { dirname, join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { createMigratedDatabase, startTestCluster } from "../packages/db/src/test-db.ts";
+import { makeScratchRun } from "./rasad-scratch.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const runDir = await makeScratchRun("e2e-browser");
 const webDir = join(root, "apps/web");
 const e2eDir = join(root, "apps/e2e");
 const port = 3900 + Math.floor(Math.random() * 90);
@@ -33,6 +35,8 @@ const server = spawn(process.execPath, [nextBin, "start", "-p", String(port)], {
   env: {
     PATH: process.env.PATH,
     NODE_ENV: "test",
+    TMPDIR: runDir,
+    RASAD_TEST_MAIL_DIR: join(runDir, "mail"),
     DATABASE_URL: url(db.user),
     DATABASE_URL_DIRECT: url(db.owner),
     APP_URL: base,
@@ -69,8 +73,9 @@ try {
       env: {
         ...process.env,
         E2E_BASE_URL: base,
-        E2E_MAIL_DIR: join(webDir, "tmp/mail"),
-        E2E_ARTIFACTS: join(root, "apps/e2e/artifacts"),
+        TMPDIR: runDir,
+        E2E_MAIL_DIR: join(runDir, "mail"),
+        E2E_ARTIFACTS: join(runDir, "artifacts"),
       },
       stdio: "inherit",
     });

@@ -3,7 +3,7 @@
 // constant stays false), and a fixture site served by an injected fetcher: no network request is
 // made. It grants test credits, presses the real start button, waits for the worker to finish, then
 // screenshots the results and credits pages. Run after the web build, from the repo root:
-//   node --import tsx scripts/e2e-audit-proof.ts      Output: docs/reviews/screenshots/<SHOT_PREFIX>-*.png
+//   node --import tsx scripts/e2e-audit-proof.ts      Output: /tmp/rasad-scratch/seed-screenshots-*/screenshots/<SHOT_PREFIX>-*.png
 import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
@@ -19,6 +19,7 @@ import {
   startTestCluster,
   withClient,
 } from "../packages/db/src/test-db.ts";
+import { makeScratchRun } from "./rasad-scratch.ts";
 
 const workerRequire = createRequire(
   new URL("../apps/worker/package.json", import.meta.url).pathname,
@@ -27,10 +28,12 @@ const pg = workerRequire("pg") as {
   Pool: new (c: object) => ConstructorParameters<typeof Ledger>[0]["pool"];
 };
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const runDir = await makeScratchRun("e2e-audit-proof");
 const webDir = join(root, "apps/web");
-const mailDir = join(webDir, "tmp/mail");
-const outDir = join(root, "docs/reviews/screenshots");
+const mailDir = join(runDir, "mail");
+const outDir = join(runDir, "screenshots");
 const prefix = process.env.SHOT_PREFIX ?? "shot";
+if (!/^[a-zA-Z0-9_-]+$/.test(prefix)) throw new Error("Invalid SHOT_PREFIX");
 const chromeBin = process.env.CHROME_BIN ?? "/usr/bin/google-chrome";
 const port = 3900 + Math.floor(Math.random() * 90);
 const debugPort = 9300 + Math.floor(Math.random() * 90);
@@ -54,6 +57,8 @@ const server = spawn(process.execPath, [nextBin, "start", "-p", String(port)], {
   env: {
     PATH: process.env.PATH,
     NODE_ENV: "test",
+    TMPDIR: runDir,
+    RASAD_TEST_MAIL_DIR: join(runDir, "mail"),
     DATABASE_URL: url(db.user),
     DATABASE_URL_DIRECT: url(db.owner),
     APP_URL: base,
@@ -72,7 +77,7 @@ const chrome = spawn(
     "--disable-gpu",
     "--hide-scrollbars",
     `--remote-debugging-port=${String(debugPort)}`,
-    "--user-data-dir=/tmp/rasad-scratch/chrome-seed-profile",
+    `--user-data-dir=${join(runDir, "chrome")}`,
     "about:blank",
   ],
   { stdio: "ignore" },
@@ -148,7 +153,7 @@ try {
       body: JSON.stringify(body),
     });
   // Sign up and verify a throwaway user through the real auth API (the "email" is a file under
-  // apps/web/tmp/mail, nothing is sent), then log in and return the session cookie.
+  // the scratch run mailbox, nothing is sent), then log in and return the session cookie.
   const signUpVerifiedUser = async (): Promise<{ email: string; name: string; value: string }> => {
     const email = `seed-${randomBytes(4).toString("hex")}@example.test`;
     const password = `seed-${randomBytes(9).toString("hex")}`;
