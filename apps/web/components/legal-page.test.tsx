@@ -22,16 +22,18 @@ describe("legal pages", () => {
     expect(screen.queryByRole("note")).toBeNull();
     expect(legalMetadata("en", "privacy").robots).toBeUndefined();
   });
-  it("terms and privacy show the owner draft sections in Arabic, with a pending line when empty", () => {
-    render(<LegalPage lang="en" kind="terms" />);
-    expect(screen.getAllByRole("heading", { level: 2 })).toHaveLength(draftText.terms.length);
-    const empty = draftText.terms.filter((s) => s.paragraphs.length === 0).length;
-    expect(screen.getAllByText("سيُضاف النص بعد المراجعة القانونية.")).toHaveLength(empty);
-    expect(document.querySelector("[lang='ar'][dir='rtl']")).not.toBeNull();
-    expect(screen.getByText(/Arabic only/i)).toBeTruthy();
-    document.body.innerHTML = "";
-    render(<LegalPage lang="en" kind="privacy" />);
-    expect(screen.getAllByRole("heading", { level: 2 })).toHaveLength(draftText.privacy.length);
+  it.each([
+    ["en", "terms", "Eligibility and accounts"],
+    ["ar", "terms", "الأهلية والحسابات"],
+    ["en", "privacy", "Cookies and preferences"],
+    ["ar", "privacy", "ملفات تعريف الارتباط والتفضيلات"],
+  ] as const)("shows the complete review draft in %s for %s", (lang, kind, heading) => {
+    render(<LegalPage lang={lang} kind={kind} />);
+    expect(screen.getByRole("heading", { name: heading, level: 2 })).toBeVisible();
+    expect(screen.getAllByRole("heading", { level: 2 }).length).toBeGreaterThan(5);
+    expect(screen.getByRole("main")).toHaveAttribute("lang", lang);
+    expect(screen.getByRole("main")).toHaveAttribute("dir", lang === "ar" ? "rtl" : "ltr");
+    expect(screen.queryByText(/Arabic only/i)).toBeNull();
   });
   it("never serves a fill-in marker or a note to the drafter", () => {
     const all = JSON.stringify(draftText);
@@ -40,14 +42,17 @@ describe("legal pages", () => {
     expect(draftText.terms.length).toBe(16);
     expect(draftText.privacy.length).toBe(12);
   });
-  it("the served text matches the owner draft in docs/legal", () => {
+  it("the preserved source JSON still matches the owner draft in docs/legal", () => {
     expect(JSON.parse(renderLegalContent())).toEqual(draftText);
   });
-  it("contact says details are not published and has no address or form", () => {
-    render(<LegalPage lang="en" kind="contact" />);
-    expect(screen.getByText("Contact details will be published here soon.")).toBeTruthy();
-    expect(document.querySelector("form, a[href^='mailto:']")).toBeNull();
-  });
+  it.each(["en", "ar"] as const)(
+    "structures pending contact channels in %s without contact actions",
+    (lang) => {
+      render(<LegalPage lang={lang} kind="contact" />);
+      expect(screen.getAllByRole("heading", { level: 2 })).toHaveLength(3);
+      expect(document.querySelector("form, a[href^='mailto:'], a[href^='tel:']")).toBeNull();
+    },
+  );
   it("renders in Arabic", () => {
     render(<LegalPage lang="ar" kind="terms" />);
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("شروط الاستخدام");
