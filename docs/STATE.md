@@ -18,6 +18,8 @@ Internal gap specs batch 6: one-off credit packs and M6 bulk link/disavow review
 
 M2 Google integrations: the offline GSC/GA4 connection contract and both false flags are ready for fixture review. Not mounted; no property selection, persistent store, sync, account setup or real API adapter.
 
+M2 Google property selection: fixture-only site/property matching, stale-inventory rejection and disconnect revision rules. No store, route, Google API, credential or deployment.
+
 ## Done
 
 - Setup: AGENTS.md, docs/00-master.md, docs/p0-spec.md, docs/STATE.md.
