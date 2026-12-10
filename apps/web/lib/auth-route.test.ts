@@ -7,6 +7,7 @@ function fakeHandlers() {
     signup: vi.fn(ok),
     verifyEmail: vi.fn(ok),
     login: vi.fn(ok),
+    mfaVerify: vi.fn(ok),
     logout: vi.fn(ok),
     logoutAll: vi.fn(ok),
     requestPasswordReset: vi.fn(ok),
@@ -16,6 +17,16 @@ function fakeHandlers() {
 }
 
 describe("createAuthPost", () => {
+  it("routes mfa-verify to its handler", async () => {
+    const h = fakeHandlers();
+    const res = await createAuthPost(h)(
+      "mfa-verify",
+      new Request("https://x.test", { method: "POST" }),
+    );
+    expect(res.status).toBe(200);
+    expect(h.mfaVerify).toHaveBeenCalledTimes(1);
+  });
+
   it("routes resend-verification to its handler", async () => {
     const h = fakeHandlers();
     const post = createAuthPost(h);

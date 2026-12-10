@@ -59,6 +59,7 @@ export {
   type MfaStore,
 } from "./mfa.ts";
 export { PgMfaStore } from "./pg-mfa-store.ts";
+export { PgMfaPendingStore } from "./pg-mfa-pending-store.ts";
 export {
   InMemoryMfaPendingStore,
   MFA_PENDING_SECONDS,

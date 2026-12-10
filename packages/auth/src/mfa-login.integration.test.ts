@@ -85,7 +85,7 @@ describe("login with an MFA gate", () => {
     }
   });
 
-  it("a wrong code starts no session, and the pending token is single-use", async () => {
+  it("a wrong code starts no session but lets the user retry; a pass spends the token once", async () => {
     const { id, email } = await newUser();
     const secret = await enroll(id);
     const first = await login(email);
@@ -95,7 +95,12 @@ describe("login with an MFA gate", () => {
       ok: false,
       error: "invalid",
     });
-    // The token was consumed by the failed attempt: even the right code cannot reuse it.
+    const good = await h.service.completeMfaLogin(
+      first.pendingToken,
+      hotp(secret, totpCounter(h.now()) + 1),
+    );
+    expect(good.ok).toBe(true);
+    // Spent: a second use of the same token fails even with a fresh valid code.
     expect(
       await h.service.completeMfaLogin(first.pendingToken, hotp(secret, totpCounter(h.now()) + 1)),
     ).toEqual({ ok: false, error: "invalid" });
@@ -130,5 +135,74 @@ describe("login with an MFA gate", () => {
       ok: false,
       error: "invalid",
     });
+  });
+});
+
+describe("PgMfaPendingStore", () => {
+  it("stores only a hash, peeks without spending, consumes exactly once, and expires", async () => {
+    const { PgMfaPendingStore } = await import("./pg-mfa-pending-store.ts");
+    const store = new PgMfaPendingStore(h.appPool);
+    const { id } = await newUser();
+    const token = await store.create(id, new Date(Date.now() + 60_000));
+    expect(await store.peek(token)).toEqual({ userId: id });
+    expect(await store.peek(token)).toEqual({ userId: id });
+    const [a, b] = await Promise.all([store.consume(token), store.consume(token)]);
+    expect([a, b].sort()).toEqual([false, true]);
+    expect(await store.peek(token)).toBeNull();
+    const stored = await h.admin.query<{ token_hash: string }>(
+      "select token_hash from mfa_pending_logins where user_id = $1",
+      [id],
+    );
+    expect(stored.rows[0]?.token_hash).not.toBe(token);
+    const old = await store.create(id, new Date(Date.now() - 1000));
+    expect(await store.peek(old)).toBeNull();
+    expect(await store.consume(old)).toBe(false);
+    expect(await store.peek("short")).toBeNull();
+  });
+});
+
+describe("http: login then mfa-verify", () => {
+  const req = (path: string, body: unknown, cookie?: string): Request =>
+    new Request(`https://app.example.test/api/auth/${path}`, {
+      method: "POST",
+      headers: {
+        origin: "https://app.example.test",
+        "content-type": "application/json",
+        ...(cookie === undefined ? {} : { cookie }),
+      },
+      body: JSON.stringify(body),
+    });
+
+  it("password step sets only an HttpOnly pending cookie; the code step swaps it for a session", async () => {
+    const { id, email } = await newUser();
+    const secret = await enroll(id);
+    const step1 = await h.handlers.login(req("login", { email, password: STRONG }));
+    expect(step1.status).toBe(200);
+    expect(await step1.json()).toEqual({ next: "mfa" });
+    const cookie = step1.headers.get("set-cookie") ?? "";
+    expect(cookie).toMatch(
+      /^__Host-mfa_pending=[^;]+; Path=\/; Max-Age=300; HttpOnly; SameSite=Strict; Secure/,
+    );
+    expect(cookie).not.toContain("__Host-session");
+    const pair = cookie.split(";")[0] ?? "";
+
+    const bad = await h.handlers.mfaVerify(req("mfa-verify", { code: "000000" }, pair));
+    expect(bad.status).toBe(401);
+    expect(bad.headers.get("set-cookie")).toBeNull();
+    const none = await h.handlers.mfaVerify(req("mfa-verify", { code: "123456" }));
+    expect(none.status).toBe(401);
+
+    const ok = await h.handlers.mfaVerify(
+      req("mfa-verify", { code: hotp(secret, totpCounter(h.now()) + 1) }, pair),
+    );
+    expect(ok.status).toBe(200);
+    expect(await ok.json()).toEqual({ next: "verify" }); // the test user never verified the email
+    const cookies = ok.headers.getSetCookie();
+    expect(cookies.some((c) => c.startsWith("__Host-session=") && c.includes("HttpOnly"))).toBe(
+      true,
+    );
+    expect(
+      cookies.some((c) => c.startsWith("__Host-mfa_pending=;") && c.includes("Max-Age=0")),
+    ).toBe(true);
   });
 });

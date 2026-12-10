@@ -1,4 +1,5 @@
 import type { AuthConfig } from "./config.ts";
+import { MFA_PENDING_SECONDS } from "./mfa-login.ts";
 import type { AuthService, RequestInfo } from "./service.ts";
 
 // Framework-neutral HTTP handlers (Web Request in, Response out). The Next.js route files that mount
@@ -23,8 +24,33 @@ const JSON_HEADERS = {
   "cache-control": "no-store",
 };
 
-function json(status: number, body: unknown, extra: Record<string, string> = {}): Response {
-  return new Response(JSON.stringify(body), { status, headers: { ...JSON_HEADERS, ...extra } });
+function json(
+  status: number,
+  body: unknown,
+  extra: Record<string, string> | [string, string][] = {},
+): Response {
+  const headers = new Headers(JSON_HEADERS);
+  for (const [k, v] of Array.isArray(extra) ? extra : Object.entries(extra)) headers.append(k, v);
+  return new Response(JSON.stringify(body), { status, headers });
+}
+
+/** Cookie that carries the pending-MFA token between the password step and the code step. */
+const PENDING_COOKIE = "mfa_pending";
+
+export function serializePendingCookie(
+  config: AuthConfig,
+  token: string,
+  maxAgeSeconds: number,
+): string {
+  const parts = [
+    `${config.cookie.secure ? "__Host-" : ""}${PENDING_COOKIE}=${token}`,
+    "Path=/",
+    `Max-Age=${String(Math.max(0, Math.floor(maxAgeSeconds)))}`,
+    "HttpOnly",
+    "SameSite=Strict",
+  ];
+  if (config.cookie.secure) parts.push("Secure");
+  return parts.join("; ");
 }
 
 export function serializeSessionCookie(
@@ -131,7 +157,34 @@ export function createAuthHandlers(options: AuthHandlerOptions) {
       }
       if (result.error === "rate_limited") return rateLimited(result.retryAfterSeconds);
       if (result.error === "validation") return json(400, { code: "validation" });
+      if (result.error === "mfa_required")
+        return json(
+          200,
+          { next: "mfa" },
+          {
+            "set-cookie": serializePendingCookie(config, result.pendingToken, MFA_PENDING_SECONDS),
+          },
+        );
       return json(401, { code: "auth.invalid" });
+    },
+
+    /** Second step of login: the pending cookie plus a code from the authenticator or a recovery code. */
+    async mfaVerify(request: Request): Promise<Response> {
+      const g = await guard(request);
+      if (g instanceof Response) return g;
+      const pending = readCookie(
+        request.headers.get("cookie"),
+        `${config.cookie.secure ? "__Host-" : ""}${PENDING_COOKIE}`,
+      );
+      const result = await service.completeMfaLogin(pending, field(g.body, "code"), info(request));
+      if (result.ok) {
+        const maxAge = (result.expiresAt.getTime() - Date.now()) / 1000;
+        return json(200, { next: result.emailVerified ? "app" : "verify" }, [
+          ["set-cookie", serializeSessionCookie(config, result.token, maxAge)],
+          ["set-cookie", serializePendingCookie(config, "", 0)],
+        ]);
+      }
+      return json(401, { code: "auth.mfa_invalid" });
     },
 
     async logout(request: Request): Promise<Response> {

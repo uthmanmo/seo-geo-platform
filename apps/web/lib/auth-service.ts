@@ -3,12 +3,17 @@ import {
   PgThrottleStore,
   LocalListBreachedChecker,
   PgAuthStore,
+  PgMfaPendingStore,
+  PgMfaStore,
+  MfaService,
+  mfaGateFromService,
   createArgon2Hasher,
   createAuthConfig,
   createAuthHandlers,
   createProviderMailer,
 } from "@seo-geo/auth";
 import { loadEnv, type Env } from "@seo-geo/core";
+import { createKeyring } from "@seo-geo/core/crypto";
 import { createEmailProvider } from "./email-provider";
 import { getPool } from "./db-pool";
 
@@ -37,6 +42,19 @@ export function createAuthServer(env: Env): AuthServer {
     config,
     throttleStore: new PgThrottleStore(getPool()),
     ipHashKey: env.AUTH_SECRET,
+    // Second factor at login. A user without MFA enrolled logs in exactly as before; there is no
+    // enrollment screen yet, so nobody is enrolled until the settings slice ships.
+    mfa: mfaGateFromService(
+      new MfaService({
+        store: new PgMfaStore(getPool()),
+        keyring: createKeyring({
+          current: env.ENCRYPTION_KEY_CURRENT,
+          previous: env.ENCRYPTION_KEY_PREVIOUS,
+        }),
+        issuer: "Rasad",
+      }),
+    ),
+    mfaPending: new PgMfaPendingStore(getPool()),
   });
   const handlers = createAuthHandlers({
     service,
