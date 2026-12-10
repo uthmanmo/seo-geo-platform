@@ -14,6 +14,8 @@ Internal gap specs batch 4: schema builder, sitemap generator and manual submiss
 
 Internal gap specs batch 5: social content generator, Google Business Profile actions and Google Ads diagnostics are held for separate decisions. No integration, ads spending, publication or coding is approved in this batch.
 
+Internal gap specs batch 6: one-off credit packs and M6 bulk link/disavow review. No payment, provider access, crawler, disavow submission or release action.
+
 ## Done
 
 - Setup: AGENTS.md, docs/00-master.md, docs/p0-spec.md, docs/STATE.md.

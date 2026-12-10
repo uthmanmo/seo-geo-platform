@@ -51,6 +51,13 @@ Rankdar evidence is from its [public descriptions](https://rankdar.com/), not si
 | Business Profile | Advertises Maps and profile work | [Profile actions](specs/google-business-profile-actions.md); permission review, no automatic publication |
 | Google Ads agent | Advertises account reads and checks | [Ads diagnostics](specs/google-ads-account-agent.md); no changes or spend |
 
+## Dec 10, 2026 update: Credit packs and M6 link review
+
+| Gap | Rankdar [public description](https://rankdar.com/) | Rasad internal build specification |
+| --- | --- | --- |
+| One-off pack | Advertises credit packs without a subscription, with a validity period | [One-off credit top-up](specs/one-off-credit-top-up.md); purchased credits never expire and live checkout is gated |
+| Bulk link checker and disavow | Advertises Link Checker and a disavow file | [M6 link checking and disavow review](specs/m6-backlinks-bulk-check-disavow.md); offline review and manual export only |
+
 ## A. Technical & on-page
 
 | Feature | Rankdar | Semrush | Our plan | Data source | Notes |
