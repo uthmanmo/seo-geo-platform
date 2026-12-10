@@ -37,7 +37,7 @@ export function PublicHeader(props: PublicHeaderProps) {
   return (
     <header className="sticky top-0 z-30 border-b border-prism-border bg-prism-bg text-prism-fg">
       <div className="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4">
-        <a href={props.homeHref} aria-label={props.homeLabel} className="me-2 text-prism-fg">
+        <a href={props.homeHref} title={props.homeLabel} className="me-2 text-prism-fg">
           {props.logo}
         </a>
         <nav aria-label={props.navLabel} className="hidden items-center gap-1 md:flex">
