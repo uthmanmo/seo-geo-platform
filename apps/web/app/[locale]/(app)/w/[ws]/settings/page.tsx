@@ -4,6 +4,7 @@ import { Badge } from "../../../../../../components/ui/badge";
 import { Button } from "../../../../../../components/ui/button";
 import { Notice, PageFrame, Section } from "../../../../../../components/ui/card";
 import { FIELD_CLASS, Input } from "../../../../../../components/ui/input";
+import { MfaSection } from "../../../../../../components/mfa-section";
 import { ProfileForm } from "../../../../../../components/profile-form";
 import { resolveLocale } from "../../../../../../lib/locale";
 import { loadSettings } from "../../../../../../lib/settings-data";
@@ -70,6 +71,27 @@ export default async function SettingsPage({
             invalid: t("settings.profile.error.invalid"),
             failed: t("settings.profile.error.generic"),
             rateLimited: t("settings.profile.error.rateLimited"),
+          }}
+        />
+      </Section>
+      <Section id="security" title={t("settings.mfa.title")}>
+        <MfaSection
+          labels={{
+            title: t("settings.mfa.title"),
+            enable: t("settings.mfa.enable"),
+            enabled: t("settings.mfa.enabled"),
+            disable: t("settings.mfa.disable"),
+            scanQr: t("settings.mfa.scanQr"),
+            manualKey: t("settings.mfa.manualKey"),
+            confirmCode: t("settings.mfa.confirmCode"),
+            recovery: t("settings.mfa.recovery"),
+            recoveryDownload: t("settings.mfa.recovery.download"),
+            recoveryRegenerate: t("settings.mfa.recovery.regenerate"),
+            recoveryRegenerateConfirm: t("settings.mfa.recovery.regenerate.confirm"),
+            cancel: t("settings.mfa.cancel"),
+            errorInvalid: t("settings.mfa.error.invalid"),
+            errorLocked: t("settings.mfa.error.locked"),
+            errorGeneric: t("settings.mfa.error.generic"),
           }}
         />
       </Section>

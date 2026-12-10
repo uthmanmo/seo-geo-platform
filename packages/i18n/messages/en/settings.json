@@ -46,7 +46,13 @@
       "off": "Off",
       "on": "On"
     },
-    "title": "Two-step verification"
+    "title": "Two-step verification",
+    "cancel": "Cancel",
+    "error": {
+      "invalid": "That code didn't work. Try again.",
+      "locked": "Too many tries. Try again later.",
+      "generic": "Something went wrong. Try again."
+    }
   },
   "mfa.disable.blocked": "Your role requires two-step verification, so it can't be turned off.",
   "mfa.recovery.download": "Download codes",

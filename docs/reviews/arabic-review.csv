@@ -1053,3 +1053,7 @@
 1054,email,aiReport.subject,Your weekly AI visibility report: {workspaceName},تقرير ظهورك الأسبوعي في إجابات الذكاء الاصطناعي: {workspaceName},"weekly AI report email template, inert, not sent (packages/providers/src/email/templates/weekly-ai-report.ts)",ok,,"owner approved the Arabic 2026-12-10 06:20 (WhatsApp wamid ...MkE1OUVDOTJEMzYxODQ4MTg5ODEA, relayed by main)"
 1054,legal,legal.terms-ar-DRAFT,"Terms of Use, Arabic draft","شروط الاستخدام (رصد)","docs/legal/drafts/terms-ar-DRAFT.md (DRAFT, not published, LEGAL_PAGES_APPROVED false)",ok,,"owner approved the Arabic 2026-12-10 07:17 (WhatsApp, relayed by main)"
 1055,legal,legal.privacy-ar-DRAFT,"Privacy Policy, Arabic draft","سياسة الخصوصية (رصد)","docs/legal/drafts/privacy-ar-DRAFT.md (DRAFT, not published, LEGAL_PAGES_APPROVED false)",ok,,"owner approved the Arabic 2026-12-10 07:17 (WhatsApp, relayed by main)"
+1056,catalog,settings.mfa.cancel,"Cancel","إلغاء","settings security section, MFA enrollment cancel button",,,"pending owner review"
+1057,catalog,settings.mfa.error.invalid,"That code didn't work. Try again.","الرمز غير صحيح. حاول مرة أخرى.","settings security section and MFA challenge errors",,,"pending owner review"
+1058,catalog,settings.mfa.error.locked,"Too many tries. Try again later.","محاولات كثيرة. حاول مرة أخرى لاحقاً.","settings security section, MFA lockout",,,"pending owner review"
+1059,catalog,settings.mfa.error.generic,"Something went wrong. Try again.","حدث خطأ ما. حاول مرة أخرى.","settings security section, fallback error",,,"pending owner review"
