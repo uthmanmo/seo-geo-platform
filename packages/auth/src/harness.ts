@@ -47,7 +47,10 @@ export async function stopCluster(): Promise<void> {
 
 export const APP_URL = "https://app.example.test";
 
-export async function createHarness(overrides: Partial<AuthConfig> = {}): Promise<Harness> {
+export async function createHarness(
+  overrides: Partial<AuthConfig> = {},
+  extra: { mfa?: import("./mfa-login.ts").LoginMfa } = {},
+): Promise<Harness> {
   const db: TestDatabase = await createMigratedDatabase(await getCluster());
   const appPool = new pg.Pool({ ...db.user, max: 8 });
   const admin = new pg.Pool({ ...db.admin, max: 2 });
@@ -92,6 +95,7 @@ export async function createHarness(overrides: Partial<AuthConfig> = {}): Promis
     ipHashKey: "test-only-ip-hash-key",
     now: () => clock,
     bot: botChallenge,
+    ...(extra.mfa === undefined ? {} : { mfa: extra.mfa }),
   });
   const handlers = createAuthHandlers({
     service,
