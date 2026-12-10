@@ -128,6 +128,22 @@ describe("parseEnv", () => {
       expect(paths(prod)).toEqual([]);
       expect(paths({ ...prod, EMAIL_SMTP_SECURITY: "none" })).toEqual(["EMAIL_SMTP_SECURITY"]);
       expect(paths({ ...prod, EMAIL_PROVIDER: "file" })).toContain("EMAIL_PROVIDER");
+      // A Vercel preview deployment has NODE_ENV=production but may use the file provider.
+      expect(paths({ ...prod, EMAIL_PROVIDER: "file", VERCEL_ENV: "preview" })).not.toContain(
+        "EMAIL_PROVIDER",
+      );
+      expect(paths({ ...prod, EMAIL_PROVIDER: "file", VERCEL_ENV: "production" })).toContain(
+        "EMAIL_PROVIDER",
+      );
+      // The all-zero key ban still applies on a preview.
+      expect(
+        paths({
+          ...prod,
+          EMAIL_PROVIDER: "file",
+          VERCEL_ENV: "preview",
+          ENCRYPTION_KEY_CURRENT: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+        }),
+      ).toContain("ENCRYPTION_KEY_CURRENT");
     });
   });
 
