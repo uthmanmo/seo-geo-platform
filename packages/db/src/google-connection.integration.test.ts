@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { storeGoogleSelection, markGoogleDisconnected } from "./google-selection.js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   createMigratedDatabase,
@@ -123,5 +124,41 @@ describe("Google connection storage source", () => {
     await expect(disconnect(5)).rejects.toMatchObject({ code: "23514" });
     expect((await disconnect(2)).rows).toEqual([{ revision: 2, status: "disconnected" }]);
     await expect(disconnect(2)).rejects.toMatchObject({ code: "23514" });
+  });
+  it("keeps compare-and-swap selection/disconnect writes single across concurrent calls", async () => {
+    const separateSite = randomUUID();
+    await withClient(database().admin, (c) =>
+      c.query(
+        "insert into sv_sites (id,workspace_id,domain,display_name,status,verified_at,created_by) values ($1,$2,'isolated.test','Isolated','verified',now(),$3)",
+        [separateSite, workspace, actor],
+      ),
+    );
+    const selected = {
+      workspaceId: workspace,
+      siteId: separateSite,
+      provider: "gsc",
+      property: "https://isolated.test/",
+      origin: "https://isolated.test",
+      hostFilter: "isolated.test",
+    } as const;
+    const run = (expected: number) =>
+      withClient(database().user, (c) =>
+        inTenant(c, ctx, () =>
+          storeGoogleSelection(c, selected, expected, actor, encryptedFixture),
+        ),
+      );
+    const initial = await Promise.all([run(0), run(0)]);
+    expect(initial.filter((value) => value !== null)).toEqual([1]);
+    expect(await run(4)).toBeNull();
+    const results = await Promise.all([run(1), run(1)]);
+    expect(results.filter((value) => value !== null)).toEqual([2]);
+    const disconnect = (expected: number) =>
+      withClient(database().user, (c) =>
+        inTenant(c, ctx, () => markGoogleDisconnected(c, selected, expected, actor)),
+      );
+    expect(await disconnect(1)).toBeNull();
+    expect(await disconnect(2)).toBe(3);
+    expect(await disconnect(3)).toBeNull();
+    expect(await run(2)).toBeNull();
   });
 });

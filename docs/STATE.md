@@ -26,6 +26,8 @@ M2 pending Google state adapter: parameterized store operations exercise the aut
 
 M2 Google selected-connection storage: additive migration source with verified host, encrypted grant column and private revisioned state. Synthetic local/CI only; no deployed migration or read/write integration route.
 
+M2 Google grant handling: unmounted property/revision-bound encryption and expected-revision SQL writes. No app route or real credentials; both flags remain false.
+
 ## Done
 
 - Setup: AGENTS.md, docs/00-master.md, docs/p0-spec.md, docs/STATE.md.
