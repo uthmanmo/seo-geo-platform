@@ -4,13 +4,14 @@ import { appOrigin } from "./site-origin";
 import type { AppLocale } from "./locale";
 
 /** Public pages that have a title and description in the `meta` catalog. */
-export type PublicPage = "home" | "freeTrial" | "mcp" | "pricing";
+export type PublicPage = "home" | "freeTrial" | "mcp" | "pricing" | "freeAudit";
 
 const PATH: Record<PublicPage, string> = {
   home: "",
   freeTrial: "/free-trial",
   mcp: "/mcp",
   pricing: "/pricing",
+  freeAudit: "/free-audit",
 };
 const LANGS = ["ar", "en"] as const;
 /** The page served when no language is chosen (see negotiateLocale). */

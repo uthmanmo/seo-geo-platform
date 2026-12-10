@@ -2,7 +2,7 @@ import type { AppLocale } from "./locale";
 
 export interface PublicNavItem {
   /** Message key under site.nav. */
-  readonly key: "mcp" | "pricing";
+  readonly key: "freeTools" | "mcp" | "pricing";
   readonly href: string;
 }
 
@@ -12,6 +12,7 @@ export interface PublicNavItem {
  */
 export function publicNav(lang: AppLocale): readonly PublicNavItem[] {
   return [
+    { key: "freeTools", href: `/${lang}/free-audit` },
     { key: "mcp", href: `/${lang}/mcp` },
     { key: "pricing", href: `/${lang}/pricing` },
   ];
@@ -27,6 +28,7 @@ export function footerColumns(lang: AppLocale): readonly FooterColumn[] {
     {
       key: "product",
       links: [
+        { key: "freeTools", href: `/${lang}/free-audit` },
         { key: "pricing", href: `/${lang}/pricing` },
         { key: "mcp", href: `/${lang}/mcp` },
       ],

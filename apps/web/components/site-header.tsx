@@ -15,6 +15,7 @@ const PUBLIC = new Set([
   "invite",
   "free-trial",
   "pricing",
+  "free-audit",
   "offline",
   "rate-limited",
   "terms",

@@ -12,8 +12,8 @@ describe("public nav", () => {
       for (const href of hrefs) expect(href.startsWith(`/${lang}/`)).toBe(true);
     }
   });
-  it("header lists pages that exist today, no Features or Free tools yet", () => {
-    expect(publicNav("en").map((item) => item.key)).toEqual(["mcp", "pricing"]);
+  it("header lists pages that exist today, no Features yet", () => {
+    expect(publicNav("en").map((item) => item.key)).toEqual(["freeTools", "mcp", "pricing"]);
   });
   it("footer has product and legal columns with the four legal pages", () => {
     const [product, legal] = footerColumns("en");

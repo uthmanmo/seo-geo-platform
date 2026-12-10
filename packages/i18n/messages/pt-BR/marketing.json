@@ -4,6 +4,15 @@
     "login": null,
     "startFree": null
   },
+  "freeAudit": {
+    "invalid": null,
+    "label": null,
+    "note": null,
+    "placeholder": null,
+    "submit": null,
+    "subtitle": null,
+    "title": null
+  },
   "illustrationLabel": null,
   "site": {
     "footer": {
@@ -23,6 +32,7 @@
       "open": null
     },
     "nav": {
+      "freeTools": null,
       "label": null,
       "mcp": null,
       "pricing": null

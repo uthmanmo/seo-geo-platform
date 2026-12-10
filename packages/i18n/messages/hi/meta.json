@@ -1,5 +1,9 @@
 {
   "brand": null,
+  "freeAudit": {
+    "description": null,
+    "title": null
+  },
   "freeTrial": {
     "description": null,
     "title": null
