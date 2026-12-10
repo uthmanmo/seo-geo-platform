@@ -209,6 +209,7 @@ describe("migrations", () => {
       "0036_reports.sql",
       "0037_mfa_pending_logins.sql",
       "0038_site_weekly_audit.sql",
+      "0039_free_tool_runs.sql",
     ]);
     expect(files.some((f) => /down|rollback|revert/i.test(f.name))).toBe(false);
     const again = await withClient(db.admin, (c) => migrate(c));

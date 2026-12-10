@@ -23,6 +23,10 @@ export const RULES = {
   dataExport: { name: "data.export", windowSeconds: 3600, max: 3 },
   // Accepting an invite takes a 256-bit token, so guessing is hopeless; the limit only stops a script from hammering the endpoint. TO VERIFY.
   inviteAccept: { name: "invite.accept", windowSeconds: 600, max: 10 },
+  // US-1.5 public free AI-readiness tool. Anonymous: counted per hashed client address, plus one
+  // global daily ceiling. Starting values, TO VERIFY with the owner.
+  freeToolClient: { name: "tool.aiReadiness", windowSeconds: 3600, max: 5 },
+  freeToolGlobal: { name: "tool.aiReadiness.global", windowSeconds: 86_400, max: 500 },
 } as const satisfies Record<string, RateRule>;
 
 let limiter: RateLimiter | undefined;

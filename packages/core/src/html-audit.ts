@@ -9,7 +9,7 @@ import { auditVoice, type VoiceFindingCode } from "./voice-readiness.ts";
 import { auditEeat, type EeatFindingCode } from "./eeat-signals.ts";
 import { auditAeo, type AeoFindingCode } from "./aeo-onpage.ts";
 import { noContentWithoutJs } from "./geo-readiness.ts";
-import { auditStructuredData, type StructuredFindingCode } from "./structured-data.js";
+import { auditStructuredData, type StructuredFindingCode } from "./structured-data.ts";
 
 export const HTML_LIMITS = { maxBytes: 2_000_000, maxTags: 50_000, maxAttrChars: 4_000 } as const;
 

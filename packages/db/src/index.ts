@@ -75,3 +75,12 @@ export {
   type ScheduledRun,
 } from "./sv-audit-schedule.js";
 export { listTrackingWorkspaces, type TrackingWorkspace } from "./ai-tracking-workspaces.js";
+export {
+  FREE_TOOL_AI_READINESS,
+  freeToolUrlHash,
+  latestFreeToolRun,
+  recordFreeToolRun,
+  type FreeToolFinding,
+  type FreeToolResult,
+  type FreeToolRun,
+} from "./free-tool-runs.js";
