@@ -8,7 +8,7 @@ interface Binding extends Omit<Inventory, "entries" | "expiresAt"> {
   actorId: string;
   sessionId: string;
 }
-const lifetime = 5 * 60 * 1000;
+export const googleSelectionLifetimeMs = 5 * 60 * 1000;
 const maxEntries = 100;
 const maxTicketChars = 150_000;
 
@@ -53,13 +53,13 @@ export function createGoogleSelectionTicket(keyring: Keyring) {
       if (
         !Number.isSafeInteger(now) ||
         now < 0 ||
-        !Number.isSafeInteger(now + lifetime) ||
+        !Number.isSafeInteger(now + googleSelectionLifetimeMs) ||
         entries.length > maxEntries ||
         entries.some((entry) => !isEntry(entry) || entry.provider !== binding.provider)
       )
         throw new Error("invalid_selection_ticket");
       const ciphertext = keyring.encrypt(
-        JSON.stringify({ createdAt: now, expiresAt: now + lifetime, entries }),
+        JSON.stringify({ createdAt: now, expiresAt: now + googleSelectionLifetimeMs, entries }),
         aad(binding, encryptedGrant),
       );
       if (ciphertext.length > maxTicketChars) throw new Error("invalid_selection_ticket");
@@ -80,7 +80,7 @@ export function createGoogleSelectionTicket(keyring: Keyring) {
           typeof value.expiresAt !== "number" ||
           !Number.isSafeInteger(value.createdAt) ||
           !Number.isSafeInteger(value.expiresAt) ||
-          value.expiresAt !== value.createdAt + lifetime ||
+          value.expiresAt !== value.createdAt + googleSelectionLifetimeMs ||
           now < value.createdAt ||
           now >= value.expiresAt ||
           !("entries" in value) ||
