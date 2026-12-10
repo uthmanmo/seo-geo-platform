@@ -1110,3 +1110,12 @@
 1110,catalog,marketing.tools.rank.title,Rank tracker,متابعة الترتيب,home page hero and tool cards,,,pending owner review
 1111,catalog,marketing.tools.schema.body,Add structured data without writing code.,أضف البيانات المنظمة دون كتابة شيفرة.,home page hero and tool cards,,,pending owner review
 1112,catalog,marketing.tools.schema.title,Schema builder,منشئ البيانات المنظمة,home page hero and tool cards,,,pending owner review
+1113,catalog,marketing.radar.chip,Radar,الرادار,home page radar section (example data),,,pending owner review
+1114,catalog,marketing.radar.chipAi,AI answer mentions your business,إجابة الذكاء الاصطناعي تذكر نشاطك,home page radar section (example data),,,pending owner review
+1115,catalog,marketing.radar.chipQuery,Search: dentist in Jeddah,بحث: طبيب أسنان في جدة,home page radar section (example data),,,pending owner review
+1116,catalog,marketing.radar.chipRank,Keyword position: 4,ترتيب الكلمة: 4,home page radar section (example data),,,pending owner review
+1117,catalog,marketing.radar.example,Example,مثال,home page radar section (example data),,,pending owner review
+1118,catalog,marketing.radar.subtitle,"See examples of search rankings and mentions in AI answers, or start a free site audit.",اطّلع على أمثلة لترتيب نتائج البحث والظهور في إجابات الذكاء الاصطناعي، أو ابدأ فحصا مجانيا لموقعك.,home page radar section (example data),,,pending owner review
+1119,catalog,marketing.radar.svgLabel,Radar illustration with example results,رسم رادار مع نتائج توضيحية,home page radar section (example data),,,pending owner review
+1120,catalog,marketing.radar.title1,Your radar for,رادارك لنتائج,home page radar section (example data),,,pending owner review
+1121,catalog,marketing.radar.title2,Google and AI answers,جوجل وإجابات الذكاء الاصطناعي,home page radar section (example data),,,pending owner review
