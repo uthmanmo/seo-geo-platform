@@ -10,12 +10,12 @@ describe("RadarSection", () => {
         <RadarSection
           lang={lang}
           signupHref={`/${lang}/login`}
-          liveDemoHref={`/${lang}/free-audit`}
+          liveDemoHref={`/${lang}/sample-report`}
         />,
       );
       expect(screen.getAllByText(lang === "en" ? "Example" : "مثال")).toHaveLength(3);
       const hrefs = screen.getAllByRole("link").map((link) => link.getAttribute("href"));
-      expect(hrefs).toEqual([`/${lang}/login`, `/${lang}/free-audit`]);
+      expect(hrefs).toEqual([`/${lang}/login`, `/${lang}/sample-report`]);
       expect(screen.getByRole("heading", { level: 2 })).toBeTruthy();
       const results = await axe.run(container);
       const serious = results.violations.filter(

@@ -112,7 +112,7 @@ export default async function LocaleLayout({
               label: translate(resolved.lang, "marketing.cta.startFree"),
             }}
             liveDemo={{
-              href: `/${resolved.lang}/free-audit`,
+              href: `/${resolved.lang}/sample-report`,
               label: translate(resolved.lang, "marketing.cta.liveDemo"),
             }}
             logo={<BilingualLockup />}

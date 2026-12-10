@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { PricingCards } from "../../components/pricing-cards";
+import { HomeContent, HomeFinalCta } from "../../components/home-content";
 import { HomeFaq } from "../../components/home-faq";
 import { RadarSection } from "../../components/radar-section";
 import { HomeHero } from "../../components/home-hero";
@@ -45,7 +46,8 @@ export default async function HomePage({
         dangerouslySetInnerHTML={{ __html: homeJsonLd(lang) }}
       />
       <HomeHero lang={lang} signupHref={signup} />
-      <RadarSection lang={lang} signupHref={signup} liveDemoHref={`/${lang}/free-audit`} />
+      <RadarSection lang={lang} signupHref={signup} liveDemoHref={`/${lang}/sample-report`} />
+      <HomeContent lang={lang} />
       <section
         aria-labelledby="home-pricing-title"
         className="box-border mx-auto flex w-full max-w-5xl flex-col gap-4 px-4 py-12 text-prism-fg"
@@ -63,6 +65,7 @@ export default async function HomePage({
         />
       </section>
       <HomeFaq lang={lang} signupOpen={signupOpen} />
+      <HomeFinalCta lang={lang} />
     </main>
   );
 }

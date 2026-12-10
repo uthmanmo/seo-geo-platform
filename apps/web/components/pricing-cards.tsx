@@ -64,7 +64,8 @@ export function PricingCards({
           {PAID_PLANS.map((plan) => (
             <li
               key={plan}
-              className="flex flex-col gap-4 rounded-prism-card border border-prism-border bg-prism-bg p-5 shadow-prism-card sm:p-6"
+              id={`${idPrefix}-${plan}`}
+              className="scroll-mt-20 flex flex-col gap-4 rounded-prism-card border border-prism-border bg-prism-bg p-5 shadow-prism-card sm:p-6"
             >
               <PlanHeading className="m-0 text-xl font-semibold">
                 {t(`pricing.plans.${plan}`)}

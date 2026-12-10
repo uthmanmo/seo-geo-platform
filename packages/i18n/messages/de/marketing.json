@@ -102,5 +102,86 @@
       "answer": null,
       "open": null
     }
+  },
+  "homeV3": {
+    "steps": {
+      "title": null,
+      "step1": {
+        "title": null,
+        "body": null
+      },
+      "step2": {
+        "title": null,
+        "body": null
+      },
+      "step3": {
+        "title": null,
+        "body": null
+      }
+    },
+    "sample": {
+      "label": null,
+      "title": null,
+      "body": null,
+      "results": null,
+      "ai": null,
+      "run": null
+    },
+    "features": {
+      "title": null,
+      "card1": {
+        "title": null,
+        "body": null
+      },
+      "card2": {
+        "title": null,
+        "body": null
+      },
+      "card3": {
+        "title": null,
+        "body": null
+      }
+    },
+    "audience": {
+      "title": null,
+      "basic": {
+        "title": null,
+        "body": null
+      },
+      "agency": {
+        "title": null,
+        "body": null
+      },
+      "pro": {
+        "title": null,
+        "body": null
+      }
+    },
+    "stats": {
+      "title": null,
+      "site": null,
+      "languages": null,
+      "card": null
+    },
+    "trust": {
+      "title": null,
+      "crawl": {
+        "title": null,
+        "body": null
+      },
+      "privacy": {
+        "title": null,
+        "body": null
+      },
+      "method": {
+        "title": null,
+        "body": null
+      },
+      "ai": {
+        "title": null,
+        "body": null
+      }
+    },
+    "finalTitle": null
   }
 }

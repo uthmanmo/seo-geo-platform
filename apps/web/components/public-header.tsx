@@ -11,7 +11,7 @@ export interface PublicHeaderProps {
   closeLabel: string;
   links: readonly { key: string; href: string; label: string }[];
   startFree: { href: string; label: string };
-  /** Outline button next to Start free. Points at /free-audit until the sample report page ships. */
+  /** Outline button next to Start free. Opens the labelled sample report. */
   liveDemo: { href: string; label: string };
   /** Theme toggle and language switch, rendered by the server layout. */
   controls: ReactNode;
