@@ -1,5 +1,11 @@
 import { z } from "zod";
 import { loginBody, signupBody } from "@seo-geo/core/contracts/auth";
+import {
+  InMemoryMfaPendingStore,
+  MFA_PENDING_SECONDS,
+  type LoginMfa,
+  type MfaPendingStore,
+} from "./mfa-login.ts";
 import type { AuthConfig } from "./config.ts";
 import type { AuthMailer, MailTarget } from "./mailer.ts";
 import type { OAuthProfile } from "./oauth.ts";
@@ -40,6 +46,14 @@ export interface AuthDeps {
   ipHashKey: string;
   now?: () => Date;
   bot?: BotChallenge;
+  /**
+   * Second factor at login. Left out (the default), login is unchanged: a correct password starts the
+   * session. Wired in, an enrolled user gets a pending token instead of a session, and completes with
+   * completeMfaLogin. See mfa-login.ts.
+   */
+  mfa?: LoginMfa;
+  /** Where pending-login tokens live. Defaults to an in-memory store. */
+  mfaPending?: MfaPendingStore;
 }
 
 export interface RequestInfo {
@@ -68,7 +82,8 @@ export type LoginResult =
     }
   | { ok: false; error: "invalid" }
   | { ok: false; error: "validation" }
-  | { ok: false; error: "rate_limited"; retryAfterSeconds: number };
+  | { ok: false; error: "rate_limited"; retryAfterSeconds: number }
+  | { ok: false; error: "mfa_required"; pendingToken: string };
 
 export interface SessionInfo {
   sessionId: string;
@@ -129,10 +144,12 @@ export class AuthService {
   private readonly now: () => Date;
   private readonly accountThrottle: Throttle;
   private readonly ipThrottle: Throttle;
+  private readonly mfaPending: MfaPendingStore;
   private dummyHash: Promise<string> | undefined;
 
   constructor(private readonly deps: AuthDeps) {
     this.now = deps.now ?? (() => new Date());
+    this.mfaPending = deps.mfaPending ?? new InMemoryMfaPendingStore(this.now);
     const clock = (): number => this.now().getTime();
     this.accountThrottle = new Throttle(deps.throttleStore, deps.config.throttle, clock);
     this.ipThrottle = new Throttle(deps.throttleStore, deps.config.ipThrottle, clock);
@@ -340,6 +357,33 @@ export class AuthService {
     if (this.deps.hasher.needsRehash(user.passwordHash ?? "")) {
       await this.deps.store.setPassword(user.id, await this.deps.hasher.hash(parsed.data.password));
     }
+    if (this.deps.mfa !== undefined && (await this.deps.mfa.required(user.id))) {
+      const pendingToken = await this.mfaPending.create(
+        user.id,
+        new Date(this.now().getTime() + MFA_PENDING_SECONDS * 1000),
+      );
+      return { ok: false, error: "mfa_required", pendingToken };
+    }
+    return this.startSession(user.id, user.emailVerifiedAt !== null, info);
+  }
+
+  /**
+   * The second step of login for an MFA user: a pending token (single-use, short-lived) plus a code.
+   * Wrong codes are counted and locked by the MfaService behind the gate. Only a pass starts a session.
+   */
+  async completeMfaLogin(
+    pendingToken: unknown,
+    code: unknown,
+    info: RequestInfo = {},
+  ): Promise<LoginResult> {
+    if (this.deps.mfa === undefined || typeof pendingToken !== "string" || pendingToken === "")
+      return { ok: false, error: "invalid" };
+    const pending = await this.mfaPending.take(pendingToken);
+    if (pending === null) return { ok: false, error: "invalid" };
+    const verified = await this.deps.mfa.verify(pending.userId, code);
+    if (!verified.ok) return { ok: false, error: "invalid" };
+    const user = await this.deps.store.findUserById(pending.userId);
+    if (user === null || user.isDisabled) return { ok: false, error: "invalid" };
     return this.startSession(user.id, user.emailVerifiedAt !== null, info);
   }
 
