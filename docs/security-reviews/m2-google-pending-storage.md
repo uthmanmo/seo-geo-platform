@@ -1,0 +1,7 @@
+# M2 Google pending-state storage review
+
+Scope: migration source `0040` and synthetic DB tests only. No connection store for selected properties, token storage, server adapter, application routing, Google authorization, data deletion, or deployed migration. Both integration flags stay false.
+
+The row stores a digest, encrypted verifier, verified site/tenant, actor, session, provider, expiry and consumption timestamp. Composite foreign key binds the site to the workspace. FORCE RLS requires workspace and actor, and current owner/admin membership. No participant or unattended job can access another actor's pending row. The app has insert, select and update rights scoped to specific columns and checks; no DELETE or TRUNCATE. Only an unconsumed, unexpired row for a currently verified site can transition, and a second update cannot reopen it. The SQL tests use the actual non-superuser role and race matching callbacks across two clients.
+
+When wiring the contract, bind the authenticated session ID and site at the server, never parse those from arbitrary user input; actor/site/session/provider and digest all belong in both the store's atomic consume filter and the callback check. The database does not authenticate the session binding on behalf of the application. This slice does not grant actors access to a new Google scope or promise a production connection. Before release: authorization and context wiring, rate limits, sealed verifier retention policy (no purge job), and the separate property/credential storage review.

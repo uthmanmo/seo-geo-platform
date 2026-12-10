@@ -210,6 +210,7 @@ describe("migrations", () => {
       "0037_mfa_pending_logins.sql",
       "0038_site_weekly_audit.sql",
       "0039_free_tool_runs.sql",
+      "0040_sv_google_pending.sql",
     ]);
     expect(files.some((f) => /down|rollback|revert/i.test(f.name))).toBe(false);
     const again = await withClient(db.admin, (c) => migrate(c));
@@ -337,6 +338,7 @@ describe("catalog checks", () => {
         "sv_audit_retention_marks",
         "sv_audit_runs",
         "sv_data_provenance",
+        "sv_google_pending",
         "sv_provider_bindings",
         "sv_provider_usage",
         "sv_site_verifications",

@@ -20,6 +20,8 @@ M2 Google integrations: the offline GSC/GA4 connection contract and both false f
 
 M2 Google property selection: fixture-only site/property matching, stale-inventory rejection and disconnect revision rules. No store, route, Google API, credential or deployment.
 
+M2 pending Google state: additive migration source with local/CI-only verification, actor-bound RLS and single consumption. Not applied to preview or production. No product route uses it.
+
 ## Done
 
 - Setup: AGENTS.md, docs/00-master.md, docs/p0-spec.md, docs/STATE.md.
