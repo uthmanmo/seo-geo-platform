@@ -12,6 +12,8 @@ Internal gap specs batch 3: traffic/market, social, ads research and listings/re
 
 Internal gap specs batch 4: schema builder, sitemap generator and manual submission guide, internal linking and content decline monitor. No code, crawl, provider call or deployment.
 
+Internal gap specs batch 5: social content generator, Google Business Profile actions and Google Ads diagnostics are held for separate decisions. No integration, ads spending, publication or coding is approved in this batch.
+
 ## Done
 
 - Setup: AGENTS.md, docs/00-master.md, docs/p0-spec.md, docs/STATE.md.

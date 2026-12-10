@@ -43,6 +43,14 @@ Rankdar evidence is from its [public descriptions](https://rankdar.com/), not si
 | Internal linking | Advertises internal links in content tooling | [Stored audit link graph and suggestions](specs/internal-linking-tool.md); no CMS writes |
 | Content decline monitor | Advertises content monitor and reminders; exact algorithm unverified | [First-party decline monitor](specs/content-decay-monitor.md); evidence and missing data visible |
 
+## Dec 10, 2026 update: Held Rankdar gaps
+
+| Gap | Rankdar [public description](https://rankdar.com/) | Held Rasad decision |
+| --- | --- | --- |
+| Social content generator | Advertises social posts and short-video scripts | [Draft generator only if approved](specs/social-content-generator.md); no real AI or posts |
+| Business Profile | Advertises Maps and profile work | [Profile actions](specs/google-business-profile-actions.md); permission review, no automatic publication |
+| Google Ads agent | Advertises account reads and checks | [Ads diagnostics](specs/google-ads-account-agent.md); no changes or spend |
+
 ## A. Technical & on-page
 
 | Feature | Rankdar | Semrush | Our plan | Data source | Notes |
