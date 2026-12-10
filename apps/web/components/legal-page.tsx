@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { translate } from "@seo-geo/i18n";
 import type { AppLocale } from "../lib/locale";
 import { legalPagesApproved, type LegalKind } from "../lib/legal";
-import draftText from "../content/legal-draft-ar.json";
+import reviewDraft from "../content/legal-review-draft.json";
 
 /** Title, and noindex until the owner approves the legal text. */
 export function legalMetadata(lang: AppLocale, kind: LegalKind): Metadata {
@@ -12,22 +12,18 @@ export function legalMetadata(lang: AppLocale, kind: LegalKind): Metadata {
   };
 }
 
-interface DraftSection {
-  title: string;
-  paragraphs: string[];
-}
-
-/**
- * The legal pages. The text is the owner draft of Dec 7 (Arabic only), reduced by
- * scripts/build-legal-content.mjs to what can be shown: paragraphs that still need facts from the
- * owner are left out and the section keeps a pending line. No text is written here.
- */
+/** Bilingual copy for review. The original owner draft remains preserved separately. */
 export function LegalPage({ lang, kind }: { lang: AppLocale; kind: LegalKind }) {
   const t = (key: string): string => translate(lang, key);
   const draft = !legalPagesApproved();
-  const sections: DraftSection[] = kind === "contact" ? [] : draftText[kind];
+  const sections = reviewDraft[lang][kind];
   return (
-    <main id="main" className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-10 text-prism-fg">
+    <main
+      id="main"
+      lang={lang}
+      dir={lang === "ar" ? "rtl" : "ltr"}
+      className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-10 leading-relaxed text-prism-fg"
+    >
       {draft ? (
         <p
           role="note"
@@ -37,29 +33,18 @@ export function LegalPage({ lang, kind }: { lang: AppLocale; kind: LegalKind }) 
         </p>
       ) : null}
       <h1 className="m-0 text-3xl font-semibold">{t(`legal.${kind}.title`)}</h1>
-      {kind !== "contact" ? (
-        <p className="m-0 text-sm text-prism-muted">{t("legal.arabicOnly")}</p>
-      ) : null}
-      {kind === "contact" ? (
-        <p className="m-0">{t("legal.contact.body")}</p>
-      ) : (
-        <div lang="ar" dir="rtl" className="flex flex-col gap-6">
-          {sections.map((s) => (
-            <section key={s.title} className="flex flex-col gap-2">
-              <h2 className="m-0 text-lg font-semibold">{s.title}</h2>
-              {s.paragraphs.length === 0 ? (
-                <p className="m-0 text-prism-muted">{translate("ar", "legal.pending")}</p>
-              ) : (
-                s.paragraphs.map((p) => (
-                  <p key={p} className="m-0">
-                    {p}
-                  </p>
-                ))
-              )}
-            </section>
-          ))}
-        </div>
-      )}
+      <div className="flex flex-col gap-6">
+        {sections.map((section) => (
+          <section key={section.title} className="flex flex-col gap-2">
+            <h2 className="m-0 text-lg font-semibold">{section.title}</h2>
+            {section.paragraphs.map((paragraph) => (
+              <p key={paragraph} className="m-0 text-prism-muted">
+                {paragraph}
+              </p>
+            ))}
+          </section>
+        ))}
+      </div>
     </main>
   );
 }

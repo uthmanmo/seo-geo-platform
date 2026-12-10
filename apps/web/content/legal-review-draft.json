@@ -1,0 +1,234 @@
+{
+  "en": {
+    "terms": [
+      {
+        "title": "About Rasad",
+        "paragraphs": [
+          "These draft terms describe Rasad, a website analysis and search visibility service. The operator’s legal name, registration, address and effective date are pending confirmation. The preview does not open new accounts, accept payments or run a public audit."
+        ]
+      },
+      {
+        "title": "Eligibility and accounts",
+        "paragraphs": [
+          "The service is intended for individuals aged 18 or older and for organizations represented by someone authorized to act for them. Keep account information accurate, protect your credentials and tell the operator if you suspect unauthorized use once an official reporting channel is published."
+        ]
+      },
+      {
+        "title": "Workspaces and sites",
+        "paragraphs": [
+          "Workspace owners manage membership and permissions. Add only sites and data you are authorized to manage. Where domain verification is available, use the offered challenge on your own or an authorized domain; a verification request is not a site audit."
+        ]
+      },
+      {
+        "title": "Acceptable use",
+        "paragraphs": [
+          "Do not break applicable law, infringe rights, upload harmful content, try to access accounts or systems without permission, or bypass usage or security controls. Do not submit confidential or personal data unless you have authority to provide it."
+        ]
+      },
+      {
+        "title": "Content and results",
+        "paragraphs": [
+          "You retain rights in the content you provide. The service needs limited permission to process it to perform the requested functions and secure your account. Sample reports use fictional data. Real measurements, if available, are limited to the sources and checks described in the report and do not guarantee rankings, mentions or business outcomes."
+        ]
+      },
+      {
+        "title": "Plans, credits and billing",
+        "paragraphs": [
+          "The pricing page describes plans for comparison. The preview does not take orders or charge you. Any paid order, if offered later, must show its price, renewal terms, credit rules and cancellation and refund terms before purchase."
+        ]
+      },
+      {
+        "title": "Changes, suspension and ending use",
+        "paragraphs": [
+          "Features may be unavailable or changed during preview. Access may be restricted to protect the service, other users or legal rights. You can stop using Rasad at any time. The final terms must state how to close an account, export eligible data and contact the operator."
+        ]
+      },
+      {
+        "title": "Legal rights and questions",
+        "paragraphs": [
+          "Nothing in this draft is intended to remove rights that cannot be waived under applicable law. The governing law, dispute process, liability terms and official contact details will be completed after legal review and before these terms take effect."
+        ]
+      }
+    ],
+    "privacy": [
+      {
+        "title": "Who handles your data",
+        "paragraphs": [
+          "This draft explains what information Rasad may handle when you visit the preview or use an existing account. The legal operator, data controller, official privacy channel and effective date have not yet been confirmed."
+        ]
+      },
+      {
+        "title": "What information is used",
+        "paragraphs": [
+          "Account and workspace functions may use your email, display name, verification status, language preferences, memberships, roles and sites you add. Sign-in uses password hashes, not readable passwords. Session and security records may include session timing, browser information and sign-in or recovery events."
+        ]
+      },
+      {
+        "title": "Why we use information",
+        "paragraphs": [
+          "We use information to deliver account and workspace functions, remember preferences, protect access and prevent abuse. A requested domain verification may check a temporary challenge through DNS or a limited web request. The public crawler and free AI-readiness checker are disabled in the preview. Sample reports are fictional."
+        ]
+      },
+      {
+        "title": "Workspace access and service providers",
+        "paragraphs": [
+          "Workspace information may be visible to authorized members according to their role. Authorized personnel may access information when needed for support or security. Hosting, storage and email services may process information to operate the service; the provider list, locations and any transfer safeguards are pending review."
+        ]
+      },
+      {
+        "title": "Cookies and preferences",
+        "paragraphs": [
+          "The site uses browser preferences such as language and appearance. Signed-in sessions use a cookie to maintain access. The final notice must identify any additional cookies or tracking, their purposes and applicable choices before activation."
+        ]
+      },
+      {
+        "title": "Security, retention and deletion",
+        "paragraphs": [
+          "Account permissions and session controls help protect access. This draft does not promise a specific backup schedule, retention period or deletion deadline. The final notice must state how long data is kept, when exceptions apply and how deletion requests are handled."
+        ]
+      },
+      {
+        "title": "Your choices and requests",
+        "paragraphs": [
+          "Depending on applicable law, you may be able to request access, correction, a copy or deletion, or object to certain uses of data. The official contact route for requests is pending. The service is not intended for anyone under 18. We will date the final notice and explain material changes when required."
+        ]
+      }
+    ],
+    "contact": [
+      {
+        "title": "Product and account support",
+        "paragraphs": [
+          "For help with sign-in, workspace access or using Rasad. The official support channel has not been published."
+        ]
+      },
+      {
+        "title": "Privacy and legal requests",
+        "paragraphs": [
+          "For personal data requests and questions about the terms or privacy notice. The official contact details are pending."
+        ]
+      },
+      {
+        "title": "Security and crawler reports",
+        "paragraphs": [
+          "The official reporting channel is pending. The crawler is off in the preview. Do not share passwords, sign-in codes or sensitive files."
+        ]
+      }
+    ]
+  },
+  "ar": {
+    "terms": [
+      {
+        "title": "عن رصد",
+        "paragraphs": [
+          "تصف مسودة الشروط هذه خدمة رصد لتحليل المواقع وقياس الظهور في البحث. لم يُعتمد بعد الاسم القانوني للجهة المشغلة أو بيانات تسجيلها أو عنوانها أو تاريخ السريان. لا تتيح المعاينة إنشاء حسابات جديدة أو الدفع أو إجراء فحص عام للمواقع."
+        ]
+      },
+      {
+        "title": "الأهلية والحسابات",
+        "paragraphs": [
+          "الخدمة مخصصة للأفراد من سن 18 عامًا فأكثر وللجهات التي يمثلها شخص مخول بالتصرف باسمها. حافظ على دقة بيانات حسابك وسرية بيانات الدخول، وأبلغ الجهة المشغلة عند الاشتباه في استخدام غير مصرح به بعد نشر قناة الإبلاغ الرسمية."
+        ]
+      },
+      {
+        "title": "مساحات العمل والمواقع",
+        "paragraphs": [
+          "يدير مالك مساحة العمل الأعضاء وصلاحياتهم. لا تضف إلا المواقع والبيانات التي تملك حق إدارتها. إذا توفر التحقق من النطاق، فاستخدم طريقة التحقق المعروضة لنطاق تملكه أو تديره بتفويض. طلب التحقق لا يُعد فحصًا للموقع."
+        ]
+      },
+      {
+        "title": "الاستخدام المقبول",
+        "paragraphs": [
+          "لا تخالف الأنظمة المطبقة أو تتعد على حقوق الغير أو ترفع محتوى ضارًا أو تحاول الوصول إلى حساب أو نظام دون إذن أو تتجاوز ضوابط الاستخدام والأمان. لا تقدم بيانات سرية أو شخصية لا تملك صلاحية تقديمها."
+        ]
+      },
+      {
+        "title": "المحتوى والنتائج",
+        "paragraphs": [
+          "تحتفظ بحقوقك في المحتوى الذي تقدمه. وتحتاج الخدمة إذنًا محدودًا لمعالجته لتنفيذ الوظائف المطلوبة وحماية حسابك. تستخدم التقارير النموذجية بيانات افتراضية. أما القياسات الفعلية، عند توفرها، فتقتصر على المصادر والفحوص الموضحة في التقرير ولا تضمن ترتيبًا أو ذكرًا أو نتيجة تجارية بعينها."
+        ]
+      },
+      {
+        "title": "الباقات والأرصدة والفوترة",
+        "paragraphs": [
+          "تعرض صفحة الأسعار الباقات للمقارنة. لا تستقبل المعاينة طلبات شراء ولا تخصم أي مبالغ. إذا أتيح الشراء لاحقًا، يجب بيان السعر وشروط التجديد والأرصدة والإلغاء والاسترداد قبل الشراء."
+        ]
+      },
+      {
+        "title": "التغييرات وتعليق الوصول وإنهاء الاستخدام",
+        "paragraphs": [
+          "قد لا تتوفر بعض الوظائف أثناء المعاينة أو قد تتغير. وقد يُقيد الوصول لحماية الخدمة أو المستخدمين أو الحقوق القانونية. يمكنك التوقف عن استخدام رصد في أي وقت. يجب أن تبين الشروط النهائية طريقة إغلاق الحساب وتصدير البيانات المؤهلة والتواصل مع الجهة المشغلة."
+        ]
+      },
+      {
+        "title": "الحقوق القانونية والاستفسارات",
+        "paragraphs": [
+          "لا تهدف هذه المسودة إلى الانتقاص من الحقوق التي لا يجوز التنازل عنها بموجب النظام المطبق. ستُستكمل أحكام القانون المطبق وتسوية النزاعات والمسؤولية وبيانات التواصل الرسمية بعد المراجعة القانونية وقبل سريان الشروط."
+        ]
+      }
+    ],
+    "privacy": [
+      {
+        "title": "الجهة التي تتعامل مع بياناتك",
+        "paragraphs": [
+          "توضح هذه المسودة المعلومات التي قد يعالجها رصد عند زيارة المعاينة أو استخدام حساب قائم. لم يُعتمد بعد اسم الجهة المشغلة أو المتحكمة في البيانات أو قناة الخصوصية الرسمية أو تاريخ السريان."
+        ]
+      },
+      {
+        "title": "المعلومات المستخدمة",
+        "paragraphs": [
+          "قد تستخدم وظائف الحساب ومساحة العمل بريدك الإلكتروني واسم العرض وحالة التحقق واللغة المفضلة والعضويات والأدوار والمواقع التي تضيفها. يستخدم تسجيل الدخول تجزئات كلمات المرور ولا يخزنها كنص مقروء. وقد تتضمن سجلات الجلسات والأمان توقيت الجلسة ومعلومات المتصفح وأحداث الدخول أو الاسترداد."
+        ]
+      },
+      {
+        "title": "أغراض استخدام المعلومات",
+        "paragraphs": [
+          "تُستخدم المعلومات لتشغيل الحسابات ومساحات العمل وحفظ التفضيلات وحماية الوصول ومنع إساءة الاستخدام. قد يُفحص رمز مؤقت عبر نظام أسماء النطاقات أو طلب ويب محدود عند طلب التحقق من نطاق. زاحف الفحص وأداة جاهزية الذكاء الاصطناعي المجانية غير مفعّلين في المعاينة. والتقارير النموذجية افتراضية."
+        ]
+      },
+      {
+        "title": "الوصول ومزودو الخدمات",
+        "paragraphs": [
+          "قد تظهر معلومات مساحة العمل للأعضاء المخولين وفق أدوارهم. وقد يطّلع عليها الموظفون المخولون عند الحاجة للدعم أو الأمان. قد تعالج خدمات الاستضافة والتخزين والبريد معلومات لتشغيل الخدمة. ولا تزال قائمة المزودين والمواقع وضمانات النقل قيد المراجعة."
+        ]
+      },
+      {
+        "title": "ملفات تعريف الارتباط والتفضيلات",
+        "paragraphs": [
+          "يستخدم الموقع تفضيلات المتصفح مثل اللغة والمظهر. وتستخدم جلسة الحساب ملف تعريف ارتباط للحفاظ على تسجيل الدخول. يجب أن يبين الإشعار النهائي أي ملفات إضافية أو أدوات تتبع وأغراضها والخيارات المتاحة قبل تفعيلها."
+        ]
+      },
+      {
+        "title": "الأمان والاحتفاظ والحذف",
+        "paragraphs": [
+          "تساعد صلاحيات الحساب وضوابط الجلسة على حماية الوصول. لا تعد هذه المسودة بجدول نسخ احتياطي أو مدة احتفاظ أو موعد محدد للحذف. يجب أن يوضح الإشعار النهائي مدة الاحتفاظ ومتى تنطبق الاستثناءات وكيف تُعالج طلبات الحذف."
+        ]
+      },
+      {
+        "title": "خياراتك وطلباتك",
+        "paragraphs": [
+          "بحسب النظام المطبق، قد يمكنك طلب الوصول إلى بياناتك أو تصحيحها أو الحصول على نسخة أو طلب حذفها أو الاعتراض على بعض أوجه استخدامها. قناة تقديم الطلبات الرسمية لم تُعتمد بعد. الخدمة غير مخصصة لمن هم دون 18 عامًا. سيُحدد تاريخ الإشعار النهائي وتُوضح التغييرات الجوهرية عند اللزوم."
+        ]
+      }
+    ],
+    "contact": [
+      {
+        "title": "دعم المنتج والحساب",
+        "paragraphs": [
+          "للمساعدة في تسجيل الدخول أو الوصول إلى مساحة العمل أو استخدام رصد. لم تُنشر قناة الدعم الرسمية بعد."
+        ]
+      },
+      {
+        "title": "طلبات الخصوصية والاستفسارات القانونية",
+        "paragraphs": [
+          "لطلبات البيانات الشخصية والأسئلة حول الشروط أو إشعار الخصوصية. ما زالت بيانات التواصل الرسمية قيد الاعتماد."
+        ]
+      },
+      {
+        "title": "بلاغات الأمان والزاحف",
+        "paragraphs": [
+          "لم تُعتمد قناة البلاغات الرسمية بعد. الزاحف غير مفعّل في المعاينة. لا تشارك كلمات المرور أو رموز تسجيل الدخول أو الملفات الحساسة."
+        ]
+      }
+    ]
+  }
+}
