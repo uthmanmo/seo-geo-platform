@@ -81,6 +81,16 @@ export const TRACKING_QUEUE = spec("ai.tracking-weekly", {
   expireInSeconds: 3600,
 });
 
+/**
+ * Weekly scheduled-audit pass (US-1.4): finds the sites whose workspace turned the weekly audit
+ * on and creates one queued run per due site. No retry: the next pass (or a rerun in the same
+ * week) does the same work, because the weekly idempotency key returns the existing run.
+ */
+export const SCHEDULE_AUDIT_QUEUE = spec("search.audit-schedule-weekly", {
+  retryLimit: 0,
+  expireInSeconds: 3600,
+});
+
 export const QUEUES: readonly QueueSpec[] = [
   TEST_QUEUE,
   EXPIRY_QUEUE,
@@ -89,5 +99,6 @@ export const QUEUES: readonly QueueSpec[] = [
   REAPER_QUEUE,
   RETENTION_QUEUE,
   TRACKING_QUEUE,
+  SCHEDULE_AUDIT_QUEUE,
 ];
 export const EXPIRY_CRON = "*/5 * * * *";
