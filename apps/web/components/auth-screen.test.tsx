@@ -131,6 +131,17 @@ describe("AuthScreen sign-up terms and pause", () => {
     expect(screen.getByRole("status").textContent).toMatch(/paused/);
     expect(document.querySelector("form")).toBeNull();
   });
+  it("offers a login link from the paused sign-up page", () => {
+    render(<AuthScreen locale="en" mode="signup" paused />);
+    const link = screen.getByRole("link", { name: "Log in" });
+    expect(link.getAttribute("href")).toBe("/en/login");
+    expect(screen.getByText(/Already have an account\?/)).toBeTruthy();
+  });
+  it("offers a login link from the paused sign-up page in Arabic", () => {
+    render(<AuthScreen locale="ar" mode="signup" paused />);
+    const link = screen.getByRole("link", { name: "تسجيل الدخول" });
+    expect(link.getAttribute("href")).toBe("/ar/login");
+  });
   it("login is not affected by the pause flag", () => {
     render(<AuthScreen locale="en" mode="login" paused />);
     expect(document.querySelector("form")).not.toBeNull();

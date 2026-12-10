@@ -6,6 +6,7 @@ import { Badge } from "../../../components/ui/badge";
 import { Button } from "../../../components/ui/button";
 import { CopyButton } from "../../../components/ui/copy-button";
 import { resolveLocale } from "../../../lib/locale";
+import { publicSignupOpen } from "../../../lib/legal";
 import { marketingSignupHref } from "../../../lib/marketing";
 import { publicMetadata } from "../../../lib/public-metadata";
 
@@ -35,7 +36,7 @@ export default async function McpPage({
   if (resolved === null) notFound();
   const lang = resolved.lang;
   const t = (key: string): string => translate(lang, key);
-  const signup = marketingSignupHref(lang);
+  const signup = marketingSignupHref(lang, publicSignupOpen());
   return (
     <main
       id="main"

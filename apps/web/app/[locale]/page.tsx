@@ -7,6 +7,7 @@ import Link from "next/link";
 import { Button } from "../../components/ui/button";
 import { MarketingHero } from "../../../../packages/ui/patterns/marketing-hero";
 import { resolveLocale } from "../../lib/locale";
+import { publicSignupOpen } from "../../lib/legal";
 import { marketingSignupHref } from "../../lib/marketing";
 import { homeJsonLd, publicMetadata } from "../../lib/public-metadata";
 
@@ -30,7 +31,7 @@ export default async function HomePage({
   const lang = resolved.lang;
   // The CSP only allows scripts that carry this request's nonce, JSON-LD included.
   const nonce = (await headers()).get("x-nonce") ?? undefined;
-  const signup = marketingSignupHref(lang);
+  const signup = marketingSignupHref(lang, publicSignupOpen());
   return (
     <main id="main">
       <script

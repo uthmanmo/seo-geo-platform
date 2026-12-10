@@ -302,11 +302,19 @@ export function AuthScreen({
 
   const title = mode === "signup" ? copy.signup.title : copy.login.title;
   if (mode === "signup" && paused) {
+    const [beforeLogin, afterLogin] = copy.signup.haveAccount.split("{login}");
     return (
       <AuthCard>
         <h1 className={TITLE_CLASS}>{title}</h1>
         <p role="status" className="text-sm text-prism-muted">
           {copy.signup.paused}
+        </p>
+        <p className="m-0 text-sm text-prism-muted">
+          {beforeLogin}
+          <a className="underline" href={`/${locale}/login`}>
+            {copy.login.submit}
+          </a>
+          {afterLogin}
         </p>
       </AuthCard>
     );
