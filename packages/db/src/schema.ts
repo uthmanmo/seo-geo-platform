@@ -705,6 +705,33 @@ export const svAuditRetentionMarks = pgTable(
   (t) => [index("sv_audit_retention_marks_ws_idx").on(t.workspaceId, t.markedAt)],
 );
 
+export const svGooglePending = pgTable(
+  "sv_google_pending",
+  {
+    workspaceId: uuid("workspace_id")
+      .notNull()
+      .references(() => workspaces.id),
+    siteId: uuid("site_id").notNull(),
+    actorId: uuid("actor_id")
+      .notNull()
+      .references(() => users.id),
+    sessionId: uuid("session_id").notNull(),
+    provider: text("provider").notNull(),
+    stateDigest: text("state_digest").notNull(),
+    sealedVerifier: text("sealed_verifier").notNull(),
+    createdAt: createdAt(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    consumedAt: timestamp("consumed_at", { withTimezone: true }),
+  },
+  (t) => [
+    primaryKey({ columns: [t.workspaceId, t.stateDigest] }),
+    foreignKey({
+      columns: [t.siteId, t.workspaceId],
+      foreignColumns: [svSites.id, svSites.workspaceId],
+    }),
+  ],
+);
+
 export const SCHEMA_TABLES = {
   users,
   oauth_accounts: oauthAccounts,
@@ -723,6 +750,7 @@ export const SCHEMA_TABLES = {
   auth_throttle: authThrottle,
   staff_members: staffMembers,
   sv_sites: svSites,
+  sv_google_pending: svGooglePending,
   free_tool_runs: freeToolRuns,
   sv_site_verifications: svSiteVerifications,
   sv_data_providers: svDataProviders,
