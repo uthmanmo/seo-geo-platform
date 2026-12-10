@@ -23,7 +23,9 @@ export function createEmailProvider(env: Env): EmailProvider {
   if (testDir !== undefined) {
     const parent = dirname(testDir);
     if (
-      !/^\/tmp\/rasad-scratch\/[a-z-]+-[a-zA-Z0-9]+\/mail$/.test(testDir) ||
+      !/^\/tmp\/rasad-scratch\/(?:seed-screenshots|e2e-audit-proof|e2e-http|e2e-browser)-[a-zA-Z0-9]+\/mail$/.test(
+        testDir,
+      ) ||
       realpathSync(parent) !== parent
     ) {
       throw new Error("Invalid Rasad test mail directory");
