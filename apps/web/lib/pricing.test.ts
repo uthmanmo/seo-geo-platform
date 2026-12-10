@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { formatUsd, MONTHLY_USD, PAID_PLANS, PRICE_GROUPS, priceGroupForCountry } from "./pricing";
+import {
+  annualPriceUsd,
+  formatIntervalUsd,
+  formatUsd,
+  MONTHLY_USD,
+  PAID_PLANS,
+  PRICE_GROUPS,
+  priceGroupForCountry,
+} from "./pricing";
 
 describe("pricing config", () => {
   it("matches the owner's table exactly", () => {
@@ -17,6 +25,20 @@ describe("pricing config", () => {
       expect(a).toBeLessThan(b ?? 0);
       expect(b).toBeLessThan(c ?? 0);
     }
+  });
+
+  it("shows the full annual total across country groups and preserves cents", () => {
+    expect(
+      PRICE_GROUPS.map((group) =>
+        PAID_PLANS.map((plan) => annualPriceUsd(MONTHLY_USD[group][plan])),
+      ),
+    ).toEqual([
+      [278.4, 758.4, 1910.4],
+      [240, 662.4, 1718.4],
+      [182.4, 470.4, 1238.4],
+      [86.4, 240, 662.4],
+    ]);
+    expect(formatIntervalUsd(1910.4)).toBe("$1,910.40");
   });
 
   it("formats whole dollars with Latin digits", () => {

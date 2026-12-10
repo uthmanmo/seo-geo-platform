@@ -2,11 +2,12 @@ import { translate } from "@seo-geo/i18n";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
-import Link from "next/link";
-import { Button } from "../../components/ui/button";
+import { PricingCards } from "../../components/pricing-cards";
+import { HomeFaq } from "../../components/home-faq";
 import { RadarSection } from "../../components/radar-section";
 import { HomeHero } from "../../components/home-hero";
 import { resolveLocale } from "../../lib/locale";
+import { priceGroupForCountry } from "../../lib/pricing";
 import { publicSignupOpen } from "../../lib/legal";
 import { marketingSignupHref } from "../../lib/marketing";
 import { homeJsonLd, publicMetadata } from "../../lib/public-metadata";
@@ -30,8 +31,11 @@ export default async function HomePage({
   if (resolved === null) notFound();
   const lang = resolved.lang;
   // The CSP only allows scripts that carry this request's nonce, JSON-LD included.
-  const nonce = (await headers()).get("x-nonce") ?? undefined;
-  const signup = marketingSignupHref(lang, publicSignupOpen());
+  const requestHeaders = await headers();
+  const nonce = requestHeaders.get("x-nonce") ?? undefined;
+  const visitorGroup = priceGroupForCountry(requestHeaders.get("x-visitor-country"));
+  const signupOpen = publicSignupOpen();
+  const signup = marketingSignupHref(lang, signupOpen);
   return (
     <main id="main">
       <script
@@ -44,17 +48,21 @@ export default async function HomePage({
       <RadarSection lang={lang} signupHref={signup} liveDemoHref={`/${lang}/free-audit`} />
       <section
         aria-labelledby="home-pricing-title"
-        className="mx-auto flex w-full max-w-3xl flex-col items-center gap-3 px-4 py-12 text-center text-prism-fg"
+        className="box-border mx-auto flex w-full max-w-5xl flex-col gap-4 px-4 py-12 text-prism-fg"
       >
         <h2 id="home-pricing-title" className="text-2xl font-semibold">
           {translate(lang, "pricing.title")}
         </h2>
-        <p className="m-0 text-prism-muted">{translate(lang, "pricing.intro")}</p>
-        <p className="m-0">{translate(lang, "pricing.free.body")}</p>
-        <Button asChild variant="secondary" className="no-underline">
-          <Link href={`/${lang}/pricing`}>{translate(lang, "pricing.title")}</Link>
-        </Button>
+        <p className="m-0 text-prism-muted">{translate(lang, "pricing.period.intro")}</p>
+        <PricingCards
+          lang={lang}
+          visitorGroup={visitorGroup}
+          signupHref={signup}
+          idPrefix="home-pricing"
+          PlanHeading="h3"
+        />
       </section>
+      <HomeFaq lang={lang} signupOpen={signupOpen} />
     </main>
   );
 }

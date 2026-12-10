@@ -1119,3 +1119,22 @@
 1119,catalog,marketing.radar.svgLabel,Radar illustration with example results,رسم رادار مع نتائج توضيحية,home page radar section (example data),,,pending owner review
 1120,catalog,marketing.radar.title1,Your radar for,رادارك لنتائج,home page radar section (example data),,,pending owner review
 1121,catalog,marketing.radar.title2,Google and AI answers,جوجل وإجابات الذكاء الاصطناعي,home page radar section (example data),,,pending owner review
+1122,catalog,pricing.period.intro,Prices are shown in US dollars and depend on your country.,الأسعار بالدولار الأمريكي وتختلف بحسب بلدك.,home v3 pricing and FAQ,,,pending owner review
+1123,catalog,pricing.period.monthly,Monthly,شهري,home v3 pricing and FAQ,,,pending owner review
+1124,catalog,pricing.period.annual,Annual,سنوي,home v3 pricing and FAQ,,,pending owner review
+1125,catalog,pricing.period.perYear,per year,سنويا,home v3 pricing and FAQ,,,pending owner review
+1126,catalog,pricing.period.creditSummary,"One credit covers one page crawled and analyzed. A standard AI visibility check uses 10 credits for three runs, or 16 on premium engines. Scheduled AI tracking uses no credits.",يكفي رصيد واحد للزحف إلى صفحة واحدة وتحليلها. يستهلك فحص الظهور في الذكاء الاصطناعي 10 أرصدة لثلاث محاولات، أو 16 عبر المحركات المميزة. المتابعة المجدولة لا تستهلك رصيدا.,home v3 pricing and FAQ,,,pending owner review
+1127,catalog,marketing.faq.title,Frequently asked questions,الأسئلة الشائعة,home v3 pricing and FAQ,,,pending owner review
+1128,catalog,marketing.faq.free.question,What does the free trial include?,ماذا تشمل التجربة المجانية؟,home v3 pricing and FAQ,,,pending owner review
+1129,catalog,marketing.faq.free.answer,"One site, a fixed usage limit and no card. There is no time limit.",موقع واحد بحد استخدام ثابت، من دون بطاقة أو مدة محددة.,home v3 pricing and FAQ,,,pending owner review
+1130,catalog,marketing.faq.credits.question,What happens to unused credits?,ماذا يحدث للأرصدة غير المستخدمة؟,home v3 pricing and FAQ,,,pending owner review
+1131,catalog,marketing.faq.credits.answer,Unused credits from the monthly allowance expire at the end of the period. Extra credits you buy do not expire at that reset.,تنتهي صلاحية الأرصدة غير المستخدمة من الحصة الشهرية عند نهاية الفترة. أما الأرصدة الإضافية التي تشتريها فلا تنتهي عند تجديد الحصة.,home v3 pricing and FAQ,,,pending owner review
+1132,catalog,marketing.faq.annual.question,How do you calculate the annual price?,كيف تحسبون السعر السنوي؟,home v3 pricing and FAQ,,,pending owner review
+1133,catalog,marketing.faq.annual.answer,"The annual price is 12 months at the monthly rate, minus the annual discount. The switch shows the full price for the year.",السعر السنوي هو مجموع أسعار 12 شهرا بعد تطبيق الخصم السنوي. يعرض الخيار السنوي سعر السنة كاملة.,home v3 pricing and FAQ,,,pending owner review
+1134,catalog,marketing.faq.arabic.question,Can I use Rasad in Arabic?,هل يمكنني استخدام رصد بالعربية؟,home v3 pricing and FAQ,,,pending owner review
+1135,catalog,marketing.faq.arabic.answer,Yes. The website is available in Arabic and English. Use the language menu to switch.,نعم. الموقع متاح بالعربية والإنجليزية. يمكنك التبديل من قائمة اللغة.,home v3 pricing and FAQ,,,pending owner review
+1136,catalog,marketing.faq.privacy.question,Where can I read about privacy?,أين أجد معلومات الخصوصية؟,home v3 pricing and FAQ,,,pending owner review
+1137,catalog,marketing.faq.privacy.answer,Open Privacy in the footer for the current status of our privacy notice.,افتح صفحة الخصوصية من أسفل الموقع للاطلاع على حالة إشعار الخصوصية.,home v3 pricing and FAQ,,,pending owner review
+1138,catalog,marketing.faq.signup.question,Can I create an account?,هل يمكنني إنشاء حساب؟,home v3 pricing and FAQ,,,pending owner review
+1139,catalog,marketing.faq.signup.answer,"New sign-ups are paused. If you already have an account, you can still sign in.",إنشاء الحسابات الجديدة متوقف مؤقتا. إذا كان لديك حساب، يمكنك تسجيل الدخول.,home v3 pricing and FAQ,,,pending owner review
+1140,catalog,marketing.faq.signup.open,Use Start free to create an account.,اختر ابدأ مجانا لإنشاء حساب.,home v3 pricing and FAQ,,,pending owner review

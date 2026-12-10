@@ -44,5 +44,12 @@
     "pro": "Pro"
   },
   "title": "Pricing",
-  "trackingLimits": "AI tracking limits, checked weekly: Pro up to 30 prompts on 3 engines, Agency up to 150 prompts on 5 engines. Not included in Basic."
+  "trackingLimits": "AI tracking limits, checked weekly: Pro up to 30 prompts on 3 engines, Agency up to 150 prompts on 5 engines. Not included in Basic.",
+  "period": {
+    "intro": "Prices are shown in US dollars and depend on your country.",
+    "monthly": "Monthly",
+    "annual": "Annual",
+    "perYear": "per year",
+    "creditSummary": "One credit covers one page crawled and analyzed. A standard AI visibility check uses 10 credits for three runs, or 16 on premium engines. Scheduled AI tracking uses no credits."
+  }
 }

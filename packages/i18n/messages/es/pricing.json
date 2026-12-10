@@ -44,5 +44,12 @@
     "pro": null
   },
   "title": null,
-  "trackingLimits": null
+  "trackingLimits": null,
+  "period": {
+    "intro": null,
+    "monthly": null,
+    "annual": null,
+    "perYear": null,
+    "creditSummary": null
+  }
 }
