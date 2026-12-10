@@ -57,6 +57,8 @@ jobs:
         run: node scripts/zero-delete.mjs --history "$BASE_SHA" "$HEAD_SHA"
       - name: Zero-delete guard self-test
         run: node --test scripts/zero-delete.test.mjs
+      - name: Encrypted backup offline self-test
+        run: bash scripts/ops/backup-encrypted.test.sh
       - name: Secret scan (PR commits, or full history on main)
         env:
           EVENT_NAME: ${{ github.event_name }}
