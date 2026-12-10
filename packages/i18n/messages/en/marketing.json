@@ -1,6 +1,7 @@
 {
   "cta": {
     "checkSite": "Check your site",
+    "liveDemo": "Live demo",
     "login": "Log in",
     "startFree": "Start free"
   },
@@ -12,6 +13,9 @@
     "submit": "Run free audit",
     "subtitle": "Enter your website address and see what Google and AI assistants find.",
     "title": "Run a free website audit"
+  },
+  "hero": {
+    "chip": "Free tools"
   },
   "illustrationLabel": "Illustration",
   "site": {
@@ -36,6 +40,28 @@
       "label": "Main navigation",
       "mcp": "AI apps (MCP)",
       "pricing": "Pricing"
+    }
+  },
+  "tools": {
+    "ai": {
+      "body": "See whether AI assistants mention your business.",
+      "title": "AI visibility check"
+    },
+    "audit": {
+      "body": "Find what holds your site back on Google.",
+      "title": "Site audit"
+    },
+    "keywords": {
+      "body": "Find what your customers search for.",
+      "title": "Keyword ideas"
+    },
+    "rank": {
+      "body": "Track your positions over time.",
+      "title": "Rank tracker"
+    },
+    "schema": {
+      "body": "Add structured data without writing code.",
+      "title": "Schema builder"
     }
   }
 }

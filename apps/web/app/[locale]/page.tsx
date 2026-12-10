@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { RadarSweep } from "../../../../packages/ui/motion/radar-sweep";
 import Link from "next/link";
 import { Button } from "../../components/ui/button";
+import { HomeHero } from "../../components/home-hero";
 import { MarketingHero } from "../../../../packages/ui/patterns/marketing-hero";
 import { resolveLocale } from "../../lib/locale";
 import { publicSignupOpen } from "../../lib/legal";
@@ -40,7 +41,9 @@ export default async function HomePage({
         // JSON-LD built by homeJsonLd: name and URL only, `<` escaped.
         dangerouslySetInnerHTML={{ __html: homeJsonLd(lang) }}
       />
+      <HomeHero lang={lang} signupHref={signup} />
       <MarketingHero
+        headingLevel="h2"
         brand={<bdi>رصد {/* jsx-literal:allow brand lockup */}</bdi>}
         title={translate(lang, "trial.lp.title")}
         actions={

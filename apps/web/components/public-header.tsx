@@ -11,6 +11,8 @@ export interface PublicHeaderProps {
   closeLabel: string;
   links: readonly { key: string; href: string; label: string }[];
   startFree: { href: string; label: string };
+  /** Outline button next to Start free. Points at /free-audit until the sample report page ships. */
+  liveDemo: { href: string; label: string };
   /** Theme toggle and language switch, rendered by the server layout. */
   controls: ReactNode;
   logo: ReactNode;
@@ -18,6 +20,8 @@ export interface PublicHeaderProps {
 
 const LINK =
   "rounded-prism-button px-3 py-2 text-sm no-underline font-medium text-prism-fg transition duration-200 ease-prism hover:bg-prism-track motion-reduce:transition-none";
+const OUTLINE =
+  "h-9 items-center rounded-prism-button border border-prism-border bg-prism-bg px-4 text-sm font-medium text-prism-fg no-underline transition duration-200 ease-prism hover:bg-prism-track motion-reduce:transition-none";
 const SOLID =
   "h-9 items-center rounded-prism-button bg-prism-accent px-4 text-sm font-medium text-prism-on-accent transition duration-200 ease-prism no-underline hover:opacity-90 motion-reduce:transition-none";
 
@@ -49,6 +53,9 @@ export function PublicHeader(props: PublicHeaderProps) {
         </nav>
         <div className="ms-auto flex items-center gap-2">
           {props.controls}
+          <a href={props.liveDemo.href} className={`${OUTLINE} hidden md:inline-flex`}>
+            {props.liveDemo.label}
+          </a>
           <a href={props.startFree.href} className={`${SOLID} hidden md:inline-flex`}>
             {props.startFree.label}
           </a>
@@ -81,7 +88,10 @@ export function PublicHeader(props: PublicHeaderProps) {
               {link.label}
             </a>
           ))}
-          <a href={props.startFree.href} className={`${SOLID} mt-2 flex justify-center`}>
+          <a href={props.liveDemo.href} className={`${OUTLINE} mt-2 flex justify-center`}>
+            {props.liveDemo.label}
+          </a>
+          <a href={props.startFree.href} className={`${SOLID} flex justify-center`}>
             {props.startFree.label}
           </a>
         </nav>

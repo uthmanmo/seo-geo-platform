@@ -1098,3 +1098,15 @@
 1098,catalog,marketing.site.nav.freeTools,Free tools,أدوات مجانية,public header and footer,,,pending owner review
 1099,catalog,meta.freeAudit.description,Enter your website address and get a free audit of how Google and AI assistants see it.,اكتب عنوان موقعك واحصل على فحص مجاني يوضح كيف يراه جوجل ومساعدات الذكاء الاصطناعي.,"/free-audit page, search result and tab title",,,pending owner review
 1100,catalog,meta.freeAudit.title,Free website audit,فحص مجاني للموقع,"/free-audit page, search result and tab title",,,pending owner review
+1101,catalog,marketing.cta.liveDemo,Live demo,عرض مباشر,public header and home page,,,pending owner review
+1102,catalog,marketing.hero.chip,Free tools,أدوات مجانية,home page hero and tool cards,,,pending owner review
+1103,catalog,marketing.tools.ai.body,See whether AI assistants mention your business.,اعرف هل تذكر مساعدات الذكاء الاصطناعي نشاطك التجاري.,home page hero and tool cards,,,pending owner review
+1104,catalog,marketing.tools.ai.title,AI visibility check,فحص الظهور في الذكاء الاصطناعي,home page hero and tool cards,,,pending owner review
+1105,catalog,marketing.tools.audit.body,Find what holds your site back on Google.,اكتشف ما يعيق موقعك في جوجل.,home page hero and tool cards,,,pending owner review
+1106,catalog,marketing.tools.audit.title,Site audit,فحص الموقع,home page hero and tool cards,,,pending owner review
+1107,catalog,marketing.tools.keywords.body,Find what your customers search for.,اعرف ما يبحث عنه عملاؤك.,home page hero and tool cards,,,pending owner review
+1108,catalog,marketing.tools.keywords.title,Keyword ideas,أفكار الكلمات المفتاحية,home page hero and tool cards,,,pending owner review
+1109,catalog,marketing.tools.rank.body,Track your positions over time.,تابع مواقعك في نتائج البحث مع الوقت.,home page hero and tool cards,,,pending owner review
+1110,catalog,marketing.tools.rank.title,Rank tracker,متابعة الترتيب,home page hero and tool cards,,,pending owner review
+1111,catalog,marketing.tools.schema.body,Add structured data without writing code.,أضف البيانات المنظمة دون كتابة شيفرة.,home page hero and tool cards,,,pending owner review
+1112,catalog,marketing.tools.schema.title,Schema builder,منشئ البيانات المنظمة,home page hero and tool cards,,,pending owner review
