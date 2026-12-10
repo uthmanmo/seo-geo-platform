@@ -1,0 +1,11 @@
+{
+  "bg": "radial-gradient(900px 620px at 72% 35%, #2A2475 0%, #0B1030 62%, #070A1F 100%)",
+  "chip-bg": "#1D1B5C",
+  "chip-border": "#4A4F8A",
+  "ring": "#3A3F85",
+  "text": "#FFFFFF",
+  "body": "#B4BCF0",
+  "mint": "#2DE2C0",
+  "violet": "#8F88FF",
+  "sweep": "rgba(45, 226, 192, 0.35)"
+}

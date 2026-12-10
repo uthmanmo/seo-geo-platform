@@ -18,6 +18,17 @@
     "chip": "Free tools"
   },
   "illustrationLabel": "Illustration",
+  "radar": {
+    "chip": "Radar",
+    "chipAi": "AI answer mentions your business",
+    "chipQuery": "Search: dentist in Jeddah",
+    "chipRank": "Keyword position: 4",
+    "example": "Example",
+    "subtitle": "See examples of search rankings and mentions in AI answers, or start a free site audit.",
+    "svgLabel": "Radar illustration with example results",
+    "title1": "Your radar for",
+    "title2": "Google and AI answers"
+  },
   "site": {
     "footer": {
       "contact": "Contact",

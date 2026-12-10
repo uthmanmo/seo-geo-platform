@@ -6,6 +6,7 @@ import space from "./space.json" with { type: "json" };
 import shadow from "./shadow.json" with { type: "json" };
 import z from "./z.json" with { type: "json" };
 import prism from "./prism.json" with { type: "json" };
+import radar from "./radar.json" with { type: "json" };
 import prismDark from "./prism-dark.json" with { type: "json" };
 
 function block(selector: string, theme: "light" | "dark"): string {
@@ -50,6 +51,12 @@ function prismDarkBlock(): string {
   return `:root[data-theme="dark"] {\n${lines.join("\n")}\n}`;
 }
 
+/** Radar section colours (marketing home v3 spec section 2). Same in both themes. */
+function radarBlock(): string {
+  const lines = Object.entries(radar).map(([token, value]) => `  --radar-${token}: ${value};`);
+  return `:root {\n${lines.join("\n")}\n}`;
+}
+
 export function renderTokensCss(): string {
   const shared: string[] = [];
   for (const [token, value] of Object.entries(space))
@@ -74,6 +81,7 @@ export function renderTokensCss(): string {
     `:root {\n${shared.join("\n")}\n}`,
     prismBlock(),
     prismDarkBlock(),
+    radarBlock(),
     "",
   ].join("\n");
 }
