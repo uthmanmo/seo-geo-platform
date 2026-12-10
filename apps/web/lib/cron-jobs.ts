@@ -6,7 +6,8 @@
 import { timingSafeEqual } from "node:crypto";
 import type pg from "pg";
 import { listTrackingWorkspaces, type Queryable } from "@seo-geo/db/ai-tracking";
-import { AiQuota, AiTracking, Ledger } from "@seo-geo/credits";
+import { AiQuota, AiTracking, Ledger, type TrackingEngine } from "@seo-geo/credits";
+import { resolvePlanEngines } from "@seo-geo/providers";
 import {
   drainQueues,
   enqueueOncePerWindow,
@@ -71,8 +72,9 @@ export function buildCronHandlers(
       // Same pass as the worker's runTrackingPass: a failing workspace is skipped, the others go on.
       for (const w of await listTrackingWorkspaces(db, trackingLimit)) {
         try {
-          // No real tracking engine adapter exists yet: an empty list means nothing is called.
-          const engines: never[] = [];
+          // The engine list comes from the plan config. No factory is passed (the live switch is off and
+          // no key is wired), so every plan resolves to an empty list and nothing is called.
+          const { engines } = resolvePlanEngines<TrackingEngine>(w.plan, {});
           if (engines.length === 0) continue;
           await tracking.runWeek(w.workspaceId, { plan: w.plan, engines, at: new Date() });
         } catch {
