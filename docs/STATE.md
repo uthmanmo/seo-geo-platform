@@ -16,6 +16,8 @@ Internal gap specs batch 5: social content generator, Google Business Profile ac
 
 Internal gap specs batch 6: one-off credit packs and M6 bulk link/disavow review. No payment, provider access, crawler, disavow submission or release action.
 
+M2 Google integrations: the offline GSC/GA4 connection contract and both false flags are ready for fixture review. Not mounted; no property selection, persistent store, sync, account setup or real API adapter.
+
 ## Done
 
 - Setup: AGENTS.md, docs/00-master.md, docs/p0-spec.md, docs/STATE.md.

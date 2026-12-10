@@ -4,6 +4,9 @@ export const flags = {
   reports: false,
   /** US-1.5 public free tools (AI readiness). Off everywhere until the owner says go. */
   freeTools: false,
+  /** M2 integrations: not mounted or enabled. */
+  gscConnect: false,
+  ga4Connect: false,
 } as const;
 
 export type FlagName = keyof typeof flags;
