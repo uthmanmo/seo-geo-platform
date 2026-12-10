@@ -1,6 +1,7 @@
 {
   "cta": {
     "checkSite": null,
+    "liveDemo": null,
     "login": null,
     "startFree": null
   },
@@ -12,6 +13,9 @@
     "submit": null,
     "subtitle": null,
     "title": null
+  },
+  "hero": {
+    "chip": null
   },
   "illustrationLabel": null,
   "site": {
@@ -36,6 +40,28 @@
       "label": null,
       "mcp": null,
       "pricing": null
+    }
+  },
+  "tools": {
+    "ai": {
+      "body": null,
+      "title": null
+    },
+    "audit": {
+      "body": null,
+      "title": null
+    },
+    "keywords": {
+      "body": null,
+      "title": null
+    },
+    "rank": {
+      "body": null,
+      "title": null
+    },
+    "schema": {
+      "body": null,
+      "title": null
     }
   }
 }

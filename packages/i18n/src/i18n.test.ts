@@ -14,12 +14,12 @@ describe("catalog", () => {
     expect(ARABIC_NEEDS_NATIVE_REVIEW).toBe(true);
   });
 
-  it("has 1137 keys in Arabic and English with the same placeholders", () => {
+  it("has 1149 keys in Arabic and English with the same placeholders", () => {
     expect(catalogProblems("ar", "en")).toEqual([]);
     const strings = [...flattenMessages("en").values()].filter(
       (value) => typeof value === "string",
     );
-    expect(strings).toHaveLength(1137);
+    expect(strings).toHaveLength(1149);
   });
 });
 

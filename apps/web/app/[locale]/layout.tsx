@@ -111,6 +111,10 @@ export default async function LocaleLayout({
               href: marketingSignupHref(resolved.lang, publicSignupOpen()),
               label: translate(resolved.lang, "marketing.cta.startFree"),
             }}
+            liveDemo={{
+              href: `/${resolved.lang}/free-audit`,
+              label: translate(resolved.lang, "marketing.cta.liveDemo"),
+            }}
             logo={<BilingualLockup />}
             controls={
               <>
