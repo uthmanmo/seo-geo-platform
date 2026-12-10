@@ -28,6 +28,8 @@ M2 Google selected-connection storage: additive migration source with verified h
 
 M2 Google grant handling: unmounted property/revision-bound encryption and expected-revision SQL writes. No app route or real credentials; both flags remain false.
 
+M2 offline Google selection ticket: binds temporary property inventory to the exact encrypted grant and active manager/session context. Not a route or connected integration.
+
 ## Done
 
 - Setup: AGENTS.md, docs/00-master.md, docs/p0-spec.md, docs/STATE.md.
