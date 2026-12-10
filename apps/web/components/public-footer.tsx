@@ -20,7 +20,13 @@ export function PublicFooter({
     >
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 md:grid-cols-[1.5fr_1fr_1fr_1fr]">
         <div className="flex flex-col gap-3">
-          <span className="text-lg font-semibold">{logo}</span>
+          <a
+            href={`/${lang}`}
+            title={translate(lang, "marketing.site.home")}
+            className="self-start rounded-prism-button text-lg font-semibold text-prism-fg"
+          >
+            {logo}
+          </a>
         </div>
         {footerColumns(lang).map((column) => (
           <nav key={column.key} aria-labelledby={`footer-${column.key}`}>
@@ -36,7 +42,7 @@ export function PublicFooter({
                   >
                     {translate(
                       lang,
-                      column.key === "product"
+                      column.key === "product" && link.key !== "sampleReport"
                         ? `marketing.site.nav.${link.key}`
                         : `marketing.site.footer.${link.key}`,
                     )}
