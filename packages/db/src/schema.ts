@@ -497,6 +497,27 @@ export const keywordRanks = pgTable(
   ],
 );
 
+export const reports = pgTable(
+  "reports",
+  {
+    id: uuid("id").primaryKey(),
+    workspaceId: uuid("workspace_id")
+      .notNull()
+      .references(() => workspaces.id),
+    kind: text("kind").notNull(),
+    lang: text("lang").notNull(),
+    params: jsonb("params")
+      .notNull()
+      .default(sql`'{}'::jsonb`),
+    result: jsonb("result").notNull(),
+    credits: integer("credits").notNull(),
+    source: text("source").notNull(),
+    createdBy: uuid("created_by").references(() => users.id),
+    createdAt: createdAt(),
+  },
+  (t) => [index("reports_ws_idx").on(t.workspaceId, t.createdAt.desc())],
+);
+
 export const engineCallLog = pgTable("engine_call_log", {
   id: uuid("id").primaryKey().defaultRandom(),
   costClass: text("cost_class").notNull(),
@@ -687,6 +708,7 @@ export const SCHEMA_TABLES = {
   ai_tracking_results: aiTrackingResults,
   tracked_keywords: trackedKeywords,
   keyword_ranks: keywordRanks,
+  reports: reports,
   sv_source_licenses: svSourceLicenses,
   sv_data_provenance: svDataProvenance,
   sv_score_configs: svScoreConfigs,
