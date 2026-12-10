@@ -19,6 +19,7 @@ export interface ThemeToggleLabels {
   dark: string;
 }
 
+const THEME_EVENT = "rasad:themechange";
 const DARK_QUERY = "(prefers-color-scheme: dark)";
 
 function mediaQuery(): MediaQueryList | null {
@@ -59,8 +60,16 @@ export function ThemeToggle({
     };
     sync();
     query?.addEventListener("change", sync);
+    // Another toggle on the same page (header and footer) changed the choice.
+    const reread = (): void => {
+      const next = parseTheme(/(?:^|; )theme=(light|dark|system)/.exec(document.cookie)?.[1]);
+      setChoice(next);
+      setDark(resolveTheme(next, mediaQuery()?.matches ?? false) === "dark");
+    };
+    window.addEventListener(THEME_EVENT, reread);
     return () => {
       query?.removeEventListener("change", sync);
+      window.removeEventListener(THEME_EVENT, reread);
     };
   }, []);
 
@@ -87,6 +96,7 @@ export function ThemeToggle({
           // Storage can be blocked; the cookie still holds the choice.
         }
         apply(next);
+        window.dispatchEvent(new Event(THEME_EVENT));
       }}
     >
       <Icon aria-hidden="true" size={18} className="shrink-0" />
