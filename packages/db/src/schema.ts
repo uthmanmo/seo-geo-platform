@@ -99,6 +99,17 @@ export const userMfa = pgTable("user_mfa", {
   createdAt: createdAt(),
 });
 
+export const mfaPendingLogins = pgTable("mfa_pending_logins", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  tokenHash: text("token_hash").notNull().unique(),
+  userId: uuid("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  usedAt: timestamp("used_at", { withTimezone: true }),
+  createdAt: createdAt(),
+});
+
 export const mfaRecoveryCodes = pgTable(
   "mfa_recovery_codes",
   {
@@ -686,6 +697,7 @@ export const SCHEMA_TABLES = {
   email_tokens: emailTokens,
   user_mfa: userMfa,
   mfa_recovery_codes: mfaRecoveryCodes,
+  mfa_pending_logins: mfaPendingLogins,
   workspaces,
   memberships,
   credit_reservations: creditReservations,

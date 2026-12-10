@@ -48,6 +48,7 @@ const AUTH_TABLES = [
   "email_tokens",
   "user_mfa",
   "mfa_recovery_codes",
+  "mfa_pending_logins",
 ] as const;
 const AUTH_FUNCTIONS = [
   "ai_tracking_workspaces",
@@ -70,6 +71,9 @@ const AUTH_FUNCTIONS = [
   "auth_mfa_count_recovery",
   "auth_mfa_enable",
   "auth_mfa_get",
+  "auth_mfa_pending_consume",
+  "auth_mfa_pending_create",
+  "auth_mfa_pending_peek",
   "auth_mfa_put_pending",
   "auth_mfa_record_failure",
   "auth_mfa_remove",
@@ -202,6 +206,7 @@ describe("migrations", () => {
       "0034_user_mfa.sql",
       "0035_keyword_tracking.sql",
       "0036_reports.sql",
+      "0037_mfa_pending_logins.sql",
     ]);
     expect(files.some((f) => /down|rollback|revert/i.test(f.name))).toBe(false);
     const again = await withClient(db.admin, (c) => migrate(c));

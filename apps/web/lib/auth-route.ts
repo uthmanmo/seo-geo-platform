@@ -7,6 +7,7 @@ const ROUTES = new Map<string, keyof Handlers>(
     signup: "signup",
     "verify-email": "verifyEmail",
     login: "login",
+    "mfa-verify": "mfaVerify",
     logout: "logout",
     "logout-all": "logoutAll",
     "request-password-reset": "requestPasswordReset",

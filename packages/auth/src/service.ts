@@ -378,10 +378,13 @@ export class AuthService {
   ): Promise<LoginResult> {
     if (this.deps.mfa === undefined || typeof pendingToken !== "string" || pendingToken === "")
       return { ok: false, error: "invalid" };
-    const pending = await this.mfaPending.take(pendingToken);
+    const pending = await this.mfaPending.peek(pendingToken);
     if (pending === null) return { ok: false, error: "invalid" };
+    // A wrong code leaves the token usable until it expires: the MFA lockout limits guessing, and the
+    // user can retype the code without the password. Only a pass spends the token, exactly once.
     const verified = await this.deps.mfa.verify(pending.userId, code);
     if (!verified.ok) return { ok: false, error: "invalid" };
+    if (!(await this.mfaPending.consume(pendingToken))) return { ok: false, error: "invalid" };
     const user = await this.deps.store.findUserById(pending.userId);
     if (user === null || user.isDisabled) return { ok: false, error: "invalid" };
     return this.startSession(user.id, user.emailVerifiedAt !== null, info);

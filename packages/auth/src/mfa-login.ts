@@ -19,8 +19,10 @@ export interface LoginMfa {
 /** Single-use pending-login tokens, keyed by hash like sessions. */
 export interface MfaPendingStore {
   create(userId: string, expiresAt: Date): Promise<string>;
-  /** Consumes the token. Null when it is unknown, used or expired. */
-  take(token: string): Promise<{ userId: string } | null>;
+  /** Reads the token without spending it. Null when it is unknown, used or expired. */
+  peek(token: string): Promise<{ userId: string } | null>;
+  /** Spends the token. True for exactly one caller. */
+  consume(token: string): Promise<boolean>;
 }
 
 const hash = (token: string): string => createHash("sha256").update(token).digest("hex");
@@ -36,13 +38,19 @@ export class InMemoryMfaPendingStore implements MfaPendingStore {
     return Promise.resolve(token);
   }
 
-  take(token: string): Promise<{ userId: string } | null> {
+  peek(token: string): Promise<{ userId: string } | null> {
+    const row = this.pending.get(hash(token));
+    if (row === undefined || row.expiresAt.getTime() <= this.now().getTime())
+      return Promise.resolve(null);
+    return Promise.resolve({ userId: row.userId });
+  }
+
+  consume(token: string): Promise<boolean> {
     const key = hash(token);
     const row = this.pending.get(key);
-    if (row === undefined) return Promise.resolve(null);
-    this.pending.delete(key); // single-use, even when expired
-    if (row.expiresAt.getTime() <= this.now().getTime()) return Promise.resolve(null);
-    return Promise.resolve({ userId: row.userId });
+    if (row === undefined) return Promise.resolve(false);
+    this.pending.delete(key);
+    return Promise.resolve(row.expiresAt.getTime() > this.now().getTime());
   }
 }
 
