@@ -74,5 +74,33 @@
       "body": "Add structured data without writing code.",
       "title": "Schema builder"
     }
+  },
+  "faq": {
+    "title": "Frequently asked questions",
+    "free": {
+      "question": "What does the free trial include?",
+      "answer": "One site, a fixed usage limit and no card. There is no time limit."
+    },
+    "credits": {
+      "question": "What happens to unused credits?",
+      "answer": "Unused credits from the monthly allowance expire at the end of the period. Extra credits you buy do not expire at that reset."
+    },
+    "annual": {
+      "question": "How do you calculate the annual price?",
+      "answer": "The annual price is 12 months at the monthly rate, minus the annual discount. The switch shows the full price for the year."
+    },
+    "arabic": {
+      "question": "Can I use Rasad in Arabic?",
+      "answer": "Yes. The website is available in Arabic and English. Use the language menu to switch."
+    },
+    "privacy": {
+      "question": "Where can I read about privacy?",
+      "answer": "Open Privacy in the footer for the current status of our privacy notice."
+    },
+    "signup": {
+      "question": "Can I create an account?",
+      "answer": "New sign-ups are paused. If you already have an account, you can still sign in.",
+      "open": "Use Start free to create an account."
+    }
   }
 }

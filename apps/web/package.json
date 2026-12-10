@@ -9,6 +9,7 @@
     "build": "next build"
   },
   "dependencies": {
+    "@number-flow/react": "0.6.2",
     "@radix-ui/react-slot": "1.5.0",
     "@seo-geo/auth": "workspace:*",
     "@seo-geo/config": "workspace:*",

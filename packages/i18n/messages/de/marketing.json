@@ -74,5 +74,33 @@
       "body": null,
       "title": null
     }
+  },
+  "faq": {
+    "title": null,
+    "free": {
+      "question": null,
+      "answer": null
+    },
+    "credits": {
+      "question": null,
+      "answer": null
+    },
+    "annual": {
+      "question": null,
+      "answer": null
+    },
+    "arabic": {
+      "question": null,
+      "answer": null
+    },
+    "privacy": {
+      "question": null,
+      "answer": null
+    },
+    "signup": {
+      "question": null,
+      "answer": null,
+      "open": null
+    }
   }
 }
