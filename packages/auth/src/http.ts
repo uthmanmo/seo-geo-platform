@@ -1,5 +1,6 @@
 import type { AuthConfig } from "./config.ts";
 import { MFA_PENDING_SECONDS } from "./mfa-login.ts";
+import type { MfaService } from "./mfa.ts";
 import type { AuthService, RequestInfo } from "./service.ts";
 
 // Framework-neutral HTTP handlers (Web Request in, Response out). The Next.js route files that mount
@@ -17,6 +18,8 @@ export interface AuthHandlerOptions {
    */
   getClientIp: (request: Request) => string | undefined;
   maxBodyBytes?: number;
+  /** Enrollment and management of the second factor. Left out, the mfa-* management handlers answer 404. */
+  mfa?: MfaService;
 }
 
 const JSON_HEADERS = {
@@ -121,6 +124,28 @@ export function createAuthHandlers(options: AuthHandlerOptions) {
   const field = (body: unknown, name: string): unknown =>
     typeof body === "object" && body !== null ? (body as Record<string, unknown>)[name] : undefined;
 
+  const notFound = (): Response => json(404, { code: "not_found" });
+  const mfaFail = (reason: string): Response =>
+    reason === "locked"
+      ? json(429, { code: "auth.mfa_locked" })
+      : reason === "invalid"
+        ? json(400, { code: "auth.mfa_invalid" })
+        : json(409, { code: `auth.mfa_${reason}` });
+
+  /** Signed-in guard for the MFA management handlers. */
+  async function signedIn(
+    request: Request,
+  ): Promise<Response | { body: unknown; userId: string; mfa: MfaService }> {
+    const g = await guard(request);
+    if (g instanceof Response) return g;
+    if (options.mfa === undefined) return notFound();
+    const session = await service.validateSession(
+      readCookie(request.headers.get("cookie"), config.cookie.name),
+    );
+    if (session === null) return json(401, { code: "auth.unauthenticated" });
+    return { body: g.body, userId: session.userId, mfa: options.mfa };
+  }
+
   return {
     async signup(request: Request): Promise<Response> {
       const g = await guard(request);
@@ -185,6 +210,45 @@ export function createAuthHandlers(options: AuthHandlerOptions) {
         ]);
       }
       return json(401, { code: "auth.mfa_invalid" });
+    },
+
+    async mfaStatus(request: Request): Promise<Response> {
+      const a = await signedIn(request);
+      if (a instanceof Response) return a;
+      return json(200, await a.mfa.status(a.userId));
+    },
+
+    /** Step 1 of enrollment: returns the secret and the otpauth URI once. Protects nothing until confirmed. */
+    async mfaEnrollStart(request: Request): Promise<Response> {
+      const a = await signedIn(request);
+      if (a instanceof Response) return a;
+      const label = (await service.accountEmail(a.userId)) ?? "account";
+      const r = await a.mfa.beginEnrollment(a.userId, label);
+      if (!r.ok) return mfaFail(r.reason);
+      return json(200, { secret: r.secret, otpauthUri: r.otpauthUri });
+    },
+
+    /** Step 2: a code from the app turns MFA on and returns the recovery codes, shown once. */
+    async mfaEnrollConfirm(request: Request): Promise<Response> {
+      const a = await signedIn(request);
+      if (a instanceof Response) return a;
+      const r = await a.mfa.confirmEnrollment(a.userId, field(a.body, "code"));
+      if (!r.ok) return mfaFail(r.reason);
+      return json(200, { recoveryCodes: r.recoveryCodes });
+    },
+
+    async mfaDisable(request: Request): Promise<Response> {
+      const a = await signedIn(request);
+      if (a instanceof Response) return a;
+      const r = await a.mfa.disable(a.userId, field(a.body, "code"));
+      return r.ok ? json(200, { ok: true }) : mfaFail(r.reason);
+    },
+
+    async mfaRecoveryRegenerate(request: Request): Promise<Response> {
+      const a = await signedIn(request);
+      if (a instanceof Response) return a;
+      const r = await a.mfa.regenerateRecoveryCodes(a.userId, field(a.body, "code"));
+      return r.ok ? json(200, { recoveryCodes: r.recoveryCodes }) : mfaFail(r.reason);
     },
 
     async logout(request: Request): Promise<Response> {

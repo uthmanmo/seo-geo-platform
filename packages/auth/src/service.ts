@@ -367,6 +367,12 @@ export class AuthService {
     return this.startSession(user.id, user.emailVerifiedAt !== null, info);
   }
 
+  /** Email address of a user, for labels such as the authenticator entry name. Null when unknown. */
+  async accountEmail(userId: string): Promise<string | null> {
+    const user = await this.deps.store.findUserById(userId);
+    return user === null ? null : user.email;
+  }
+
   /**
    * The second step of login for an MFA user: a pending token (single-use, short-lived) plus a code.
    * Wrong codes are counted and locked by the MfaService behind the gate. Only a pass starts a session.

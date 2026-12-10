@@ -34,6 +34,14 @@ export function createAuthServer(env: Env): AuthServer {
   const config = createAuthConfig({
     cookie: secure ? { name: "__Host-session", secure: true } : { name: "session", secure: false },
   });
+  const mfaService = new MfaService({
+    store: new PgMfaStore(getPool()),
+    keyring: createKeyring({
+      current: env.ENCRYPTION_KEY_CURRENT,
+      previous: env.ENCRYPTION_KEY_PREVIOUS,
+    }),
+    issuer: "Rasad",
+  });
   const service = new AuthService({
     store: new PgAuthStore(getPool()),
     mailer: createProviderMailer(createEmailProvider(env), env.APP_URL),
@@ -44,22 +52,14 @@ export function createAuthServer(env: Env): AuthServer {
     ipHashKey: env.AUTH_SECRET,
     // Second factor at login. A user without MFA enrolled logs in exactly as before; there is no
     // enrollment screen yet, so nobody is enrolled until the settings slice ships.
-    mfa: mfaGateFromService(
-      new MfaService({
-        store: new PgMfaStore(getPool()),
-        keyring: createKeyring({
-          current: env.ENCRYPTION_KEY_CURRENT,
-          previous: env.ENCRYPTION_KEY_PREVIOUS,
-        }),
-        issuer: "Rasad",
-      }),
-    ),
+    mfa: mfaGateFromService(mfaService),
     mfaPending: new PgMfaPendingStore(getPool()),
   });
   const handlers = createAuthHandlers({
     service,
     config,
     appUrl: env.APP_URL,
+    mfa: mfaService,
     // Behind a proxy the deployment must say which header carries the client address. In
     // development there is no proxy: take the first forwarded entry, else the shared bucket.
     getClientIp: (request) => request.headers.get("x-forwarded-for")?.split(",")[0]?.trim(),
