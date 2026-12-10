@@ -6,12 +6,15 @@
 import { timingSafeEqual } from "node:crypto";
 import type pg from "pg";
 import { listTrackingWorkspaces, type Queryable } from "@seo-geo/db/ai-tracking";
+import { createScheduledAuditRun, listDueWeeklyAuditSites } from "@seo-geo/db/sites";
+import { withSystemWorkspace } from "@seo-geo/tenancy";
 import { AiQuota, AiTracking, Ledger, type TrackingEngine } from "@seo-geo/credits";
 import { resolvePlanEngines } from "@seo-geo/providers";
 import {
   drainQueues,
   enqueueOncePerWindow,
   EXPIRY_QUEUE,
+  SCHEDULE_AUDIT_QUEUE,
   TRACKING_QUEUE,
   type DrainBoss,
   type DrainHandler,
@@ -28,6 +31,8 @@ export const DRAIN_BATCH_SIZE = 10;
 const EXPIRY_BATCH = 500;
 const WEEK_SECONDS = 6 * 24 * 60 * 60;
 const HOUR_SECONDS = 60 * 60;
+/** Weekly scheduled-audit pass: at most this many sites per drain (US-1.4). */
+const SCHEDULE_AUDIT_BATCH = 200;
 
 export type CronAuth = "ok" | "unauthorized" | "not-configured";
 
@@ -64,6 +69,20 @@ export function buildCronHandlers(
 ): Record<string, DrainHandler> {
   const handlers: Record<string, DrainHandler> = {
     [EXPIRY_QUEUE.name]: () => new Ledger({ pool }).expireStale(EXPIRY_BATCH).then(() => undefined),
+    // US-1.4: one queued run per due site, each in its own system-workspace transaction. A
+    // failing site (for example an active run already exists) is skipped, the others go on.
+    [SCHEDULE_AUDIT_QUEUE.name]: async () => {
+      const due = await listDueWeeklyAuditSites(queryable(pool), SCHEDULE_AUDIT_BATCH);
+      for (const site of due) {
+        try {
+          await withSystemWorkspace(pool, site.workspaceId, (client) =>
+            createScheduledAuditRun(client, { ...site, at: new Date() }),
+          );
+        } catch {
+          continue;
+        }
+      }
+    },
   };
   if (trackingLimit !== null) {
     const tracking = new AiTracking({ pool, quota: new AiQuota({ pool }) });
@@ -98,6 +117,8 @@ export async function runCron(
   const trackingLimit = readTrackingLimit(env);
   const queued: string[] = [];
   if (await enqueueOncePerWindow(boss, EXPIRY_QUEUE.name, HOUR_SECONDS)) queued.push("expiry");
+  if (await enqueueOncePerWindow(boss, SCHEDULE_AUDIT_QUEUE.name, WEEK_SECONDS))
+    queued.push("scheduled-audits");
   if (
     trackingLimit !== null &&
     (await enqueueOncePerWindow(boss, TRACKING_QUEUE.name, WEEK_SECONDS))

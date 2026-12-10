@@ -259,6 +259,8 @@ export const svSites = pgTable(
     displayName: text("display_name").notNull(),
     status: text("status").notNull().default("pending"),
     verifiedAt: timestamp("verified_at", { withTimezone: true }),
+    weeklyAuditEnabled: boolean("weekly_audit_enabled").notNull().default(false),
+    weeklyAuditLastAt: timestamp("weekly_audit_last_at", { withTimezone: true }),
     archivedAt: timestamp("archived_at", { withTimezone: true }),
     createdBy: uuid("created_by")
       .notNull()
