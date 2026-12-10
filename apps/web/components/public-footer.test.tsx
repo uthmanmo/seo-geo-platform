@@ -7,7 +7,7 @@ describe("public footer destinations", () => {
     ["en", "Sample report"],
     ["ar", "تقرير نموذجي"],
   ] as const)("links to the sample and home in %s without adding a signup CTA", (lang, label) => {
-    const { getByRole } = render(<PublicFooter lang={lang} controls={null} logo={<>Rasad</>} />);
+    const { getByRole } = render(<PublicFooter lang={lang} controls={null} logo={"Rasad"} />);
     const footer = within(getByRole("contentinfo"));
     expect(footer.getByRole("link", { name: label })).toHaveAttribute(
       "href",
