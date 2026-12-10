@@ -3,6 +3,16 @@ Draft 2026-12-03. Sources: Rankdar = rankdar.com homepage study only (features i
 Legend — Rankdar/Semrush: ✓ = advertised publicly, ? = unclear, — = not seen. Cost model: **Free** (included, own compute), **Credits** (metered; credit values defined by price catalog + ADR-005, not here), **BYOK** (user's own provider key; we pass cost through without markup — TO DECIDE), **Provider TBD** (needs a paid data provider; TO VERIFY options + ToS).
 Phases: P1 audit + GEO readiness · P2 Search Console + rankings basics · P3 GEO visibility (BYOK) · P4 content + reports + tasks + agents · P5 keyword/competitor/local data · P6 backlinks + local listings · P7 agency/white-label/API/ads/traffic estimates. (Align with docs/00-master.md; Blueprint wins on conflict.)
 
+## Dec 10, 2026 update: First-party analytics gaps
+
+Internal roadmap only. Do not publish these comparisons. The docs below authorize no external account, connected API or release action. Competitor facts refer to public documentation, not product trials.
+
+| Gap | Semrush documentation | Rasad internal build specification |
+| --- | --- | --- |
+| GA4 connection | [Documents connections to Google Analytics and Search Console](https://www.semrush.com/kb/857-google-analytics-and-search-console) | [Read-only GA4 connection](specs/ga4-connection.md); flagged and fixture-only until approved |
+| Historical data | [Coverage varies by toolkit and dataset](https://www.semrush.com/kb/64-historical-data) | [First-party history](specs/first-party-history.md); show source lineage and missing dates, no reconstructed competitor history |
+| Looker Studio | [Direct connectors for specific Guru and Business toolkits](https://www.semrush.com/kb/1197-data-studio-semrush-integration) | [Versioned CSV export](specs/looker-studio-export.md); manual import, no live connector in v1 |
+
 ## A. Technical & on-page
 
 | Feature | Rankdar | Semrush | Our plan | Data source | Notes |
