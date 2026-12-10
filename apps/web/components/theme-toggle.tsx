@@ -21,8 +21,12 @@ export interface ThemeToggleLabels {
 
 const DARK_QUERY = "(prefers-color-scheme: dark)";
 
+function mediaQuery(): MediaQueryList | null {
+  return typeof window.matchMedia === "function" ? window.matchMedia(DARK_QUERY) : null;
+}
+
 function apply(choice: ThemeChoice): void {
-  const dark = resolveTheme(choice, window.matchMedia(DARK_QUERY).matches);
+  const dark = resolveTheme(choice, mediaQuery()?.matches ?? false);
   document.documentElement.setAttribute("data-theme", dark);
 }
 
@@ -48,15 +52,15 @@ export function ThemeToggle({
         window.localStorage.getItem(THEME_STORAGE_KEY),
     );
     setChoice(stored);
-    const query = window.matchMedia(DARK_QUERY);
+    const query = mediaQuery();
     const sync = (): void => {
-      setDark(resolveTheme(stored, query.matches) === "dark");
+      setDark(resolveTheme(stored, query?.matches ?? false) === "dark");
       if (stored === "system") apply("system");
     };
     sync();
-    query.addEventListener("change", sync);
+    query?.addEventListener("change", sync);
     return () => {
-      query.removeEventListener("change", sync);
+      query?.removeEventListener("change", sync);
     };
   }, []);
 
@@ -75,7 +79,7 @@ export function ThemeToggle({
       onClick={() => {
         const next = nextTheme(choice);
         setChoice(next);
-        setDark(resolveTheme(next, window.matchMedia(DARK_QUERY).matches) === "dark");
+        setDark(resolveTheme(next, mediaQuery()?.matches ?? false) === "dark");
         document.cookie = themeCookie(next, window.location.protocol === "https:");
         try {
           window.localStorage.setItem(THEME_STORAGE_KEY, next);
