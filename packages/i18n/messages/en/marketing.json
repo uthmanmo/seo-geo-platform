@@ -102,5 +102,86 @@
       "answer": "New sign-ups are paused. If you already have an account, you can still sign in.",
       "open": "Use Start free to create an account."
     }
+  },
+  "homeV3": {
+    "steps": {
+      "title": "How it works",
+      "step1": {
+        "title": "Enter your domain",
+        "body": "Enter a domain or a page URL to open the audit setup."
+      },
+      "step2": {
+        "title": "Review the findings",
+        "body": "The report groups issues by severity and points to the pages affected."
+      },
+      "step3": {
+        "title": "Decide what to fix first",
+        "body": "Use the priority list to plan changes and check the same pages again."
+      }
+    },
+    "sample": {
+      "label": "Example",
+      "title": "Example audit report",
+      "body": "Fictional data for illustration. No website was scanned to make this report.",
+      "results": "Sample findings",
+      "ai": "Example AI visibility: the site was mentioned in 2 of 3 sample answers. These answers are fictional.",
+      "run": "Run it on your site"
+    },
+    "features": {
+      "title": "What to look for",
+      "card1": {
+        "title": "Keyword rankings",
+        "body": "Compare positions for the searches that matter to your site."
+      },
+      "card2": {
+        "title": "AI search visibility",
+        "body": "See what an example mention looks like in a sample of answers."
+      },
+      "card3": {
+        "title": "Local search and maps",
+        "body": "Use local visibility as a goal when planning what to measure."
+      }
+    },
+    "audience": {
+      "title": "Who it's for",
+      "basic": {
+        "title": "Business owners",
+        "body": "Start with the pages that need attention first."
+      },
+      "agency": {
+        "title": "Agencies",
+        "body": "Compare how many sites, seats and credits each plan includes."
+      },
+      "pro": {
+        "title": "Local businesses in the Gulf",
+        "body": "Review your Arabic pages and choose which searches to follow."
+      }
+    },
+    "stats": {
+      "title": "Free trial and site facts",
+      "site": "Site included in the free trial",
+      "languages": "Website languages: Arabic and English",
+      "card": "Cards needed for the free trial"
+    },
+    "trust": {
+      "title": "How to read the data",
+      "crawl": {
+        "title": "What an audit checks",
+        "body": "An audit checks eligible pages for issues such as missing titles and indexing instructions."
+      },
+      "privacy": {
+        "title": "Privacy and terms",
+        "body": "Read the privacy and terms pages for their current status."
+      },
+      "method": {
+        "title": "What the ring shows",
+        "body": "It counts checked pages without a high-severity finding. It is not a prediction of rankings."
+      },
+      "ai": {
+        "title": "How to read AI mentions",
+        "body": "A mention is counted in a sample of answers. It is not a ranking or a guarantee that all answers mention the site."
+      }
+    },
+    "finalTitle": "Start with your own site"
   }
 }

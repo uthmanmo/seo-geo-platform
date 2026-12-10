@@ -69,7 +69,7 @@ export function DomainInput({
             setValue(event.target.value);
             if (invalid) setInvalid(false);
           }}
-          className="box-border h-11 w-full min-w-0 rounded-prism-input sm:flex-1 border border-prism-border bg-prism-bg px-3 text-start text-prism-fg placeholder:text-prism-muted"
+          className="box-border h-11 w-full min-w-0 scroll-mt-24 rounded-prism-input sm:flex-1 border border-prism-border bg-prism-bg px-3 text-start text-prism-fg placeholder:text-prism-muted"
         />
         <button
           type="submit"

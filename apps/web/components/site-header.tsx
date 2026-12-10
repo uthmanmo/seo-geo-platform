@@ -16,6 +16,7 @@ const PUBLIC = new Set([
   "free-trial",
   "pricing",
   "free-audit",
+  "sample-report",
   "offline",
   "rate-limited",
   "terms",

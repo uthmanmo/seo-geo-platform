@@ -1138,3 +1138,44 @@
 1138,catalog,marketing.faq.signup.question,Can I create an account?,هل يمكنني إنشاء حساب؟,home v3 pricing and FAQ,,,pending owner review
 1139,catalog,marketing.faq.signup.answer,"New sign-ups are paused. If you already have an account, you can still sign in.",إنشاء الحسابات الجديدة متوقف مؤقتا. إذا كان لديك حساب، يمكنك تسجيل الدخول.,home v3 pricing and FAQ,,,pending owner review
 1140,catalog,marketing.faq.signup.open,Use Start free to create an account.,اختر ابدأ مجانا لإنشاء حساب.,home v3 pricing and FAQ,,,pending owner review
+1141,catalog,marketing.homeV3.steps.title,How it works,كيف يعمل رصد,home v3 content and sample report,,,pending owner review
+1142,catalog,marketing.homeV3.steps.step1.title,Enter your domain,أدخل نطاق موقعك,home v3 content and sample report,,,pending owner review
+1143,catalog,marketing.homeV3.steps.step1.body,Enter a domain or a page URL to open the audit setup.,أدخل اسم النطاق أو رابط صفحة لفتح إعدادات الفحص.,home v3 content and sample report,,,pending owner review
+1144,catalog,marketing.homeV3.steps.step2.title,Review the findings,راجع نتائج الفحص,home v3 content and sample report,,,pending owner review
+1145,catalog,marketing.homeV3.steps.step2.body,The report groups issues by severity and points to the pages affected.,يصنف التقرير المشكلات حسب خطورتها ويبين الصفحات المتأثرة.,home v3 content and sample report,,,pending owner review
+1146,catalog,marketing.homeV3.steps.step3.title,Decide what to fix first,حدد ما ستصلحه أولا,home v3 content and sample report,,,pending owner review
+1147,catalog,marketing.homeV3.steps.step3.body,Use the priority list to plan changes and check the same pages again.,استعن بقائمة الأولويات لتخطيط التعديلات، ثم افحص الصفحات نفسها مرة أخرى.,home v3 content and sample report,,,pending owner review
+1148,catalog,marketing.homeV3.sample.label,Example,مثال,home v3 content and sample report,,,pending owner review
+1149,catalog,marketing.homeV3.sample.title,Example audit report,مثال على تقرير الفحص,home v3 content and sample report,,,pending owner review
+1150,catalog,marketing.homeV3.sample.body,Fictional data for illustration. No website was scanned to make this report.,بيانات افتراضية للتوضيح. لم يفحص أي موقع لإعداد هذا التقرير.,home v3 content and sample report,,,pending owner review
+1151,catalog,marketing.homeV3.sample.results,Sample findings,نماذج من النتائج,home v3 content and sample report,,,pending owner review
+1152,catalog,marketing.homeV3.sample.ai,Example AI visibility: the site was mentioned in 2 of 3 sample answers. These answers are fictional.,مثال على الظهور في إجابات الذكاء الاصطناعي: ورد ذكر الموقع في إجابتين من ثلاث إجابات افتراضية.,home v3 content and sample report,,,pending owner review
+1153,catalog,marketing.homeV3.sample.run,Run it on your site,افحص موقعك,home v3 content and sample report,,,pending owner review
+1154,catalog,marketing.homeV3.features.title,What to look for,ما الذي يمكنك متابعته؟,home v3 content and sample report,,,pending owner review
+1155,catalog,marketing.homeV3.features.card1.title,Keyword rankings,ترتيب الكلمات المفتاحية,home v3 content and sample report,,,pending owner review
+1156,catalog,marketing.homeV3.features.card1.body,Compare positions for the searches that matter to your site.,قارن ترتيب موقعك في نتائج البحث عن الكلمات المهمة لنشاطك.,home v3 content and sample report,,,pending owner review
+1157,catalog,marketing.homeV3.features.card2.title,AI search visibility,الظهور في إجابات الذكاء الاصطناعي,home v3 content and sample report,,,pending owner review
+1158,catalog,marketing.homeV3.features.card2.body,See what an example mention looks like in a sample of answers.,اطلع على مثال يوضح كيف يظهر ذكر الموقع في عينة من الإجابات.,home v3 content and sample report,,,pending owner review
+1159,catalog,marketing.homeV3.features.card3.title,Local search and maps,البحث المحلي والخرائط,home v3 content and sample report,,,pending owner review
+1160,catalog,marketing.homeV3.features.card3.body,Use local visibility as a goal when planning what to measure.,ضع الظهور المحلي ضمن أهدافك عند تحديد ما تريد قياسه.,home v3 content and sample report,,,pending owner review
+1161,catalog,marketing.homeV3.audience.title,Who it's for,لمن صمم رصد؟,home v3 content and sample report,,,pending owner review
+1162,catalog,marketing.homeV3.audience.basic.title,Business owners,أصحاب الأعمال,home v3 content and sample report,,,pending owner review
+1163,catalog,marketing.homeV3.audience.basic.body,Start with the pages that need attention first.,ابدأ بالصفحات التي تحتاج إلى معالجة أولا.,home v3 content and sample report,,,pending owner review
+1164,catalog,marketing.homeV3.audience.agency.title,Agencies,الوكالات,home v3 content and sample report,,,pending owner review
+1165,catalog,marketing.homeV3.audience.agency.body,"Compare how many sites, seats and credits each plan includes.",قارن عدد المواقع والمستخدمين والأرصدة في كل باقة.,home v3 content and sample report,,,pending owner review
+1166,catalog,marketing.homeV3.audience.pro.title,Local businesses in the Gulf,الأنشطة المحلية في الخليج,home v3 content and sample report,,,pending owner review
+1167,catalog,marketing.homeV3.audience.pro.body,Review your Arabic pages and choose which searches to follow.,راجع صفحاتك العربية واختر عمليات البحث التي تود متابعتها.,home v3 content and sample report,,,pending owner review
+1168,catalog,marketing.homeV3.stats.title,Free trial and site facts,التجربة المجانية ولغات الموقع,home v3 content and sample report,,,pending owner review
+1169,catalog,marketing.homeV3.stats.site,Site included in the free trial,موقع في التجربة المجانية,home v3 content and sample report,,,pending owner review
+1170,catalog,marketing.homeV3.stats.languages,Website languages: Arabic and English,لغتا الموقع: العربية والإنجليزية,home v3 content and sample report,,,pending owner review
+1171,catalog,marketing.homeV3.stats.card,Cards needed for the free trial,بطاقات مطلوبة للتجربة المجانية,home v3 content and sample report,,,pending owner review
+1172,catalog,marketing.homeV3.trust.title,How to read the data,كيف تقرأ البيانات؟,home v3 content and sample report,,,pending owner review
+1173,catalog,marketing.homeV3.trust.crawl.title,What an audit checks,ما الذي يتحقق منه الفحص؟,home v3 content and sample report,,,pending owner review
+1174,catalog,marketing.homeV3.trust.crawl.body,An audit checks eligible pages for issues such as missing titles and indexing instructions.,يتحقق الفحص من الصفحات المؤهلة لاكتشاف مشكلات مثل غياب العناوين وتعليمات الفهرسة.,home v3 content and sample report,,,pending owner review
+1175,catalog,marketing.homeV3.trust.privacy.title,Privacy and terms,الخصوصية والشروط,home v3 content and sample report,,,pending owner review
+1176,catalog,marketing.homeV3.trust.privacy.body,Read the privacy and terms pages for their current status.,راجع صفحات الخصوصية والشروط لمعرفة وضعها الحالي.,home v3 content and sample report,,,pending owner review
+1177,catalog,marketing.homeV3.trust.method.title,What the ring shows,ماذا يوضح المؤشر الدائري؟,home v3 content and sample report,,,pending owner review
+1178,catalog,marketing.homeV3.trust.method.body,It counts checked pages without a high-severity finding. It is not a prediction of rankings.,يعرض عدد الصفحات المفحوصة التي لا توجد فيها مشكلة عالية الخطورة. ولا يتنبأ بترتيبها في نتائج البحث.,home v3 content and sample report,,,pending owner review
+1179,catalog,marketing.homeV3.trust.ai.title,How to read AI mentions,كيف تقرأ مرات الذكر في الإجابات؟,home v3 content and sample report,,,pending owner review
+1180,catalog,marketing.homeV3.trust.ai.body,A mention is counted in a sample of answers. It is not a ranking or a guarantee that all answers mention the site.,يحسب ذكر الموقع في عينة من الإجابات. ولا يمثل ترتيبا أو ضمانا لذكر الموقع في كل إجابة.,home v3 content and sample report,,,pending owner review
+1181,catalog,marketing.homeV3.finalTitle,Start with your own site,ابدأ بموقعك,home v3 content and sample report,,,pending owner review
