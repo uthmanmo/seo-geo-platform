@@ -18,12 +18,12 @@ export function HomeContent({ lang }: { lang: AppLocale }) {
   return (
     <>
       <section className={SHELL} aria-labelledby="home-steps-title">
-        <h2 id="home-steps-title" className="m-0 text-2xl font-semibold">
+        <h2 data-reveal="0" id="home-steps-title" className="m-0 text-2xl font-semibold">
           {t("steps.title")}
         </h2>
         <ol className={GRID}>
           {STEPS.map((Icon, i) => (
-            <li className={CARD} key={i}>
+            <li className={CARD} key={i} data-reveal={i}>
               <div className="flex items-center gap-2 text-prism-accent" aria-hidden="true">
                 <Icon size={22} />
                 {i + 1}
@@ -39,7 +39,7 @@ export function HomeContent({ lang }: { lang: AppLocale }) {
           <span className="w-fit rounded-prism-pill bg-prism-accent-soft px-3 py-1 text-sm font-medium text-prism-fg">
             {t("sample.label")}
           </span>
-          <h2 id="home-sample-title" className="m-0 text-2xl font-semibold">
+          <h2 data-reveal="0" id="home-sample-title" className="m-0 text-2xl font-semibold">
             {t("sample.title")}
           </h2>
           <p className="m-0 text-prism-muted">{t("sample.body")}</p>
@@ -50,12 +50,12 @@ export function HomeContent({ lang }: { lang: AppLocale }) {
         </div>
       </section>
       <section className={SHELL} aria-labelledby="home-features-title">
-        <h2 id="home-features-title" className="m-0 text-2xl font-semibold">
+        <h2 data-reveal="0" id="home-features-title" className="m-0 text-2xl font-semibold">
           {t("features.title")}
         </h2>
         <ul className={GRID}>
           {FEATURES.map((Icon, i) => (
-            <li className={CARD} key={i}>
+            <li className={CARD} key={i} data-reveal={i}>
               <Icon aria-hidden="true" size={22} className="text-prism-accent" />
               <h3 className="m-0 font-semibold">{t(`features.card${String(i + 1)}.title`)}</h3>
               <p className="m-0 text-prism-muted">{t(`features.card${String(i + 1)}.body`)}</p>
@@ -82,12 +82,12 @@ export function HomeContent({ lang }: { lang: AppLocale }) {
         </ul>
       </section>
       <section className={SHELL} aria-labelledby="home-use-title">
-        <h2 id="home-use-title" className="m-0 text-2xl font-semibold">
+        <h2 data-reveal="0" id="home-use-title" className="m-0 text-2xl font-semibold">
           {t("audience.title")}
         </h2>
         <ul className={GRID}>
-          {["basic", "agency", "pro"].map((plan) => (
-            <li className={CARD} key={plan}>
+          {["basic", "agency", "pro"].map((plan, i) => (
+            <li className={CARD} key={plan} data-reveal={i}>
               <h3 className="m-0 font-semibold">{t(`audience.${plan}.title`)}</h3>
               <p className="m-0 text-prism-muted">{t(`audience.${plan}.body`)}</p>
               <a
@@ -101,7 +101,7 @@ export function HomeContent({ lang }: { lang: AppLocale }) {
         </ul>
       </section>
       <section className={SHELL} aria-labelledby="home-stats-title">
-        <h2 id="home-stats-title" className="m-0 text-2xl font-semibold">
+        <h2 data-reveal="0" id="home-stats-title" className="m-0 text-2xl font-semibold">
           {t("stats.title")}
         </h2>
         <HomeFacts
@@ -113,12 +113,12 @@ export function HomeContent({ lang }: { lang: AppLocale }) {
         />
       </section>
       <section className={SHELL} aria-labelledby="home-trust-title">
-        <h2 id="home-trust-title" className="m-0 text-2xl font-semibold">
+        <h2 data-reveal="0" id="home-trust-title" className="m-0 text-2xl font-semibold">
           {t("trust.title")}
         </h2>
         <ul className="m-0 grid list-none gap-4 p-0 sm:grid-cols-2">
-          {["crawl", "privacy", "method", "ai"].map((key) => (
-            <li className={CARD} key={key}>
+          {["crawl", "privacy", "method", "ai"].map((key, i) => (
+            <li className={CARD} key={key} data-reveal={i}>
               <h3 className="m-0 font-semibold">{t(`trust.${key}.title`)}</h3>
               <p className="m-0 text-prism-muted">{t(`trust.${key}.body`)}</p>
               {key === "crawl" ? (
@@ -155,7 +155,7 @@ export function HomeFinalCta({ lang }: { lang: AppLocale }) {
   return (
     <section className={`${SHELL} items-center text-center`} aria-labelledby="home-final-title">
       <div className="box-border flex w-full flex-col items-center gap-4 rounded-prism-card bg-prism-accent-soft p-5 sm:p-8">
-        <h2 id="home-final-title" className="m-0 text-2xl font-semibold">
+        <h2 data-reveal="0" id="home-final-title" className="m-0 text-2xl font-semibold">
           {t("marketing.homeV3.finalTitle")}
         </h2>
         <div className="w-full max-w-xl text-start">

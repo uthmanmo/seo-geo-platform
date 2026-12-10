@@ -25,7 +25,7 @@ export function toolCards(lang: AppLocale, signupHref: string): readonly ToolCar
   ];
 }
 
-/** White hero: chip, H1, subtitle, domain input, note and the five tool cards. Static text, no animation. */
+/** White hero: chip, H1, subtitle, domain input, note and the five tool cards. The heading and cards are readable before the optional entrance. */
 export function HomeHero({ lang, signupHref }: { lang: AppLocale; signupHref: string }) {
   const t = (key: string): string => translate(lang, key);
   return (
@@ -37,7 +37,11 @@ export function HomeHero({ lang, signupHref }: { lang: AppLocale; signupHref: st
         <span className="rounded-prism-pill bg-prism-accent-soft px-3 py-1 text-sm font-medium text-prism-fg">
           {t("marketing.hero.chip")}
         </span>
-        <h1 id="home-hero-title" className="m-0 text-4xl font-semibold leading-tight md:text-5xl">
+        <h1
+          data-reveal="0"
+          id="home-hero-title"
+          className="m-0 text-4xl font-semibold leading-tight md:text-5xl"
+        >
           {t("marketing.freeAudit.title")}
         </h1>
         <p className="m-0 max-w-xl text-lg text-prism-muted">{t("marketing.freeAudit.subtitle")}</p>
@@ -56,11 +60,11 @@ export function HomeHero({ lang, signupHref }: { lang: AppLocale; signupHref: st
         <p className="m-0 text-sm text-prism-muted">{t("pricing.free.body")}</p>
       </div>
       <ul className="mx-auto mt-10 grid w-full max-w-5xl list-none grid-cols-1 gap-4 p-0 sm:grid-cols-2 lg:grid-cols-5">
-        {toolCards(lang, signupHref).map((card) => (
-          <li key={card.key} className="flex">
+        {toolCards(lang, signupHref).map((card, i) => (
+          <li key={card.key} className="flex" data-reveal={i}>
             <a
               href={card.href}
-              className="box-border flex w-full flex-col gap-2 rounded-prism-card border border-prism-border bg-prism-bg p-4 text-start text-prism-fg no-underline shadow-prism-card transition duration-200 ease-prism hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+              className="box-border flex w-full flex-col gap-2 rounded-prism-card border border-prism-border bg-prism-bg p-4 text-start text-prism-fg no-underline shadow-prism-card transition duration-200 ease-prism hover:border-prism-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-prism-accent motion-safe:hover:-translate-y-0.5 motion-reduce:transition-none"
             >
               <card.icon aria-hidden="true" size={22} className="shrink-0 text-prism-accent" />
               <span className="font-semibold">{t(`marketing.tools.${card.key}.title`)}</span>

@@ -10,7 +10,7 @@ export function HomeFaq({ lang, signupOpen }: { lang: AppLocale; signupOpen: boo
       aria-labelledby="home-faq-title"
       className="box-border mx-auto flex w-full max-w-3xl flex-col gap-3 px-4 py-12 text-prism-fg"
     >
-      <h2 id="home-faq-title" className="m-0 text-2xl font-semibold">
+      <h2 data-reveal="0" id="home-faq-title" className="m-0 text-2xl font-semibold">
         {t("marketing.faq.title")}
       </h2>
       {FAQ_ITEMS.map((item) => (
@@ -18,7 +18,7 @@ export function HomeFaq({ lang, signupOpen }: { lang: AppLocale; signupOpen: boo
           key={item}
           className="rounded-prism-card border border-prism-border bg-prism-bg px-4 py-3"
         >
-          <summary className="cursor-pointer rounded-sm py-2 font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-prism-accent">
+          <summary className="cursor-pointer rounded-sm py-2 font-semibold hover:text-prism-accent motion-safe:transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-prism-accent">
             {t(`marketing.faq.${item}.question`)}
           </summary>
           <p className="m-0 py-2 text-prism-muted">

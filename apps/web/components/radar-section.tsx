@@ -27,7 +27,7 @@ export function RadarSection({
       <div className="radar-section__inner">
         <div className="radar-section__copy">
           <span className="radar-section__chip">{t("marketing.radar.chip")}</span>
-          <h2 id="radar-title" className="radar-section__title">
+          <h2 data-reveal="0" id="radar-title" className="radar-section__title">
             {t("marketing.radar.title1")}{" "}
             <span className="radar-section__title-accent">{t("marketing.radar.title2")}</span>
           </h2>
@@ -41,7 +41,7 @@ export function RadarSection({
             </a>
           </div>
         </div>
-        <div className="radar-section__visual">
+        <div className="radar-section__visual" data-reveal="1">
           <div className="radar-section__sweep-frame" aria-hidden="true">
             <div className="radar-section__sweep" />
           </div>
