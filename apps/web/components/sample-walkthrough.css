@@ -1,0 +1,16 @@
+@media (prefers-reduced-motion: no-preference) {
+  [data-sample-walkthrough] details[open] svg {
+    animation: sample-chart-enter 360ms var(--prism-ease) both;
+  }
+}
+
+@keyframes sample-chart-enter {
+  from {
+    opacity: 0.4;
+    translate: 0 6px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}

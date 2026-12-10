@@ -1,0 +1,81 @@
+"use client";
+
+import { useEffect } from "react";
+
+const SELECTOR = "[data-reveal]";
+
+/** Progressive enhancement: the initial, server and reduced-motion states are always readable. */
+export function MarketingMotion() {
+  useEffect(() => {
+    if (
+      typeof IntersectionObserver === "undefined" ||
+      typeof Element.prototype.animate !== "function"
+    )
+      return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const root = document.documentElement;
+    const inFlight = new Map<HTMLElement, Animation>();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting || !(entry.target instanceof HTMLElement)) continue;
+          const el = entry.target;
+          observer.unobserve(el);
+          if (
+            reduce.matches ||
+            el.dataset.motionPlayed === "true" ||
+            el.contains(document.activeElement)
+          )
+            continue;
+          el.dataset.motionPlayed = "true";
+          const stagger = Number(el.dataset.reveal ?? 0);
+          const delay = Number.isFinite(stagger) ? Math.min(4, Math.max(0, stagger)) * 55 : 0;
+          const animation = el.animate(
+            [
+              { opacity: 0.72, translate: "0 12px" },
+              { opacity: 1, translate: "0 0" },
+            ],
+            { delay, duration: 420, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "backwards" },
+          );
+          inFlight.set(el, animation);
+          animation.onfinish = () => {
+            inFlight.delete(el);
+          };
+        }
+      },
+      { rootMargin: "0px 0px -24px 0px", threshold: 0.05 },
+    );
+    function syncPreference() {
+      if (reduce.matches) {
+        observer.disconnect();
+        for (const animation of inFlight.values()) animation.cancel();
+        inFlight.clear();
+        delete root.dataset.marketingMotion;
+        return;
+      }
+      document.querySelectorAll<HTMLElement>(SELECTOR).forEach((el) => {
+        if (el.dataset.motionPlayed !== "true") observer.observe(el);
+      });
+      root.dataset.marketingMotion = "ready";
+    }
+    function cancelOnFocus(event: FocusEvent) {
+      if (!(event.target instanceof HTMLElement)) return;
+      for (const [el, animation] of inFlight) {
+        if (!el.contains(event.target)) continue;
+        animation.cancel();
+        inFlight.delete(el);
+      }
+    }
+    syncPreference();
+    reduce.addEventListener("change", syncPreference);
+    document.addEventListener("focusin", cancelOnFocus);
+    return () => {
+      observer.disconnect();
+      for (const animation of inFlight.values()) animation.cancel();
+      reduce.removeEventListener("change", syncPreference);
+      document.removeEventListener("focusin", cancelOnFocus);
+      delete root.dataset.marketingMotion;
+    };
+  }, []);
+  return null;
+}

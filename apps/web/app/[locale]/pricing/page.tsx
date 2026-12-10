@@ -1,3 +1,4 @@
+import { MarketingMotion } from "../../../components/marketing-motion";
 import { translate } from "@seo-geo/i18n";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
@@ -38,7 +39,8 @@ export default async function PricingPage({
       id="main"
       className="box-border mx-auto flex w-full max-w-5xl flex-col gap-8 px-4 py-12 text-prism-fg"
     >
-      <header className="flex flex-col gap-2">
+      <MarketingMotion />
+      <header data-reveal="0" className="flex flex-col gap-2">
         <h1 className="text-3xl font-semibold">{t("pricing.title")}</h1>
         <p className="m-0 text-prism-muted">{t("pricing.period.intro")}</p>
       </header>

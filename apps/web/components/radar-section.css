@@ -115,12 +115,17 @@
 }
 
 .radar-section__sweep {
-  animation: radar-sweep 4s linear 1 both;
   background: conic-gradient(from 0deg, transparent 0deg 290deg, var(--radar-sweep) 360deg);
   border-radius: 50%;
   inset: 8%;
   position: absolute;
   transform-origin: 50% 50%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .radar-section__visual[data-motion-played="true"] .radar-section__sweep {
+    animation: radar-sweep 4s linear 1 both;
+  }
 }
 
 /* The painted circle fits, but its rotated bounding box grows and can widen

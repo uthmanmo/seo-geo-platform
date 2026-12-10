@@ -1,3 +1,4 @@
+import { MarketingMotion } from "../../components/marketing-motion";
 import { translate } from "@seo-geo/i18n";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
@@ -39,6 +40,7 @@ export default async function HomePage({
   const signup = marketingSignupHref(lang, signupOpen);
   return (
     <main id="main">
+      <MarketingMotion />
       <script
         type="application/ld+json"
         nonce={nonce}
@@ -52,10 +54,12 @@ export default async function HomePage({
         aria-labelledby="home-pricing-title"
         className="box-border mx-auto flex w-full max-w-5xl flex-col gap-4 px-4 py-12 text-prism-fg"
       >
-        <h2 id="home-pricing-title" className="text-2xl font-semibold">
+        <h2 data-reveal="0" id="home-pricing-title" className="text-2xl font-semibold">
           {translate(lang, "pricing.title")}
         </h2>
-        <p className="m-0 text-prism-muted">{translate(lang, "pricing.period.intro")}</p>
+        <p data-reveal="1" className="m-0 text-prism-muted">
+          {translate(lang, "pricing.period.intro")}
+        </p>
         <PricingCards
           lang={lang}
           visitorGroup={visitorGroup}

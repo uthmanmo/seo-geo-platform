@@ -184,5 +184,12 @@
       }
     },
     "finalTitle": "Start with your own site"
+  },
+  "walkthrough": {
+    "title": "Explore the sample data",
+    "disclaimer": "Fictional data for illustration. These views do not scan sites, query search engines or ask AI assistants.",
+    "audit": "An example of how findings can be grouped by page. Notice which group has more issues before deciding what to inspect.",
+    "rank": "An example trend using five fictional observations. A rising chart is not a prediction of future rankings.",
+    "ai": "An example comparison of mentions across fictional answer samples. No assistant was queried for this demo."
   }
 }

@@ -36,6 +36,10 @@ Public footer: the product column links to the existing labelled sample report, 
 
 Public legal review: Terms, Privacy and Contact now have same-language English and Arabic review copy. Original owner draft preserved; official data and counsel review are still required. The approval flag, signup gate and crawler off disclosure are unchanged.
 
+Marketing motion foundation: one-time, progressively enhanced heading and card reveals on home, pricing and MCP. No dependency, reorder, release or data change.
+
+Marketing walkthrough: three selectable fictional views illustrate audit findings, rank trends and AI mentions. No site scan, search-provider request or AI call.
+
 ## Done
 
 - Setup: AGENTS.md, docs/00-master.md, docs/p0-spec.md, docs/STATE.md.
