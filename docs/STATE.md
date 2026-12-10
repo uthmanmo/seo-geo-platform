@@ -22,6 +22,8 @@ M2 Google property selection: fixture-only site/property matching, stale-invento
 
 M2 pending Google state: additive migration source with local/CI-only verification, actor-bound RLS and single consumption. Not applied to preview or production. No product route uses it.
 
+M2 pending Google state adapter: parameterized store operations exercise the auth contract shape in the non-superuser test DB. No routes or providers use it.
+
 ## Done
 
 - Setup: AGENTS.md, docs/00-master.md, docs/p0-spec.md, docs/STATE.md.
