@@ -44,7 +44,13 @@
       "off": null,
       "on": null
     },
-    "title": null
+    "title": null,
+    "cancel": null,
+    "error": {
+      "invalid": null,
+      "locked": null,
+      "generic": null
+    }
   },
   "mfa.disable.blocked": null,
   "mfa.recovery.download": null,

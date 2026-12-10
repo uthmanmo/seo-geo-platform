@@ -50,6 +50,7 @@ export function AuthScreen({
   const [outcome, setOutcome] = useState<"pending" | "ok" | "invalid">("pending");
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
+  const [recovery, setRecovery] = useState(false);
   const [email, setEmail] = useState("");
   const copy = authCopy(locale);
   const [message, setMessage] = useState<string | null>(null);
@@ -70,13 +71,55 @@ export function AuthScreen({
     copy.login.rateLimited.replace("{seconds}", String(r.retryAfterSec ?? 30));
 
   if (mode === "mfa") {
+    const mfaError = recovery ? copy.mfa.recovery.error : copy.mfa.error;
     return (
       <AuthCard>
         <h1 className={TITLE_CLASS}>{copy.mfa.title}</h1>
-        <p>{copy.mfa.subtitle}</p>
-        {scenario === "invalid" ? (
+        <p>{recovery ? copy.mfa.recovery.label : copy.mfa.subtitle}</p>
+        <form
+          className="flex flex-col gap-4"
+          action={async (form) => {
+            if (preview) {
+              setMessage(scenario === "invalid" ? mfaError : null);
+              return;
+            }
+            setBusy(true);
+            const r = await postAuth("mfa-verify", { code: field(form, "code") });
+            setBusy(false);
+            if (r.status === 200) {
+              window.location.assign(
+                r.next === "verify" ? `/${locale}/verify` : `/${locale}/onboarding`,
+              );
+            } else if (r.status === 429) setMessage(rateText(r));
+            else setMessage(mfaError);
+          }}
+        >
+          <label className={FIELD_CLASS}>
+            {recovery ? copy.mfa.recovery.label : copy.mfa.title}
+            <Input
+              name="code"
+              autoComplete="one-time-code"
+              inputMode={recovery ? "text" : "numeric"}
+              required
+            />
+          </label>
+          <Button type="submit" disabled={busy} className="w-full">
+            {copy.mfa.submit}
+          </Button>
+        </form>
+        <button
+          type="button"
+          className="cursor-pointer border-0 bg-transparent p-0 text-sm text-prism-muted underline hover:text-prism-fg"
+          onClick={() => {
+            setRecovery(!recovery);
+            setMessage(null);
+          }}
+        >
+          {recovery ? copy.mfa.useTotp : copy.mfa.useRecovery}
+        </button>
+        {message || (preview && scenario === "invalid") ? (
           <p role="alert" className="text-sm text-prism-danger">
-            {copy.mfa.error}
+            {message ?? mfaError}
           </p>
         ) : null}
       </AuthCard>
@@ -246,7 +289,13 @@ export function AuthScreen({
     const r = await postAuth("login", input);
     setBusy(false);
     if (r.status === 200) {
-      window.location.assign(r.next === "verify" ? `/${locale}/verify` : `/${locale}/onboarding`);
+      window.location.assign(
+        r.next === "verify"
+          ? `/${locale}/verify`
+          : r.next === "mfa"
+            ? `/${locale}/login/mfa`
+            : `/${locale}/onboarding`,
+      );
     } else if (r.status === 429) setMessage(rateText(r));
     else setMessage(copy.login.error.invalid);
   };

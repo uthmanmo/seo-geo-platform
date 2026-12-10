@@ -511,6 +511,60 @@ try {
   };
   await afterStart("wide", 1280);
   const only = process.env.SHOT_ONLY === undefined ? null : new RegExp(process.env.SHOT_ONLY);
+  // MFA enrollment state (slice 3): click Enable in the settings security section. The click calls
+  // the real mfa-enroll-start endpoint on the throwaway database, so the QR and manual key render.
+  // Arabic first: after enrollment starts, a second click restarts it, so both locales can shoot.
+  const mfaEnroll = async (lang: string, label: string, width: number): Promise<void> => {
+    if (only !== null && !only.test(`settings-mfa-enroll-${lang}`)) return;
+    await cdp.send("Emulation.setDeviceMetricsOverride", {
+      width,
+      height: 800,
+      deviceScaleFactor: 1,
+      mobile: false,
+    });
+    await cdp.send("Page.navigate", { url: `${base}/${lang}/w/${slug}/settings` });
+    // Wait until the new document has committed: Runtime.evaluate can otherwise run in the
+    // previous page while the heavy settings page is still loading.
+    for (let i = 0; i < 30; i += 1) {
+      const at = (await cdp.send("Runtime.evaluate", {
+        expression: "location.pathname.endsWith('/settings') ? 'yes' : 'no'",
+        returnByValue: true,
+      })) as { result?: { value?: string } };
+      if (at.result?.value === "yes") break;
+      await sleep(1000);
+    }
+    await sleep(2000);
+    // Click Enable, retrying until hydration has attached the handler and the QR has rendered.
+    for (let attempt = 0; attempt < 8; attempt += 1) {
+      const diag = (await cdp.send("Runtime.evaluate", {
+        expression:
+          "(() => { const h = document.querySelector('#security-title'); const sec = h ? h.closest('section') : null; const b = sec ? sec.querySelector('button') : null; if (!b) return 'no-button'; b.click(); return 'clicked: ' + (b.textContent ?? ''); })()",
+        returnByValue: true,
+      })) as { result?: { value?: string } };
+      process.stdout
+        .write(`mfa-enroll ${lang} attempt ${String(attempt)}: ${diag.result?.value ?? "?"}
+`);
+      await sleep(1800);
+      const seen = (await cdp.send("Runtime.evaluate", {
+        expression:
+          "(() => { const h = document.querySelector('#security-title'); const sec = h ? h.closest('section') : null; if (!sec) return 'no-section'; if (sec.querySelector('img')) return 'qr'; const err = sec.querySelector('[role=alert]'); if (err) return 'error: ' + (err.textContent ?? ''); return sec.querySelector('input') ? 'form' : 'waiting'; })()",
+        returnByValue: true,
+      })) as { result?: { value?: string } };
+      process.stdout.write(`  state: ${seen.result?.value ?? "?"}
+`);
+      if (seen.result?.value === "qr") break;
+    }
+    await sleep(1500);
+    const shot = await captureFullPage(cdp, width);
+    await writeFile(
+      join(outDir, `${prefix}-settings-mfa-enroll-${lang}-${label}.png`),
+      Buffer.from(shot.data, "base64"),
+    );
+  };
+  await mfaEnroll("ar", "wide", 1280);
+  await mfaEnroll("ar", "narrow", 420);
+  await mfaEnroll("en", "wide", 1280);
+  await mfaEnroll("en", "narrow", 420);
   const takeShot = async (name: string, path: string): Promise<void> => {
     if (only !== null && !only.test(name)) return;
     for (const [label, width] of [

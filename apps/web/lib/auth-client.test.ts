@@ -35,6 +35,37 @@ describe("postAuth", () => {
     const down: typeof fetch = vi.fn(() => Promise.reject(new Error("offline")));
     expect(await postAuth("login", {}, down)).toEqual({ status: 0, code: "network" });
   });
+  it("maps the MFA reply fields", async () => {
+    const doFetch = vi.fn(() =>
+      Promise.resolve(
+        new Response(
+          JSON.stringify({
+            secret: "ABC",
+            otpauthUri: "otpauth://totp/x",
+            recoveryCodes: ["a", "b", 3],
+            enabled: true,
+            recoveryCodesLeft: 7,
+          }),
+          { status: 200, headers: { "content-type": "application/json" } },
+        ),
+      ),
+    );
+    const r = await postAuth("mfa-enroll-start", {}, doFetch);
+    expect(r).toMatchObject({
+      status: 200,
+      secret: "ABC",
+      otpauthUri: "otpauth://totp/x",
+      recoveryCodes: ["a", "b"],
+      enabled: true,
+      recoveryCodesLeft: 7,
+    });
+    await expect(
+      postAuth("mfa-verify", {}, doFetch as unknown as typeof fetch),
+    ).resolves.toMatchObject({
+      status: 200,
+    });
+  });
+
   it("refuses an action outside the allow-list", async () => {
     const f = respond(200, {});
     expect(await postAuth("../admin", {}, f)).toEqual({ status: 0, code: "unknown_action" });
