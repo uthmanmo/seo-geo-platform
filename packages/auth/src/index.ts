@@ -49,3 +49,12 @@ export {
   type OAuthRequest,
 } from "./oauth.ts";
 export { generateToken, hashToken, keyedHash, looksLikeToken } from "./tokens.ts";
+export {
+  InMemoryMfaStore,
+  MFA_LOCK_MINUTES,
+  MFA_MAX_FAILURES,
+  MfaService,
+  type MfaDeps,
+  type MfaRecord,
+  type MfaStore,
+} from "./mfa.ts";
