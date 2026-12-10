@@ -3,6 +3,7 @@
 // network call: it fetches the user's OWN site, and only when the user presses "check now".
 import { resolveTxt } from "node:dns/promises";
 import type pg from "pg";
+import { readWorkspacePlan, type WorkspacePlan } from "@seo-geo/credits";
 import { safeFetch } from "@seo-geo/core/net";
 import {
   createVerifier,
@@ -253,6 +254,8 @@ export interface SiteAudit {
   truncated: boolean;
   /** Credits the ledger charged for the latest run (analyzed pages). Null when no charge is recorded. */
   creditsCharged: number | null;
+  /** The workspace plan (drives the audit page cap shown before a start). */
+  plan: WorkspacePlan;
 }
 
 /** The newest audit of a site with its grouped report (completed runs only). Null: no such site. */
@@ -261,13 +264,23 @@ export async function getSiteAudit(
   workspaceId: string,
   siteId: string,
 ): Promise<SiteAudit | null> {
+  const plan = await readWorkspacePlan(getPool(), workspaceId);
   return withMember(getPool(), userId, workspaceId, "viewer", async (client) => {
     const site = await getSite(client, workspaceId, siteId);
     if (site === null) return null;
     const run = await latestRun(client, workspaceId, siteId);
     const runs = await recentRuns(client, workspaceId, siteId, RECENT_RUNS);
     if (run?.status !== "completed") {
-      return { site, run, runs, report: null, total: 0, truncated: false, creditsCharged: null };
+      return {
+        site,
+        run,
+        runs,
+        report: null,
+        total: 0,
+        truncated: false,
+        creditsCharged: null,
+        plan,
+      };
     }
     const found = await runFindings(client, workspaceId, run.id, FINDINGS_CAP);
     return {
@@ -278,6 +291,7 @@ export async function getSiteAudit(
       total: found.total,
       truncated: found.total > found.rows.length,
       creditsCharged: await runCreditsCharged(client, workspaceId, run.id),
+      plan,
     };
   });
 }

@@ -7,6 +7,16 @@ import type pg from "pg";
 export const WORKSPACE_PLANS = ["basic", "pro", "agency"] as const;
 export type WorkspacePlan = (typeof WORKSPACE_PLANS)[number];
 
+// The per-plan audit page caps are DECIDED (owner z-series approval 2026-12-10 08:08; record
+// docs/product/owner-decisions-2026-12-10-z-series.md item 3): Basic 100, Pro 500, Agency 1000.
+// One analyzed page costs 1 credit (owner-approved model, Dec 8), so the cap is also the credit
+// reservation the worker takes before a crawl.
+export const DEFAULT_AUDIT_PAGE_LIMITS: Readonly<Record<WorkspacePlan, number>> = {
+  basic: 100,
+  pro: 500,
+  agency: 1000,
+};
+
 export function isWorkspacePlan(value: unknown): value is WorkspacePlan {
   return typeof value === "string" && (WORKSPACE_PLANS as readonly string[]).includes(value);
 }

@@ -136,7 +136,14 @@
     "areaClean": "No problems found",
     "guideToggle": "Why it matters and how to fix",
     "why": "Why it matters",
-    "fix": "How to fix"
+    "fix": "How to fix",
+    "cost": {
+      "estimateKnown": "Estimated pages: about {n} (from the last audit), up to your plan's {cap} cap.",
+      "estimateUnknown": "Estimated pages: up to {cap} (first audit of this site).",
+      "credits": "Credits: up to {cap} are reserved, 1 per analyzed page. Only analyzed pages are charged; a failed or canceled audit is free.",
+      "balance": "Current balance: {balance} credits.",
+      "lowBalance": "Your balance is below the {cap}-credit reservation. Starting now would fail at once and charge nothing."
+    }
   },
   "area": {
     "seo": "Search (SEO)",

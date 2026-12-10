@@ -3,7 +3,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import AuditPage from "./page";
 
 const SITE = "11111111-1111-4111-8111-111111111111";
-const state: { audit: unknown; role: string } = { audit: null, role: "viewer" };
+const state: { audit: unknown; role: string; balance: number | Error } = {
+  audit: null,
+  role: "viewer",
+  balance: 250,
+};
 
 vi.mock("next/navigation", () => ({
   notFound: () => {
@@ -20,7 +24,20 @@ vi.mock("./actions", () => ({
 }));
 vi.mock("../../../../../../../../lib/sites-service", () => ({
   getSiteAudit: () =>
-    state.audit instanceof Error ? Promise.reject(state.audit) : Promise.resolve(state.audit),
+    state.audit instanceof Error
+      ? Promise.reject(state.audit)
+      : Promise.resolve(state.audit === null ? null : { ...state.audit, plan: "basic" }),
+}));
+vi.mock("../../../../../../../../lib/credits-service", () => ({
+  getLedger: () => ({
+    balance: () =>
+      state.balance instanceof Error
+        ? Promise.reject(state.balance)
+        : Promise.resolve(state.balance),
+  }),
+}));
+vi.mock("../../../../../../../../lib/settings-data", () => ({
+  readNumbering: () => Promise.resolve("latn"),
 }));
 
 const site = (status: string) => ({ id: SITE, domain: "a.example.test", status });
@@ -47,6 +64,7 @@ async function show(lang = "en", query: { error?: string; notice?: string } = {}
 beforeEach(() => {
   document.body.innerHTML = "";
   state.role = "viewer";
+  state.balance = 250;
 });
 
 describe("audit results page states", () => {
@@ -197,6 +215,72 @@ describe("start and cancel controls (P1-05)", () => {
     await show();
     expect(screen.queryByRole("button")).toBeNull();
     expect(screen.getByText("Only owners and admins can start an audit.")).toBeTruthy();
+  });
+  it("cost preview: shows cap, credits rule and balance before the first audit", async () => {
+    state.role = "admin";
+    state.audit = {
+      site: site("verified"),
+      run: null,
+      runs: [],
+      report: null,
+      total: 0,
+      truncated: false,
+      creditsCharged: null,
+    };
+    await show();
+    expect(screen.getByText("Estimated pages: up to 100 (first audit of this site).")).toBeTruthy();
+    expect(screen.getByText(/up to 100 are reserved, 1 per analyzed page/)).toBeTruthy();
+    expect(screen.getByText("Current balance: 250 credits.")).toBeTruthy();
+    expect(document.body.textContent).not.toMatch(/below the 100-credit reservation/);
+  });
+  it("cost preview: reuses the last audit's size and warns on a low balance", async () => {
+    state.role = "admin";
+    state.balance = 5;
+    state.audit = {
+      site: site("verified"),
+      run: null,
+      runs: [],
+      report: null,
+      total: 0,
+      truncated: false,
+      creditsCharged: 12,
+    };
+    await show();
+    expect(
+      screen.getByText(
+        /Estimated pages: about 12 \(from the last audit\), up to your plan's 100 cap\./,
+      ),
+    ).toBeTruthy();
+    expect(screen.getByText(/below the 100-credit reservation/)).toBeTruthy();
+  });
+  it("cost preview: hides the balance when the read fails, never blocks the start", async () => {
+    state.role = "admin";
+    state.balance = new Error("db down");
+    state.audit = {
+      site: site("verified"),
+      run: null,
+      runs: [],
+      report: null,
+      total: 0,
+      truncated: false,
+    };
+    await show();
+    expect(document.body.textContent).not.toMatch(/Current balance/);
+    expect(screen.getByRole("button")).toBeTruthy();
+  });
+  it("cost preview: Arabic renders the cost preview", async () => {
+    state.role = "admin";
+    state.audit = {
+      site: site("verified"),
+      run: null,
+      runs: [],
+      report: null,
+      total: 0,
+      truncated: false,
+    };
+    await show("ar");
+    expect(document.body.textContent).toContain("حتى 100");
+    expect(document.body.textContent).toContain("الرصيد الحالي: 250");
   });
   it("an admin can start on a verified site", async () => {
     state.role = "admin";

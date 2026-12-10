@@ -1,10 +1,13 @@
 import { randomUUID } from "node:crypto";
 import { AREAS } from "@seo-geo/core/audit-report";
-import { translate } from "@seo-geo/i18n";
+import { DEFAULT_AUDIT_PAGE_LIMITS } from "@seo-geo/credits";
+import { formatNumber, translate, translateRaw } from "@seo-geo/i18n";
 import { hasRole, isUuid } from "@seo-geo/tenancy";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { resolveLocale } from "../../../../../../../../lib/locale";
+import { getLedger } from "../../../../../../../../lib/credits-service";
+import { readNumbering } from "../../../../../../../../lib/settings-data";
 import { getSiteAudit } from "../../../../../../../../lib/sites-service";
 import { runFailureKey } from "../../../../../../../../lib/sites-view";
 import { getWorkspaceContext } from "../../../../../../../../lib/workspace-context";
@@ -65,6 +68,18 @@ export default async function AuditPage({
   }
   if (audit === null) notFound();
   const { site, run, runs, report } = audit;
+  // US-1.1 cost preview: the plan's page cap is the credit reservation (1 credit per analyzed
+  // page). A failed balance read hides the balance line rather than showing a wrong number.
+  const cap = DEFAULT_AUDIT_PAGE_LIMITS[audit.plan];
+  const digits = await readNumbering();
+  const fmt = (n: number): string => formatNumber(n, lang, digits);
+  let balance: number | null;
+  try {
+    const read = await getLedger().balance(workspace.workspaceId);
+    balance = Number.isSafeInteger(read) && read >= 0 ? read : null;
+  } catch {
+    balance = null;
+  }
   const canWrite = hasRole(workspace.role, "admin");
   const active = run?.status === "queued" || run?.status === "running";
   const canStart = canWrite && site.status === "verified" && !active;
@@ -85,6 +100,30 @@ export default async function AuditPage({
       {error === undefined ? null : <Notice tone="error">{t(`audit.page.error.${error}`)}</Notice>}
       {notice === undefined ? null : <Notice tone="ok">{t(`audit.page.notice.${notice}`)}</Notice>}
       <Section id="start" title={t("audit.page.start")}>
+        {canWrite && site.status === "verified" && !active ? (
+          <div className="flex flex-col gap-1 text-sm">
+            <p className="m-0 text-prism-fg">
+              {audit.creditsCharged !== null
+                ? translateRaw(lang, "audit.page.cost.estimateKnown")
+                    .replace("{n}", fmt(audit.creditsCharged))
+                    .replace("{cap}", fmt(cap))
+                : translateRaw(lang, "audit.page.cost.estimateUnknown").replace("{cap}", fmt(cap))}
+            </p>
+            <p className="m-0 text-prism-muted">
+              {translateRaw(lang, "audit.page.cost.credits").replace("{cap}", fmt(cap))}
+            </p>
+            {balance === null ? null : (
+              <p className="m-0 text-prism-muted">
+                {translateRaw(lang, "audit.page.cost.balance").replace("{balance}", fmt(balance))}
+              </p>
+            )}
+            {balance !== null && balance < cap ? (
+              <p className="m-0 text-prism-warn">
+                {translateRaw(lang, "audit.page.cost.lowBalance").replace("{cap}", fmt(cap))}
+              </p>
+            ) : null}
+          </div>
+        ) : null}
         {canWrite ? (
           <form
             action={startAuditAction.bind(null, lang, ws, site.id)}
