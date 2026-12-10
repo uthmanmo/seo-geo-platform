@@ -1338,3 +1338,7 @@ The owner gave full autonomy over the 11 remaining items (00:08). Everything bel
 - Arabic legal drafts (item 2 AR gap, PR #250, `080ed7a`): `docs/legal/drafts/terms-ar-DRAFT.md` and `privacy-ar-DRAFT.md`, a faithful consolidation of the owner's own 2026-12-07 Arabic subset; empty sections keep a `[يُستكمل قبل النشر]` marker. DRAFT, `LEGAL_PAGES_APPROVED` stays false, csv rows 1054-1055 pending owner review.
 
 Flags unchanged: `AUDIT_CRAWL_ENABLED` and `AI_VISIBILITY_LIVE_ENABLED` stay false. Nothing deployed, no accounts, no payments, no real email, no real API calls or keys.
+
+## 2026-12-10 07:44: owner "اعتمد" on the recommended values (DECIDED)
+
+Owner (WhatsApp wamid.HBgMOTY2NTY3NzY0Njk0FQIAEhgUM0I3OTYyRkJDNjdFNzQ4OUJGMTQA) adopted the recommended values. DECIDED: keyword limits per plan basic 0, pro 50, agency 250 (`DEFAULT_KEYWORD_LIMITS`); report credit prices site 10, competitor 25 (`DEFAULT_REPORT_PRICES`). The UNVERIFIED marks on these four values are removed. `LEGAL_PAGES_APPROVED` stays false (Saudi lawyer review pending). Backup key holder: the owner. Email sender and domain: pending, the owner prepares them. The four held UI items (tracked prompts page and sidebar entry, AI check page, usage view, pricing copy) were already in main.

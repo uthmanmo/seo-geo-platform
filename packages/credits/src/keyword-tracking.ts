@@ -2,12 +2,12 @@
 // a plan limit, and a weekly pass that asks an injected checker for the position of the site and stores one
 // rank per keyword and ISO week. No provider is known here: the checker is a tiny structural interface, so
 // tests and dry runs use fake data and nothing reaches a network. Not scheduled and not shown in any UI.
-// The per-plan keyword limits are UNVERIFIED product guesses (the owner has not set them).
+// The per-plan keyword limits are DECIDED (owner "اعتمد", 2026-12-10 07:44): basic 0, pro 50, agency 250.
 import { isUuid, withSystemWorkspace } from "@seo-geo/tenancy";
 import type pg from "pg";
 import { weekOf } from "./ai-quota.ts";
 
-/** UNVERIFIED defaults, replace when the owner decides. A plan not listed tracks nothing. */
+/** DECIDED by the owner 2026-12-10. A plan not listed tracks nothing. */
 export const DEFAULT_KEYWORD_LIMITS: Readonly<Record<string, number>> = {
   basic: 0,
   pro: 50,

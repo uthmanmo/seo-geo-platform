@@ -4,13 +4,13 @@
 // and free. The report id is client-supplied and is the idempotency key: a repeated request returns the
 // stored report without generating or charging again. The generator is a tiny structural interface, so
 // this package knows no crawl, no engine and no network; tests and dry runs pass fake data in. The
-// per-kind prices are UNVERIFIED product guesses (no doc sets them; the owner decides).
+// per-kind prices are DECIDED (owner "اعتمد", 2026-12-10 07:44): site 10, competitor 25.
 import { randomUUID } from "node:crypto";
 import { isUuid, withSystemWorkspace } from "@seo-geo/tenancy";
 import type pg from "pg";
 import { Ledger } from "./ledger.ts";
 
-/** UNVERIFIED defaults, replace when the owner decides. A kind not listed cannot be requested. */
+/** DECIDED by the owner 2026-12-10. A kind not listed cannot be requested. */
 export const DEFAULT_REPORT_PRICES: Readonly<Record<string, number>> = {
   site: 10,
   competitor: 25,
