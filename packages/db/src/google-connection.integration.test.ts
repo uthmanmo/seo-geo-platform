@@ -16,6 +16,7 @@ const outsider = randomUUID();
 const workspace = randomUUID();
 const other = randomUUID();
 const site = randomUUID();
+const session = randomUUID();
 const ctx = { userId: actor, workspaceId: workspace };
 const encryptedFixture = "enc:v1:11111111:opaque-fixture:opaque-token-blob";
 let cluster: TestCluster | undefined;
@@ -42,6 +43,10 @@ beforeAll(async () => {
       [workspace, other, actor, viewer, outsider],
     );
     await c.query(
+      "insert into sessions (id,user_id,token_hash,expires_at) values ($1,$2,'guarded-test-hash',now()+interval '1 hour')",
+      [session, actor],
+    );
+    await c.query(
       "insert into sv_sites (id,workspace_id,domain,display_name,status,verified_at,created_by) values ($1,$2,'example.test','Site','verified',now(),$3)",
       [site, workspace, actor],
     );
@@ -52,13 +57,24 @@ afterAll(async () => {
   await cluster?.stop();
 });
 
-const insert = (provider: "gsc" | "ga4", property: string, host = "example.test") =>
+const insert = (provider: "gsc" | "ga4", property: string, host = "example.test", revision = 0) =>
   withClient(database().user, (c) =>
     inTenant(c, ctx, () =>
-      c.query(
-        `insert into sv_google_connections (workspace_id,site_id,provider,property_ref,origin,host_filter,sealed_grant,changed_by)
-   values ($1,$2,$3,$4,'https://example.test',$5,$6,$7)`,
-        [workspace, site, provider, property, host, encryptedFixture, actor],
+      storeGoogleSelection(
+        c,
+        {
+          workspaceId: workspace,
+          siteId: site,
+          provider,
+          property,
+          origin: "https://example.test",
+          hostFilter: host,
+        },
+        revision,
+        actor,
+        encryptedFixture,
+        session,
+        Date.now() + 240_000,
       ),
     ),
   );
@@ -93,10 +109,10 @@ describe("Google connection storage source", () => {
   });
 
   it("rejects mismatched Google property and unverified host bindings", async () => {
-    await expect(insert("gsc", "sc-domain:other.test")).rejects.toMatchObject({ code: "23514" });
-    await expect(insert("ga4", "properties/12", "other.test")).rejects.toMatchObject({
-      code: "42501",
+    await expect(insert("gsc", "sc-domain:other.test", "example.test", 1)).rejects.toMatchObject({
+      code: "23514",
     });
+    await expect(insert("ga4", "properties/12", "other.test")).resolves.toBeNull();
     await expect(insert("ga4", "accounts/123")).rejects.toMatchObject({ code: "23514" });
   });
 
@@ -125,6 +141,112 @@ describe("Google connection storage source", () => {
     expect((await disconnect(2)).rows).toEqual([{ revision: 2, status: "disconnected" }]);
     await expect(disconnect(2)).rejects.toMatchObject({ code: "23514" });
   });
+  it("rejects stale sessions, stale tickets, browser origins, and direct connection writes", async () => {
+    const selected = {
+      workspaceId: workspace,
+      siteId: site,
+      provider: "ga4",
+      property: "properties/123",
+      origin: "https://example.test",
+      hostFilter: "example.test",
+    } as const;
+    const run = (
+      identity: { workspaceId: string; userId: string },
+      args: { sessionId?: string; deadline?: number; origin?: string; changedBy?: string },
+    ) =>
+      withClient(database().user, (c) =>
+        inTenant(c, identity, () =>
+          storeGoogleSelection(
+            c,
+            { ...selected, origin: args.origin ?? selected.origin },
+            2,
+            args.changedBy ?? actor,
+            encryptedFixture,
+            args.sessionId ?? session,
+            args.deadline ?? Date.now() + 240_000,
+          ),
+        ),
+      );
+    await expect(run(ctx, { sessionId: randomUUID() })).resolves.toBeNull();
+    await expect(run(ctx, { deadline: Date.now() - 1 })).resolves.toBeNull();
+    await expect(run(ctx, { deadline: Date.now() + 360_000 })).resolves.toBeNull();
+    await expect(run(ctx, { origin: "http://example.test" })).resolves.toBeNull();
+    await expect(run(ctx, { changedBy: viewer })).resolves.toBeNull();
+    await expect(
+      run({ workspaceId: workspace, userId: viewer }, { changedBy: viewer }),
+    ).resolves.toBeNull();
+    const dead = randomUUID();
+    await withClient(database().admin, (c) =>
+      c.query(
+        "insert into sessions (id,user_id,token_hash,expires_at,revoked_at) values ($1,$2,'revoked-guard-test',now()+interval '1 hour',now())",
+        [dead, actor],
+      ),
+    );
+    await expect(run(ctx, { sessionId: dead })).resolves.toBeNull();
+    await expect(
+      withClient(database().user, (c) =>
+        inTenant(c, ctx, () =>
+          c.query(
+            "update sv_google_connections set status='connected',revision=revision+1 where provider='ga4'",
+          ),
+        ),
+      ),
+    ).rejects.toMatchObject({ code: "42501" });
+  });
+  it("checks the ticket deadline after waiting on the verified site lock", async () => {
+    const heldSite = randomUUID();
+    const selected = {
+      workspaceId: workspace,
+      siteId: heldSite,
+      provider: "gsc",
+      property: "sc-domain:deadline.test",
+      origin: "https://deadline.test",
+      hostFilter: "deadline.test",
+    } as const;
+    await withClient(database().admin, (c) =>
+      c.query(
+        "insert into sv_sites (id,workspace_id,domain,display_name,status,verified_at,created_by) values ($1,$2,'deadline.test','Deadline','verified',now(),$3)",
+        [heldSite, workspace, actor],
+      ),
+    );
+    await withClient(database().user, (c) =>
+      inTenant(c, ctx, async () => {
+        await withClient(database().admin, async (locker) => {
+          await locker.query("begin");
+          try {
+            await locker.query("select 1 from sv_sites where id=$1 for no key update", [heldSite]);
+            const started = await c.query<{ pid: number; deadline: Date }>(
+              "select pg_backend_pid() as pid, clock_timestamp()+interval '500 milliseconds' as deadline",
+            );
+            const timing = started.rows[0];
+            if (!timing) throw new Error("missing test clock");
+            const attempt = storeGoogleSelection(
+              c,
+              selected,
+              0,
+              actor,
+              encryptedFixture,
+              session,
+              timing.deadline.getTime(),
+            );
+            const wait = await locker.query<{ locked: boolean }>(
+              "select coalesce(cardinality(pg_blocking_pids($1)),0)>0 as locked from pg_sleep(0.15)",
+              [timing.pid],
+            );
+            await locker.query(
+              "select pg_sleep(greatest(0,extract(epoch from $1::timestamptz-clock_timestamp()))+0.03)",
+              [timing.deadline],
+            );
+            await locker.query("commit");
+            expect(await attempt).toBeNull();
+            expect(wait.rows[0]?.locked).toBe(true);
+          } finally {
+            await locker.query("rollback");
+          }
+        });
+      }),
+    );
+  });
   it("keeps compare-and-swap selection/disconnect writes single across concurrent calls", async () => {
     const separateSite = randomUUID();
     await withClient(database().admin, (c) =>
@@ -144,7 +266,15 @@ describe("Google connection storage source", () => {
     const run = (expected: number) =>
       withClient(database().user, (c) =>
         inTenant(c, ctx, () =>
-          storeGoogleSelection(c, selected, expected, actor, encryptedFixture),
+          storeGoogleSelection(
+            c,
+            selected,
+            expected,
+            actor,
+            encryptedFixture,
+            session,
+            Date.now() + 240_000,
+          ),
         ),
       );
     const initial = await Promise.all([run(0), run(0)]);
