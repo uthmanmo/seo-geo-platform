@@ -24,6 +24,8 @@ M2 pending Google state: additive migration source with local/CI-only verificati
 
 M2 pending Google state adapter: parameterized store operations exercise the auth contract shape in the non-superuser test DB. No routes or providers use it.
 
+M2 Google selected-connection storage: additive migration source with verified host, encrypted grant column and private revisioned state. Synthetic local/CI only; no deployed migration or read/write integration route.
+
 ## Done
 
 - Setup: AGENTS.md, docs/00-master.md, docs/p0-spec.md, docs/STATE.md.
