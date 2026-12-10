@@ -123,6 +123,15 @@
   transform-origin: 50% 50%;
 }
 
+/* The painted circle fits, but its rotated bounding box grows and can widen
+   the document on narrow screens. Clip only the decorative sweep, not pins. */
+.radar-section__sweep-frame {
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+  position: absolute;
+}
+
 @keyframes radar-sweep {
   to {
     transform: rotate(360deg);

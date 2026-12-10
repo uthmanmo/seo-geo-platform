@@ -42,7 +42,9 @@ export function RadarSection({
           </div>
         </div>
         <div className="radar-section__visual">
-          <div className="radar-section__sweep" aria-hidden="true" />
+          <div className="radar-section__sweep-frame" aria-hidden="true">
+            <div className="radar-section__sweep" />
+          </div>
           <svg
             className="radar-section__svg"
             viewBox="0 0 200 200"
