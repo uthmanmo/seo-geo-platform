@@ -1342,3 +1342,7 @@ Flags unchanged: `AUDIT_CRAWL_ENABLED` and `AI_VISIBILITY_LIVE_ENABLED` stay fal
 ## 2026-12-10 07:44: owner "اعتمد" on the recommended values (DECIDED)
 
 Owner (WhatsApp wamid.HBgMOTY2NTY3NzY0Njk0FQIAEhgUM0I3OTYyRkJDNjdFNzQ4OUJGMTQA) adopted the recommended values. DECIDED: keyword limits per plan basic 0, pro 50, agency 250 (`DEFAULT_KEYWORD_LIMITS`); report credit prices site 10, competitor 25 (`DEFAULT_REPORT_PRICES`). The UNVERIFIED marks on these four values are removed. `LEGAL_PAGES_APPROVED` stays false (Saudi lawyer review pending). Backup key holder: the owner. Email sender and domain: pending, the owner prepares them. The four held UI items (tracked prompts page and sidebar entry, AI check page, usage view, pricing copy) were already in main.
+
+## 2026-12-10 08:08: z-series values approved (DECIDED)
+
+Owner "موافق" (wamid.HBgMOTY2NTY3NzY0Njk0FQIAEhgUM0JBQTNENkEyQ0YyOTcwOTcxNDcA) on the full 15-value list, including builder picks (plan page limits 100/500/1000, 90-day verified-site re-check, agency domain verification, ar+en launch locales, no score at launch, S3-compatible backup storage, severity labels, in-app plus email notices). Record: `docs/product/owner-decisions-2026-12-10-z-series.md`. PENDING: the owner's email and domain, the Saudi lawyer review (`LEGAL_PAGES_APPROVED` stays false), the Google setup. MFA slice 1 merged (PR #254, `ff158eb`): pending-login store 0037, `POST /api/auth/mfa-verify`, behind the login gate; no screens and no enrollment endpoints yet, so login is unchanged for everyone.
