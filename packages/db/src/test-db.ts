@@ -1,6 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, mkdtemp, realpath, rm } from "node:fs/promises";
 import { join } from "node:path";
 import pg, { type ClientConfig } from "pg";
 import { startEmbeddedPostgres, type EmbeddedHandle } from "./embedded.js";
@@ -36,7 +35,10 @@ export async function startTestCluster(): Promise<TestCluster> {
       stop: () => Promise.resolve(),
     };
   }
-  const dir = await mkdtemp(join(tmpdir(), "pg-t03-"));
+  const scratch = "/tmp/rasad-scratch";
+  await mkdir(scratch, { recursive: true, mode: 0o700 });
+  if ((await realpath(scratch)) !== scratch) throw new Error("Scratch root must not be a symlink");
+  const dir = await mkdtemp(join(scratch, "pg-t03-"));
   const handle: EmbeddedHandle = await startEmbeddedPostgres({ dataDir: join(dir, "data") });
   return {
     source: "embedded",

@@ -12,10 +12,12 @@ import { dirname, join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { createMigratedDatabase, startTestCluster } from "../packages/db/src/test-db.ts";
+import { makeScratchRun } from "./rasad-scratch.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const runDir = await makeScratchRun("e2e-http");
 const webDir = join(root, "apps/web");
-const mailDir = join(webDir, "tmp/mail");
+const mailDir = join(runDir, "mail");
 const port = 3900 + Math.floor(Math.random() * 90);
 const base = `http://127.0.0.1:${String(port)}`;
 const results: string[] = [];
@@ -44,6 +46,8 @@ const server = spawn(process.execPath, [nextBin, "start", "-p", String(port)], {
   env: {
     PATH: process.env.PATH,
     NODE_ENV: "test",
+    TMPDIR: runDir,
+    RASAD_TEST_MAIL_DIR: join(runDir, "mail"),
     DATABASE_URL: url(db.user),
     DATABASE_URL_DIRECT: url(db.owner),
     APP_URL: base,

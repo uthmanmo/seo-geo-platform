@@ -8,6 +8,9 @@ on:
 permissions:
   contents: read
 
+env:
+  TMPDIR: /tmp/rasad-scratch
+
 jobs:
   checks:
     runs-on: ubuntu-latest
@@ -41,10 +44,19 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .nvmrc
+      - name: Create Rasad scratch directory
+        run: mkdir -p "$TMPDIR"
       - name: Enable pnpm via corepack
         run: corepack enable
       - name: Install
         run: pnpm install --frozen-lockfile
+      - name: Zero-delete guard (checkout and incoming commits)
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: node scripts/zero-delete.mjs --history "$BASE_SHA" "$HEAD_SHA"
+      - name: Zero-delete guard self-test
+        run: node --test scripts/zero-delete.test.mjs
       - name: Secret scan (PR commits, or full history on main)
         env:
           EVENT_NAME: ${{ github.event_name }}
@@ -94,6 +106,9 @@ jobs:
         run: pnpm build
       - name: HTTP end-to-end (sign-up to sign-out against the built app)
         run: pnpm e2e:http
+      - name: Zero-delete guard (post-test working tree)
+        if: always()
+        run: node scripts/zero-delete.mjs
 
   # X13b: real-browser journeys (Playwright, Chrome from the runner image) on the built app.
   # Four projects: ar and en, desktop and mobile. No retries: a flaky test is fixed, not hidden.
@@ -126,19 +141,26 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .nvmrc
+      - name: Create Rasad scratch directory
+        run: mkdir -p "$TMPDIR"
       - name: Enable pnpm via corepack
         run: corepack enable
       - name: Install
         run: pnpm install --frozen-lockfile
+      - name: Zero-delete guard (browser baseline)
+        run: node scripts/zero-delete.mjs
       - name: Build
         run: pnpm build
       - name: Browser end-to-end
         run: pnpm e2e:browser
+      - name: Zero-delete guard (post-browser working tree)
+        if: always()
+        run: node scripts/zero-delete.mjs
       - name: Upload traces and screenshots of failures
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: browser-e2e-artifacts
-          path: apps/e2e/artifacts
+          path: /tmp/rasad-scratch/e2e-browser-*/artifacts
           retention-days: 7
           if-no-files-found: ignore

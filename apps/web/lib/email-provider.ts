@@ -1,3 +1,5 @@
+import { realpathSync } from "node:fs";
+import { dirname } from "node:path";
 import type { Env } from "@seo-geo/core";
 import { FileEmailProvider, SmtpEmailProvider, type EmailProvider } from "@seo-geo/providers";
 
@@ -17,5 +19,15 @@ export function createEmailProvider(env: Env): EmailProvider {
       password: env.EMAIL_SMTP_PASSWORD,
     });
   }
-  return new FileEmailProvider({ dir: "tmp/mail", from: env.EMAIL_FROM });
+  const testDir = env.NODE_ENV === "test" ? process.env.RASAD_TEST_MAIL_DIR : undefined;
+  if (testDir !== undefined) {
+    const parent = dirname(testDir);
+    if (
+      !/^\/tmp\/rasad-scratch\/[a-z-]+-[a-zA-Z0-9]+\/mail$/.test(testDir) ||
+      realpathSync(parent) !== parent
+    ) {
+      throw new Error("Invalid Rasad test mail directory");
+    }
+  }
+  return new FileEmailProvider({ dir: testDir ?? "tmp/mail", from: env.EMAIL_FROM });
 }
