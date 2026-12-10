@@ -625,7 +625,11 @@ try {
     }
   };
   if (process.env.SHOT_THEME === "dark" || process.env.SHOT_THEME === "light") {
-    await cdp.send("Network.setCookie", { name: "theme", value: process.env.SHOT_THEME, url: base });
+    await cdp.send("Network.setCookie", {
+      name: "theme",
+      value: process.env.SHOT_THEME,
+      url: base,
+    });
   }
   for (const [name, path] of shots) {
     await takeShot(name, path);
