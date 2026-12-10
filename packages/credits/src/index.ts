@@ -33,6 +33,7 @@ export {
   readWorkspacePlan,
   setWorkspacePlan,
   type WorkspacePlan,
+  DEFAULT_AUDIT_PAGE_LIMITS,
 } from "./plan.ts";
 export {
   AiTracking,

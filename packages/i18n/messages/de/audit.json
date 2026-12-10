@@ -136,7 +136,14 @@
     "areaClean": null,
     "guideToggle": null,
     "why": null,
-    "fix": null
+    "fix": null,
+    "cost": {
+      "estimateKnown": null,
+      "estimateUnknown": null,
+      "credits": null,
+      "balance": null,
+      "lowBalance": null
+    }
   },
   "area": {
     "seo": null,
