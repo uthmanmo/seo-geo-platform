@@ -4,6 +4,7 @@ import type { AppLocale } from "../lib/locale";
 import { DomainInput } from "./domain-input";
 import { HomeFacts } from "./home-facts";
 import { SampleAudit } from "./sample-audit";
+import { SampleWalkthrough } from "./sample-walkthrough";
 import { Button } from "./ui/button";
 
 const STEPS = [Globe, ScanSearch, ClipboardList] as const;
@@ -44,6 +45,7 @@ export function HomeContent({ lang }: { lang: AppLocale }) {
           </h2>
           <p className="m-0 text-prism-muted">{t("sample.body")}</p>
           <SampleAudit lang={lang} />
+          <SampleWalkthrough lang={lang} />
           <Button asChild className="self-start no-underline">
             <a href="#home-domain">{t("sample.run")}</a>
           </Button>

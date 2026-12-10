@@ -38,6 +38,8 @@ Public legal review: Terms, Privacy and Contact now have same-language English a
 
 Marketing motion foundation: one-time, progressively enhanced heading and card reveals on home, pricing and MCP. No dependency, reorder, release or data change.
 
+Marketing walkthrough: three selectable fictional views illustrate audit findings, rank trends and AI mentions. No site scan, search-provider request or AI call.
+
 ## Done
 
 - Setup: AGENTS.md, docs/00-master.md, docs/p0-spec.md, docs/STATE.md.
