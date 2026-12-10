@@ -109,7 +109,7 @@ export function AuthScreen({
         </form>
         <button
           type="button"
-          className="text-sm text-prism-muted underline"
+          className="cursor-pointer border-0 bg-transparent p-0 text-sm text-prism-muted underline hover:text-prism-fg"
           onClick={() => {
             setRecovery(!recovery);
             setMessage(null);

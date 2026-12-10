@@ -523,11 +523,38 @@ try {
       mobile: false,
     });
     await cdp.send("Page.navigate", { url: `${base}/${lang}/w/${slug}/settings` });
-    await sleep(3000);
-    await cdp.send("Runtime.evaluate", {
-      expression: "document.querySelector('#security button')?.click()",
-    });
-    await sleep(3000);
+    // Wait until the new document has committed: Runtime.evaluate can otherwise run in the
+    // previous page while the heavy settings page is still loading.
+    for (let i = 0; i < 30; i += 1) {
+      const at = (await cdp.send("Runtime.evaluate", {
+        expression: "location.pathname.endsWith('/settings') ? 'yes' : 'no'",
+        returnByValue: true,
+      })) as { result?: { value?: string } };
+      if (at.result?.value === "yes") break;
+      await sleep(1000);
+    }
+    await sleep(2000);
+    // Click Enable, retrying until hydration has attached the handler and the QR has rendered.
+    for (let attempt = 0; attempt < 8; attempt += 1) {
+      const diag = (await cdp.send("Runtime.evaluate", {
+        expression:
+          "(() => { const h = document.querySelector('#security-title'); const sec = h ? h.closest('section') : null; const b = sec ? sec.querySelector('button') : null; if (!b) return 'no-button'; b.click(); return 'clicked: ' + (b.textContent ?? ''); })()",
+        returnByValue: true,
+      })) as { result?: { value?: string } };
+      process.stdout
+        .write(`mfa-enroll ${lang} attempt ${String(attempt)}: ${diag.result?.value ?? "?"}
+`);
+      await sleep(1800);
+      const seen = (await cdp.send("Runtime.evaluate", {
+        expression:
+          "(() => { const h = document.querySelector('#security-title'); const sec = h ? h.closest('section') : null; if (!sec) return 'no-section'; if (sec.querySelector('img')) return 'qr'; const err = sec.querySelector('[role=alert]'); if (err) return 'error: ' + (err.textContent ?? ''); return sec.querySelector('input') ? 'form' : 'waiting'; })()",
+        returnByValue: true,
+      })) as { result?: { value?: string } };
+      process.stdout.write(`  state: ${seen.result?.value ?? "?"}
+`);
+      if (seen.result?.value === "qr") break;
+    }
+    await sleep(1500);
     const shot = await captureFullPage(cdp, width);
     await writeFile(
       join(outDir, `${prefix}-settings-mfa-enroll-${lang}-${label}.png`),
