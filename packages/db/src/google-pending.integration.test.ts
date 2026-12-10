@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { createGooglePendingStore } from "./google-pending.js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   createMigratedDatabase,
@@ -18,7 +19,6 @@ const ids = {
   site: randomUUID(),
   session: randomUUID(),
 };
-const ctx = { userId: ids.a, workspaceId: ids.wa };
 let cluster: TestCluster | undefined;
 let testDatabase: TestDatabase | undefined;
 function database(): TestDatabase {
@@ -56,36 +56,55 @@ afterAll(async () => {
 });
 
 const fixtureValue = "enc:v1:11111111:opaque-fixture:encrypted-fixture";
+const binding = {
+  workspaceId: ids.wa,
+  siteId: ids.site,
+  actorId: ids.a,
+  sessionId: ids.session,
+  provider: "gsc",
+} as const;
+const store = () =>
+  createGooglePendingStore((b, fn) =>
+    withClient(database().user, (c) =>
+      inTenant(c, { workspaceId: b.workspaceId, userId: b.actorId }, () => fn(c)),
+    ),
+  );
 function insert(state: string) {
-  return withClient(database().user, (c) =>
-    inTenant(c, ctx, () =>
-      c.query(
-        `insert into sv_google_pending (workspace_id, site_id, actor_id, session_id, provider, state_digest, sealed_verifier, expires_at) values ($1,$2,$3,$4,'gsc',$5,$6,now()+interval '4 minutes')`,
-        [ids.wa, ids.site, ids.a, ids.session, state, fixtureValue],
-      ),
-    ),
-  );
+  return store().save({
+    state,
+    binding,
+    expiresAt: Date.now() + 240_000,
+    sealedVerifier: fixtureValue,
+  });
 }
-
-const take = (state: string, sessionId = ids.session, provider = "gsc") =>
-  withClient(database().user, (c) =>
-    inTenant(c, ctx, () =>
-      c.query<{ sealed_verifier: string }>(
-        `update sv_google_pending set consumed_at = now() where state_digest=$1 and workspace_id=$2 and site_id=$3 and actor_id=$4 and session_id=$5 and provider=$6 and consumed_at is null and expires_at>now() returning sealed_verifier`,
-        [state, ids.wa, ids.site, ids.a, sessionId, provider],
-      ),
-    ),
-  );
+const take = (state: string, sessionId = ids.session, provider: "gsc" | "ga4" = "gsc") =>
+  store().consume(state, { ...binding, sessionId, provider }, Date.now());
 
 describe("Google OAuth pending store", () => {
   it("can consume only the bound state once across concurrent callbacks", async () => {
     const state = "a".repeat(43);
     await insert(state);
-    expect((await take(state, randomUUID())).rowCount).toBe(0);
-    expect((await take(state, ids.session, "ga4")).rowCount).toBe(0);
+    expect(await take(state, randomUUID())).toBeNull();
+    expect(await take(state, ids.session, "ga4")).toBeNull();
     const replies = await Promise.all([take(state), take(state)]);
-    expect(replies.flatMap((result) => result.rows)).toEqual([{ sealed_verifier: fixtureValue }]);
-    expect((await take(state)).rowCount).toBe(0);
+    expect(replies.filter((item) => item !== null)).toMatchObject([
+      { state, binding, sealedVerifier: fixtureValue },
+    ]);
+    expect(await take(state)).toBeNull();
+  });
+
+  it("caps the app expiry at the DB clock window", async () => {
+    const state = "d".repeat(43);
+    const start = Date.now();
+    await store().save({
+      state,
+      binding,
+      expiresAt: start + 600_000,
+      sealedVerifier: fixtureValue,
+    });
+    const result = await take(state);
+    expect(result?.expiresAt).toBeGreaterThanOrEqual(start + 299_000);
+    expect(result?.expiresAt).toBeLessThanOrEqual(Date.now() + 300_000);
   });
 
   it("does not let an ordinary actor handle an expired pending state", async () => {
@@ -97,7 +116,7 @@ describe("Google OAuth pending store", () => {
         [ids.wa, ids.site, ids.a, ids.session, state, fixtureValue],
       ),
     );
-    expect((await take(state)).rowCount).toBe(0);
+    expect(await take(state)).toBeNull();
   });
 
   it("keeps OAuth artifacts out of viewers, other tenants, and missing-actor contexts", async () => {
