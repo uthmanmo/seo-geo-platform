@@ -13,6 +13,14 @@ Internal roadmap only. Do not publish these comparisons. The docs below authoriz
 | Historical data | [Coverage varies by toolkit and dataset](https://www.semrush.com/kb/64-historical-data) | [First-party history](specs/first-party-history.md); show source lineage and missing dates, no reconstructed competitor history |
 | Looker Studio | [Direct connectors for specific Guru and Business toolkits](https://www.semrush.com/kb/1197-data-studio-semrush-integration) | [Versioned CSV export](specs/looker-studio-export.md); manual import, no live connector in v1 |
 
+## Dec 10, 2026 update: Search measurement and enterprise identity
+
+| Gap | Semrush documentation | Rasad internal build specification |
+| --- | --- | --- |
+| Keyword cannibalization | [Position Tracking cannibalization report](https://www.semrush.com/kb/1066-position-tracking-cannibalization-report) | [GSC-based page overlap signals](specs/keyword-cannibalization.md); evidence labels, no automatic remediation |
+| SEO share of voice | [Volume-weighted tracked-set estimate](https://www.semrush.com/kb/549-position-tracking-overview-manual) | [Modeled share within an explicit cohort](specs/seo-share-of-voice.md); not measured traffic or market share |
+| Enterprise SSO | [SAML with domain verification controls](https://www.semrush.com/kb/1609-saml-sso) | [Enterprise SSO](specs/enterprise-sso.md); propose OIDC first, do not claim SAML or SCIM |
+
 ## A. Technical & on-page
 
 | Feature | Rankdar | Semrush | Our plan | Data source | Notes |
