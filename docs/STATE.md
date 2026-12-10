@@ -44,6 +44,8 @@ M2 private Google selection drafts: migration source and immutable handle adapte
 
 M2 guarded Google connect CAS: offline HTTPS-only write path with current session, role, verified host, expiry and revision checks. No route or live migration.
 
+M2 Google HTTP boundary: unmounted begin/callback/select handlers exercise same-origin POST checks, bound identities, response allowlists and no-store fixture paths. No Next.js route or live integration.
+
 ## Done
 
 - Setup: AGENTS.md, docs/00-master.md, docs/p0-spec.md, docs/STATE.md.

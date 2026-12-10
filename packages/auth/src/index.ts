@@ -67,3 +67,5 @@ export {
   type LoginMfa,
   type MfaPendingStore,
 } from "./mfa-login.ts";
+
+export { createGoogleIntegrationHttp } from "./google-http.ts";
