@@ -31,16 +31,18 @@ const plex = localFont({
 });
 
 // v4 "Prism Motion" fonts (OFL-1.1). Loaded as CSS variables only; nothing uses them until each
-// screen is migrated, so current pages look the same.
+// screen is migrated, so current pages look the same. Do not preload unused faces.
 const jakarta = localFont({
   src: [{ path: "../fonts/plus-jakarta-sans-latin-wght-normal.woff2", weight: "200 800" }],
   display: "swap",
+  preload: false,
   variable: "--font-jakarta",
   adjustFontFallback: false,
 });
 const readex = localFont({
   src: [{ path: "../fonts/readex-pro-arabic-wght-normal.woff2", weight: "160 700" }],
   display: "swap",
+  preload: false,
   variable: "--font-readex",
   adjustFontFallback: false,
 });

@@ -34,7 +34,7 @@ export function HomeHero({ lang, signupHref }: { lang: AppLocale; signupHref: st
       className="box-border bg-prism-bg px-4 py-14 text-prism-fg"
     >
       <div className="mx-auto flex w-full max-w-3xl flex-col items-center gap-5 text-center">
-        <span className="rounded-prism-pill bg-prism-accent-soft px-3 py-1 text-sm font-medium text-prism-accent">
+        <span className="rounded-prism-pill bg-prism-accent-soft px-3 py-1 text-sm font-medium text-prism-fg">
           {t("marketing.hero.chip")}
         </span>
         <h1 id="home-hero-title" className="m-0 text-4xl font-semibold leading-tight md:text-5xl">
