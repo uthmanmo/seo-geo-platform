@@ -28,6 +28,7 @@ const TENANT_TABLES = [
   "sv_sites",
   "sv_site_verifications",
   "sv_google_connections",
+  "sv_google_selection_drafts",
   "sv_provider_bindings",
   "sv_provider_usage",
   "ai_tracking_runs",
@@ -100,6 +101,7 @@ const AUTH_FUNCTIONS = [
   "sv_audit_runs_reap_stale",
   "sv_audit_runs_to_dispatch",
   "sv_audit_weekly_due_sites",
+  "sv_google_active_actor_session",
   "sv_job_overview",
   "workspace_invite_accept",
   "workspace_invite_create",
@@ -213,6 +215,7 @@ describe("migrations", () => {
       "0039_free_tool_runs.sql",
       "0040_sv_google_pending.sql",
       "0041_sv_google_connections.sql",
+      "0042_sv_google_selection_drafts.sql",
     ]);
     expect(files.some((f) => /down|rollback|revert/i.test(f.name))).toBe(false);
     const again = await withClient(db.admin, (c) => migrate(c));
@@ -342,6 +345,7 @@ describe("catalog checks", () => {
         "sv_data_provenance",
         "sv_google_pending",
         "sv_google_connections",
+        "sv_google_selection_drafts",
         "sv_provider_bindings",
         "sv_provider_usage",
         "sv_site_verifications",

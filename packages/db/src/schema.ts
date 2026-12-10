@@ -760,6 +760,33 @@ export const svGoogleConnections = pgTable(
   ],
 );
 
+export const svGoogleSelectionDrafts = pgTable(
+  "sv_google_selection_drafts",
+  {
+    workspaceId: uuid("workspace_id")
+      .notNull()
+      .references(() => workspaces.id),
+    siteId: uuid("site_id").notNull(),
+    actorId: uuid("actor_id")
+      .notNull()
+      .references(() => users.id),
+    sessionId: uuid("session_id").notNull(),
+    provider: text("provider").notNull(),
+    handleDigest: text("handle_digest").notNull(),
+    sealedGrant: text("sealed_grant").notNull(),
+    sealedTicket: text("sealed_ticket").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.workspaceId, t.handleDigest] }),
+    foreignKey({
+      columns: [t.siteId, t.workspaceId],
+      foreignColumns: [svSites.id, svSites.workspaceId],
+    }),
+  ],
+);
+
 export const SCHEMA_TABLES = {
   users,
   oauth_accounts: oauthAccounts,
@@ -780,6 +807,7 @@ export const SCHEMA_TABLES = {
   sv_sites: svSites,
   sv_google_pending: svGooglePending,
   sv_google_connections: svGoogleConnections,
+  sv_google_selection_drafts: svGoogleSelectionDrafts,
   free_tool_runs: freeToolRuns,
   sv_site_verifications: svSiteVerifications,
   sv_data_providers: svDataProviders,

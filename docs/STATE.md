@@ -40,6 +40,8 @@ Marketing motion foundation: one-time, progressively enhanced heading and card r
 
 Marketing walkthrough: three selectable fictional views illustrate audit findings, rank trends and AI mentions. No site scan, search-provider request or AI call.
 
+M2 private Google selection drafts: migration source and immutable handle adapter for synthetic DB tests. No deployed database changes, routes, provider calls or flags.
+
 ## Done
 
 - Setup: AGENTS.md, docs/00-master.md, docs/p0-spec.md, docs/STATE.md.
