@@ -6,7 +6,7 @@
 // still holds: a site whose earlier run is still queued or running is skipped for the week.
 // Nothing here sends a job or starts a crawl; the crawl flag is untouched.
 import type { Queryable } from "./sv-usage.js";
-import { ActiveRunExistsError, SiteNotVerifiedError } from "./sv-audit-run.js";
+import { ActiveRunExistsError, SiteNotVerifiedError } from "./sv-audit-run.ts";
 
 export interface DueSite {
   workspaceId: string;

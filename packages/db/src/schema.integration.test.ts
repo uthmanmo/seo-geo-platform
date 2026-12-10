@@ -98,6 +98,7 @@ const AUTH_FUNCTIONS = [
   "sv_audit_run_cancel",
   "sv_audit_runs_reap_stale",
   "sv_audit_runs_to_dispatch",
+  "sv_audit_weekly_due_sites",
   "sv_job_overview",
   "workspace_invite_accept",
   "workspace_invite_create",
@@ -207,6 +208,7 @@ describe("migrations", () => {
       "0035_keyword_tracking.sql",
       "0036_reports.sql",
       "0037_mfa_pending_logins.sql",
+      "0038_site_weekly_audit.sql",
     ]);
     expect(files.some((f) => /down|rollback|revert/i.test(f.name))).toBe(false);
     const again = await withClient(db.admin, (c) => migrate(c));
