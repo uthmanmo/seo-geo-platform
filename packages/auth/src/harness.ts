@@ -1,4 +1,4 @@
-import { createHash, randomUUID } from "node:crypto";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
 import pg from "pg";
 import {
   createMigratedDatabase,
@@ -7,7 +7,10 @@ import {
   type TestDatabase,
 } from "@seo-geo/db/test-db";
 import { createAuthConfig, type AuthConfig } from "./config.ts";
+import { createKeyring } from "@seo-geo/core/crypto";
 import { createAuthHandlers } from "./http.ts";
+import { MfaService } from "./mfa.ts";
+import { PgMfaStore } from "./pg-mfa-store.ts";
 import type { AuthMailer, MailTarget } from "./mailer.ts";
 import { LocalListBreachedChecker, createArgon2Hasher, type PasswordHasher } from "./password.ts";
 import { PgAuthStore } from "./pg-store.ts";
@@ -23,6 +26,8 @@ export interface SentMail {
 export interface Harness {
   service: AuthService;
   handlers: ReturnType<typeof createAuthHandlers>;
+  /** Set when createHarness was called with { mfaService: true }. */
+  mfaService?: MfaService | undefined;
   mails: SentMail[];
   admin: pg.Pool;
   appPool: pg.Pool;
@@ -49,7 +54,11 @@ export const APP_URL = "https://app.example.test";
 
 export async function createHarness(
   overrides: Partial<AuthConfig> = {},
-  extra: { mfa?: import("./mfa-login.ts").LoginMfa } = {},
+  extra: {
+    mfa?: import("./mfa-login.ts").LoginMfa;
+    /** True: build an MfaService on the harness pool and wire the management handlers. */
+    mfaService?: boolean;
+  } = {},
 ): Promise<Harness> {
   const db: TestDatabase = await createMigratedDatabase(await getCluster());
   const appPool = new pg.Pool({ ...db.user, max: 8 });
@@ -97,15 +106,26 @@ export async function createHarness(
     bot: botChallenge,
     ...(extra.mfa === undefined ? {} : { mfa: extra.mfa }),
   });
+  const mfaService =
+    extra.mfaService === true
+      ? new MfaService({
+          store: new PgMfaStore(appPool),
+          keyring: createKeyring({ current: randomBytes(32).toString("base64") }),
+          issuer: "Rasad Test",
+          now: () => clock,
+        })
+      : undefined;
   const handlers = createAuthHandlers({
     service,
     config,
     appUrl: APP_URL,
     getClientIp: (r) => r.headers.get("x-test-ip") ?? undefined,
+    ...(mfaService === undefined ? {} : { mfa: mfaService }),
   });
   return {
     service,
     handlers,
+    ...(mfaService === undefined ? {} : { mfaService }),
     mails,
     admin,
     appPool,
