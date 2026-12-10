@@ -58,3 +58,4 @@ export {
   type MfaRecord,
   type MfaStore,
 } from "./mfa.ts";
+export { PgMfaStore } from "./pg-mfa-store.ts";

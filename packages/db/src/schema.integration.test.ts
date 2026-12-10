@@ -38,7 +38,14 @@ const TENANT_TABLES = [
   "sv_audit_runs",
   "sv_audit_findings",
 ] as const;
-const AUTH_TABLES = ["users", "oauth_accounts", "sessions", "email_tokens"] as const;
+const AUTH_TABLES = [
+  "users",
+  "oauth_accounts",
+  "sessions",
+  "email_tokens",
+  "user_mfa",
+  "mfa_recovery_codes",
+] as const;
 const AUTH_FUNCTIONS = [
   "ai_tracking_workspaces",
   "auth_consume_email_token",
@@ -54,6 +61,16 @@ const AUTH_FUNCTIONS = [
   "auth_link_oauth_account",
   "auth_list_sessions",
   "auth_mark_email_verified",
+  "auth_mfa_advance_counter",
+  "auth_mfa_clear_failures",
+  "auth_mfa_consume_recovery",
+  "auth_mfa_count_recovery",
+  "auth_mfa_enable",
+  "auth_mfa_get",
+  "auth_mfa_put_pending",
+  "auth_mfa_record_failure",
+  "auth_mfa_remove",
+  "auth_mfa_replace_recovery",
   "auth_record_login_failure",
   "auth_revoke_all_sessions",
   "auth_revoke_session",
@@ -179,6 +196,7 @@ describe("migrations", () => {
       "0031_engine_call_log.sql",
       "0032_ai_prompts_tracking_results.sql",
       "0033_ai_tracking_workspaces.sql",
+      "0034_user_mfa.sql",
     ]);
     expect(files.some((f) => /down|rollback|revert/i.test(f.name))).toBe(false);
     const again = await withClient(db.admin, (c) => migrate(c));
@@ -393,9 +411,10 @@ describe("auth tables are closed to a tenant role (ADR-004)", () => {
   );
 
   it.each(AUTH_TABLES)("app_user cannot write %s directly", async (table) => {
+    const col = table === "user_mfa" || table === "mfa_recovery_codes" ? "user_id" : "id";
     await withClient(db.user, async (c) => {
       expect(await code(c.query(`delete from ${table}`))).toBe("42501");
-      expect(await code(c.query(`update ${table} set id = id`))).toBe("42501");
+      expect(await code(c.query(`update ${table} set ${col} = ${col}`))).toBe("42501");
     });
   });
 

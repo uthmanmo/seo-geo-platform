@@ -86,6 +86,33 @@ export const emailTokens = pgTable("email_tokens", {
   createdAt: createdAt(),
 });
 
+export const userMfa = pgTable("user_mfa", {
+  userId: uuid("user_id")
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  secretEnc: text("secret_enc").notNull(),
+  enabledAt: timestamp("enabled_at", { withTimezone: true }),
+  removedAt: timestamp("removed_at", { withTimezone: true }),
+  lastCounter: bigint("last_counter", { mode: "number" }).notNull().default(-1),
+  failedAttempts: integer("failed_attempts").notNull().default(0),
+  lockedUntil: timestamp("locked_until", { withTimezone: true }),
+  createdAt: createdAt(),
+});
+
+export const mfaRecoveryCodes = pgTable(
+  "mfa_recovery_codes",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    codeHash: text("code_hash").notNull(),
+    usedAt: timestamp("used_at", { withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [unique().on(t.userId, t.codeHash)],
+);
+
 export const workspaces = pgTable("workspaces", {
   id: uuid("id").primaryKey().defaultRandom(),
   name: text("name").notNull(),
@@ -593,6 +620,8 @@ export const SCHEMA_TABLES = {
   oauth_accounts: oauthAccounts,
   sessions,
   email_tokens: emailTokens,
+  user_mfa: userMfa,
+  mfa_recovery_codes: mfaRecoveryCodes,
   workspaces,
   memberships,
   credit_reservations: creditReservations,
