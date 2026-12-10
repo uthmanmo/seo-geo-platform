@@ -1319,3 +1319,22 @@ Owner GO (relayed 23:58). Added: `apps/web/vercel.json` (weekly cron, Monday 03:
 ## 2026-12-10 00:15: English legal drafts (DRAFT, not wired, not approved)
 
 Owner GO (relayed 23:58, legal drafts item). The Arabic drafts already exist (owner draft Dec 7, shown with a draft banner by the site). Added English renderings of the same Arabic subset as `docs/legal/drafts/terms-en-DRAFT.md` and `privacy-en-DRAFT.md`, plus `docs/legal/drafts/README.md`. No clause or claim added; sections that still need owner facts keep a `[TO FILL BEFORE PUBLICATION]` line. Docs only: no UI change, no new strings, no CSV rows needed, `LEGAL_PAGES_APPROVED` stays false. No native or legal review.
+
+## 2026-12-10 overnight batch (owner full autonomy, relayed 00:08)
+
+The owner gave full autonomy over the 11 remaining items (00:08). Everything below is backend or docs: no UI, no flags, no deploys, no real calls. Each entry names its PR and merge commit.
+
+- GEO recommendations engine (item 3, PR #237, `b6a4e76`): rule-based recommendations from stored audit and AI check data, no engine names and no invented stats in the output.
+- Weekly report email template (item 5, PR #238, `ebab193`): EN and AR template on fake data; Arabic strings in the review csv, approved by the owner 06:20 (WhatsApp, relayed by main).
+- Resend-verification logic (item 11, PR #239, `c9257c1`): throttled resend of the verification email, no user enumeration.
+- Invite-accept route (item 8, PR #240, `d5dca96`): accepting a workspace invite binds the invited user, single-use token.
+- Security hardening and review (item 6, PR #241, `8b5e857`): negative tests plus `docs/security-reviews/overnight-2026-12-10.md`.
+- Tracking engine adapter config (item 4, PR #242, `bffdc65`): engine list per plan as a TypeScript const (`packages/providers/src/answer-engine/engine-plans.ts`): Pro = OpenAI, Gemini, Perplexity; Agency adds Claude and Google AI Overviews; Basic none. Resolver off by default, cron passes no factories, nothing runs.
+- Arabic csv rows 1043-1054 set to ok (PR #243, `64d54dd`) after the owner's approval "اعتمد الترجمه العربيه" (WhatsApp, relayed 06:20).
+- MFA TOTP (item 7, PRs #244 `7fd243e`, #245 `db63dc1`): `totp.ts`, `mfa.ts` (MfaService, enrollment, verify with replay counter, recovery codes, lockout), migration 0034 `user_mfa` and `mfa_recovery_codes` with definer functions, PgMfaStore.
+- MFA at login (item 7 wiring, PR #249, `bd92626`): a gate on password login. Wired in and MFA on, a correct password returns a single-use 5-minute pending token and `completeMfaLogin` trades it plus a code for the session. Default is a no-op: no gate, login unchanged. No HTTP or UI wiring (screens are held UI).
+- Keyword rank tracking (item 10, PRs #246 `352557e`, #247 `4d0aaa6`): `packages/core/src/rank-tracking.ts` (position math, weekly summaries), migration 0035 `tracked_keywords` and `keyword_ranks` (RLS, append-only ranks, soft-off keywords), KeywordTracking service with an injected checker (fake data, no provider, not scheduled). UNVERIFIED: per-plan keyword limits (basic 0, pro 50, agency 250) are guesses for the owner to set.
+- Credit-priced reports (item 9, PR #248, `1e0a765`): migration 0036 `reports` (append-only, client id as idempotency key), Reports service: reserve price in the Ledger, injected generator runs once, store and commit; failure releases in full and stores nothing; retry after failure reserves fresh. Fake data only. UNVERIFIED: per-kind prices (site 10, competitor 25) are guesses for the owner to set.
+- Arabic legal drafts (item 2 AR gap, PR #250, `080ed7a`): `docs/legal/drafts/terms-ar-DRAFT.md` and `privacy-ar-DRAFT.md`, a faithful consolidation of the owner's own 2026-12-07 Arabic subset; empty sections keep a `[يُستكمل قبل النشر]` marker. DRAFT, `LEGAL_PAGES_APPROVED` stays false, csv rows 1054-1055 pending owner review.
+
+Flags unchanged: `AUDIT_CRAWL_ENABLED` and `AI_VISIBILITY_LIVE_ENABLED` stay false. Nothing deployed, no accounts, no payments, no real email, no real API calls or keys.
