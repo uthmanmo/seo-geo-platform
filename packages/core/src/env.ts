@@ -23,6 +23,9 @@ const shape = z.object({
     emptyToUndefined,
     z.enum(["development", "test", "production"]).default("development"),
   ),
+  // Vercel sets this on its deployments. A preview build has NODE_ENV=production but is not the
+  // production site: it may use the file email provider so it boots without an SMTP account.
+  VERCEL_ENV: optional(z.enum(["production", "preview", "development"])),
   DATABASE_URL: postgresUrl,
   DATABASE_URL_DIRECT: optional(postgresUrl),
   APP_URL: httpUrl,
@@ -94,7 +97,7 @@ const schema = shape.superRefine((v, ctx) => {
         });
       }
     }
-    if (v.EMAIL_PROVIDER !== "smtp") {
+    if (v.EMAIL_PROVIDER !== "smtp" && v.VERCEL_ENV !== "preview") {
       ctx.addIssue({
         code: "custom",
         path: ["EMAIL_PROVIDER"],

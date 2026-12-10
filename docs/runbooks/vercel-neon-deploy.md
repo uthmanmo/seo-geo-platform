@@ -78,6 +78,19 @@ Do not set `DATABASE_URL_DIRECT` or `MIGRATE_DATABASE_URL` on Vercel. Those stay
 
 19. Vercel: promote the previous deployment. Database: migrations are forward-only; follow `rollback.md` (restore into a new empty database from a backup taken before step 8).
 
+## Preview deploy (owner wants to see the site before production)
+
+A Vercel preview has `NODE_ENV=production` but `VERCEL_ENV=preview`, and since #258 the file email
+provider is allowed there (production stays SMTP-only). Email is NOT readable on a preview, so:
+
+1. Steps A-D as above, but set the variables for the **Preview** environment and deploy with
+   `vercel deploy` (no `--prod`).
+2. Create the owner's login directly: `MIGRATE_DATABASE_URL="<OWNER_URL_DB>" pnpm user:create-verified <email> <password> [name]`.
+   The user is created verified and can log in immediately; public sign-up stays closed.
+3. Then step F18 to set the plan.
+4. Limits of the preview: no email at all (password reset, invites and notices do not arrive), no AI
+   engine calls (flags off), no audit crawl (flag off), weekly cron only.
+
 ## Known gaps
 
 - Never run on real accounts. Vercel plan limits and commercial terms, Neon region and PostgreSQL version are UNVERIFIED.

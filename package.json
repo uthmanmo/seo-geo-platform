@@ -25,7 +25,8 @@
     "secret-scan:history": "node scripts/secret-scan.mjs --all",
     "prepush": "node scripts/secret-scan.mjs --staged && node scripts/secret-scan.mjs --all",
     "db:dev": "pnpm --filter @seo-geo/db db:dev",
-    "deploy:prepare": "pnpm --filter @seo-geo/db db:migrate && pnpm --filter @seo-geo/jobs jobs:install"
+    "deploy:prepare": "pnpm --filter @seo-geo/db db:migrate && pnpm --filter @seo-geo/jobs jobs:install",
+    "user:create-verified": "tsx --env-file-if-exists=.env packages/auth/src/create-user-cli.ts"
   },
   "lint-staged": {
     "*.{ts,tsx,js,mjs,cjs}": [
