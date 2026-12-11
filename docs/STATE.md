@@ -74,6 +74,8 @@ M2 GA4 fixture report decoder: accept only expected headers and bounded unique p
 
 M2 GA4 fixture property inventory: bounded synthetic account summary pages produce only property IDs and labels; reject invalid, incomplete or repeated pagination. No provider transport or runtime wiring. Next offline slice: verify request/decoder/validation against the same revision in one fixture workflow.
 
+M2 GA4 fixture fulfillment: exact request to sanitized decoded rows to revision-scoped candidate now runs as one offline workflow. It declines stale or disconnected replies and returns no candidate for empty data. No runtime, storage, flags or transport. Next: isolated persistence journey, then first-party-history groundwork.
+
 ## Done
 
 - Setup: AGENTS.md, docs/00-master.md, docs/p0-spec.md, docs/STATE.md.
