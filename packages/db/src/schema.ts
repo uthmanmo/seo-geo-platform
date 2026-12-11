@@ -5,6 +5,7 @@ import {
   foreignKey,
   customType,
   date,
+  doublePrecision,
   index,
   integer,
   jsonb,
@@ -787,6 +788,40 @@ export const svGoogleSelectionDrafts = pgTable(
   ],
 );
 
+export const svGoogleDailyReports = pgTable(
+  "sv_google_daily_reports",
+  {
+    workspaceId: uuid("workspace_id").notNull(),
+    siteId: uuid("site_id").notNull(),
+    provider: text("provider").notNull(),
+    connectionRevision: integer("connection_revision").notNull(),
+    reportDay: date("report_day").notNull(),
+    sourceTimezone: text("source_timezone").notNull(),
+    sourceProperty: text("source_property").notNull(),
+    siteOrigin: text("site_origin").notNull(),
+    siteHost: text("site_host").notNull(),
+    filterKind: text("filter_kind").notNull(),
+    clicks: bigint("clicks", { mode: "number" }),
+    sessions: bigint("sessions", { mode: "number" }),
+    keyEvents: doublePrecision("key_events"),
+    quality: text("quality").notNull(),
+    observedAt: timestamp("observed_at", { withTimezone: true }).notNull(),
+  },
+  (t) => [
+    primaryKey({
+      columns: [t.workspaceId, t.siteId, t.provider, t.connectionRevision, t.reportDay],
+    }),
+    foreignKey({
+      columns: [t.workspaceId, t.siteId, t.provider],
+      foreignColumns: [
+        svGoogleConnections.workspaceId,
+        svGoogleConnections.siteId,
+        svGoogleConnections.provider,
+      ],
+    }),
+  ],
+);
+
 export const SCHEMA_TABLES = {
   users,
   oauth_accounts: oauthAccounts,
@@ -807,6 +842,7 @@ export const SCHEMA_TABLES = {
   sv_sites: svSites,
   sv_google_pending: svGooglePending,
   sv_google_connections: svGoogleConnections,
+  sv_google_daily_reports: svGoogleDailyReports,
   sv_google_selection_drafts: svGoogleSelectionDrafts,
   free_tool_runs: freeToolRuns,
   sv_site_verifications: svSiteVerifications,
