@@ -1,0 +1,17 @@
+{
+  "busy": "Working…",
+  "download": "Download XML",
+  "empty": "There are no eligible URLs to preview.",
+  "error": "The sitemap is unavailable. Review your URLs and try again.",
+  "excluded": "Excluded:",
+  "guide": "Google's sitemap submission guide",
+  "included": "Included:",
+  "intro": "Create a sitemap from URLs you reviewed. Imported URLs are not checked for indexability.",
+  "manual": "Host the XML on your verified site, then submit its URL manually in Search Console. Submission does not guarantee indexing.",
+  "overLimit": "Use at most 1,000 URLs and try again.",
+  "preview": "Preview sitemap",
+  "result": "Review included URLs",
+  "reviewed": "I reviewed these URLs and want them included for indexing.",
+  "title": "Customer sitemap",
+  "urls": "Page URLs, one per line"
+}

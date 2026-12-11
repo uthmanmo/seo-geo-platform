@@ -1216,3 +1216,18 @@
 1216,catalog,schema.google,Preset checked. Eligibility for Google rich results was not checked.,تم التحقّق من النموذج، ولم يُفحص التأهّل لنتائج Google المنسّقة.,unmounted Schema preview form,,,pending owner review
 1217,catalog,schema.googleGuide,Google's guidance for this type,إرشادات Google لهذا النوع,unmounted Schema preview form,,,pending owner review
 1218,catalog,schema.confirmError,Confirm that the facts match the visible page.,أكّد أن المعلومات تطابق محتوى الصفحة الظاهر.,unmounted Schema preview form,,,pending owner review
+1219,catalog,sitemapTool.title,Customer sitemap,خريطة الموقع,unmounted customer sitemap form,,,pending owner review
+1220,catalog,sitemapTool.intro,Create a sitemap from URLs you reviewed. Imported URLs are not checked for indexability.,أنشئ خريطة موقع من الروابط التي راجعتها. لم يُتحقّق من قابلية فهرسة الروابط المستوردة.,unmounted customer sitemap form,,,pending owner review
+1221,catalog,sitemapTool.urls,"Page URLs, one per line",روابط الصفحات، رابط واحد في كل سطر,unmounted customer sitemap form,,,pending owner review
+1222,catalog,sitemapTool.reviewed,I reviewed these URLs and want them included for indexing.,راجعت هذه الروابط وأرغب في تضمينها للفهرسة.,unmounted customer sitemap form,,,pending owner review
+1223,catalog,sitemapTool.preview,Preview sitemap,معاينة خريطة الموقع,unmounted customer sitemap form,,,pending owner review
+1224,catalog,sitemapTool.result,Review included URLs,مراجعة الروابط المضمَّنة,unmounted customer sitemap form,,,pending owner review
+1225,catalog,sitemapTool.included,Included:,المضمَّنة:,unmounted customer sitemap form,,,pending owner review
+1226,catalog,sitemapTool.excluded,Excluded:,المستبعَدة:,unmounted customer sitemap form,,,pending owner review
+1227,catalog,sitemapTool.download,Download XML,تنزيل ملف XML,unmounted customer sitemap form,,,pending owner review
+1228,catalog,sitemapTool.busy,Working…,جارٍ العمل…,unmounted customer sitemap form,,,pending owner review
+1229,catalog,sitemapTool.error,The sitemap is unavailable. Review your URLs and try again.,خريطة الموقع غير متاحة. راجع الروابط وحاول مجددًا.,unmounted customer sitemap form,,,pending owner review
+1230,catalog,sitemapTool.empty,There are no eligible URLs to preview.,لا توجد روابط صالحة للمعاينة.,unmounted customer sitemap form,,,pending owner review
+1231,catalog,sitemapTool.overLimit,"Use at most 1,000 URLs and try again.",استخدم ١٠٠٠ رابط كحد أقصى وحاول مجددًا.,unmounted customer sitemap form,,,pending owner review
+1232,catalog,sitemapTool.manual,"Host the XML on your verified site, then submit its URL manually in Search Console. Submission does not guarantee indexing.",استضف ملف XML على موقعك المثبَت، ثم أرسل رابطه يدويًا في Search Console. الإرسال لا يضمن الفهرسة.,unmounted customer sitemap form,,,pending owner review
+1233,catalog,sitemapTool.guide,Google's sitemap submission guide,دليل Google لإرسال خريطة الموقع,unmounted customer sitemap form,,,pending owner review
