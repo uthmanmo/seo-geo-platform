@@ -106,3 +106,10 @@ it("rejects domain properties, ambiguous previous state, injection and mismatche
     }),
   ).toMatchObject({ status: "review_required", adds: ["domain:xn--mgbh0fb.test"] });
 });
+
+it("does not silently drop rows or accept over-limit input", () => {
+  const row = `${source},${root}entry`;
+  const csv = ["source_url,target_url", ...Array.from({ length: 501 }, () => row)].join("\n");
+  expect(intake(scope, scope, bytes(csv))).toEqual({ status: "over_limit" });
+  expect(intake(scope, scope, new Uint8Array(200001))).toEqual({ status: "over_limit" });
+});

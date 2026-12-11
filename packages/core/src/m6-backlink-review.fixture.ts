@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { parseCsv } from "./csv-import.ts";
+import { CsvError, parseCsv } from "./csv-import.ts";
 
 interface Scope {
   workspaceId: string;
@@ -124,7 +124,12 @@ export function importBacklinksFixture(scope: Scope, verified: Scope | null, byt
       rejectedDataRows: rejected,
       duplicates,
     } as const;
-  } catch {
+  } catch (error) {
+    if (
+      error instanceof CsvError &&
+      ["too_large", "too_many_rows", "cell_too_long", "too_many_columns"].includes(error.code)
+    )
+      return { status: "over_limit" } as const;
     return { status: "invalid_csv" } as const;
   }
 }
