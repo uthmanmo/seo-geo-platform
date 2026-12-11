@@ -60,6 +60,8 @@ M2 synthetic Google daily snapshot storage: schema source for typed site-scoped 
 
 M2 saved Google aggregate adapter: a bounded metadata-only read of stored daily rows through the authorized member and session. Preserves measured zero and marks gaps partial; no runtime caller, write, sync, route or release.
 
+M2 unmounted saved Google report service reads only existing daily aggregates for a verified session and member. Resolves and rechecks the current revision; no Google transport, live migration, routes or sync.
+
 ## Done
 
 - Setup: AGENTS.md, docs/00-master.md, docs/p0-spec.md, docs/STATE.md.

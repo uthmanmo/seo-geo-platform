@@ -13,6 +13,7 @@ import {
 } from "@seo-geo/auth";
 import { createKeyring } from "@seo-geo/core/crypto";
 import { createGoogleIntegrationAssembly } from "./google-integration-assembly";
+import { createGoogleSavedReportService } from "./google-saved-report-service";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import {
   createMigratedDatabase,
@@ -190,5 +191,56 @@ describe("unmounted Google assembly against isolated PostgreSQL", () => {
     );
     expect(record.rows[0]?.sealed_grant).toMatch(/^enc:v1:/);
     expect(record.rows[0]?.sealed_grant).not.toContain(token.accessToken);
+  });
+});
+
+describe("unmounted saved Google report service", () => {
+  it("projects current saved aggregates to a viewer without exposing integration metadata", async () => {
+    const { run } = fixture(true);
+    const begin = await run("begin", post("owner"), scope);
+    const { state } = (await begin.json()) as { state: string };
+    const draft = await run("callback", callback("owner", state), scope);
+    const { handle } = (await draft.json()) as { handle: string };
+    const selected = await run(
+      "select",
+      post("owner", JSON.stringify({ handle, property })),
+      scope,
+    );
+    const { revision } = (await selected.json()) as { revision: number };
+    await withClient(db.admin, (c) =>
+      c.query(
+        `insert into sv_google_daily_reports
+      (workspace_id,site_id,provider,connection_revision,report_day,source_timezone,source_property,site_origin,site_host,filter_kind,clicks,quality,observed_at)
+      values($1,$2,'gsc',$3,'2026-11-01','UTC',$4,'https://a.example.test','a.example.test','gsc_origin_page_prefix',0,'complete',now())`,
+        [ids.ws, ids.site, revision, property],
+      ),
+    );
+    const input = { ...scope, from: "2026-11-01", through: "2026-11-02" };
+    const req = (cookie: keyof typeof sessions) =>
+      new Request(`${origin}/reports`, {
+        headers: { cookie: `__Host-session=${sessions[cookie]}` },
+      });
+    const auth = { validateSession: (cookie: unknown) => authService.validateSession(cookie) };
+    expect(await createGoogleSavedReportService({ pool, auth })(req("viewer"), input)).toEqual({
+      status: "disabled",
+    });
+    const read = createGoogleSavedReportService({ pool, auth, enabled: () => true });
+    expect(await read(req("viewer"), input)).toEqual({
+      status: "available",
+      provider: "gsc",
+      timezone: "UTC",
+      quality: "partial",
+      rows: [{ day: "2026-11-01", clicks: 0 }],
+    });
+    expect(await read(req("unknown"), input)).toEqual({ status: "unavailable" });
+    expect(await read(req("viewer"), { ...input, siteId: randomUUID() })).toEqual({
+      status: "unavailable",
+    });
+    expect(await read(req("viewer"), { ...input, workspaceId: randomUUID() })).toEqual({
+      status: "unavailable",
+    });
+    expect(await read(req("viewer"), { ...input, from: "2026-11-02" })).toEqual({
+      status: "no_data",
+    });
   });
 });

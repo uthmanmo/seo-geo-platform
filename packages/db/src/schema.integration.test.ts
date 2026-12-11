@@ -104,6 +104,7 @@ const AUTH_FUNCTIONS = [
   "sv_google_active_actor_session",
   "sv_google_commit_selection",
   "sv_google_disconnect_selection",
+  "sv_google_report_live_revision",
   "sv_google_report_scope_current",
   "sv_job_overview",
   "workspace_invite_accept",
@@ -222,6 +223,7 @@ describe("migrations", () => {
       "0043_sv_google_selection_guard.sql",
       "0044_sv_google_disconnect_guard.sql",
       "0045_sv_google_daily_reports.sql",
+      "0046_sv_google_report_revision.sql",
     ]);
     expect(files.some((f) => /down|rollback|revert/i.test(f.name))).toBe(false);
     const again = await withClient(db.admin, (c) => migrate(c));

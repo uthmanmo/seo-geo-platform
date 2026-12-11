@@ -72,3 +72,23 @@ export async function readGoogleDailyReportWindow(db: Pick<Client, "query">, inp
     }),
   } as const;
 }
+
+/** Selects the current revision inside the actor's member transaction, never from the browser. */
+export async function readCurrentGoogleDailyReport(
+  db: Pick<Client, "query">,
+  input: Omit<Window, "revision">,
+) {
+  const values = [input.workspaceId, input.siteId, input.provider, input.sessionId];
+  const readRevision = async () => {
+    const { rows } = await db.query<{ revision: number | null }>(
+      "select sv_google_report_live_revision($1,$2,$3,$4) as revision",
+      values,
+    );
+    return rows[0]?.revision ?? null;
+  };
+  const revision = await readRevision();
+  if (revision === null) return { status: "unavailable" } as const;
+  const result = await readGoogleDailyReportWindow(db, { ...input, revision });
+  if (revision !== (await readRevision())) return { status: "unavailable" } as const;
+  return result;
+}
