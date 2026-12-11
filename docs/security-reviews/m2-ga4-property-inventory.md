@@ -1,0 +1,5 @@
+# M2 GA4 property inventory
+
+Synthetic and unmounted. Model the [Google Analytics Admin accountSummaries.list response](https://developers.google.com/analytics/devguides/config/admin/v1/rest/v1beta/accountSummaries/list) without making that call. The test reader accepts only page size and an opaque continuation token. The local cap is 50 accounts per page, 10 pages and 100 distinct property choices; these are Rasad safety caps, not Google quotas. On invalid data, inconsistent duplicates, a repeated token, exceeded bounds or fixture failure, return unavailable with no partial inventory.
+
+Output consists of only GA4 resource names and bounded plain-text property labels. Never pass parent accounts, permissions, tokens or provider error messages to the selection layer. An eventual live caller must keep pagination on the same authorized connection, bound byte/time limits before parsing, and apply the existing selection ticket and explicit verified-host confirmation. Property access does not prove site ownership. No route, flag, real credentials, external calls, secrets, schema, or deployment.

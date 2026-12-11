@@ -72,6 +72,8 @@ M2 GA4 report request contract: unmounted request builder fixes the exact verifi
 
 M2 GA4 fixture report decoder: accept only expected headers and bounded unique property-calendar days, preserve zero and key-event counts, and expose safe partial-quality labels without raw provider metadata. No writer, network, scheduling or new flags.
 
+M2 GA4 fixture property inventory: bounded synthetic account summary pages produce only property IDs and labels; reject invalid, incomplete or repeated pagination. No provider transport or runtime wiring. Next offline slice: verify request/decoder/validation against the same revision in one fixture workflow.
+
 ## Done
 
 - Setup: AGENTS.md, docs/00-master.md, docs/p0-spec.md, docs/STATE.md.
