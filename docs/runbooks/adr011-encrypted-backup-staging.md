@@ -17,4 +17,4 @@ Code-only, not enabled. This path does not pick a storage service, upload a back
 
 ## Local test
 
-`bash scripts/ops/backup-encrypted.test.sh` uses synthetic dump bytes and a throwaway key in `/tmp/rasad-scratch/`. It proves encrypt/decrypt round trip, final naming, no overwrites, private permissions, and refusal on missing certificate, non-private directory, dump failure and damaged ciphertext. It does not contact a database or cloud provider. The existing CI restore drill covers PostgreSQL's dump/restore method separately; a real encrypted PostgreSQL backup and restore remains unverified.
+`bash scripts/ops/backup-encrypted.test.sh` uses synthetic dump bytes and a throwaway key in `/tmp/rasad-scratch/`. It proves encrypt/decrypt round trip, final naming, no overwrites, private permissions, and refusal on missing certificate, wrong recipient, non-private directory, dump failure and damaged ciphertext. It does not contact a database or cloud provider. The existing CI restore drill covers PostgreSQL's dump/restore method separately; a real encrypted PostgreSQL backup and restore remains unverified.

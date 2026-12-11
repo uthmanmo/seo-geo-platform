@@ -39,6 +39,15 @@ if grep -aFq 'synthetic pg_dump fixture' "$archive"; then
 fi
 restored=$(openssl cms -decrypt -binary -inform DER -in "$archive" -recip "$run/cert.pem" -inkey "$run/key.pem")
 [[ "$restored" == 'synthetic pg_dump fixture' ]]
+openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj /CN=RasadOtherSyntheticRecipient \
+  -keyout "$run/other-key.pem" -out "$run/other-cert.pem" >"$run/other-cert-output.log" 2>&1
+if openssl cms -decrypt -binary -inform DER -in "$archive" -recip "$run/other-cert.pem" \
+  -inkey "$run/other-key.pem" >"$run/wrong-recipient-output.log" 2>&1; then
+  printf '%s\n' 'failed: wrong recipient successfully decrypted the archive' >&2; exit 1
+fi
+if grep -aFq 'synthetic pg_dump fixture' "$run/wrong-recipient-output.log"; then
+  printf '%s\n' 'failed: wrong recipient received fixture plaintext' >&2; exit 1
+fi
 archive2=$(bash "$ops/backup-encrypted.sh" "$run/ok" "$run/cert.pem")
 [[ "$archive" != "$archive2" && -f "$archive" && -f "$archive2" ]]
 if FAKE_DUMP_FAIL=1 bash "$ops/backup-encrypted.sh" "$run/failure" "$run/cert.pem" >"$run/failure.log" 2>&1; then
