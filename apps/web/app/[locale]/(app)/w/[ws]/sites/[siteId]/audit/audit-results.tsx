@@ -93,25 +93,31 @@ export function AuditSummary({
   report,
   pagesChecked,
   total,
+  truncated = false,
   extra,
 }: {
   t: T;
   report: AuditReport;
   pagesChecked: number;
   total: number;
+  truncated?: boolean;
   extra: ReactNode;
 }): ReactNode {
   const good = Math.max(0, pagesChecked - report.pagesWithHigh);
   const stats: [string, string | number][] = [
     [t("audit.page.pagesChecked"), pagesChecked],
-    [t("audit.page.pagesWithFindings"), report.pagesWithFindings],
+    ...(truncated
+      ? []
+      : [[t("audit.page.pagesWithFindings"), report.pagesWithFindings] as [string, number]]),
     [t("audit.page.totalFindings"), total],
   ];
   return (
     <div className="flex flex-col gap-5 rounded-prism-card bg-prism-accent-soft p-5 sm:flex-row sm:items-center sm:p-6">
-      <HealthRing good={good} total={pagesChecked} />
+      {truncated ? null : <HealthRing good={good} total={pagesChecked} />}
       <div className="flex min-w-0 flex-1 flex-col gap-3">
-        <p className="m-0 text-base font-semibold">{t("audit.page.healthTitle")}</p>
+        <p className="m-0 text-base font-semibold">
+          {t(truncated ? "audit.page.partialSummaryTitle" : "audit.page.healthTitle")}
+        </p>
         <dl className="m-0 grid grid-cols-2 gap-x-4 gap-y-3 text-sm sm:grid-cols-4">
           {stats.map(([label, value]) => (
             <div key={label}>

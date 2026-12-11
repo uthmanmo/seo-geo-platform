@@ -95,6 +95,8 @@
     "pagesAffected": "Pages affected",
     "examples": "Example pages",
     "partial": "Only the first findings of this run are used for the groups below. The totals above are complete.",
+    "partialCoverage": "Finding details show only part of this audit. The pages checked and total findings above are complete for the run. The groups below show counts from the findings loaded into this report only.",
+    "partialSummaryTitle": "Audit totals",
     "provisional": "Severity labels are a first proposal and may change.",
     "start": "Start an audit",
     "startHint": "One audit at a time. It checks only this verified site.",

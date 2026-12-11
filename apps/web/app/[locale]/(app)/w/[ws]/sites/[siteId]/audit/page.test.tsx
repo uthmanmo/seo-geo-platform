@@ -167,7 +167,12 @@ describe("audit results page states", () => {
     expect(screen.getByText("9000")).toBeTruthy();
     expect(screen.getByText("Credits used")).toBeTruthy();
     expect(screen.getByText("4")).toBeTruthy();
-    expect(screen.getByText(/Only the first findings/)).toBeTruthy();
+    expect(screen.getByText(/Finding details show only part of this audit/)).toBeTruthy();
+    expect(screen.getByText("Audit totals")).toBeTruthy();
+    expect(screen.getByText("Pages checked")).toBeTruthy();
+    expect(screen.queryByText("Pages with findings")).toBeNull();
+    expect(screen.queryByRole("img", { name: /^\d+ \/ \d+$/ })).toBeNull();
+    expect(screen.queryByText("No problems found")).toBeNull();
     expect(screen.getByText(/first proposal/)).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Search (SEO)" })).toBeTruthy();
     expect(screen.getByText("https://a.example.test/x")).toBeTruthy();
