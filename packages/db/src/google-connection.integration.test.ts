@@ -117,6 +117,58 @@ describe("Google connection storage source", () => {
     await expect(insert("ga4", "accounts/123")).rejects.toMatchObject({ code: "23514" });
   });
 
+  it("shows aggregate rows only to an active tenant member on the current connection", async () => {
+    const viewerSession = randomUUID();
+    await withClient(database().admin, async (c) => {
+      await c.query(
+        "insert into sessions (id,user_id,token_hash,expires_at) values ($1,$2,'report-viewer-fixture',now()+interval '1 hour')",
+        [viewerSession, viewer],
+      );
+      const seed = `insert into sv_google_daily_reports (workspace_id,site_id,provider,connection_revision,report_day,source_timezone,source_property,site_origin,site_host,filter_kind,clicks,quality,observed_at)
+        values ($1,$2,'gsc',$3,'2026-11-01','UTC',$4,'https://example.test','example.test','gsc_origin_page_prefix',$5,'partial',now())`;
+      for (const [revision, property, clicks] of [
+        [1, "sc-domain:example.test", 0],
+        [2, "sc-domain:example.test", 10],
+        [1, "https://example.test/", null],
+      ] as const) {
+        if (property.startsWith("https")) {
+          await c.query(seed.replace("2026-11-01", "2026-11-02"), [
+            workspace,
+            site,
+            revision,
+            property,
+            clicks,
+          ]);
+        } else await c.query(seed, [workspace, site, revision, property, clicks]);
+      }
+      await expect(
+        c.query(seed, [workspace, site, 3, "sc-domain:example.test", -1]),
+      ).rejects.toMatchObject({ code: "23514" });
+    });
+    const read = (workspaceId: string, userId: string, sessionId?: string) =>
+      withClient(database().user, (c) =>
+        inTenant(c, { workspaceId, userId }, async () => {
+          if (sessionId)
+            await c.query("select set_config('app.google_session_id',$1,true)", [sessionId]);
+          return (
+            await c.query<{ clicks: string | null }>(
+              "select clicks from sv_google_daily_reports order by report_day",
+            )
+          ).rows;
+        }),
+      );
+    expect(await read(workspace, viewer, viewerSession)).toEqual([{ clicks: "0" }]);
+    expect(await read(workspace, viewer)).toEqual([]);
+    expect(await read(workspace, viewer, session)).toEqual([]);
+    expect(await read(other, viewer, viewerSession)).toEqual([]);
+    await withClient(database().user, async (c) => {
+      expect((await c.query("select clicks from sv_google_daily_reports")).rows).toEqual([]);
+      const result = await c.query<{ write: boolean; property: boolean }>(
+        "select has_table_privilege(current_user,'sv_google_daily_reports','INSERT,UPDATE,DELETE,TRUNCATE') as write, has_column_privilege(current_user,'sv_google_daily_reports','source_property','SELECT') as property",
+      );
+      expect(result.rows).toEqual([{ write: false, property: false }]);
+    });
+  });
   it("exposes only status and revision for the actor's active managed verified site", async () => {
     const scope = {
       workspaceId: workspace,
