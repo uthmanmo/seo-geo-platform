@@ -219,6 +219,7 @@ export default async function AuditPage({
             report={report}
             pagesChecked={run.pagesFound}
             total={audit.total}
+            truncated={audit.truncated}
             extra={
               <>
                 {typeof audit.creditsCharged !== "number" ? null : (
@@ -238,6 +239,7 @@ export default async function AuditPage({
               </>
             }
           />
+          {audit.truncated ? <Notice tone="ok">{t("audit.page.partialCoverage")}</Notice> : null}
           {audit.diff === null ? null : (
             <div className="flex flex-col gap-2 rounded-prism-card border border-prism-border bg-prism-bg p-5">
               <h3 className="m-0 text-base font-semibold">{t("audit.page.diff.title")}</h3>
@@ -282,17 +284,20 @@ export default async function AuditPage({
               )}
             </div>
           )}
-          {report.groups.length === 0 ? (
+          {report.groups.length === 0 && !audit.truncated ? (
             <p className="flex items-center gap-2 text-sm text-prism-muted">
               <CircleCheck className="size-5 text-prism-accent" aria-hidden="true" />
               {t("audit.page.noFindings")}
             </p>
           ) : (
             <>
-              {audit.truncated ? <Notice tone="ok">{t("audit.page.partial")}</Notice> : null}
-              <SeverityStrip t={t} report={report} />
-              <FixFirst t={t} report={report} />
-              <AreaCards t={t} report={report} />
+              {audit.truncated ? null : (
+                <>
+                  <SeverityStrip t={t} report={report} />
+                  <FixFirst t={t} report={report} />
+                  <AreaCards t={t} report={report} />
+                </>
+              )}
               {AREAS.map((area) => {
                 const inArea = report.groups.filter((g) => g.area === area);
                 if (inArea.length === 0) return null;

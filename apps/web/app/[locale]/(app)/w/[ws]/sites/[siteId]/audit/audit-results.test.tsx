@@ -30,6 +30,16 @@ describe("audit results components", () => {
     expect(screen.getByText("Pages without a high-severity problem")).toBeTruthy();
     expect(screen.getByTestId("extra")).toBeTruthy();
   });
+  it("shows verified totals but no ring or affected-page count for partial findings", () => {
+    render(
+      <AuditSummary t={t} report={report} pagesChecked={5} total={9000} truncated extra={null} />,
+    );
+    expect(screen.getByText("Audit totals")).toBeVisible();
+    expect(screen.getByText("5")).toBeVisible();
+    expect(screen.getByText("9000")).toBeVisible();
+    expect(screen.queryByRole("img")).toBeNull();
+    expect(screen.queryByText("Pages with findings")).toBeNull();
+  });
   it("never goes below zero if the page count is smaller than the pages with a finding", () => {
     render(<AuditSummary t={t} report={report} pagesChecked={1} total={4} extra={null} />);
     expect(screen.getByRole("img", { name: "0 / 1" })).toBeTruthy();

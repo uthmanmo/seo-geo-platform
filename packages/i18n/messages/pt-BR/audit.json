@@ -95,6 +95,8 @@
     "pagesAffected": null,
     "examples": null,
     "partial": null,
+    "partialCoverage": null,
+    "partialSummaryTitle": null,
     "provisional": null,
     "start": null,
     "startHint": null,
