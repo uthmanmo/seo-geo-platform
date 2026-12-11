@@ -29,12 +29,10 @@ it.each(["ar", "en"] as const)(
   "%s: isolates preview affordances and clears confirmation when the URL list changes",
   async (lang) => {
     const labels = copy(lang);
-    const preview = vi
-      .fn<SitemapFormActions["preview"]>()
-      .mockResolvedValue({
-        ...reviewed,
-        preview: { ...reviewed.preview, items: [...reviewed.preview.items] },
-      });
+    const preview = vi.fn<SitemapFormActions["preview"]>().mockResolvedValue({
+      ...reviewed,
+      preview: { ...reviewed.preview, items: [...reviewed.preview.items] },
+    });
     const download = vi
       .fn<SitemapFormActions["download"]>()
       .mockResolvedValue({ status: "confirmation_required" });
