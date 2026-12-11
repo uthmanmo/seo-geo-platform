@@ -38,6 +38,8 @@ Public legal review: Terms, Privacy and Contact now have same-language English a
 
 Marketing motion foundation: one-time, progressively enhanced heading and card reveals on home, pricing and MCP. No dependency, reorder, release or data change.
 
+Marketing motion review candidate accepted: a decorative Prism signal animates alongside the home audit form, with deeper one-time home reveals and pointer-only card depth. No dependency, content, signup, release or flag change. Alias deployment needs separate exact-SHA approval.
+
 Marketing walkthrough: three selectable fictional views illustrate audit findings, rank trends and AI mentions. No site scan, search-provider request or AI call.
 
 M2 private Google selection drafts: migration source and immutable handle adapter for synthetic DB tests. No deployed database changes, routes, provider calls or flags.
