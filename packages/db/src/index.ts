@@ -88,3 +88,4 @@ export { createGooglePendingStore } from "./google-pending.js";
 export { storeGoogleSelection, markGoogleDisconnected } from "./google-selection.js";
 export { createGoogleDraftStore } from "./google-drafts.js";
 export { readGoogleConnectionStatus } from "./google-connection-status.js";
+export { readGoogleDailyReportWindow } from "./google-daily-report-store.js";

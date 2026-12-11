@@ -58,6 +58,8 @@ M2 guarded local Google disconnect: only the verified site manager with an activ
 
 M2 synthetic Google daily snapshot storage: schema source for typed site-scoped aggregates. Current verified connection required for member reads; no credential/label exposure, ingestion writer, route, or live migration.
 
+M2 saved Google aggregate adapter: a bounded metadata-only read of stored daily rows through the authorized member and session. Preserves measured zero and marks gaps partial; no runtime caller, write, sync, route or release.
+
 ## Done
 
 - Setup: AGENTS.md, docs/00-master.md, docs/p0-spec.md, docs/STATE.md.
