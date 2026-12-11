@@ -12,6 +12,8 @@ GEO P3-05 evaluation: offline binary counting and precision/recall/F1 mechanics 
 
 X20 internal analytics: staged a property-free offline milestone fixture that rejects extra fields and free text. No collection, storage, analytics vendor or dashboard. Next: review which remaining offline items can proceed without owner or provider setup.
 
+Free AI readiness form: staged the offline submission and result-state contract; no public form, transport, numeric readiness output, flag change or external lookup. Next: check the remaining offline erasure/backup proof without live deletion or restore.
+
 Marketing home v3 follow-up: clip the animated radar sweep within its visual frame so it does not widen mobile pages. The browser width test now checks the sweep at a fixed 45-degree angle in both languages.
 
 Internal gap specs batch 1: GA4 connection, first-party history and Looker Studio CSV export are specified in `docs/product/specs/`. No Google access, release flags or deployment in this batch.
