@@ -23,7 +23,8 @@
     "./geo-recommendations": "./src/geo-recommendations.ts",
     "./rank-tracking": "./src/rank-tracking.ts",
     "./crawler-config": "./src/crawler-config.ts",
-    "./free-tool": "./src/free-tool.ts"
+    "./free-tool": "./src/free-tool.ts",
+    "./schema-preview": "./src/schema-builder.fixture.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",
