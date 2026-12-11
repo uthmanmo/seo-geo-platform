@@ -68,6 +68,8 @@ M2 isolated Google snapshot fixture writer: lock the current verified connection
 
 M2 GA4 report request contract: unmounted request builder fixes the exact verified HTTPS host and Organic Search channel, bounds dates and separates safe failure classes. Synthetic only; next offline slice is response decoding and quality metadata, not transport or correction semantics.
 
+M2 GA4 fixture report decoder: accept only expected headers and bounded unique property-calendar days, preserve zero and key-event counts, and expose safe partial-quality labels without raw provider metadata. No writer, network, scheduling or new flags.
+
 ## Done
 
 - Setup: AGENTS.md, docs/00-master.md, docs/p0-spec.md, docs/STATE.md.
