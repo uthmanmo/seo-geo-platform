@@ -10,6 +10,8 @@ P4 client report: offline Arabic/English audit preview data model keeps verified
 
 GEO P3-05 evaluation: offline binary counting and precision/recall/F1 mechanics with fixture inputs only. No collected answers, gold labels, accuracy claim or release threshold. Next: check internal analytics privacy boundary without collecting events.
 
+X20 internal analytics: staged a property-free offline milestone fixture that rejects extra fields and free text. No collection, storage, analytics vendor or dashboard. Next: review which remaining offline items can proceed without owner or provider setup.
+
 Marketing home v3 follow-up: clip the animated radar sweep within its visual frame so it does not widen mobile pages. The browser width test now checks the sweep at a fixed 45-degree angle in both languages.
 
 Internal gap specs batch 1: GA4 connection, first-party history and Looker Studio CSV export are specified in `docs/product/specs/`. No Google access, release flags or deployment in this batch.
