@@ -50,6 +50,8 @@ M2 Google assembly: the unmounted server composition connects verified Rasad coo
 
 Owner roadmap decision: M6 adds review management and approval-gated Google Business Profile. Social tools and generation are deferred; Google Ads diagnostics are deferred until Google integration and payments prove out. See `docs/product/owner-decisions-2026-12-10-local-social-ads.md`. Docs only; no public availability or external action.
 
+M2 saved Google report boundary: fixture-only read of daily first-party aggregates, gated by current site/connection and revision, with exact origin/hostname filters and distinct clicks and sessions. No adapter, sync, tokens, provider network or route.
+
 ## Done
 
 - Setup: AGENTS.md, docs/00-master.md, docs/p0-spec.md, docs/STATE.md.
