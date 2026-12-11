@@ -66,6 +66,8 @@ M2 Google report candidate validation: pure fixture contract checks provider, cu
 
 M2 isolated Google snapshot fixture writer: lock the current verified connection and insert untouched days; identical replays do nothing; conflicting rows roll back the batch. Not exported or wired to runtime. No correction, upsert, live DB, transport, route or deployment.
 
+M2 GA4 report request contract: unmounted request builder fixes the exact verified HTTPS host and Organic Search channel, bounds dates and separates safe failure classes. Synthetic only; next offline slice is response decoding and quality metadata, not transport or correction semantics.
+
 ## Done
 
 - Setup: AGENTS.md, docs/00-master.md, docs/p0-spec.md, docs/STATE.md.
