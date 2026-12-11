@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, type SubmitEvent } from "react";
+import type { SchemaFormPreview } from "./schema-preview-form.types";
 import type { createSchemaPreviewService } from "../lib/schema-preview-service";
 import { Button } from "./ui/button";
 import { CopyButton } from "./ui/copy-button";
@@ -53,11 +54,7 @@ export function SchemaPreviewForm({
 }: {
   labels: Record<(typeof keys)[number], string>;
   direction: "ltr" | "rtl";
-  preview: (input: {
-    page: string;
-    confirmedVisibleContent: boolean;
-    facts: unknown;
-  }) => Promise<Result>;
+  preview: SchemaFormPreview;
 }) {
   const [preset, setPreset] = useState<Preset>("Article");
   const [itemCount, setItemCount] = useState(2);
