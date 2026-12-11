@@ -33,11 +33,18 @@ export function MarketingMotion({ depth = false }: { depth?: boolean } = {}) {
           const delay = Number.isFinite(stagger)
             ? Math.min(4, Math.max(0, stagger)) * (depth ? 82 : 55)
             : 0;
+          // Do not move link or form hitboxes as scroll brings them into view.
+          // Hover lift is a separate pointer-only effect on the home tool cards.
+          const hasControls =
+            el.matches("a, button, input, select, textarea, summary") ||
+            el.querySelector("a, button, input, select, textarea, summary") !== null;
           const animation = el.animate(
-            [
-              { opacity: depth ? 0.48 : 0.72, translate: `0 ${String(distance)}px` },
-              { opacity: 1, translate: "0 0" },
-            ],
+            hasControls
+              ? [{ opacity: 0.8 }, { opacity: 1 }]
+              : [
+                  { opacity: depth ? 0.48 : 0.72, translate: `0 ${String(distance)}px` },
+                  { opacity: 1, translate: "0 0" },
+                ],
             {
               delay,
               duration: depth ? 730 : 420,

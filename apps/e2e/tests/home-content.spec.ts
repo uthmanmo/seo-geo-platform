@@ -67,6 +67,7 @@ test("home example, pricing links and final domain entry", async ({ page, contex
   await expect(page).toHaveURL(new RegExp(`/${lang}#home-domain$`));
   const agencyPlan = main.locator(`a[href="/${lang}/pricing#page-pricing-agency"]`);
   await agencyPlan.click();
+  await expect(page).toHaveURL(new RegExp(`/${lang}/pricing#page-pricing-agency$`));
   await expect(page.locator("#page-pricing-agency")).toBeVisible();
   await page.goto(`/${lang}`);
   await context.route(`**/${lang}/free-audit?domain=example.com`, (route) =>
