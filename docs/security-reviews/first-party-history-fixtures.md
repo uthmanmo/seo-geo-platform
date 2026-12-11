@@ -6,4 +6,4 @@ Google comparison helpers operate on calendar day labels rather than timestamps 
 
 Verified domains are currently globally exclusive. Isolation tests include another tenant with the same pending domain and one with a different verified domain; the latter can read its own snapshot but not the other workspace's snapshot. Do not weaken verification for history.
 
-Before mounting a history or export surface, use an authoritative entitlement that preserves the latest-only trial rule. The stored default Basic plan alone does not prove a paid subscription. Live ingestion, checkpoints, coverage persistence, source retention and provider permissions are not part of this slice.
+Before mounting a history or export surface, enforce the [owner-approved entitlement](../product/owner-decisions-2026-12-11-first-party-history.md): latest only for trial, history for paid Basic and above, advanced comparisons and export for Pro and Agency. The stored default Basic plan alone does not prove a paid subscription. Live ingestion, checkpoints, coverage persistence, source retention and provider permissions are not part of this slice.
