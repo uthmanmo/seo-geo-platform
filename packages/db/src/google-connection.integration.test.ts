@@ -1,3 +1,4 @@
+import { readGoogleDailyReportWindow } from "./google-daily-report-store.js";
 import { readGoogleConnectionStatus } from "./google-connection-status.js";
 import { randomUUID } from "node:crypto";
 import { storeGoogleSelection, markGoogleDisconnected } from "./google-selection.js";
@@ -161,6 +162,41 @@ describe("Google connection storage source", () => {
     expect(await read(workspace, viewer)).toEqual([]);
     expect(await read(workspace, viewer, session)).toEqual([]);
     expect(await read(other, viewer, viewerSession)).toEqual([]);
+    const query = {
+      workspaceId: workspace,
+      siteId: site,
+      provider: "gsc",
+      sessionId: viewerSession,
+      revision: 1,
+      from: "2026-11-01",
+      through: "2026-11-02",
+    } as const;
+    const windowRead = (input = query) =>
+      withClient(database().user, (c) =>
+        inTenant(c, { workspaceId: workspace, userId: viewer }, () =>
+          readGoogleDailyReportWindow(c, input),
+        ),
+      );
+    expect(await windowRead()).toEqual({
+      status: "available",
+      timezone: "UTC",
+      quality: "partial",
+      rows: [{ day: "2026-11-01", primary: 0, keyEvents: null }],
+    });
+    expect(
+      await withClient(database().user, (c) =>
+        inTenant(c, { workspaceId: workspace, userId: viewer }, () =>
+          readGoogleDailyReportWindow(c, { ...query, revision: 2 }),
+        ),
+      ),
+    ).toEqual({ status: "no_data" });
+    expect(
+      await withClient(database().user, (c) =>
+        inTenant(c, { workspaceId: workspace, userId: viewer }, () =>
+          readGoogleDailyReportWindow(c, { ...query, through: "2026-12-15" }),
+        ),
+      ),
+    ).toEqual({ status: "invalid_window" });
     await withClient(database().user, async (c) => {
       expect((await c.query("select clicks from sv_google_daily_reports")).rows).toEqual([]);
       const result = await c.query<{ write: boolean; property: boolean }>(
