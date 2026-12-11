@@ -4,6 +4,8 @@ Status: T1.T6 trial emails CI is green (PR #32). T1.T8 trial funnel events are m
 
 Site ownership recheck: offline 90-day and proof-loss signal decisions with a fixture clock, stale and wrong-site result rejection, and temporary failure distinct from missing proof. No scheduler, lookup or status mutation. Next: stage an offline read-only MCP fixture contract; keep real auth and activation separate.
 
+MCP list-sites: unmounted read-only fixture rejects missing scope, cross-workspace requests and mixed-tenant results; no MCP transport, live authentication, provider or deployment. Next: stage offline reporting or evaluation contracts without real customer or provider data.
+
 Marketing home v3 follow-up: clip the animated radar sweep within its visual frame so it does not widen mobile pages. The browser width test now checks the sweep at a fixed 45-degree angle in both languages.
 
 Internal gap specs batch 1: GA4 connection, first-party history and Looker Studio CSV export are specified in `docs/product/specs/`. No Google access, release flags or deployment in this batch.
