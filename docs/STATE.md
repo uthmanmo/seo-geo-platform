@@ -6,6 +6,8 @@ Site ownership recheck: offline 90-day and proof-loss signal decisions with a fi
 
 MCP list-sites: unmounted read-only fixture rejects missing scope, cross-workspace requests and mixed-tenant results; no MCP transport, live authentication, provider or deployment. Next: stage offline reporting or evaluation contracts without real customer or provider data.
 
+P4 client report: offline Arabic/English audit preview data model keeps verified stored totals, distinguishes empty from unavailable or invalid data, and marks truncated finding details. No render, export, schedule, access, or credit changes. Next: offline GEO evaluation harness on fixture inputs only.
+
 Marketing home v3 follow-up: clip the animated radar sweep within its visual frame so it does not widen mobile pages. The browser width test now checks the sweep at a fixed 45-degree angle in both languages.
 
 Internal gap specs batch 1: GA4 connection, first-party history and Looker Studio CSV export are specified in `docs/product/specs/`. No Google access, release flags or deployment in this batch.
