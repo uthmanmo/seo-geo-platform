@@ -1,3 +1,4 @@
+import { writeGoogleSnapshotFixture } from "./google-snapshot-writer.fixture.js";
 import { readGoogleDailyReportWindow } from "./google-daily-report-store.js";
 import { readGoogleConnectionStatus } from "./google-connection-status.js";
 import { randomUUID } from "node:crypto";
@@ -118,6 +119,66 @@ describe("Google connection storage source", () => {
     await expect(insert("ga4", "accounts/123")).rejects.toMatchObject({ code: "23514" });
   });
 
+  it("inserts fixture snapshots once, rejects changes atomically, and refuses stale connections", async () => {
+    const target = randomUUID();
+    await withClient(database().admin, (c) =>
+      c.query(
+        "insert into sv_sites (id,workspace_id,domain,display_name,status,verified_at,created_by) values ($1,$2,'writer.test','Writer','verified',now(),$3)",
+        [target, workspace, actor],
+      ),
+    );
+    const selected = {
+      workspaceId: workspace,
+      siteId: target,
+      provider: "gsc",
+      property: "sc-domain:writer.test",
+      origin: "https://writer.test",
+      hostFilter: "writer.test",
+    } as const;
+    await withClient(database().user, (c) =>
+      inTenant(c, ctx, () =>
+        storeGoogleSelection(
+          c,
+          selected,
+          0,
+          actor,
+          encryptedFixture,
+          session,
+          Date.now() + 220_000,
+        ),
+      ),
+    );
+    const input = {
+      ...selected,
+      status: "candidate",
+      revision: 1,
+      filter: { kind: "gsc_origin_page_prefix", value: "https://writer.test/" },
+      timezone: "UTC",
+      rows: [{ day: "2026-11-20", quality: "complete", clicks: 0 }],
+    } as const;
+    const write = (candidate: Parameters<typeof writeGoogleSnapshotFixture>[1] = input) =>
+      writeGoogleSnapshotFixture(database(), candidate);
+    await expect(
+      write({ ...input, filter: { ...input.filter, value: "https://wrong.test/" } }),
+    ).resolves.toEqual({ status: "stale_binding" });
+    await expect(write({ ...input, revision: 2 })).resolves.toEqual({ status: "stale_binding" });
+    const concurrent = await Promise.all([write(), write()]);
+    expect(concurrent.map((r) => (r.status === "accepted" ? r.inserted : -1)).sort()).toEqual([
+      0, 1,
+    ]);
+    const second = { day: "2026-11-21", quality: "complete", clicks: 7 } as const;
+    await expect(
+      write({ ...input, rows: [second, { ...input.rows[0], clicks: null }] }),
+    ).resolves.toEqual({ status: "conflict" });
+    await expect(write({ ...input, rows: [second] })).resolves.toEqual({
+      status: "accepted",
+      inserted: 1,
+    });
+    await withClient(database().user, (c) =>
+      inTenant(c, ctx, () => markGoogleDisconnected(c, selected, 1, actor, session)),
+    );
+    await expect(write()).resolves.toEqual({ status: "stale_binding" });
+  });
   it("shows aggregate rows only to an active tenant member on the current connection", async () => {
     const viewerSession = randomUUID();
     await withClient(database().admin, async (c) => {
