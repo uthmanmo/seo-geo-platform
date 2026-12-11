@@ -51,11 +51,13 @@ export async function markGoogleDisconnected(
   scope: Scope,
   expectedRevision: number,
   actorId: string,
+  sessionId: string,
 ): Promise<number | null> {
-  const result = await db.query<{ revision: number }>(
-    `update sv_google_connections set revision=revision+1,status='disconnected',changed_by=$5
-     where workspace_id=$1 and site_id=$2 and provider=$3 and revision=$4 and status='connected' returning revision`,
-    [scope.workspaceId, scope.siteId, scope.provider, expectedRevision, actorId],
+  if (!Number.isInteger(expectedRevision) || expectedRevision < 1 || expectedRevision >= 2147483647)
+    return null;
+  const result = await db.query<{ revision: number | null }>(
+    "select sv_google_disconnect_selection($1,$2,$3,$4,$5,$6) as revision",
+    [scope.workspaceId, scope.siteId, scope.provider, actorId, expectedRevision, sessionId],
   );
   return result.rows[0]?.revision ?? null;
 }
