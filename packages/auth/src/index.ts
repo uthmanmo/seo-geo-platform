@@ -71,4 +71,4 @@ export {
 export { createGoogleIntegrationHttp } from "./google-http.ts";
 export { createGoogleIntegrationContract } from "./google-integration.ts";
 export { createGoogleSelectionService } from "./google-selection-service.ts";
-export { createGoogleReportReader } from "./google-report-read.ts";
+export { createGoogleReportReader, validateGoogleReportCandidate } from "./google-report-read.ts";
