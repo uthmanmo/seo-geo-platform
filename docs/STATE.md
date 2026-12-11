@@ -52,6 +52,8 @@ Owner roadmap decision: M6 adds review management and approval-gated Google Busi
 
 M2 saved Google report boundary: fixture-only read of daily first-party aggregates, gated by current site/connection and revision, with exact origin/hostname filters and distinct clicks and sessions. No adapter, sync, tokens, provider network or route.
 
+M2 Google status metadata: unmounted database read for owner/admin with an active Rasad session and a currently verified site. Returns only status and revision; no grant, property picker, dates or provider network.
+
 ## Done
 
 - Setup: AGENTS.md, docs/00-master.md, docs/p0-spec.md, docs/STATE.md.

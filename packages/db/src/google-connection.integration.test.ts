@@ -1,3 +1,4 @@
+import { readGoogleConnectionStatus } from "./google-connection-status.js";
 import { randomUUID } from "node:crypto";
 import { storeGoogleSelection, markGoogleDisconnected } from "./google-selection.js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -116,6 +117,28 @@ describe("Google connection storage source", () => {
     await expect(insert("ga4", "accounts/123")).rejects.toMatchObject({ code: "23514" });
   });
 
+  it("exposes only status and revision for the actor's active managed verified site", async () => {
+    const scope = {
+      workspaceId: workspace,
+      siteId: site,
+      provider: "gsc",
+      sessionId: session,
+    } as const;
+    const read = (
+      overrides: Partial<Parameters<typeof readGoogleConnectionStatus>[1]> = {},
+      context: { workspaceId?: string; userId?: string } = ctx,
+    ) =>
+      withClient(database().user, (c) =>
+        inTenant(c, context, () => readGoogleConnectionStatus(c, { ...scope, ...overrides })),
+      );
+    expect(await read()).toEqual({ status: "connected", revision: 1 });
+    expect(await read({ provider: "ga4" })).toEqual({ status: "not_connected", revision: 0 });
+    expect(await read({ sessionId: randomUUID() })).toBeNull();
+    expect(await read({ siteId: randomUUID() })).toBeNull();
+    expect(await read({}, { workspaceId: workspace, userId: viewer })).toBeNull();
+    expect(await read({}, { workspaceId: other, userId: outsider })).toBeNull();
+    expect(await read({}, { workspaceId: workspace })).toBeNull();
+  });
   it("only accepts the next revision and records disconnect without deleting the row", async () => {
     await insert("ga4", "properties/123");
     const disconnect = (revision: number) =>
@@ -139,6 +162,18 @@ describe("Google connection storage source", () => {
     ).rejects.toMatchObject({ code: "23514" });
     await expect(disconnect(5)).rejects.toMatchObject({ code: "23514" });
     expect((await disconnect(2)).rows).toEqual([{ revision: 2, status: "disconnected" }]);
+    expect(
+      await withClient(database().user, (c) =>
+        inTenant(c, ctx, () =>
+          readGoogleConnectionStatus(c, {
+            workspaceId: workspace,
+            siteId: site,
+            provider: "ga4",
+            sessionId: session,
+          }),
+        ),
+      ),
+    ).toEqual({ status: "disconnected", revision: 2 });
     await expect(disconnect(2)).rejects.toMatchObject({ code: "23514" });
   });
   it("rejects stale sessions, stale tickets, browser origins, and direct connection writes", async () => {
