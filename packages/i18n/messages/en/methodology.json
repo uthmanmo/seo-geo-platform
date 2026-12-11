@@ -1,0 +1,12 @@
+{
+  "aiBody": "Readiness checks look for signals in site content and crawl rules. They do not show that an assistant saw, cited or recommended the site. If a report includes sampled answers, they apply only to the prompts and runs shown. They can differ from answers in consumer apps.",
+  "aiTitle": "AI readiness and sampled answers are different",
+  "auditBody": "An audit checks the pages reached within its run limits. It reads the returned HTML and crawl directives; it does not act as a reader's browser or as a search engine. Findings are grouped by issue and can affect more than one page.",
+  "auditTitle": "Site audits",
+  "countsBody": "A page can have several findings. The audit ring shows checked pages with no recorded high-priority finding out of all checked pages. It is not a ranking score. An unchecked page or a missing result is not a pass.",
+  "countsTitle": "Read the counts with their coverage",
+  "intro": "An observed result describes what we checked. It does not predict rankings, traffic or answers.",
+  "sourcesBody": "An audit finding, a Search Console click and a GA4 session are different observations. Compare like with like: the same source, scope and date basis. Missing data is not a measured zero.",
+  "sourcesTitle": "Keep different sources separate",
+  "title": "How Rasad measures"
+}

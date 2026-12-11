@@ -19,7 +19,7 @@ describe("catalog", () => {
     const strings = [...flattenMessages("en").values()].filter(
       (value) => typeof value === "string",
     );
-    expect(strings).toHaveLength(1270);
+    expect(strings).toHaveLength(1280);
   });
 });
 
