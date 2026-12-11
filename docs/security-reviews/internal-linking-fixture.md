@@ -1,0 +1,5 @@
+# Internal-linking fixture
+
+One trusted completed snapshot, exact HTTPS origin, bounded pages and anchor observations. Uses the existing static HTML link extractor offline. If trusted recorded base is off-origin or missing HTML is material, the affected coverage is partial. Cross-origin, credentialed, non-web and self edges are not treated as eligible. Canonical-unknown, excluded and missing targets are distinct. Zero observed eligible inbound links does not mean a page is orphaned.
+
+Suggestions are ranked by same-locale title term overlap, including Arabic normalization, with stable ordering. No source text snippets, promised ranking gains, invented placement or automatic anchor drafting. No fetch, new crawl, raw HTML retention, telemetry, persistence, customer route or CMS writes. Before runtime, review capture availability for a completed audit, bound retained fields, enforce site/RLS checks and verify EN/AR usability. Guidance: [Google's crawlable link recommendations](https://developers.google.com/search/docs/crawling-indexing/links-crawlable).
