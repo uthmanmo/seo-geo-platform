@@ -1,4 +1,4 @@
-import { buildGa4ReportRequest, decodeGa4Report } from "@seo-geo/providers";
+import { buildGa4ReportRequest, decodeGa4Report } from "@seo-geo/providers/ga4-fixtures";
 import { validateGoogleReportCandidate } from "./google-report-read.ts";
 
 type Current = Parameters<typeof validateGoogleReportCandidate>[0];

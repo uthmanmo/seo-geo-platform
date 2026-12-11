@@ -28,6 +28,3 @@ export { EmailTemplateError, LOCALES, TEMPLATE_IDS } from "./email/types.ts";
 export type { Locale, RenderedEmail, TemplateId } from "./email/types.ts";
 export * from "./search-data/index.ts";
 export * from "./answer-engine/index.ts";
-
-export { buildGa4ReportRequest } from "./google-analytics/report-request.js";
-export { decodeGa4Report } from "./google-analytics/report-response.js";
