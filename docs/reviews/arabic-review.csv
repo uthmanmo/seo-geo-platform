@@ -1185,3 +1185,34 @@
 1185,catalog,marketing.walkthrough.audit,An example of how findings can be grouped by page. Notice which group has more issues before deciding what to inspect.,مثال على تجميع الملاحظات حسب الصفحة. لاحظ المجموعة التي بها مشكلات أكثر قبل أن تحدد ما ستراجعه.,sample walkthrough,,,pending owner review
 1186,catalog,marketing.walkthrough.rank,An example trend using five fictional observations. A rising chart is not a prediction of future rankings.,مثال لاتجاه مكوّن من خمس قراءات افتراضية. صعود الرسم لا يتنبأ بترتيب مستقبلي.,sample walkthrough,,,pending owner review
 1187,catalog,marketing.walkthrough.ai,An example comparison of mentions across fictional answer samples. No assistant was queried for this demo.,مثال لمقارنة مرات الذكر في عينات افتراضية من الإجابات. لم يُستعلم من أي مساعد لإعداد هذا العرض.,sample walkthrough,,,pending owner review
+1188,catalog,schema.title,Schema builder,منشئ البيانات المنظَّمة,unmounted Schema preview form,,,pending owner review
+1189,catalog,schema.intro,Generate JSON-LD from facts already visible on your page. Nothing is published.,أنشئ JSON-LD من معلومات ظاهرة فعلاً في صفحتك. لن يُنشر شيء.,unmounted Schema preview form,,,pending owner review
+1190,catalog,schema.preset,Schema type,نوع البيانات المنظَّمة,unmounted Schema preview form,,,pending owner review
+1191,catalog,schema.article,Article,مقال,unmounted Schema preview form,,,pending owner review
+1192,catalog,schema.organization,Organization,مؤسسة,unmounted Schema preview form,,,pending owner review
+1193,catalog,schema.breadcrumbs,Breadcrumbs,مسار التنقّل,unmounted Schema preview form,,,pending owner review
+1194,catalog,schema.page,Page URL,رابط الصفحة,unmounted Schema preview form,,,pending owner review
+1195,catalog,schema.headline,Article headline,عنوان المقال,unmounted Schema preview form,,,pending owner review
+1196,catalog,schema.author,Author name,اسم المؤلف,unmounted Schema preview form,,,pending owner review
+1197,catalog,schema.authorType,Author type,نوع المؤلف,unmounted Schema preview form,,,pending owner review
+1198,catalog,schema.person,Person,شخص,unmounted Schema preview form,,,pending owner review
+1199,catalog,schema.published,Published date (optional),تاريخ النشر (اختياري),unmounted Schema preview form,,,pending owner review
+1200,catalog,schema.modified,Modified date (optional),تاريخ التعديل (اختياري),unmounted Schema preview form,,,pending owner review
+1201,catalog,schema.orgName,Organization name,اسم المؤسسة,unmounted Schema preview form,,,pending owner review
+1202,catalog,schema.orgUrl,Organization URL,رابط المؤسسة,unmounted Schema preview form,,,pending owner review
+1203,catalog,schema.crumb,Breadcrumb item,عنصر في مسار التنقّل,unmounted Schema preview form,,,pending owner review
+1204,catalog,schema.crumbLabel,Label,التسمية,unmounted Schema preview form,,,pending owner review
+1205,catalog,schema.crumbUrl,Item URL,رابط العنصر,unmounted Schema preview form,,,pending owner review
+1206,catalog,schema.add,Add item,إضافة عنصر,unmounted Schema preview form,,,pending owner review
+1207,catalog,schema.remove,Remove last item,حذف العنصر الأخير,unmounted Schema preview form,,,pending owner review
+1208,catalog,schema.confirm,I confirm these facts match what visitors can see on this page.,أؤكد أن هذه المعلومات تطابق ما يراه الزوّار في الصفحة.,unmounted Schema preview form,,,pending owner review
+1209,catalog,schema.generate,Generate preview,إنشاء المعاينة,unmounted Schema preview form,,,pending owner review
+1210,catalog,schema.busy,Preparing preview…,جارٍ إعداد المعاينة…,unmounted Schema preview form,,,pending owner review
+1211,catalog,schema.invalid,Check the required facts and use HTTPS addresses on the verified site.,تحقّق من المعلومات المطلوبة واستخدم روابط HTTPS ضمن الموقع المثبَت.,unmounted Schema preview form,,,pending owner review
+1212,catalog,schema.unavailable,The preview is unavailable.,المعاينة غير متاحة.,unmounted Schema preview form,,,pending owner review
+1213,catalog,schema.preview,JSON-LD preview,معاينة JSON-LD,unmounted Schema preview form,,,pending owner review
+1214,catalog,schema.copy,Copy JSON-LD,نسخ JSON-LD,unmounted Schema preview form,,,pending owner review
+1215,catalog,schema.copied,Copied,تم النسخ,unmounted Schema preview form,,,pending owner review
+1216,catalog,schema.google,Preset checked. Eligibility for Google rich results was not checked.,تم التحقّق من النموذج، ولم يُفحص التأهّل لنتائج Google المنسّقة.,unmounted Schema preview form,,,pending owner review
+1217,catalog,schema.googleGuide,Google's guidance for this type,إرشادات Google لهذا النوع,unmounted Schema preview form,,,pending owner review
+1218,catalog,schema.confirmError,Confirm that the facts match the visible page.,أكّد أن المعلومات تطابق محتوى الصفحة الظاهر.,unmounted Schema preview form,,,pending owner review
