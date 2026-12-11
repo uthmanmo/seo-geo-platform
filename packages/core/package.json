@@ -24,7 +24,8 @@
     "./rank-tracking": "./src/rank-tracking.ts",
     "./crawler-config": "./src/crawler-config.ts",
     "./free-tool": "./src/free-tool.ts",
-    "./schema-preview": "./src/schema-builder.fixture.ts"
+    "./schema-preview": "./src/schema-builder.fixture.ts",
+    "./customer-sitemap": "./src/customer-sitemap.fixture.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",

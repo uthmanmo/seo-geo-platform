@@ -1,0 +1,5 @@
+# Unmounted customer sitemap service
+
+Builds a preview of a reviewed manual URL list under a verified session and exact verified site in the member's workspace. A caller cannot attach audit status or modification dates to its manual input. Imported URLs remain unverified; ineligible URLs are excluded and counted. The same checks run again before returning XML, tied to the current session, ordered input, site and preview bytes. The digest is a stateless review binding, not permission or proof of user identity. During an eventual mount, require trusted request bindings and enforce confirmation independently of the digest.
+
+The integration test uses an isolated migrated database and checks other-tenant and pending site denial, stale review after input/session changes, and archived site denial at download time. No external requests, production route, storage, scheduler, submission or `robots.txt` changes. The audit-backed branch remains gated on trusted stored page-level indexability/canonical evidence.
