@@ -40,7 +40,7 @@ export default async function HomePage({
   const signup = marketingSignupHref(lang, signupOpen);
   return (
     <main id="main">
-      <MarketingMotion />
+      <MarketingMotion depth />
       <script
         type="application/ld+json"
         nonce={nonce}
