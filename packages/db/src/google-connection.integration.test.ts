@@ -141,27 +141,41 @@ describe("Google connection storage source", () => {
   });
   it("only accepts the next revision and records disconnect without deleting the row", async () => {
     await insert("ga4", "properties/123");
-    const disconnect = (revision: number) =>
+    const scope = { workspaceId: workspace, siteId: site, provider: "ga4" } as const;
+    const disconnect = (revision: number, sessionId = session, identity = ctx) =>
       withClient(database().user, (c) =>
-        inTenant(c, ctx, () =>
-          c.query(
-            `update sv_google_connections set revision=$1,status='disconnected',changed_by=$2
-       where workspace_id=$3 and site_id=$4 and provider='ga4' returning revision,status`,
-            [revision, actor, workspace, site],
-          ),
+        inTenant(c, identity, () =>
+          markGoogleDisconnected(c, scope, revision, identity.userId, sessionId),
         ),
       );
     await expect(
       withClient(database().user, (c) =>
         inTenant(c, ctx, () =>
           c.query(
-            `update sv_google_connections set property_ref='properties/999',revision=2,status='disconnected' where provider='ga4'`,
+            "update sv_google_connections set status='disconnected', revision=revision+1 where provider='ga4'",
           ),
         ),
       ),
-    ).rejects.toMatchObject({ code: "23514" });
-    await expect(disconnect(5)).rejects.toMatchObject({ code: "23514" });
-    expect((await disconnect(2)).rows).toEqual([{ revision: 2, status: "disconnected" }]);
+    ).rejects.toMatchObject({ code: "42501" });
+    await expect(disconnect(5)).resolves.toBeNull();
+    await expect(disconnect(1, randomUUID())).resolves.toBeNull();
+    await expect(
+      disconnect(1, session, { workspaceId: workspace, userId: viewer }),
+    ).resolves.toBeNull();
+    await expect(
+      disconnect(1, session, { workspaceId: other, userId: outsider }),
+    ).resolves.toBeNull();
+    const attempts = await Promise.all([disconnect(1), disconnect(1)]);
+    expect(attempts.filter((r) => r !== null)).toEqual([2]);
+    const stored = await withClient(database().admin, (c) =>
+      c.query<{ property_ref: string; sealed_grant: string }>(
+        "select property_ref,sealed_grant from sv_google_connections where workspace_id=$1 and site_id=$2 and provider='ga4'",
+        [workspace, site],
+      ),
+    );
+    expect(stored.rows).toEqual([
+      { property_ref: "properties/123", sealed_grant: encryptedFixture },
+    ]);
     expect(
       await withClient(database().user, (c) =>
         inTenant(c, ctx, () =>
@@ -174,7 +188,7 @@ describe("Google connection storage source", () => {
         ),
       ),
     ).toEqual({ status: "disconnected", revision: 2 });
-    await expect(disconnect(2)).rejects.toMatchObject({ code: "23514" });
+    await expect(disconnect(2)).resolves.toBeNull();
   });
   it("rejects stale sessions, stale tickets, browser origins, and direct connection writes", async () => {
     const selected = {
@@ -319,7 +333,7 @@ describe("Google connection storage source", () => {
     expect(results.filter((value) => value !== null)).toEqual([2]);
     const disconnect = (expected: number) =>
       withClient(database().user, (c) =>
-        inTenant(c, ctx, () => markGoogleDisconnected(c, selected, expected, actor)),
+        inTenant(c, ctx, () => markGoogleDisconnected(c, selected, expected, actor, session)),
       );
     expect(await disconnect(1)).toBeNull();
     expect(await disconnect(2)).toBe(3);

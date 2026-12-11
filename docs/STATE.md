@@ -54,6 +54,8 @@ M2 saved Google report boundary: fixture-only read of daily first-party aggregat
 
 M2 Google status metadata: unmounted database read for owner/admin with an active Rasad session and a currently verified site. Returns only status and revision; no grant, property picker, dates or provider network.
 
+M2 guarded local Google disconnect: only the verified site manager with an active session and current revision can change status. The stored property/grant and past data are retained; no provider revocation, route, or live migration.
+
 ## Done
 
 - Setup: AGENTS.md, docs/00-master.md, docs/p0-spec.md, docs/STATE.md.
