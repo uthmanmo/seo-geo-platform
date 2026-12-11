@@ -18,6 +18,8 @@ X05 erasure: offline, account-bound review-only intake fixture distinguishes exa
 
 ADR-011 backups: the existing synthetic encryption test now proves a different recipient cannot decrypt or receive fixture plaintext. No real key, account, schedule or upload. Actual PostgreSQL encrypted restore and off-host storage remain separate operational gates.
 
+X03 signup protection: offline challenge-result classification tests cover matching signup action and hostname, reject missing or wrong evidence, and preserve closed signup. No provider adapter, accounts, real verification or release. Remaining release items need their individual decisions and checks.
+
 Marketing home v3 follow-up: clip the animated radar sweep within its visual frame so it does not widen mobile pages. The browser width test now checks the sweep at a fixed 45-degree angle in both languages.
 
 Internal gap specs batch 1: GA4 connection, first-party history and Looker Studio CSV export are specified in `docs/product/specs/`. No Google access, release flags or deployment in this batch.
