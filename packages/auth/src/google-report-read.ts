@@ -177,3 +177,92 @@ export function createGoogleReportReader(deps: Dependencies) {
     }
   };
 }
+
+type SourceDay = { day: string; timezone: string; quality: "complete" | "partial" } & (
+  { clicks: number | null } | { sessions: number | null; keyEvents: number | null }
+);
+interface FixtureBatch extends ReportQuery, Scope {
+  revision: number;
+  timezone: string;
+  rows: readonly SourceDay[];
+}
+const validCount = (value: number | null) =>
+  value === null || (Number.isSafeInteger(value) && value >= 0);
+
+/** Pure fixture validation. The current connection must come from trusted server authorization. */
+export function validateGoogleReportCandidate(current: Snapshot, batch: FixtureBatch) {
+  const reject = { status: "invalid_candidate" } as const;
+  const { from, through } = batch;
+  if (
+    current.status !== "connected" ||
+    !Number.isInteger(current.revision) ||
+    current.revision < 1 ||
+    current.revision > 2147483647 ||
+    current.revision !== batch.revision ||
+    current.workspaceId !== batch.workspaceId ||
+    current.siteId !== batch.siteId ||
+    !validWindow({ from, through }) ||
+    from.startsWith("0000-") ||
+    through.startsWith("0000-")
+  )
+    return reject;
+  const query = reportQuery(current, { from, through });
+  if (
+    query?.provider !== batch.provider ||
+    query.property !== batch.property ||
+    query.filter.kind !== batch.filter.kind ||
+    query.filter.value !== batch.filter.value ||
+    !/^[A-Za-z][A-Za-z0-9_+/-]{0,99}$/.test(batch.timezone) ||
+    batch.rows.length > 31
+  )
+    return reject;
+  try {
+    new Intl.DateTimeFormat("en", { timeZone: batch.timezone });
+  } catch {
+    return reject;
+  }
+  const rows = [];
+  const seen = new Set<string>();
+  for (const row of batch.rows) {
+    if (
+      !Number.isFinite(day(row.day)) ||
+      row.day < from ||
+      row.day > through ||
+      seen.has(row.day) ||
+      row.timezone !== batch.timezone ||
+      !["complete", "partial"].includes(row.quality)
+    )
+      return reject;
+    seen.add(row.day);
+    const provenance = { day: row.day, quality: row.quality };
+    if (current.provider === "gsc") {
+      if (!("clicks" in row) || "sessions" in row || "keyEvents" in row || !validCount(row.clicks))
+        return reject;
+      rows.push({ ...provenance, clicks: row.clicks });
+    } else {
+      if (
+        !("sessions" in row) ||
+        !("keyEvents" in row) ||
+        "clicks" in row ||
+        !validCount(row.sessions) ||
+        !metric(row.keyEvents)
+      )
+        return reject;
+      rows.push({ ...provenance, sessions: row.sessions, keyEvents: row.keyEvents });
+    }
+  }
+  return {
+    status: "candidate",
+    workspaceId: current.workspaceId,
+    siteId: current.siteId,
+    revision: current.revision,
+    ...query,
+    timezone: batch.timezone,
+    rows: rows.sort((a, b) => a.day.localeCompare(b.day)),
+    quality:
+      rows.length < (day(through) - day(from)) / 86400000 + 1 ||
+      rows.some((row) => row.quality === "partial")
+        ? "partial"
+        : "complete",
+  } as const;
+}

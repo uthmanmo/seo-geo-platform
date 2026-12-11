@@ -62,6 +62,8 @@ M2 saved Google aggregate adapter: a bounded metadata-only read of stored daily 
 
 M2 unmounted saved Google report service reads only existing daily aggregates for a verified session and member. Resolves and rechecks the current revision; no Google transport, live migration, routes or sync.
 
+M2 Google report candidate validation: pure fixture contract checks provider, current revision, tenant, exact site filter, dates, timezone and provider-specific metrics. No writer, route, transport, sync or deployment.
+
 ## Done
 
 - Setup: AGENTS.md, docs/00-master.md, docs/p0-spec.md, docs/STATE.md.
