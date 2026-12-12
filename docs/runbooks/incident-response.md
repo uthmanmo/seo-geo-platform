@@ -50,3 +50,16 @@
 | المدخلات | D-17 (من يستلم التنبيه)، X-10 (مراقبة) |
 | القبول | تمرين جاف: محاكاة SEV2 (إيقاف DB على staging) والتعافي خلال المدة المستهدفة، والنتيجة تُسجل |
 | الاعتماديات | X-10, X-11, runbooks الموجودة |
+
+## Local tabletop (WO-X19, synthetic only)
+
+Run `pnpm --filter @seo-geo/web exec vitest run lib/readiness-tabletop.test.ts`. This exercises health helpers directly; it does not start the Next.js server, use a database, or send an alert. Use the sequence as a rehearsal aid, not as approval of the incident plan above.
+
+| Stage                        | Verified signal                                                                                  | Interpretation                                                                                |
+| ---------------------------- | ------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
+| Baseline                     | Liveness 200, readiness 200                                                                      | Both checks pass.                                                                             |
+| Fixture database outage      | Liveness stays 200 without pinging; readiness returns a fixed, no-store 503 and logs one failure | A live process may still be unavailable to serve DB-dependent requests.                       |
+| Separate correlation fixture | 503 and local log share one server-generated reference; the probe error is omitted               | A local triage reference is possible but is not a feature of the existing readiness endpoint. |
+| Fixture recovery             | Liveness 200, readiness 200; no new failures logged                                              | The simulated check recovers. No rollout, restart or restore was used.                        |
+
+Still open: approved staging drill and stop/rollback criteria, who receives alerts, support channel and status page, and evidence that those routes work. This does not set a response time, promise an SLA, or authorize a staging outage.
