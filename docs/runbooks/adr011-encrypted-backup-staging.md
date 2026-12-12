@@ -18,3 +18,7 @@ Code-only, not enabled. This path does not pick a storage service, upload a back
 ## Local test
 
 `bash scripts/ops/backup-encrypted.test.sh` uses synthetic dump bytes and a throwaway key in `/tmp/rasad-scratch/`. It proves encrypt/decrypt round trip, final naming, no overwrites, private permissions, and refusal on missing certificate, wrong recipient, non-private directory, dump failure and damaged ciphertext. It does not contact a database or cloud provider. The CI restore drill also encrypts a genuine PostgreSQL custom-format dump of synthetic rows with a throwaway certificate. It authenticates and verifies the recovered bytes before restoring into a separate test database, then checks rows, grants and RLS. The drill keeps dump bytes in memory. A production backup, off-host recovery and use of the owner's key remain unverified.
+
+## Offline retention review
+
+The test-only inventory function takes an explicit elapsed duration (14 days in the ADR-011 test), injected UTC timestamps and one synthetic scope. It keeps the cutoff boundary out of the review list, excludes holds and unverified archives, and blocks incomplete, duplicate, mixed-scope, invalid or future-dated inventories. A candidate is only a synthetic version reference to review. This does not verify provider inventory completeness, trusted completion times, legal holds, available restore points, or permissions. No deletion command, account connection, storage list, or schedule is introduced.
