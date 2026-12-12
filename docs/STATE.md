@@ -32,6 +32,8 @@ Search Console daily report composition: inject a fixture response, require the 
 
 Search Console fixture DB parity: the existing isolated Google journey runs for GA4 and GSC, verifying zero, sparse coverage, replay, tenant isolation and disconnect/reselection rejection. No live writer or corrections.
 
+Ownership recheck: an unmounted fixture can examine previously accepted proof without the original submission deadline. Manual challenge expiry is unchanged. No network wiring, job, or ownership mutation.
+
 Marketing home v3 follow-up: clip the animated radar sweep within its visual frame so it does not widen mobile pages. The browser width test now checks the sweep at a fixed 45-degree angle in both languages.
 
 Internal gap specs batch 1: GA4 connection, first-party history and Looker Studio CSV export are specified in `docs/product/specs/`. No Google access, release flags or deployment in this batch.

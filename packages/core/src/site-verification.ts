@@ -121,9 +121,24 @@ export function extractMetaTokens(html: string): string[] {
   return found;
 }
 
+/** Manual submission keeps the original deadline. */
 export function createVerifier(deps: VerifierDeps) {
+  const check = createProofChecker(deps);
   return async function verify(input: VerifyInput): Promise<VerificationOutcome> {
     if (input.now.getTime() >= input.expiresAt.getTime()) return { ok: false, code: "expired" };
+    return check(input);
+  };
+}
+
+/** Offline-only recheck of an already accepted proof. Never use for initial submissions. */
+export function createAcceptedProofRecheckFixture(deps: VerifierDeps) {
+  return createProofChecker(deps);
+}
+
+function createProofChecker(deps: VerifierDeps) {
+  return async function check(
+    input: Pick<VerifyInput, "domain" | "method" | "token">,
+  ): Promise<VerificationOutcome> {
     if (
       !DOMAIN.test(input.domain) ||
       !/[a-z]/.test(input.domain.split(".").pop() ?? "") ||
