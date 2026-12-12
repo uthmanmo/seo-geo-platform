@@ -24,6 +24,8 @@ Combined Schema and sitemap journey: local test-only regression now uses the act
 
 ADR-011 restore drill: validate an authenticated encrypted round trip of a genuine custom-format PostgreSQL dump of synthetic rows before restoring into a separate CI database. Production storage, owner keys and restore are unchanged.
 
+ADR-011 offline retention review: a synthetic inventory exercises the configured 14-day cutoff and withholds candidates on incomplete, ambiguous or wrong-scope evidence. No storage list, deletion path, policy activation or job.
+
 Search Console: offline daily request description keeps the selected property, exact HTTPS page prefix and Pacific calendar date window bound together. No provider calls, credentials, decoding, storage or activation.
 
 Search Console offline decode: page-aggregation evidence, valid unique Pacific dates and integer clicks are checked; absent days stay missing, measured zero survives. No provider call, persistence, sync or release.
