@@ -44,6 +44,8 @@ Ownership loss write race: a test-only conditional update waits on the same Post
 
 WO-X10 readiness correlation: an unmounted fixture ties a fixed failure response to one local log with a server-generated request ID, and omits raw probe errors. No route, provider, alert, staging or release change.
 
+WO-X19 local tabletop: simulated database unavailability in the health helpers, then verified readiness recovery while liveness stayed up. The unmounted correlation fixture was exercised separately as an incident reference. No staging drill, status page, alert, support commitment or release.
+
 Marketing home v3 follow-up: clip the animated radar sweep within its visual frame so it does not widen mobile pages. The browser width test now checks the sweep at a fixed 45-degree angle in both languages.
 
 Internal gap specs batch 1: GA4 connection, first-party history and Looker Studio CSV export are specified in `docs/product/specs/`. No Google access, release flags or deployment in this batch.
