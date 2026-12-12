@@ -28,6 +28,8 @@ ADR-011 offline retention review: a synthetic inventory exercises the configured
 
 WO-X08 win-back suppression: synthetic render review requires one matching current opt-in. Missing, stale, ambiguous or opted-out evidence renders nothing. No route, suppression store, mail delivery, or provider setup.
 
+WO-X14 branch protection snapshot: the active default-branch ruleset requires PRs and `checks`, and blocks force pushes and branch deletion. `browser-e2e` and conversation resolution are not required by that ruleset. See `docs/reviews/main-ruleset-2026-12-12.md`. No settings changed.
+
 Search Console: offline daily request description keeps the selected property, exact HTTPS page prefix and Pacific calendar date window bound together. No provider calls, credentials, decoding, storage or activation.
 
 Search Console offline decode: page-aggregation evidence, valid unique Pacific dates and integer clicks are checked; absent days stay missing, measured zero survives. No provider call, persistence, sync or release.
