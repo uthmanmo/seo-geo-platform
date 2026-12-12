@@ -1,4 +1,5 @@
 import { randomBytes, randomUUID } from "node:crypto";
+import { readAcceptedProofSnapshotFixture } from "./ownership-proof-snapshot.fixture.js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   recordVerification,
@@ -273,5 +274,40 @@ describe("migration 0016 rules", () => {
         domain,
       ).toBe("23514");
     }
+  });
+});
+
+describe("offline accepted-proof snapshot", () => {
+  it("matches the exact accepted proof, not a newer challenge, and refuses ambiguity or the wrong tenant", async () => {
+    const site = randomUUID();
+    await withClient(db.admin, (c) =>
+      c.query(
+        "insert into sv_sites (id,workspace_id,domain,display_name,created_by) values ($1,$2,'snapshot.example.test','Snapshot',$3)",
+        [site, ids.wsA, ids.ownerA],
+      ),
+    );
+    const read = (who: Who) => run(who, (q) => readAcceptedProofSnapshotFixture(q, ids.wsA, site));
+    expect(await read(A)).toBeNull();
+    const accepted = await start(A, site);
+    expect(await record(A, accepted.id, { ok: true })).toBe("verified");
+    await run(A, (q) =>
+      startVerification(q, {
+        workspaceId: ids.wsA,
+        siteId: site,
+        method: "html_file",
+        token: token(),
+        ttlHours: 1,
+        now: new Date(NOW.getTime() + 60_000),
+      }),
+    );
+    expect(await read(A)).toEqual({ verificationId: accepted.id, verifiedAt: NOW });
+    expect(await read(B)).toBeNull();
+    await withClient(db.admin, (c) =>
+      c.query(
+        "insert into sv_site_verifications (workspace_id,site_id,method,token,status,expires_at,verified_at) values ($1,$2,'dns_txt',$3,'verified',$4,$5)",
+        [ids.wsA, site, token(), accepted.expiresAt, NOW],
+      ),
+    );
+    expect(await read(A)).toBeNull();
   });
 });
