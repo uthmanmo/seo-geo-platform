@@ -321,6 +321,104 @@ describe("offline accepted-proof snapshot", () => {
     expect(await state(siteId)).toEqual({ status: "verified", verified_at: newer });
   });
 
+  it("refuses a stale conditional update after blocking on a concurrent fresh proof", async () => {
+    const siteId = randomUUID();
+    const newer = new Date(NOW.getTime() + 25 * 3_600_000);
+    await withClient(db.admin, (c) =>
+      c.query(
+        "insert into sv_sites (id,workspace_id,domain,display_name,created_by) values ($1,$2,'loss-race.example.test','Loss race',$3)",
+        [siteId, ids.wsA, ids.ownerA],
+      ),
+    );
+    const first = await start(A, siteId);
+    expect(await record(A, first.id, { ok: true })).toBe("verified");
+    const next = await start(A, siteId);
+    const expected = await run(A, (q) => readAcceptedProofSnapshotFixture(q, ids.wsA, siteId));
+    expect(expected).toEqual({ verificationId: first.id, verifiedAt: NOW });
+    if (expected === null) throw new Error("Missing accepted proof");
+
+    // Test-only mutation. `pending` is a sentinel permitted by this schema, not a product decision.
+    // The target-row timestamp must be in the UPDATE predicate, not just a prior SELECT or subquery.
+    const applySyntheticLoss = (q: Parameters<typeof recordVerification>[0]) =>
+      q.query(
+        `update sv_sites s set status = 'pending', verified_at = null
+          where s.workspace_id = $1 and s.id = $2 and s.status = 'verified'
+            and s.archived_at is null and s.verified_at = $4
+            and exists (select 1 from sv_site_verifications v
+              where v.workspace_id = $1 and v.site_id = $2 and v.id = $3
+                and v.verified_at = $4 and v.status = 'verified')`,
+        [ids.wsA, siteId, expected.verificationId, expected.verifiedAt],
+      );
+
+    await run(A, async (q) => {
+      // Positive control: the same statement can update the current proof. Roll back the sentinel.
+      await q.query("savepoint loss_control");
+      expect((await applySyntheticLoss(q)).rowCount).toBe(1);
+      await q.query("rollback to savepoint loss_control");
+    });
+
+    const ctx = { workspaceId: ids.wsA, userId: ids.ownerA };
+    await withClient(db.user, async (loss) => {
+      const waiterPid = (await loss.query<{ pid: number }>("select pg_backend_pid() as pid"))
+        .rows[0]?.pid;
+      let pending: ReturnType<typeof applySyntheticLoss> | undefined;
+      try {
+        await run(A, async (fresh) => {
+          const blockerPid = (await fresh.query("select pg_backend_pid() as pid")).rows[0]?.pid;
+          // Synthetic acceptance shares the site row lock and advances its accepted-proof timestamp.
+          expect(
+            (
+              await fresh.query(
+                "update sv_sites set verified_at=$1 where workspace_id=$2 and id=$3 returning id",
+                [newer, ids.wsA, siteId],
+              )
+            ).rowCount,
+          ).toBe(1);
+          expect(
+            (
+              await fresh.query(
+                "update sv_site_verifications set status='verified', verified_at=$1 where id=$2 returning id",
+                [newer, next.id],
+              )
+            ).rowCount,
+          ).toBe(1);
+
+          await loss.query("begin isolation level read committed");
+          await loss.query("set local statement_timeout = '5s'");
+          await loss.query(
+            "select set_config('app.workspace_id',$1,true),set_config('app.user_id',$2,true)",
+            [ctx.workspaceId, ctx.userId],
+          );
+          pending = applySyntheticLoss(loss);
+          // Attach a handler while the query waits; any error still propagates below.
+          void pending.catch(() => undefined);
+          await expect
+            .poll(
+              async () => {
+                const { rows } = await fresh.query(
+                  "select $1::int = any(pg_blocking_pids($2)) as blocked",
+                  [blockerPid, waiterPid],
+                );
+                return rows[0]?.blocked;
+              },
+              { timeout: 2000 },
+            )
+            .toBe(true);
+        });
+        if (pending === undefined) throw new Error("Conditional update did not start");
+        expect((await pending).rowCount).toBe(0);
+        await loss.query("commit");
+      } finally {
+        await loss.query("rollback");
+      }
+    });
+    expect(await state(siteId)).toEqual({ status: "verified", verified_at: newer });
+    expect(await run(A, (q) => readAcceptedProofSnapshotFixture(q, ids.wsA, siteId))).toEqual({
+      verificationId: next.id,
+      verifiedAt: newer,
+    });
+  }, 12_000);
+
   it("matches the exact accepted proof, not a newer challenge, and refuses ambiguity or the wrong tenant", async () => {
     const site = randomUUID();
     await withClient(db.admin, (c) =>
