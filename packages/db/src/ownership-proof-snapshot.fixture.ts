@@ -27,3 +27,17 @@ export async function readAcceptedProofSnapshotFixture(
     ? { verificationId: proof.verificationId, verifiedAt: proof.verifiedAt }
     : null;
 }
+
+/** Read-only fixture check; not a write guard. A future write must compare inside its own statement. */
+export async function isAcceptedProofSnapshotCurrentFixture(
+  db: Queryable,
+  scope: { workspaceId: string; siteId: string },
+  observed: AcceptedProofSnapshot,
+): Promise<boolean> {
+  const current = await readAcceptedProofSnapshotFixture(db, scope.workspaceId, scope.siteId);
+  return (
+    current !== null &&
+    current.verificationId === observed.verificationId &&
+    current.verifiedAt.getTime() === observed.verifiedAt.getTime()
+  );
+}

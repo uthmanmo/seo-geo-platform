@@ -1,5 +1,8 @@
 import { randomBytes, randomUUID } from "node:crypto";
-import { readAcceptedProofSnapshotFixture } from "./ownership-proof-snapshot.fixture.js";
+import {
+  isAcceptedProofSnapshotCurrentFixture,
+  readAcceptedProofSnapshotFixture,
+} from "./ownership-proof-snapshot.fixture.js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   recordVerification,
@@ -278,6 +281,46 @@ describe("migration 0016 rules", () => {
 });
 
 describe("offline accepted-proof snapshot", () => {
+  it("refuses an old observation after a newer successful verification is stored", async () => {
+    const siteId = randomUUID();
+    const scope = { workspaceId: ids.wsA, siteId };
+    await withClient(db.admin, (c) =>
+      c.query(
+        "insert into sv_sites (id,workspace_id,domain,display_name,created_by) values ($1,$2,'new-proof.example.test','New proof',$3)",
+        [siteId, ids.wsA, ids.ownerA],
+      ),
+    );
+    const first = await start(A, siteId);
+    expect(await record(A, first.id, { ok: true })).toBe("verified");
+    const read = () =>
+      run(A, (q) => readAcceptedProofSnapshotFixture(q, scope.workspaceId, siteId));
+    const observed = await read();
+    if (observed === null) throw new Error("Missing accepted fixture proof");
+    const current = (proof: typeof observed) =>
+      run(A, (q) => isAcceptedProofSnapshotCurrentFixture(q, scope, proof));
+    expect(await current(observed)).toBe(true);
+    const newer = new Date(NOW.getTime() + 60_000);
+    const successor = await withClient(db.admin, async (c) => {
+      // Seed an already accepted successor in the isolated database. No live recheck or write path.
+      await c.query("begin");
+      const { rows } = await c.query<{ id: string }>(
+        "insert into sv_site_verifications (workspace_id,site_id,method,token,status,expires_at,verified_at) values ($1,$2,'dns_txt',$3,'verified',$4,$5) returning id",
+        [ids.wsA, siteId, token(), first.expiresAt, newer],
+      );
+      await c.query("update sv_sites set verified_at=$1 where id=$2 and workspace_id=$3", [
+        newer,
+        siteId,
+        ids.wsA,
+      ]);
+      await c.query("commit");
+      return rows[0]?.id;
+    });
+    expect(await current(observed)).toBe(false);
+    expect(await current({ ...observed, verifiedAt: newer })).toBe(false);
+    expect(await read()).toEqual({ verificationId: successor, verifiedAt: newer });
+    expect(await state(siteId)).toEqual({ status: "verified", verified_at: newer });
+  });
+
   it("matches the exact accepted proof, not a newer challenge, and refuses ambiguity or the wrong tenant", async () => {
     const site = randomUUID();
     await withClient(db.admin, (c) =>

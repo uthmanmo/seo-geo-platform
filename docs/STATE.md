@@ -36,6 +36,8 @@ Ownership recheck: an unmounted fixture can examine previously accepted proof wi
 
 Ownership recheck proof snapshot: isolated PostgreSQL fixture reads only matching accepted-proof metadata inside tenant scope. Newer pending challenges cannot replace it, ambiguous records fail closed, and no token is returned. No job, migration, or status write.
 
+Ownership recheck stale-observation regression: seed a newer accepted proof and verify the original observation is no longer current while the new verified state is unchanged. Read-only fixture; any future conditional write must recheck the proof atomically. Retry, escalation, and loss policy remain open.
+
 Marketing home v3 follow-up: clip the animated radar sweep within its visual frame so it does not widen mobile pages. The browser width test now checks the sweep at a fixed 45-degree angle in both languages.
 
 Internal gap specs batch 1: GA4 connection, first-party history and Looker Studio CSV export are specified in `docs/product/specs/`. No Google access, release flags or deployment in this batch.
