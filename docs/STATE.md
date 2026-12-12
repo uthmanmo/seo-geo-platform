@@ -10,6 +10,8 @@ MCP offline message exercise: `tools/list` and `tools/call` shape for only `rasa
 
 P4 client report: offline Arabic/English audit preview data model keeps verified stored totals, distinguishes empty from unavailable or invalid data, and marks truncated finding details. No render, export, schedule, access, or credit changes. Next: offline GEO evaluation harness on fixture inputs only.
 
+P4-04 report layout: local-only synthetic Arabic/English HTML preview preserves zero counts and labels missing, invalid and partial data. Browser pixels inspected for RTL mobile and LTR desktop. No customer surface, export or schedule.
+
 GEO P3-05 evaluation: offline binary counting and precision/recall/F1 mechanics with fixture inputs only. No collected answers, gold labels, accuracy claim or release threshold. Next: check internal analytics privacy boundary without collecting events.
 
 GEO P3-05 evaluation label workflow: a synthetic mention label needs two distinct fixture reviewers, with a third deciding disagreements. Cross-case, stale-revision and duplicate-reviewer evidence is refused. No collected answers, human review evidence, headline metrics or release.
