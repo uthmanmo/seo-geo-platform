@@ -38,7 +38,7 @@ export async function replyToSitesFixtureMessage(
   }
   if (message.method !== "tools/call") return error(-32601, "Method not available");
   if (!isRecord(params) || params.name !== tool.name) return error(-32602, "Tool unavailable");
-  const args = params.arguments ?? {};
+  const args = params.arguments === undefined ? {} : params.arguments;
   if (!isRecord(args) || Object.keys(args).some((key) => key !== "workspace_id")) {
     return error(-32602, "Invalid params");
   }

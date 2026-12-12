@@ -50,6 +50,21 @@ describe("MCP read-only operation messages offline", () => {
     expect(readSites).not.toHaveBeenCalled();
   });
 
+  it("rejects explicit null arguments rather than treating them as omitted", async () => {
+    const readSites = read();
+    const message = call({});
+    expect(
+      await replyToSitesFixtureMessage(
+        {
+          ...message,
+          params: { ...message.params, arguments: null },
+        },
+        { context, readSites },
+      ),
+    ).toMatchObject({ error: { code: -32602 } });
+    expect(readSites).not.toHaveBeenCalled();
+  });
+
   it("does not expose a mixed-tenant response or internal exception", async () => {
     const readSites = read()
       .mockResolvedValueOnce({ asOf, sites: [{ ...site, workspaceId: "b" }] })
