@@ -8,6 +8,8 @@ MCP list-sites: unmounted read-only fixture rejects missing scope, cross-workspa
 
 M6 review management: authorized first fictional checklist and manual draft review slice. Exact workspace/site/location assignment and draft revision checks; no provider, route, send or release.
 
+M6 offline review target: equal display revision numbers do not make drafts interchangeable across locations or after rebuilding a desk. The current exact draft object is bound by an in-memory identity; no route, persistence or send.
+
 MCP offline message exercise: `tools/list` and `tools/call` shape for only `rasad_list_sites`, against a synthetic read callback. No session, auth, SDK dependency, network listener or endpoint.
 
 P4 client report: offline Arabic/English audit preview data model keeps verified stored totals, distinguishes empty from unavailable or invalid data, and marks truncated finding details. No render, export, schedule, access, or credit changes. Next: offline GEO evaluation harness on fixture inputs only.
