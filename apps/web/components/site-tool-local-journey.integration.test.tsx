@@ -1,6 +1,16 @@
 import { randomUUID } from "node:crypto";
 import { createMigratedDatabase, startTestCluster, withClient } from "@seo-geo/db/test-db";
 import pg from "pg";
+import {
+  AuthService,
+  InMemoryThrottleStore,
+  LocalListBreachedChecker,
+  PgAuthStore,
+  createArgon2Hasher,
+  createAuthConfig,
+  generateToken,
+  hashToken,
+} from "@seo-geo/auth";
 import { expect, it, vi } from "vitest";
 import { createSchemaPreviewService as createService } from "../lib/schema-preview-service";
 import { createCustomerSitemapService } from "../lib/customer-sitemap-service";
@@ -20,7 +30,7 @@ it("joins both staged forms to the tenant services using an isolated database", 
       ) as [string, string, string, string, string, string, string];
       await withClient(db.admin, async (c) => {
         await c.query(
-          "insert into users(id,email) values($1,'schema@example.test'),($2,'stranger@example.test')",
+          "insert into users(id,email,email_verified_at) values($1,'schema@example.test',now()),($2,'stranger@example.test',now())",
           [buyer, stranger],
         );
         await c.query(
@@ -38,23 +48,50 @@ it("joins both staged forms to the tenant services using an isolated database", 
       });
       const pool = new pg.Pool({ ...db.user, max: 1 });
       try {
-        type Validate = Parameters<typeof createService>[0]["auth"]["validateSession"];
-        const sessionId = randomUUID();
-        const validateSession = vi
-          .fn<Validate>()
-          .mockResolvedValue({ userId: buyer, sessionId, locale: "ar", emailVerified: true });
-        const request = new Request("https://rasad.example.test/internal-test", {
-          headers: { cookie: "__Host-session=synthetic-session" },
+        const store = new PgAuthStore(pool);
+        const refuseMail = () => Promise.reject(new Error("This test must not send email"));
+        const auth = new AuthService({
+          store,
+          config: createAuthConfig(),
+          hasher: createArgon2Hasher({ memoryCostKiB: 1024, timeCost: 1, parallelism: 1 }),
+          breached: new LocalListBreachedChecker(),
+          throttleStore: new InMemoryThrottleStore(),
+          ipHashKey: "fixture-only-key",
+          mailer: {
+            sendVerify: refuseMail,
+            sendSignupExisting: refuseMail,
+            sendReset: refuseMail,
+            sendLockout: refuseMail,
+            sendPasswordChanged: refuseMail,
+          },
         });
+        const sessionRequest = async () => {
+          const token = generateToken();
+          await store.createSession({
+            userId: buyer,
+            tokenHash: hashToken(token),
+            userAgent: null,
+            ipHash: null,
+            expiresAt: new Date(Date.now() + 60_000),
+          });
+          return {
+            token,
+            request: new Request("https://rasad.example.test/internal-test", {
+              headers: { cookie: `__Host-session=${token}` },
+            }),
+          };
+        };
+        const first = await sessionRequest();
+        let request = first.request;
         const scope = { workspaceId, siteId };
         const schemaPreview = createService({
           pool,
-          auth: { validateSession },
+          auth,
           enabledForTests: () => true,
         });
         const sitemap = createCustomerSitemapService({
           pool,
-          auth: { validateSession },
+          auth,
           enabledForTests: () => true,
         });
         const schemaCopy = Object.fromEntries(
@@ -135,12 +172,30 @@ it("joins both staged forms to the tenant services using an isolated database", 
             "xml",
             expect.stringContaining("https://example.test/about"),
           );
+          await auth.logout(first.token);
+          await expect(
+            schemaPreview(request, {
+              ...scope,
+              page: "https://example.test/",
+              confirmedVisibleContent: true,
+              facts: { kind: "Organization", name: "Fictional", url: "https://example.test/" },
+            }),
+          ).resolves.toEqual({ status: "unavailable" });
+          fireEvent.click(download);
+          await screen.findByRole("alert");
+          expect(outcome).toEqual({ status: "unavailable" });
+          expect(click).toHaveBeenCalledOnce();
+          expect(screen.queryByRole("button", { name: sitemapCopy.download })).toBeNull();
+          request = (await sessionRequest()).request;
+          fireEvent.click(screen.getByLabelText(sitemapCopy.reviewed));
+          fireEvent.click(screen.getByRole("button", { name: sitemapCopy.preview }));
+          const renewedDownload = await screen.findByRole("button", { name: sitemapCopy.download });
           await withClient(db.admin, (c) =>
             c.query("update sv_sites set status='archived',archived_at=now() where id=$1", [
               siteId,
             ]),
           );
-          fireEvent.click(download);
+          fireEvent.click(renewedDownload);
           await screen.findByRole("alert");
           expect(outcome).toEqual({ status: "unavailable" });
           expect(click).toHaveBeenCalledOnce();
