@@ -1,0 +1,5 @@
+# M6 local listing checklist and draft review
+
+Author self-review, not independent. The in-memory fixture models one fictional location, manual observations and a revisioned unsent draft. There is no route, persistence, network request, provider adapter, directory action, send, copy, or publish function. No schema, RLS, grants or credentials are involved. The draft text comes only from fixed examples; no input field accepts an actual review, reviewer name or account data. A reviewed draft is still unsent and does not authorize future actions.
+
+Negative tests require exact workspace, site and assigned location. They refuse an old revision after a draft is rewritten and keep transport actions absent. The manual states do not verify a listing with a provider. Synthetic actor IDs and assignments are trusted fixture inputs, not real authentication or an authorization store. Before choosing a private runtime surface, use verified sessions, enforce real tenant and location permissions, confirm allowed inputs and review history, and review any link or export separately. No Google or other provider access is approved here.

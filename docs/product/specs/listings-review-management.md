@@ -17,3 +17,7 @@ Semrush's Local API documentation describes listed locations, listing statuses a
 ## Sources checked 2026-12-10
 
 - [Semrush listing management API](https://developer.semrush.com/api/v4/local/listing-management/), [Semrush review management API](https://developer.semrush.com/api/v4/local/review-management/), [Google Business Profile API setup](https://developers.google.com/my-business/content/basic-setup), [Google review data](https://developers.google.com/my-business/content/review-data).
+
+## First local implementation
+
+The December 12 go-ahead moves only the fictional local checklist and unsent draft review into implementation. The core fixture keeps manual checklist observations separate from provider verification and binds draft review to the exact revision. Rewriting the draft returns it to unreviewed. The sample replies accept no customer or reviewer text. This local slice has no screen or storage and does not change the roadmap for Google Business Profile or any deferred module.
