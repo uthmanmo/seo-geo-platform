@@ -42,6 +42,8 @@ Ownership loss confirmation: the approved two definitive missing-proof checks at
 
 Ownership loss write race: a test-only conditional update waits on the same PostgreSQL site row and refuses its stale proof after a fresh acceptance commits. No runtime writer, migration, lookup, job, or notification.
 
+WO-X10 readiness correlation: an unmounted fixture ties a fixed failure response to one local log with a server-generated request ID, and omits raw probe errors. No route, provider, alert, staging or release change.
+
 Marketing home v3 follow-up: clip the animated radar sweep within its visual frame so it does not widen mobile pages. The browser width test now checks the sweep at a fixed 45-degree angle in both languages.
 
 Internal gap specs batch 1: GA4 connection, first-party history and Looker Studio CSV export are specified in `docs/product/specs/`. No Google access, release flags or deployment in this batch.
