@@ -1,5 +1,7 @@
 import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
+import { mkdir, mkdtemp, realpath, rm } from "node:fs/promises";
+import { join } from "node:path";
 import pg from "pg";
 import { migrate, readMigrations } from "./migrate.js";
 import { enableTestRoleLogins } from "./test-roles.js";
@@ -42,6 +44,64 @@ function run(command: string, args: string[], input?: Buffer): Promise<Buffer> {
     child.stdin.on("error", () => undefined);
     child.stdin.end(input);
   });
+}
+
+/** CI drill only: complete authentication before giving any bytes to pg_restore. */
+async function encryptedRoundTrip(dump: Buffer): Promise<Buffer> {
+  const scratch = "/tmp/rasad-scratch";
+  await mkdir(scratch, { recursive: true, mode: 0o700 });
+  if ((await realpath(scratch)) !== scratch) throw new Error("scratch root must not be a symlink");
+  const dir = await mkdtemp(join(scratch, "encrypted-restore-drill-"));
+  try {
+    const key = join(dir, "key.pem");
+    const cert = join(dir, "cert.pem");
+    await run("openssl", [
+      "req",
+      "-x509",
+      "-newkey",
+      "rsa:2048",
+      "-nodes",
+      "-days",
+      "1",
+      "-subj",
+      "/CN=RasadSyntheticRestore",
+      "-keyout",
+      key,
+      "-out",
+      cert,
+    ]);
+    const archive = await run(
+      "openssl",
+      ["cms", "-encrypt", "-binary", "-stream", "-outform", "DER", "-aes-256-gcm", "-recip", cert],
+      dump,
+    );
+    check(archive.length > 0, "synthetic custom-format dump encrypted");
+    const decryptArgs = [
+      "cms",
+      "-decrypt",
+      "-binary",
+      "-inform",
+      "DER",
+      "-recip",
+      cert,
+      "-inkey",
+      key,
+    ];
+    const restored = await run("openssl", decryptArgs, archive);
+    check(restored.equals(dump), "authenticated PostgreSQL dump matches source bytes");
+    const truncated = await run(
+      "openssl",
+      decryptArgs,
+      archive.subarray(0, archive.length - 1),
+    ).then(
+      () => false,
+      () => true,
+    );
+    check(truncated, "truncated archive rejected before any restore");
+    return restored;
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
 }
 
 function check(condition: boolean, message: string): void {
@@ -125,10 +185,11 @@ async function main(): Promise<void> {
   const dumpArgs = ["-h", base.host, "-p", String(base.port), "-U", base.user, "-Fc", "-d", source];
   const dump = await run(dumpCmd, dumpArgs);
   check(dump.length > 0, `pg_dump produced ${String(dump.length)} bytes`);
+  const authenticatedDump = await encryptedRoundTrip(dump);
   await run(
     restoreCmd,
     ["-h", base.host, "-p", String(base.port), "-U", base.user, "-d", target, "--exit-on-error"],
-    dump,
+    authenticatedDump,
   );
   console.log("pg_restore finished without errors");
 
