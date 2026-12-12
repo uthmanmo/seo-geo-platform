@@ -18,6 +18,7 @@ const samples = {
 
 interface Draft {
   revision: number;
+  reviewTarget: symbol;
   status: "draft" | "reviewed";
   delivery: "not_sent";
   text: string;
@@ -64,14 +65,15 @@ export function createLocalListingsReviewFixture(location: LocationScope) {
       if (!allowed(actor) || !Object.hasOwn(samples, sample)) return null;
       draft = {
         revision: (draft?.revision ?? 0) + 1,
+        reviewTarget: Symbol(),
         status: "draft",
         delivery: "not_sent",
         text: samples[sample],
       };
       return { ...draft };
     },
-    markReviewed(actor: FixtureActor, expectedRevision: number) {
-      if (!allowed(actor) || draft?.revision !== expectedRevision || draft.status !== "draft") {
+    markReviewed(actor: FixtureActor, expectedTarget: symbol) {
+      if (!allowed(actor) || draft?.reviewTarget !== expectedTarget || draft.status !== "draft") {
         return null;
       }
       draft = { ...draft, status: "reviewed" };
