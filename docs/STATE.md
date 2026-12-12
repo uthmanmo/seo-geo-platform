@@ -28,6 +28,8 @@ Search Console: offline daily request description keeps the selected property, e
 
 Search Console offline decode: page-aggregation evidence, valid unique Pacific dates and integer clicks are checked; absent days stay missing, measured zero survives. No provider call, persistence, sync or release.
 
+Search Console daily report composition: inject a fixture response, require the same current tenant/site/property revision before and after the read, and pass scoped clicks to the candidate validator. No transport, report writer or activation.
+
 Marketing home v3 follow-up: clip the animated radar sweep within its visual frame so it does not widen mobile pages. The browser width test now checks the sweep at a fixed 45-degree angle in both languages.
 
 Internal gap specs batch 1: GA4 connection, first-party history and Looker Studio CSV export are specified in `docs/product/specs/`. No Google access, release flags or deployment in this batch.
