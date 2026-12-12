@@ -6,6 +6,8 @@ Site ownership recheck: offline 90-day and proof-loss signal decisions with a fi
 
 MCP list-sites: unmounted read-only fixture rejects missing scope, cross-workspace requests and mixed-tenant results; no MCP transport, live authentication, provider or deployment. Next: stage offline reporting or evaluation contracts without real customer or provider data.
 
+MCP offline message exercise: `tools/list` and `tools/call` shape for only `rasad_list_sites`, against a synthetic read callback. No session, auth, SDK dependency, network listener or endpoint.
+
 P4 client report: offline Arabic/English audit preview data model keeps verified stored totals, distinguishes empty from unavailable or invalid data, and marks truncated finding details. No render, export, schedule, access, or credit changes. Next: offline GEO evaluation harness on fixture inputs only.
 
 GEO P3-05 evaluation: offline binary counting and precision/recall/F1 mechanics with fixture inputs only. No collected answers, gold labels, accuracy claim or release threshold. Next: check internal analytics privacy boundary without collecting events.
