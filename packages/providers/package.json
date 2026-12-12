@@ -12,6 +12,7 @@
   },
   "exports": {
     ".": "./src/index.ts",
-    "./ga4-fixtures": "./src/google-analytics/fixtures.ts"
+    "./ga4-fixtures": "./src/google-analytics/fixtures.ts",
+    "./gsc-fixtures": "./src/search-console/fixtures.ts"
   }
 }
