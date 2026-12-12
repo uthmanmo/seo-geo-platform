@@ -10,6 +10,8 @@ P4 client report: offline Arabic/English audit preview data model keeps verified
 
 GEO P3-05 evaluation: offline binary counting and precision/recall/F1 mechanics with fixture inputs only. No collected answers, gold labels, accuracy claim or release threshold. Next: check internal analytics privacy boundary without collecting events.
 
+GEO P3-05 evaluation label workflow: a synthetic mention label needs two distinct fixture reviewers, with a third deciding disagreements. Cross-case, stale-revision and duplicate-reviewer evidence is refused. No collected answers, human review evidence, headline metrics or release.
+
 X20 internal analytics: staged a property-free offline milestone fixture that rejects extra fields and free text. No collection, storage, analytics vendor or dashboard. Next: review which remaining offline items can proceed without owner or provider setup.
 
 Free AI readiness form: staged the offline submission and result-state contract; no public form, transport, numeric readiness output, flag change or external lookup. Next: check the remaining offline erasure/backup proof without live deletion or restore.
