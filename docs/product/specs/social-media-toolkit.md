@@ -2,7 +2,7 @@
 
 ## Owner decision
 
-Status: DEFERRED. The owner left this toolkit out of the current build. The following is reference material for a possible future decision, not an approved editor, reporting pilot, integration or publication. See the [owner decision](../owner-decisions-2026-12-10-local-social-ads.md).
+Status: FICTIONAL LOCAL WORK ONLY (owner, December 13, 2026). The slice models draft and review handoff only. The reporting pilot, mounted editor, connections and publication remain held. See the [owner decision](../owner-decisions-2026-12-10-local-social-ads.md).
 
 ## Reference and scope
 
