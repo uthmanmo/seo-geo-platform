@@ -2,7 +2,7 @@
 
 ## Owner decision
 
-Status: DEFERRED. The owner left social post and script generation out of the build, including the proposed fixture draft editor. No model, publishing or platform work is approved. See the [owner decision](../owner-decisions-2026-12-10-local-social-ads.md).
+Status: FICTIONAL LOCAL WORK ONLY (owner, December 13, 2026). The unmounted slice returns deterministic sample suggestions with blanks for missing evidence. The editor, model, publishing and platform work remain held. See the [owner decision](../owner-decisions-2026-12-10-local-social-ads.md).
 
 ## Reference and proposed experience
 
