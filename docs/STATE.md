@@ -16,7 +16,7 @@ Social content generator: deterministic EN/AR post and short script suggestions 
 
 Google Ads diagnostics: unmounted fictional account evidence distinguishes reported disapproval, settled spend with exactly zero conversions, attribution lag and unavailable data. No credentials, live reads, suggestions to change bids, writes, spending or release changes.
 
-Market traffic: unmounted fictional bands preserve source and range labels, reject wrong workspace or segment, and withhold stale or uncovered estimates rather than filling with zero. Verified first-party analytics are separate. No data provider, license, benchmark, UI, export or release.
+Market traffic: unmounted fictional bands preserve source and range labels, reject wrong workspace or segment, and withhold stale or uncovered estimates rather than filling with zero. Adjacent fictional months can be compared only at the same scope and revision. Touching or overlapping bands leave direction indeterminate; missing or incompatible evidence is not comparable. Verified first-party analytics are separate. No data provider, license, benchmark, UI, export or release.
 
 Competitive advertising research: unmounted fictional manual notes bind author, workspace, site, date and observation context. Source links are inert, with no account reads, scraping, bids, spend, performance claims or customer surface. The five fictional starting slices are now implemented; the next release checkpoint remains the isolated ownership and audit rehearsal after hosting, cost and exact scope are settled.
 

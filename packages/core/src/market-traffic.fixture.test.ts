@@ -1,5 +1,8 @@
 import { expect, it } from "vitest";
-import { readFictionalMarketTraffic } from "./market-traffic.fixture.ts";
+import {
+  readFictionalMarketTraffic,
+  compareFictionalMarketTraffic,
+} from "./market-traffic.fixture.ts";
 
 const scope = {
   workspaceId: "fictional-team",
@@ -61,4 +64,59 @@ it("refuses missing, invalid, or point estimates", () => {
     expect(readFictionalMarketTraffic(scope, { ...report, band })).toEqual({
       status: "invalid_band",
     });
+});
+
+const comparison = { ...scope, interval: "2026-01" };
+const earlier = { ...report, interval: "2026-01" };
+const later = { ...report, interval: "2026-02", band: { lower: 11, upper: 20 } };
+
+it("indicates a direction only when adjacent monthly bands are strictly separated", () => {
+  const compare = (
+    first: Parameters<typeof compareFictionalMarketTraffic>[1],
+    second: Parameters<typeof compareFictionalMarketTraffic>[2],
+  ) => compareFictionalMarketTraffic(comparison, first, second);
+  expect(compare(earlier, later)).toMatchObject({
+    status: "available",
+    source: "fictional_estimate",
+    direction: "up",
+    earlier: { interval: "2026-01", band: earlier.band },
+    later: { interval: "2026-02", band: later.band },
+  });
+  expect(compare({ ...earlier, band: { lower: 21, upper: 30 } }, later)).toMatchObject({
+    direction: "down",
+  });
+  expect(compare(earlier, { ...later, band: { lower: 10, upper: 20 } })).toMatchObject({
+    direction: "indeterminate",
+  });
+  expect(compare(earlier, { ...later, band: earlier.band })).toMatchObject({
+    direction: "indeterminate",
+  });
+});
+
+it("does not bridge invalid, missing or incompatible months", () => {
+  for (const change of [
+    { interval: "2026-01" },
+    { interval: "2026-03" },
+    { workspaceId: "other" },
+    { device: "desktop" },
+    { revision: 2 },
+    { source: "ga4" },
+    { coverage: "stale" },
+    { coverage: "uncovered" },
+    { band: null },
+  ]) {
+    expect(compareFictionalMarketTraffic(comparison, earlier, { ...later, ...change })).toEqual({
+      status: "not_comparable",
+    });
+  }
+  expect(compareFictionalMarketTraffic({ ...scope, interval: "2026-13" }, earlier, later)).toEqual({
+    status: "not_comparable",
+  });
+  expect(
+    compareFictionalMarketTraffic(
+      { ...scope, interval: "2026-12" },
+      { ...earlier, interval: "2026-12" },
+      { ...later, interval: "2027-01" },
+    ),
+  ).toMatchObject({ direction: "up" });
 });
