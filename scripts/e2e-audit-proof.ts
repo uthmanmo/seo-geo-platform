@@ -509,6 +509,32 @@ try {
   process.stdout.write(
     `PROOF challenge_form=passed ownership=verified method=${method} dispatch=1 status=${status} pages_found=${String(counts.pages)} findings=${String(counts.findings)} balance=${String(balance)} (granted 100)\n`,
   );
+  // Result access is part of the rehearsal: prove the ordinary page refuses non-members,
+  // using only throwaway accounts on the loopback app and never attempting mutations.
+  const outsider = await signUpVerifiedUser();
+  const anonymous = await fetch(`${base}${auditPath}`, { redirect: "manual" });
+  const nonmember = await fetch(`${base}${auditPath}`, {
+    redirect: "manual",
+    headers: { cookie: `${outsider.name}=${outsider.value}` },
+  });
+  const login = new URL(anonymous.headers.get("location") ?? "", base);
+  if (
+    anonymous.status !== 307 ||
+    login.origin !== base ||
+    login.pathname !== "/en/login" ||
+    nonmember.status !== 404
+  )
+    throw new Error(
+      `unexpected result access status: anonymous=${String(anonymous.status)}, nonmember=${String(nonmember.status)}`,
+    );
+  for (const denied of [anonymous, nonmember]) {
+    const body = await denied.text();
+    if (body.includes(domain) || body.includes("Credits used"))
+      throw new Error("denied response contained fixture audit data");
+  }
+  process.stdout.write(
+    "PROOF completed audit result denied to anonymous visitor and signed-in nonmember\n",
+  );
   const localized = {
     en: { dir: "ltr", labels: ["Pages checked", "Findings", "Credits used"] },
     ar: { dir: "rtl", labels: ["الصفحات المفحوصة", "الملاحظات", "الأرصدة المستخدمة"] },
