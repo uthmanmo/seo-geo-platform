@@ -8,7 +8,9 @@ const scope = {
   currency: "SAR",
   timeZone: "Asia/Riyadh",
   window: "fixture-window",
-};
+  ruleset: "fixture_v1",
+  attributionConfig: { conversionSet: "fixture_primary", lookbackDays: 30 },
+} as const;
 const row = {
   approval: "disapproved",
   spendMicros: 42,
@@ -88,4 +90,33 @@ it("rejects a mismatch on any boundary, unknown metrics and absent permission", 
   expect(readFictionalAdsDiagnostics(scope, { ...report, access: "blocked" })).toEqual({
     status: "blocked",
   });
+});
+
+it("does not use settled conversion evidence from another attribution definition", () => {
+  expect(readFictionalAdsDiagnostics(scope, { ...report, ruleset: "fixture_v2" })).toEqual({
+    status: "mismatch",
+  });
+  expect(readFictionalAdsDiagnostics(scope, { ...report, attributionConfig: null })).toEqual({
+    status: "mismatch",
+  });
+
+  expect(
+    readFictionalAdsDiagnostics(scope, {
+      ...report,
+      attributionConfig: { ...scope.attributionConfig, conversionSet: "fixture_all" },
+    }),
+  ).toEqual({ status: "mismatch" });
+  expect(
+    readFictionalAdsDiagnostics(scope, {
+      ...report,
+      attributionConfig: { ...scope.attributionConfig, lookbackDays: 7 },
+    }),
+  ).toEqual({ status: "mismatch" });
+  expect(
+    readFictionalAdsDiagnostics(scope, {
+      ...report,
+      access: "revoked",
+      attributionConfig: { ...scope.attributionConfig, lookbackDays: 7 },
+    }),
+  ).toEqual({ status: "revoked" });
 });

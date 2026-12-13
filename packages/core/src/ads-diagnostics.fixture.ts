@@ -5,6 +5,11 @@ interface Scope {
   currency: string;
   timeZone: string;
   window: string;
+  ruleset: string;
+  attributionConfig: {
+    conversionSet: string;
+    lookbackDays: number;
+  } | null;
 }
 interface Row {
   currency: string;
@@ -50,6 +55,20 @@ export function readFictionalAdsDiagnostics(scope: Scope, report: Report) {
     return { status: "mismatch" } as const;
   if (report.access !== "allowed")
     return { status: report.access === "revoked" ? "revoked" : "blocked" } as const;
+  const expectedAttribution = scope.attributionConfig;
+  const actualAttribution = report.attributionConfig;
+  if (
+    expectedAttribution === null ||
+    actualAttribution === null ||
+    scope.ruleset !== "fixture_v1" ||
+    report.ruleset !== scope.ruleset ||
+    (expectedAttribution.conversionSet !== "fixture_primary" &&
+      expectedAttribution.conversionSet !== "fixture_all") ||
+    (expectedAttribution.lookbackDays !== 7 && expectedAttribution.lookbackDays !== 30) ||
+    actualAttribution.conversionSet !== expectedAttribution.conversionSet ||
+    actualAttribution.lookbackDays !== expectedAttribution.lookbackDays
+  )
+    return { status: "mismatch" } as const;
   if (report.coverage !== "complete") return { status: "partial" } as const;
   const row = report.row;
   if (!row) return { status: "missing" } as const;
