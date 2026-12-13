@@ -8,6 +8,7 @@ import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
+import { networkInterfaces } from "node:os";
 import { dirname, join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
@@ -46,6 +47,19 @@ const outDir = join(runDir, "screenshots");
 const prefix = process.env.SHOT_PREFIX ?? "shot";
 const method = process.env.AUDIT_PROOF_METHOD ?? "dns_txt";
 if (method !== "dns_txt" && method !== "html_file") throw new Error("Invalid AUDIT_PROOF_METHOD");
+const browserDnsDir = process.env.AUDIT_PROOF_BROWSER_DNS_DIR;
+if (browserDnsDir !== undefined) {
+  if (
+    method !== "dns_txt" ||
+    !/^\/tmp\/rasad-scratch\/audit-browser-dns-[a-zA-Z0-9]+$/.test(browserDnsDir) ||
+    Object.values(networkInterfaces())
+      .flat()
+      .some((address) => !address?.internal) ||
+    (await readFile("/etc/resolv.conf", "utf8")) !==
+      "nameserver 127.0.0.1\noptions timeout:1 attempts:1\n"
+  )
+    throw new Error("browser DNS rehearsal requires its loopback-only runner");
+}
 if (!/^[a-zA-Z0-9_-]+$/.test(prefix)) throw new Error("Invalid SHOT_PREFIX");
 const chromeBin = process.env.CHROME_BIN ?? "/usr/bin/google-chrome";
 const port = 3900 + Math.floor(Math.random() * 90);
@@ -379,13 +393,14 @@ try {
     }
     throw new Error(failure);
   };
-  await cdp.send("Page.navigate", { url: `${base}${sitePath}` });
-  await waitFor(
-    `location.pathname === ${JSON.stringify(sitePath)} && Boolean(document.querySelector('main select[name="method"]'))`,
-    "ownership form not found",
-  );
-  if (
-    !(await evaluate(`(() => {
+  const requestChallenge = async () => {
+    await cdp.send("Page.navigate", { url: `${base}${sitePath}` });
+    await waitFor(
+      `location.pathname === ${JSON.stringify(sitePath)} && Boolean(document.querySelector('main select[name="method"]'))`,
+      "ownership form not found",
+    );
+    if (
+      !(await evaluate(`(() => {
     const select = document.querySelector('main select[name="method"]');
     const button = select?.form?.querySelector('button[type="submit"]');
     if (!button || button.disabled) return false;
@@ -394,66 +409,129 @@ try {
     button.click();
     return true;
   })()`))
-  )
-    throw new Error("ownership challenge was not submitted");
-  await waitFor(
-    `location.pathname === ${JSON.stringify(sitePath)} && Boolean(document.querySelector('main input[name="verificationId"]'))`,
-    "ownership challenge was not rendered",
-  );
-  const challenge = await withClient(db.user, (c) =>
-    inTenant(c, scope, () => latestVerification(c, wsId, siteId)),
-  );
-  if (challenge?.status !== "pending" || challenge.method !== method)
-    throw new Error("ownership form did not create the expected pending challenge");
-  const { instruction } = describeChallenge(domain, method, challenge.token);
-  if (
-    !(await evaluate(`(() => {
+    )
+      throw new Error("ownership challenge was not submitted");
+    await waitFor(
+      `location.pathname === ${JSON.stringify(sitePath)} && Boolean(document.querySelector('main input[name="verificationId"]'))`,
+      "ownership challenge was not rendered",
+    );
+    const challenge = await withClient(db.user, (c) =>
+      inTenant(c, scope, () => latestVerification(c, wsId, siteId)),
+    );
+    if (challenge?.status !== "pending" || challenge.method !== method)
+      throw new Error("ownership form did not create the expected pending challenge");
+    const { instruction } = describeChallenge(domain, method, challenge.token);
+    if (
+      !(await evaluate(`(() => {
     const field = document.querySelector('main input[name="verificationId"]');
     const codes = Array.from(field?.closest('section')?.querySelectorAll('dd code') ?? [], (code) => code.textContent.trim());
     return field?.value === ${JSON.stringify(challenge.id)} && codes[0] === ${JSON.stringify(instruction.where)} && codes[1] === ${JSON.stringify(instruction.value)};
   })()`))
-  )
-    throw new Error("displayed ownership challenge did not match the stored challenge");
-  const now = new Date();
-  const proofFile = join(fixtureDir, FILE_PATH);
-  let serveIncorrectFile = false;
-  const verify = createVerifier({
-    fetchUrl: async (url) => {
-      if (method !== "html_file" || url !== `https://${domain}${FILE_PATH}`)
-        throw new Error("unexpected fixture URL");
-      try {
-        const body = await readFile(proofFile);
-        return { status: 200, body: serveIncorrectFile ? Buffer.from("not the proof") : body, url };
-      } catch (error) {
-        if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
-        return { status: 404, body: Buffer.alloc(0), url };
-      }
-    },
-    resolveTxt: (name) =>
-      Promise.resolve(
-        method === "dns_txt" && name === instruction.where ? [[instruction.value]] : [],
-      ),
-  });
-  const checkProof = () =>
-    verify({ domain, method, token: challenge.token, expiresAt: challenge.expiresAt, now });
-  if (method === "html_file") {
-    const absent = await checkProof();
-    if (absent.ok || absent.code !== "not_found")
-      throw new Error("missing proof file was not refused");
-    await mkdir(dirname(proofFile), { recursive: true });
-    await writeFile(proofFile, `${instruction.value}\n`, { flag: "wx" });
-    serveIncorrectFile = true;
-    const mismatch = await checkProof();
-    if (mismatch.ok || mismatch.code !== "mismatch")
-      throw new Error("wrong proof file was not refused");
-    serveIncorrectFile = false;
+    )
+      throw new Error("displayed ownership challenge did not match the stored challenge");
+    return { challenge, instruction };
+  };
+  const { challenge, instruction } = await requestChallenge();
+  if (browserDnsDir !== undefined) {
+    const submitCheck = async (id: string, query: string) => {
+      if (
+        !(await evaluate(`(() => {
+        const field = document.querySelector('main input[name="verificationId"]');
+        const button = field?.form?.querySelector('button[type="submit"]');
+        if (field?.value !== ${JSON.stringify(id)} || !button || button.disabled) return false;
+        button.click();
+        return true;
+      })()`))
+      )
+        throw new Error("browser Check button was not submitted");
+      await waitFor(
+        `location.pathname === ${JSON.stringify(sitePath)} && location.search === ${JSON.stringify(query)}`,
+        "browser Check did not show the expected outcome",
+      );
+    };
+    await submitCheck(challenge.id, "?result=failed&code=not_found");
+    const rejected = await withClient(db.user, (c) =>
+      inTenant(c, scope, () => latestVerification(c, wsId, siteId)),
+    );
+    if (
+      rejected?.id !== challenge.id ||
+      rejected.status !== "failed" ||
+      rejected.failureCode !== "not_found"
+    )
+      throw new Error("missing TXT was not persisted as failed for the submitted challenge");
+    const failedShot = await captureFullPage(cdp, 1280);
+    await writeFile(
+      join(outDir, `${prefix}-ownership-check-missing.png`),
+      Buffer.from(failedShot.data, "base64"),
+    );
     await auditStart(true);
+    const next = await requestChallenge();
+    if (next.challenge.id === challenge.id)
+      throw new Error("Check retry reused the finalized challenge");
+    await writeFile(join(browserDnsDir, "txt"), `${next.instruction.value}\n`);
+    await submitCheck(next.challenge.id, "?result=verified");
+    const accepted = await withClient(db.user, (c) =>
+      inTenant(c, scope, () => latestVerification(c, wsId, siteId)),
+    );
+    if (accepted?.id !== next.challenge.id || accepted.status !== "verified")
+      throw new Error("browser Check did not persist the verified challenge");
+    const acceptedShot = await captureFullPage(cdp, 1280);
+    await writeFile(
+      join(outDir, `${prefix}-ownership-check-verified.png`),
+      Buffer.from(acceptedShot.data, "base64"),
+    );
+    process.stdout.write(
+      "PROOF browser Check passed: absent TXT refused, new exact local TXT verified\n",
+    );
+  } else {
+    const now = new Date();
+    const proofFile = join(fixtureDir, FILE_PATH);
+    let serveIncorrectFile = false;
+    const verify = createVerifier({
+      fetchUrl: async (url) => {
+        if (method !== "html_file" || url !== `https://${domain}${FILE_PATH}`)
+          throw new Error("unexpected fixture URL");
+        try {
+          const body = await readFile(proofFile);
+          return {
+            status: 200,
+            body: serveIncorrectFile ? Buffer.from("not the proof") : body,
+            url,
+          };
+        } catch (error) {
+          if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+          return { status: 404, body: Buffer.alloc(0), url };
+        }
+      },
+      resolveTxt: (name) =>
+        Promise.resolve(
+          method === "dns_txt" && name === instruction.where ? [[instruction.value]] : [],
+        ),
+    });
+    const checkProof = () =>
+      verify({ domain, method, token: challenge.token, expiresAt: challenge.expiresAt, now });
+    if (method === "html_file") {
+      const absent = await checkProof();
+      if (absent.ok || absent.code !== "not_found")
+        throw new Error("missing proof file was not refused");
+      await mkdir(dirname(proofFile), { recursive: true });
+      await writeFile(proofFile, `${instruction.value}\n`, { flag: "wx" });
+      serveIncorrectFile = true;
+      const mismatch = await checkProof();
+      if (mismatch.ok || mismatch.code !== "mismatch")
+        throw new Error("wrong proof file was not refused");
+      serveIncorrectFile = false;
+      await auditStart(true);
+    }
+    const outcome = await checkProof();
+    const recorded = await withClient(db.user, (c) =>
+      inTenant(c, scope, () =>
+        recordVerification(c, { verificationId: challenge.id, outcome, now }),
+      ),
+    );
+    if (recorded !== "verified")
+      throw new Error("fictional ownership proof did not verify the site");
   }
-  const outcome = await checkProof();
-  const recorded = await withClient(db.user, (c) =>
-    inTenant(c, scope, () => recordVerification(c, { verificationId: challenge.id, outcome, now })),
-  );
-  if (recorded !== "verified") throw new Error("fictional ownership proof did not verify the site");
   await auditStart(false);
   await cdp.send("Runtime.evaluate", {
     expression: "document.querySelector('main form button:not([disabled])')?.click()",
