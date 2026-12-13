@@ -1,9 +1,9 @@
 // TEST-ONLY, LOCAL-ONLY end-to-end audit proof. Throwaway PostgreSQL, the BUILT web app, a real
 // worker process-in-test with the crawl switch turned on ONLY through the test hook (the shipped
 // constant stays false), and a fixture site served by an injected fetcher: no network request is
-// made. It grants test credits, presses the real start button, waits for the worker to finish, then
-// screenshots the results and credits pages. Run after the web build, from the repo root:
-//   node --import tsx scripts/e2e-audit-proof.ts      Output: /tmp/rasad-scratch/seed-screenshots-*/screenshots/<SHOT_PREFIX>-*.png
+// made. It verifies a pending site through a synthetic TXT challenge, presses the real start
+// button, runs one real dispatch pass, and asserts the completed results and test credits. Run after the web build, from the repo root:
+//   node --import tsx scripts/e2e-audit-proof.ts      Output: /tmp/rasad-scratch/e2e-audit-proof-*/screenshots/<SHOT_PREFIX>-*.png
 import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
@@ -12,10 +12,21 @@ import { dirname, join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { Ledger } from "../packages/credits/src/index.ts";
-import { AUDIT_QUEUE, createBoss, installQueues } from "../packages/jobs/src/index.ts";
+import { createBoss, dispatchQueuedRuns, installQueues } from "../packages/jobs/src/index.ts";
+import {
+  createVerifier,
+  describeChallenge,
+  generateToken,
+} from "../packages/core/src/site-verification.ts";
+import {
+  listQueuedRunsForDispatch,
+  recordVerification,
+  startVerification,
+} from "../packages/db/src/index.ts";
 import { startWorker } from "../apps/worker/src/worker.ts";
 import {
   createMigratedDatabase,
+  inTenant,
   startTestCluster,
   withClient,
 } from "../packages/db/src/test-db.ts";
@@ -202,18 +213,14 @@ try {
       "insert into memberships (workspace_id, user_id, role) values ($1, $2, 'owner')",
       [workspaceId, userId],
     );
-    const site = async (domain: string, status: string): Promise<string> => {
-      const r = await c.query<{ id: string }>(
-        `insert into sv_sites (workspace_id, domain, display_name, status, verified_at, created_by)
-         values ($1, $2, $3, $4, case when $4 = 'verified' then now() end, $5) returning id`,
-        [workspaceId, domain, domain, status, userId],
-      );
-      const id = r.rows[0]?.id;
-      if (id === undefined) throw new Error("site");
-      return id;
-    };
-    const verified = await site("example-shop.test", "verified");
-    return { verified };
+    const domain = "example-shop.test";
+    const site = await c.query<{ id: string }>(
+      "insert into sv_sites (workspace_id, domain, display_name, created_by) values ($1,$2::text,$2::text,$3) returning id",
+      [workspaceId, domain, userId],
+    );
+    const siteId = site.rows[0]?.id;
+    if (!siteId) throw new Error("missing pending fixture site");
+    return { siteId, domain, workspaceId, userId };
   });
 
   // Fixture site: 5 pages, a few real problems, one 404 and one off-site redirect (both free).
@@ -265,19 +272,8 @@ try {
   };
   const pool = new pg.Pool({ ...db.user, max: 4 });
   const ledger = new Ledger({ pool });
-  const owner = await withClient(
-    db.admin,
-    async (c) =>
-      (await c.query<{ id: string }>("select id from users where email=$1", [email])).rows[0]?.id ??
-      "",
-  );
-  const wsId = await withClient(
-    db.admin,
-    async (c) =>
-      (await c.query<{ id: string }>("select id from workspaces where slug=$1", [slug])).rows[0]
-        ?.id ?? "",
-  );
-  await ledger.grant(wsId, { amount: 100, key: "proof-grant", actorUserId: owner });
+  const { siteId, domain, workspaceId: wsId, userId } = ids;
+  await ledger.grant(wsId, { amount: 100, key: "proof-grant", actorUserId: userId });
   const worker = await startWorker(db.user, {
     crawlEnabled: true,
     audit: { enabled: true, productToken: "ProofOnlyBot", maxPages: 10, maxDepth: 3, fetchPage },
@@ -309,7 +305,7 @@ try {
   await cdp.send("Network.setCookie", { name: cookieName, value: cookieValue, url: base });
   await cdp.send("Page.enable");
   await mkdir(outDir, { recursive: true });
-  const auditPath = `/en/w/${slug}/sites/${ids.verified}/audit`;
+  const auditPath = `/en/w/${slug}/sites/${siteId}/audit`;
   const shoot = async (name: string, path: string, width: number, label: string): Promise<void> => {
     await cdp.send("Emulation.setDeviceMetricsOverride", {
       width,
@@ -331,28 +327,75 @@ try {
     deviceScaleFactor: 1,
     mobile: false,
   });
-  await cdp.send("Page.navigate", { url: `${base}${auditPath}` });
-  await sleep(2500);
+  const auditStart = async (disabled: boolean) => {
+    await cdp.send("Page.navigate", { url: `${base}${auditPath}` });
+    for (let i = 0; i < 40; i += 1) {
+      const button = (await cdp.send("Runtime.evaluate", {
+        expression: `(() => { const b = document.querySelector('main form button[type="submit"]');
+          return location.pathname === ${JSON.stringify(auditPath)} && b?.textContent.trim() === 'Start an audit'
+            ? b.disabled : null; })()`,
+        returnByValue: true,
+      })) as { result?: { value?: boolean | null } };
+      if (button.result?.value === disabled) return;
+      await sleep(250);
+    }
+    throw new Error(`audit start control did not become ${disabled ? "disabled" : "enabled"}`);
+  };
+  await auditStart(true);
+  const method = "dns_txt" as const;
+  const now = new Date();
+  const scope = { workspaceId: wsId, userId };
+  const challenge = await withClient(db.user, (c) =>
+    inTenant(c, scope, () =>
+      startVerification(c, {
+        workspaceId: wsId,
+        siteId,
+        method,
+        token: generateToken(),
+        ttlHours: 1,
+        now,
+      }),
+    ),
+  );
+  const { instruction } = describeChallenge(domain, method, challenge.token);
+  const verify = createVerifier({
+    fetchUrl: () => Promise.reject(new Error("fixture proof must not make HTTP requests")),
+    resolveTxt: (name) => Promise.resolve(name === instruction.where ? [[instruction.value]] : []),
+  });
+  const outcome = await verify({
+    domain,
+    method,
+    token: challenge.token,
+    expiresAt: challenge.expiresAt,
+    now,
+  });
+  const recorded = await withClient(db.user, (c) =>
+    inTenant(c, scope, () => recordVerification(c, { verificationId: challenge.id, outcome, now })),
+  );
+  if (recorded !== "verified") throw new Error("fictional DNS proof did not verify the site");
+  await auditStart(false);
   await cdp.send("Runtime.evaluate", {
     expression: "document.querySelector('main form button:not([disabled])')?.click()",
   });
-  // The dispatcher normally queues the job on a schedule; here the test queues it directly.
-  await sleep(1500);
-  const runId = await withClient(
-    db.admin,
-    async (c) =>
-      (
-        await c.query<{ id: string }>(
-          "select id from sv_audit_runs where site_id=$1 order by created_at desc limit 1",
-          [ids.verified],
-        )
-      ).rows[0]?.id ?? "",
-  );
   const producer = createBoss(db.user, { supervise: false });
   producer.on("error", () => undefined);
   await producer.start();
-  await producer.send(AUDIT_QUEUE.name, { workspaceId: wsId, runId }, { singletonKey: runId });
-  await producer.stop({ graceful: false, close: true });
+  try {
+    let sent = 0;
+    for (let i = 0; i < 40 && sent === 0; i += 1) {
+      const pass = await dispatchQueuedRuns(producer, {
+        minAgeSeconds: 0,
+        limit: 1,
+        list: (age, limit) => withClient(db.user, (c) => listQueuedRunsForDispatch(c, age, limit)),
+      });
+      if (pass.failed || pass.duplicates) throw new Error("fixture dispatch failed or duplicated");
+      sent = pass.sent;
+      if (!sent) await sleep(250);
+    }
+    if (sent !== 1) throw new Error("fixture dispatcher did not send exactly one job");
+  } finally {
+    await producer.stop({ graceful: false, close: true });
+  }
   // Wait for the worker to finish the run (up to 60 s).
   let status = "";
   for (let i = 0; i < 120 && status !== "completed" && status !== "failed"; i += 1) {
@@ -363,7 +406,7 @@ try {
         (
           await c.query<{ s: string }>(
             "select status::text as s from sv_audit_runs where site_id=$1 order by created_at desc limit 1",
-            [ids.verified],
+            [siteId],
           )
         ).rows[0]?.s ?? "none",
     );
@@ -371,17 +414,19 @@ try {
   const counts = await withClient(db.admin, async (c) => {
     const f = await c.query<{ n: number }>(
       "select count(*)::int as n from sv_audit_findings f join sv_audit_runs r on r.id=f.run_id where r.site_id=$1",
-      [ids.verified],
+      [siteId],
     );
     const r = await c.query<{ pages_found: number }>(
       "select pages_found from sv_audit_runs where site_id=$1 order by created_at desc limit 1",
-      [ids.verified],
+      [siteId],
     );
     return { findings: f.rows[0]?.n ?? 0, pages: r.rows[0]?.pages_found ?? 0 };
   });
   const balance = await ledger.balance(wsId);
+  if (status !== "completed" || counts.pages !== 6 || counts.findings !== 21 || balance !== 96)
+    throw new Error("fixture result or credit balance did not match expectations");
   process.stdout.write(
-    `PROOF status=${status} pages_found=${String(counts.pages)} findings=${String(counts.findings)} balance=${String(balance)} (granted 100)\n`,
+    `PROOF ownership=verified dispatch=1 status=${status} pages_found=${String(counts.pages)} findings=${String(counts.findings)} balance=${String(balance)} (granted 100)\n`,
   );
   for (const [label, width] of [
     ["wide", 1280],

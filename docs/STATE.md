@@ -10,6 +10,8 @@ M6 review management: authorized first fictional checklist and manual draft revi
 
 M6 offline review target: equal display revision numbers do not make drafts interchangeable across locations or after rebuilding a desk. The current exact draft object is bound by an in-memory identity; no route, persistence or send.
 
+First release, verified-site audit: extended the local browser proof to start with a pending fictional site, verify its synthetic DNS TXT challenge with the real verifier and tenant-scoped store, and use one real dispatch pass before asserting the worker result and test credits. No live DNS, crawl, provider, scheduler, or release change. The local ownership step exercises the verifier and database directly, not the browser ownership form. Next: verify the same result in Arabic and prepare a privately rehearsed, owned-site checklist without enabling anything.
+
 First-party history coverage: an offline fixture composes trusted audit and Google reads into per-source coverage states (no connection, provider unavailable, importing, not yet observed, stale, partial, ready). Measured zeros stay observations, missing days stay listed gaps, and a property or revision switch refuses to splice lineages. Tenant-mismatched facts fail closed on top of the existing RLS reads. No table, route, provider, import job, persistence or entitlement change. Next: owner decisions on retention and provider activation before any mounted history or export surface; the offline groundwork is complete.
 
 MCP offline message exercise: `tools/list` and `tools/call` shape for only `rasad_list_sites`, against a synthetic read callback. No session, auth, SDK dependency, network listener or endpoint.
