@@ -53,3 +53,26 @@ export function readFictionalMarketTraffic(scope: Scope, snapshot: Snapshot) {
     band: { lower: band.lower, upper: band.upper },
   } as const;
 }
+
+/** Compare adjacent calendar-month labels without interpreting bands as measurements. */
+export function compareFictionalMarketTraffic(scope: Scope, earlier: Snapshot, later: Snapshot) {
+  const unavailable = { status: "not_comparable" } as const;
+  const parts = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(scope.interval);
+  if (!parts || parts[1] === "0000") return unavailable;
+  const month = Number(parts[2]);
+  const nextYear = Number(parts[1]) + (month === 12 ? 1 : 0);
+  if (nextYear > 9999) return unavailable;
+  const nextInterval = `${String(nextYear).padStart(4, "0")}-${String(month === 12 ? 1 : month + 1).padStart(2, "0")}`;
+  const a = readFictionalMarketTraffic(scope, earlier);
+  const b = readFictionalMarketTraffic({ ...scope, interval: nextInterval }, later);
+  if (a.status !== "available" || b.status !== "available") return unavailable;
+  return {
+    status: "available",
+    source: a.source,
+    metric: a.metric,
+    direction:
+      b.band.lower > a.band.upper ? "up" : b.band.upper < a.band.lower ? "down" : "indeterminate",
+    earlier: { interval: scope.interval, band: a.band },
+    later: { interval: nextInterval, band: b.band },
+  } as const;
+}
