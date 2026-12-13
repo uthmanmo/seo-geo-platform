@@ -1,8 +1,8 @@
 # Traffic and market analytics
 
-## Owner decision required before coding
+## Owner decision
 
-Status: HELD. The PRD rules out traffic estimates without a credible source. Recommend keeping the product on verified first-party analytics for now. The decision is whether to evaluate a future paid dataset against a written evidence bar. No vendor trial, purchase, integration or customer promise is authorized.
+Status: FICTIONAL LOCAL WORK ONLY (owner, December 13, 2026). The unmounted contract uses fictional ranges and coverage. The PRD still rules out customer traffic estimates without a credible source; verified first-party analytics remain separate. No vendor trial, purchase, integration or customer promise is authorized.
 
 ## Reference and options
 
