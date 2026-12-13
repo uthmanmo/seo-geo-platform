@@ -15,7 +15,8 @@ interface Draft extends Note {
   authorId: string;
   revision: number;
   target: symbol;
-  status: "draft" | "ready_for_manual_review";
+  status: "draft" | "ready_for_manual_review" | "changes_requested";
+  feedback: Readonly<{ reason: "check_claim" | "adjust_tone"; reviewerId: string }> | null;
 }
 
 /** Unmounted synthetic desk. Actor facts come from fixtures, not requests. No publish capability. */
@@ -25,9 +26,21 @@ export function createSocialCampaignFixture({ workspaceId, campaignId }: Scope) 
     Boolean(workspaceId && campaignId && actor.userId) &&
     actor.workspaceId === workspaceId &&
     actor.campaignId === campaignId;
+  const reviewable = (actor: Actor, target: symbol) =>
+    allowed(actor) &&
+    actor.role === "reviewer" &&
+    draft?.status === "draft" &&
+    draft.target === target &&
+    draft.authorId !== actor.userId
+      ? draft
+      : null;
+  const snapshot = (current: Draft) => ({
+    ...current,
+    feedback: current.feedback === null ? null : { ...current.feedback },
+  });
   return {
     inspect(actor: Actor) {
-      return allowed(actor) && draft !== null ? { ...draft } : null;
+      return allowed(actor) && draft !== null ? snapshot(draft) : null;
     },
     write(actor: Actor, { channel, locale, text }: Note) {
       if (
@@ -47,20 +60,25 @@ export function createSocialCampaignFixture({ workspaceId, campaignId }: Scope) 
         revision: (draft?.revision ?? 0) + 1,
         target: Symbol(),
         status: "draft",
+        feedback: null,
       };
-      return { ...draft };
+      return snapshot(draft);
     },
     review(actor: Actor, target: symbol) {
-      if (
-        !allowed(actor) ||
-        actor.role !== "reviewer" ||
-        draft?.status !== "draft" ||
-        draft.target !== target ||
-        draft.authorId === actor.userId
-      )
-        return null;
-      draft = { ...draft, status: "ready_for_manual_review" };
-      return { ...draft };
+      const current = reviewable(actor, target);
+      if (current === null) return null;
+      draft = { ...current, status: "ready_for_manual_review" };
+      return snapshot(draft);
+    },
+    requestChanges(actor: Actor, target: symbol, reason: string) {
+      const current = reviewable(actor, target);
+      if (current === null || (reason !== "check_claim" && reason !== "adjust_tone")) return null;
+      draft = {
+        ...current,
+        status: "changes_requested",
+        feedback: { reason, reviewerId: actor.userId },
+      };
+      return snapshot(draft);
     },
   };
 }

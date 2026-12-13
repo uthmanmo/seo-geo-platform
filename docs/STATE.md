@@ -10,7 +10,7 @@ M6 review management: authorized first fictional checklist and manual draft revi
 
 M6 Business Profile: the first unmounted fictional read-only location aggregate checks workspace, site, location, owner and grant revision. It withholds denied, revoked, stopped or stale data and preserves measured zero. No provider request, credential, action, schedule or launch change.
 
-Social toolkit: a fictional in-memory workspace/campaign desk accepts bounded EN/AR drafts and binds manual review handoff to the exact revision. No connected platform, publishing method, export, route or storage.
+Social toolkit: a fictional in-memory workspace/campaign desk accepts bounded EN/AR drafts and binds manual review handoff or a request for changes to the exact revision. A rewrite clears the prior review state and feedback. No connected platform, publishing method, export, route or storage.
 
 Social content generator: deterministic EN/AR post and short script suggestions accept allowlisted fictional briefs only, with a missing-evidence slot instead of invented claims. No model, editing UI, storage, copy, publish or release changes.
 
