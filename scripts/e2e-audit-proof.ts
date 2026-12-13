@@ -146,6 +146,7 @@ async function connectCdp(): Promise<Cdp> {
 }
 
 let failed: unknown;
+const teardown: (() => void | Promise<void>)[] = [];
 try {
   for (let i = 0; ; i += 1) {
     try {
@@ -271,6 +272,7 @@ try {
     return Promise.resolve({ status: p.status, contentType: "text/html", body: p.body, url: u });
   };
   const pool = new pg.Pool({ ...db.user, max: 4 });
+  teardown.unshift(() => pool.end());
   const ledger = new Ledger({ pool });
   const { siteId, domain, workspaceId: wsId, userId } = ids;
   await ledger.grant(wsId, { amount: 100, key: "proof-grant", actorUserId: userId });
@@ -279,7 +281,11 @@ try {
     audit: { enabled: true, productToken: "ProofOnlyBot", maxPages: 10, maxDepth: 3, fetchPage },
   });
 
+  teardown.unshift(() => worker.stop());
   const cdp = await connectCdp();
+  teardown.unshift(() => {
+    cdp.close();
+  });
   const captureFullPage = async (
     c: Awaited<ReturnType<typeof connectCdp>>,
     width: number,
@@ -428,19 +434,45 @@ try {
   process.stdout.write(
     `PROOF ownership=verified dispatch=1 status=${status} pages_found=${String(counts.pages)} findings=${String(counts.findings)} balance=${String(balance)} (granted 100)\n`,
   );
-  for (const [label, width] of [
-    ["wide", 1280],
-    ["narrow", 420],
-  ] as const) {
-    await shoot("proof-audit-results-en", auditPath, width, label);
-    await shoot("proof-credits-en", `/en/w/${slug}/credits`, width, label);
+  const localized = {
+    en: { dir: "ltr", labels: ["Pages checked", "Findings", "Credits used"] },
+    ar: { dir: "rtl", labels: ["الصفحات المفحوصة", "الملاحظات", "الأرصدة المستخدمة"] },
+  } as const;
+  for (const [language, expected] of Object.entries(localized)) {
+    const path = `/${language}/w/${slug}/sites/${siteId}/audit`;
+    for (const [label, width] of [
+      ["wide", 1280],
+      ["narrow", 420],
+    ] as const) {
+      await shoot(`proof-audit-results-${language}`, path, width, label);
+      const proof = (await cdp.send("Runtime.evaluate", {
+        expression: `(() => {
+          const root = document.documentElement;
+          const values = Array.from(document.querySelectorAll('main section[aria-labelledby="report-title"] dl dt'));
+          const labels = ${JSON.stringify(expected.labels)};
+          const digits = (value) => value?.trim().replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
+          return location.pathname === ${JSON.stringify(path)} && root.lang === ${JSON.stringify(language)} &&
+            root.dir === ${JSON.stringify(expected.dir)} && root.scrollWidth === root.clientWidth &&
+            labels.every((name, i) => digits(values.find((dt) => dt.textContent.trim() === name)?.nextElementSibling?.textContent) === ['6', '21', '4'][i]);
+        })()`,
+        returnByValue: true,
+      })) as { result?: { value?: boolean } };
+      if (proof.result?.value !== true)
+        throw new Error(`result labels, totals, or layout failed for ${language}/${label}`);
+      if (language === "en") await shoot("proof-credits-en", `/en/w/${slug}/credits`, width, label);
+    }
   }
-  cdp.close();
-  await worker.stop();
-  await pool.end();
+  process.stdout.write("PROOF browser results passed: en/ltr and ar/rtl, wide and narrow\n");
 } catch (error) {
   failed = error;
 } finally {
+  for (const close of teardown) {
+    try {
+      await close();
+    } catch (error) {
+      failed ??= error;
+    }
+  }
   chrome.kill("SIGTERM");
   server.kill("SIGTERM");
   await db.drop().catch(() => undefined);
