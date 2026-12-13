@@ -1,8 +1,8 @@
 # Advertising research suite
 
-## Owner decision required before coding
+## Owner decision
 
-Status: HELD. Ad campaign management is a v1 non-goal. Recommend deferring this suite. If the owner wants a discovery slice, choose either manual competitor research notes or an authenticated read-only performance view for the customer's own account. No on-account changes or media spend.
+Status: FICTIONAL LOCAL WORK ONLY (owner, December 13, 2026). The discovery slice is unmounted manual competitor notes with fictional source and context. Authenticated performance reporting is not part of this suite slice. Ad campaign management is still a v1 non-goal. No account changes, publishing or media spend.
 
 ## Reference and scope
 
