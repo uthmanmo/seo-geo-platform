@@ -16,13 +16,12 @@ import { createBoss, dispatchQueuedRuns, installQueues } from "../packages/jobs/
 import {
   createVerifier,
   describeChallenge,
-  generateToken,
   FILE_PATH,
 } from "../packages/core/src/site-verification.ts";
 import {
   listQueuedRunsForDispatch,
   recordVerification,
-  startVerification,
+  latestVerification,
 } from "../packages/db/src/index.ts";
 import { startWorker } from "../apps/worker/src/worker.ts";
 import {
@@ -365,21 +364,57 @@ try {
     throw new Error(`audit start control did not become ${disabled ? "disabled" : "enabled"}`);
   };
   await auditStart(true);
-  const now = new Date();
+  const sitePath = `/en/w/${slug}/sites/${siteId}`;
   const scope = { workspaceId: wsId, userId };
-  const challenge = await withClient(db.user, (c) =>
-    inTenant(c, scope, () =>
-      startVerification(c, {
-        workspaceId: wsId,
-        siteId,
-        method,
-        token: generateToken(),
-        ttlHours: 1,
-        now,
-      }),
-    ),
+  const evaluate = async (expression: string) => {
+    const result = (await cdp.send("Runtime.evaluate", { expression, returnByValue: true })) as {
+      result?: { value?: boolean };
+    };
+    return result.result?.value === true;
+  };
+  const waitFor = async (expression: string, failure: string) => {
+    for (let i = 0; i < 40; i += 1) {
+      if (await evaluate(expression)) return;
+      await sleep(250);
+    }
+    throw new Error(failure);
+  };
+  await cdp.send("Page.navigate", { url: `${base}${sitePath}` });
+  await waitFor(
+    `location.pathname === ${JSON.stringify(sitePath)} && Boolean(document.querySelector('main select[name="method"]'))`,
+    "ownership form not found",
   );
+  if (
+    !(await evaluate(`(() => {
+    const select = document.querySelector('main select[name="method"]');
+    const button = select?.form?.querySelector('button[type="submit"]');
+    if (!button || button.disabled) return false;
+    select.value = ${JSON.stringify(method)};
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+    button.click();
+    return true;
+  })()`))
+  )
+    throw new Error("ownership challenge was not submitted");
+  await waitFor(
+    `location.pathname === ${JSON.stringify(sitePath)} && Boolean(document.querySelector('main input[name="verificationId"]'))`,
+    "ownership challenge was not rendered",
+  );
+  const challenge = await withClient(db.user, (c) =>
+    inTenant(c, scope, () => latestVerification(c, wsId, siteId)),
+  );
+  if (challenge?.status !== "pending" || challenge.method !== method)
+    throw new Error("ownership form did not create the expected pending challenge");
   const { instruction } = describeChallenge(domain, method, challenge.token);
+  if (
+    !(await evaluate(`(() => {
+    const field = document.querySelector('main input[name="verificationId"]');
+    const codes = Array.from(field?.closest('section')?.querySelectorAll('dd code') ?? [], (code) => code.textContent.trim());
+    return field?.value === ${JSON.stringify(challenge.id)} && codes[0] === ${JSON.stringify(instruction.where)} && codes[1] === ${JSON.stringify(instruction.value)};
+  })()`))
+  )
+    throw new Error("displayed ownership challenge did not match the stored challenge");
+  const now = new Date();
   const proofFile = join(fixtureDir, FILE_PATH);
   let serveIncorrectFile = false;
   const verify = createVerifier({
@@ -472,7 +507,7 @@ try {
   if (status !== "completed" || counts.pages !== 6 || counts.findings !== 21 || balance !== 96)
     throw new Error("fixture result or credit balance did not match expectations");
   process.stdout.write(
-    `PROOF ownership=verified method=${method} dispatch=1 status=${status} pages_found=${String(counts.pages)} findings=${String(counts.findings)} balance=${String(balance)} (granted 100)\n`,
+    `PROOF challenge_form=passed ownership=verified method=${method} dispatch=1 status=${status} pages_found=${String(counts.pages)} findings=${String(counts.findings)} balance=${String(balance)} (granted 100)\n`,
   );
   const localized = {
     en: { dir: "ltr", labels: ["Pages checked", "Findings", "Credits used"] },
