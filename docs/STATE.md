@@ -12,7 +12,9 @@ M6 Business Profile: the first unmounted fictional read-only location aggregate 
 
 Social toolkit: a fictional in-memory workspace/campaign desk accepts bounded EN/AR drafts and binds manual review handoff to the exact revision. No connected platform, publishing method, export, route or storage.
 
-Social content generator: deterministic EN/AR post and short script suggestions accept allowlisted fictional briefs only, with a missing-evidence slot instead of invented claims. No model, editing UI, storage, copy, publish or release changes. Next approved fictional slice: read-only Ads diagnostics.
+Social content generator: deterministic EN/AR post and short script suggestions accept allowlisted fictional briefs only, with a missing-evidence slot instead of invented claims. No model, editing UI, storage, copy, publish or release changes.
+
+Google Ads diagnostics: unmounted fictional account evidence distinguishes reported disapproval, settled spend with exactly zero conversions, attribution lag and unavailable data. No credentials, live reads, suggestions to change bids, writes, spending or release changes. Next approved fictional slice: market traffic estimates.
 
 M6 offline review target: equal display revision numbers do not make drafts interchangeable across locations or after rebuilding a desk. The current exact draft object is bound by an in-memory identity; no route, persistence or send.
 

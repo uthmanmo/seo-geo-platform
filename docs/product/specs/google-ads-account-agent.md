@@ -2,7 +2,7 @@
 
 ## Owner decision
 
-Status: DEFERRED until the Google integration and payments prove out in the market. Reopening still needs a new scope decision. No account connection, diagnostics, spend or writes now. See the [owner decision](../owner-decisions-2026-12-10-local-social-ads.md).
+Status: FICTIONAL LOCAL WORK ONLY (owner, December 13, 2026). The unmounted diagnostic classifier uses synthetic evidence only. Live account connection, Google reads, spending and writes remain held. See the [owner decision](../owner-decisions-2026-12-10-local-social-ads.md).
 
 ## Reference and proposed slice
 
