@@ -1,7 +1,7 @@
 // TEST-ONLY, LOCAL-ONLY end-to-end audit proof. Throwaway PostgreSQL, the BUILT web app, a real
 // worker process-in-test with the crawl switch turned on ONLY through the test hook (the shipped
 // constant stays false), and a fixture site served by an injected fetcher: no network request is
-// made. It verifies a pending site through a synthetic TXT challenge, presses the real start
+// made. It verifies a pending site through a synthetic TXT or file challenge, presses the real start
 // button, runs one real dispatch pass, and asserts the completed results and test credits. Run after the web build, from the repo root:
 //   node --import tsx scripts/e2e-audit-proof.ts      Output: /tmp/rasad-scratch/e2e-audit-proof-*/screenshots/<SHOT_PREFIX>-*.png
 import { spawn } from "node:child_process";
@@ -17,6 +17,7 @@ import {
   createVerifier,
   describeChallenge,
   generateToken,
+  FILE_PATH,
 } from "../packages/core/src/site-verification.ts";
 import {
   listQueuedRunsForDispatch,
@@ -44,6 +45,8 @@ const webDir = join(root, "apps/web");
 const mailDir = join(runDir, "mail");
 const outDir = join(runDir, "screenshots");
 const prefix = process.env.SHOT_PREFIX ?? "shot";
+const method = process.env.AUDIT_PROOF_METHOD ?? "dns_txt";
+if (method !== "dns_txt" && method !== "html_file") throw new Error("Invalid AUDIT_PROOF_METHOD");
 if (!/^[a-zA-Z0-9_-]+$/.test(prefix)) throw new Error("Invalid SHOT_PREFIX");
 const chromeBin = process.env.CHROME_BIN ?? "/usr/bin/google-chrome";
 const port = 3900 + Math.floor(Math.random() * 90);
@@ -224,7 +227,8 @@ try {
     return { siteId, domain, workspaceId, userId };
   });
 
-  // Fixture site: 5 pages, a few real problems, one 404 and one off-site redirect (both free).
+  // Fictional site: four HTML documents, one 404 and one off-site redirect (both free).
+  const fixtureDir = join(runDir, "fictional-site");
   const html = (title: string, body: string, lang = " lang='en'"): string =>
     `<html${lang}><head>${title}</head><body>${body}</body></html>`;
   const pagesByPath: Record<string, { status: number; body: string; location?: string }> = {
@@ -246,7 +250,14 @@ try {
     },
     "/products/1": { status: 200, body: html("<title>Product 1</title>", "<h1>Product 1</h1>") },
   };
-  const fetchPage = (
+  if (method === "html_file") {
+    for (const [path, page] of Object.entries(pagesByPath)) {
+      const file = join(fixtureDir, path, "index.html");
+      await mkdir(dirname(file), { recursive: true });
+      await writeFile(file, page.body, { flag: "wx" });
+    }
+  }
+  const fetchPage = async (
     u: string,
   ): Promise<{
     status: number;
@@ -255,7 +266,9 @@ try {
     url: string;
     refusedRedirect?: string;
   }> => {
-    const path = new URL(u).pathname;
+    const parsed = new URL(u);
+    if (parsed.origin !== `https://${ids.domain}`) throw new Error("unexpected fixture origin");
+    const path = parsed.pathname;
     if (path === "/robots.txt")
       return Promise.resolve({ status: 404, contentType: "text/plain", body: "", url: u });
     if (path === "/out")
@@ -269,7 +282,11 @@ try {
     const p = pagesByPath[path];
     if (p === undefined)
       return Promise.resolve({ status: 404, contentType: "text/html", body: "", url: u });
-    return Promise.resolve({ status: p.status, contentType: "text/html", body: p.body, url: u });
+    const body =
+      method === "html_file"
+        ? await readFile(join(fixtureDir, path, "index.html"), "utf8")
+        : p.body;
+    return { status: p.status, contentType: "text/html", body, url: u };
   };
   const pool = new pg.Pool({ ...db.user, max: 4 });
   teardown.unshift(() => pool.end());
@@ -348,7 +365,6 @@ try {
     throw new Error(`audit start control did not become ${disabled ? "disabled" : "enabled"}`);
   };
   await auditStart(true);
-  const method = "dns_txt" as const;
   const now = new Date();
   const scope = { workspaceId: wsId, userId };
   const challenge = await withClient(db.user, (c) =>
@@ -364,21 +380,45 @@ try {
     ),
   );
   const { instruction } = describeChallenge(domain, method, challenge.token);
+  const proofFile = join(fixtureDir, FILE_PATH);
+  let serveIncorrectFile = false;
   const verify = createVerifier({
-    fetchUrl: () => Promise.reject(new Error("fixture proof must not make HTTP requests")),
-    resolveTxt: (name) => Promise.resolve(name === instruction.where ? [[instruction.value]] : []),
+    fetchUrl: async (url) => {
+      if (method !== "html_file" || url !== `https://${domain}${FILE_PATH}`)
+        throw new Error("unexpected fixture URL");
+      try {
+        const body = await readFile(proofFile);
+        return { status: 200, body: serveIncorrectFile ? Buffer.from("not the proof") : body, url };
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+        return { status: 404, body: Buffer.alloc(0), url };
+      }
+    },
+    resolveTxt: (name) =>
+      Promise.resolve(
+        method === "dns_txt" && name === instruction.where ? [[instruction.value]] : [],
+      ),
   });
-  const outcome = await verify({
-    domain,
-    method,
-    token: challenge.token,
-    expiresAt: challenge.expiresAt,
-    now,
-  });
+  const checkProof = () =>
+    verify({ domain, method, token: challenge.token, expiresAt: challenge.expiresAt, now });
+  if (method === "html_file") {
+    const absent = await checkProof();
+    if (absent.ok || absent.code !== "not_found")
+      throw new Error("missing proof file was not refused");
+    await mkdir(dirname(proofFile), { recursive: true });
+    await writeFile(proofFile, `${instruction.value}\n`, { flag: "wx" });
+    serveIncorrectFile = true;
+    const mismatch = await checkProof();
+    if (mismatch.ok || mismatch.code !== "mismatch")
+      throw new Error("wrong proof file was not refused");
+    serveIncorrectFile = false;
+    await auditStart(true);
+  }
+  const outcome = await checkProof();
   const recorded = await withClient(db.user, (c) =>
     inTenant(c, scope, () => recordVerification(c, { verificationId: challenge.id, outcome, now })),
   );
-  if (recorded !== "verified") throw new Error("fictional DNS proof did not verify the site");
+  if (recorded !== "verified") throw new Error("fictional ownership proof did not verify the site");
   await auditStart(false);
   await cdp.send("Runtime.evaluate", {
     expression: "document.querySelector('main form button:not([disabled])')?.click()",
@@ -432,7 +472,7 @@ try {
   if (status !== "completed" || counts.pages !== 6 || counts.findings !== 21 || balance !== 96)
     throw new Error("fixture result or credit balance did not match expectations");
   process.stdout.write(
-    `PROOF ownership=verified dispatch=1 status=${status} pages_found=${String(counts.pages)} findings=${String(counts.findings)} balance=${String(balance)} (granted 100)\n`,
+    `PROOF ownership=verified method=${method} dispatch=1 status=${status} pages_found=${String(counts.pages)} findings=${String(counts.findings)} balance=${String(balance)} (granted 100)\n`,
   );
   const localized = {
     en: { dir: "ltr", labels: ["Pages checked", "Findings", "Credits used"] },
