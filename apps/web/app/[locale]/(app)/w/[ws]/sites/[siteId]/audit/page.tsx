@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { AREAS } from "@seo-geo/core/audit-report";
+import { AREAS, messageKeyFor } from "@seo-geo/core/audit-report";
 import { DEFAULT_AUDIT_PAGE_LIMITS } from "@seo-geo/credits";
 import { formatNumber, translate, translateRaw } from "@seo-geo/i18n";
 import { hasRole, isUuid } from "@seo-geo/tenancy";
@@ -261,8 +261,8 @@ export default async function AuditPage({
                       <ul className="m-0 flex list-none flex-col gap-1 p-0 text-sm text-prism-muted">
                         {audit.diff.newCodes.map((c) => (
                           <li key={c.code}>
-                            {translateRaw(lang, `audit.finding.${c.code}`)} —{" "}
-                            {t("audit.page.pagesAffected")}: {fmt(c.pages)}
+                            {t(messageKeyFor(c.code))} — {t("audit.page.pagesAffected")}:{" "}
+                            {fmt(c.pages)}
                           </li>
                         ))}
                       </ul>
@@ -274,8 +274,8 @@ export default async function AuditPage({
                       <ul className="m-0 flex list-none flex-col gap-1 p-0 text-sm text-prism-muted">
                         {audit.diff.resolvedCodes.map((c) => (
                           <li key={c.code}>
-                            {translateRaw(lang, `audit.finding.${c.code}`)} —{" "}
-                            {t("audit.page.pagesAffected")}: {fmt(c.pages)}
+                            {t(messageKeyFor(c.code))} — {t("audit.page.pagesAffected")}:{" "}
+                            {fmt(c.pages)}
                           </li>
                         ))}
                       </ul>
