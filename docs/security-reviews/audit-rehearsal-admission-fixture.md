@@ -1,0 +1,5 @@
+# Fictional one-site audit rehearsal admission
+
+This unmounted fixture models accepting one run for one exact environment, build, workspace, site, actor, ownership proof revision and run ID. The fixture requires a verified ownership input, a valid interval (inclusive start, exclusive end) and requested bounds at or below the permitted page, depth and time limits. It refuses retries after the first match, and a stop before acceptance keeps it closed. No real identities, domains, worker, transport or dispatch are part of this fixture. The production crawl switch and owner-signed milestone are unchanged.
+
+This is not a live permit or proof of authorization. Recreating the fixture resets its state. A live gate must bind trusted current facts and atomically consume a durable permit across retries and processes, recheck approval and ownership in execution, enforce actual egress and limits, and verify an independent stop path. Exact scope and a controlled rehearsal still need separate approval.
