@@ -4,6 +4,8 @@
 
 ## What we have proved locally
 
+Use the [first-audit evidence record](first-audit-evidence.md) to distinguish local checks from private preview and real-site rehearsal gates.
+
 At `4b5f240480638e1316ec2a04c56ac1fb804721b6` (#371 and #372 merged), the [local proof](../../scripts/e2e-audit-proof.ts) starts with a pending fictional site. The browser will not start an audit while ownership is pending. The test uses the real verifier with an injected TXT response and records success in an isolated tenant database, then starts an audit from the browser. One dispatch pass sends it to the worker. English and Arabic screens showed matching totals and no document overflow at 1280 and 420 px. The test does not exercise the ownership form end to end or reach real DNS, external pages, or a hosted environment. Do not use its fixture timing or totals as launch evidence.
 
 The newer test-only `bash scripts/e2e-audit-browser-check.sh` runs after `pnpm build` with Chrome, Python 3, iproute2 and Linux user, mount and network namespaces enabled. Its loopback-only resolver answers only for the fictional TXT record. The built app uses its unchanged verifier, server action and tenant database. The browser verifies rejection with no TXT, no audit while unverified, a fresh challenge verified with exact TXT, and the existing synthetic audit result journey. The crawler still uses its preexisting test fixture. This says nothing about public DNS, the browser file-check route, a private hosted app or a live website.
