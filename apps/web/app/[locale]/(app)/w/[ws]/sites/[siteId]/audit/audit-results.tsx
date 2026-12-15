@@ -16,6 +16,7 @@ import {
 import type { ReactNode } from "react";
 
 type T = (key: string) => string;
+type FormatCount = (value: number) => string;
 
 const SEVERITIES: readonly Severity[] = ["high", "medium", "low", "info"];
 
@@ -57,15 +58,25 @@ const AREA_ICON = {
 } as const;
 
 /** Ring: share of checked pages with no high-severity finding. Plain counts, no formula. */
-function HealthRing({ good, total }: { good: number; total: number }): ReactNode {
+function HealthRing({
+  good,
+  total,
+  fmt,
+}: {
+  good: number;
+  total: number;
+  fmt: FormatCount;
+}): ReactNode {
   const r = 44;
   const c = 2 * Math.PI * r;
   const share = total === 0 ? 0 : good / total;
+  const goodLabel = fmt(good);
+  const totalLabel = fmt(total);
   return (
     <div
       className="relative size-28 shrink-0"
       role="img"
-      aria-label={`${String(good)} / ${String(total)}`}
+      aria-label={`${goodLabel} / ${totalLabel}`}
     >
       <svg viewBox="0 0 100 100" className="size-full -rotate-90" aria-hidden="true">
         <circle cx="50" cy="50" r={r} fill="none" strokeWidth="9" className="stroke-prism-track" />
@@ -81,8 +92,8 @@ function HealthRing({ good, total }: { good: number; total: number }): ReactNode
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center" dir="ltr">
-        <span className="text-xl font-semibold leading-none">{good}</span>
-        <span className="text-xs text-prism-muted">/ {total}</span>
+        <span className="text-xl font-semibold leading-none">{goodLabel}</span>
+        <span className="text-xs text-prism-muted">/ {totalLabel}</span>
       </div>
     </div>
   );
@@ -90,6 +101,7 @@ function HealthRing({ good, total }: { good: number; total: number }): ReactNode
 
 export function AuditSummary({
   t,
+  fmt,
   report,
   pagesChecked,
   total,
@@ -97,6 +109,7 @@ export function AuditSummary({
   extra,
 }: {
   t: T;
+  fmt: FormatCount;
   report: AuditReport;
   pagesChecked: number;
   total: number;
@@ -104,7 +117,7 @@ export function AuditSummary({
   extra: ReactNode;
 }): ReactNode {
   const good = Math.max(0, pagesChecked - report.pagesWithHigh);
-  const stats: [string, string | number][] = [
+  const stats: [string, number][] = [
     [t("audit.page.pagesChecked"), pagesChecked],
     ...(truncated
       ? []
@@ -113,7 +126,7 @@ export function AuditSummary({
   ];
   return (
     <div className="flex flex-col gap-5 rounded-prism-card bg-prism-accent-soft p-5 sm:flex-row sm:items-center sm:p-6">
-      {truncated ? null : <HealthRing good={good} total={pagesChecked} />}
+      {truncated ? null : <HealthRing good={good} total={pagesChecked} fmt={fmt} />}
       <div className="flex min-w-0 flex-1 flex-col gap-3">
         <p className="m-0 text-base font-semibold">
           {t(truncated ? "audit.page.partialSummaryTitle" : "audit.page.healthTitle")}
@@ -122,7 +135,7 @@ export function AuditSummary({
           {stats.map(([label, value]) => (
             <div key={label}>
               <dt className="text-prism-muted">{label}</dt>
-              <dd className="m-0 text-lg font-semibold">{value}</dd>
+              <dd className="m-0 text-lg font-semibold">{fmt(value)}</dd>
             </div>
           ))}
           {extra}
@@ -132,7 +145,15 @@ export function AuditSummary({
   );
 }
 
-export function SeverityStrip({ t, report }: { t: T; report: AuditReport }): ReactNode {
+export function SeverityStrip({
+  t,
+  report,
+  fmt,
+}: {
+  t: T;
+  report: AuditReport;
+  fmt: FormatCount;
+}): ReactNode {
   return (
     <section aria-labelledby="sev-title" className="flex flex-col gap-3">
       <h3 id="sev-title" className="text-base font-semibold">
@@ -153,7 +174,9 @@ export function SeverityStrip({ t, report }: { t: T; report: AuditReport }): Rea
                 <Icon className="size-5" aria-hidden="true" />
               </span>
               <span className="flex flex-col">
-                <span className="text-xl font-semibold leading-tight">{report.bySeverity[s]}</span>
+                <span className="text-xl font-semibold leading-tight">
+                  {fmt(report.bySeverity[s])}
+                </span>
                 <span className="text-sm text-prism-muted">{t(`audit.severity.${s}`)}</span>
               </span>
             </li>
@@ -164,7 +187,15 @@ export function SeverityStrip({ t, report }: { t: T; report: AuditReport }): Rea
   );
 }
 
-export function AreaCards({ t, report }: { t: T; report: AuditReport }): ReactNode {
+export function AreaCards({
+  t,
+  report,
+  fmt,
+}: {
+  t: T;
+  report: AuditReport;
+  fmt: FormatCount;
+}): ReactNode {
   return (
     <section aria-labelledby="areas-title" className="flex flex-col gap-3">
       <h3 id="areas-title" className="text-base font-semibold">
@@ -205,7 +236,7 @@ export function AreaCards({ t, report }: { t: T; report: AuditReport }): ReactNo
                   <span className="text-sm text-prism-muted">{t("audit.page.areaClean")}</span>
                 ) : (
                   <>
-                    <span className="text-lg font-semibold">{sum}</span>
+                    <span className="text-lg font-semibold">{fmt(sum)}</span>
                     <span
                       className="flex h-2 w-full overflow-hidden rounded-full bg-prism-track"
                       aria-hidden="true"
@@ -232,7 +263,15 @@ export function AreaCards({ t, report }: { t: T; report: AuditReport }): ReactNo
 }
 
 /** The few groups touching the most pages among the high-severity ones. Real counts only. */
-export function FixFirst({ t, report }: { t: T; report: AuditReport }): ReactNode {
+export function FixFirst({
+  t,
+  report,
+  fmt,
+}: {
+  t: T;
+  report: AuditReport;
+  fmt: FormatCount;
+}): ReactNode {
   const top = report.groups
     .filter((g) => g.severity === "high")
     .sort((a, b) => b.pages - a.pages)
@@ -257,7 +296,7 @@ export function FixFirst({ t, report }: { t: T; report: AuditReport }): ReactNod
             </span>
             <span className="min-w-0 flex-1">{t(g.messageKey)}</span>
             <span className="shrink-0 text-prism-muted">
-              {t("audit.page.pagesAffected")}: {g.pages}
+              {t("audit.page.pagesAffected")}: {fmt(g.pages)}
             </span>
           </li>
         ))}

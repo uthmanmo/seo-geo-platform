@@ -3,10 +3,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import AuditPage from "./page";
 
 const SITE = "11111111-1111-4111-8111-111111111111";
-const state: { audit: unknown; role: string; balance: number | Error } = {
+const state: { audit: unknown; role: string; balance: number | Error; digits: "latn" | "arab" } = {
   audit: null,
   role: "viewer",
   balance: 250,
+  digits: "latn",
 };
 
 vi.mock("next/navigation", () => ({
@@ -40,7 +41,7 @@ vi.mock("../../../../../../../../lib/credits-service", () => ({
   }),
 }));
 vi.mock("../../../../../../../../lib/settings-data", () => ({
-  readNumbering: () => Promise.resolve("latn"),
+  readNumbering: () => Promise.resolve(state.digits),
 }));
 
 const site = (status: string, weekly = false) => ({
@@ -73,6 +74,7 @@ beforeEach(() => {
   document.body.innerHTML = "";
   state.role = "viewer";
   state.balance = 250;
+  state.digits = "latn";
 });
 
 describe("audit results page states", () => {
@@ -124,6 +126,63 @@ describe("audit results page states", () => {
     await show();
     expect(document.body.textContent).not.toMatch(/%/);
   });
+  it.each([
+    { digits: "latn", current: "1,234", previous: "567" },
+    { digits: "arab", current: "١٬٢٣٤", previous: "٥٦٧" },
+  ] as const)(
+    "formats progressing and historical counts with $digits digits",
+    async ({ digits, current, previous }) => {
+      state.digits = digits;
+      const active = run("running", { pagesFound: 1234 });
+      state.audit = {
+        site: site("verified"),
+        run: active,
+        runs: [active, run("completed", { id: "prior", pagesFound: 567 })],
+        report: null,
+        total: 0,
+        truncated: false,
+      };
+      await show("ar");
+      expect(screen.getByRole("status").textContent).toContain(current);
+      expect(screen.getByRole("list").textContent).toContain(previous);
+    },
+  );
+
+  it("uses Arabic-Indic digits for report totals, the ring and affected pages", async () => {
+    state.digits = "arab";
+    const current = run("completed");
+    state.audit = {
+      site: site("verified"),
+      run: current,
+      runs: [current],
+      report: {
+        pagesWithFindings: 2,
+        pagesWithHigh: 2,
+        totalFindings: 2,
+        bySeverity: { high: 2, medium: 0, low: 0, info: 0 },
+        severityProvisional: false,
+        groups: [
+          {
+            code: "title_missing",
+            severity: "high",
+            category: "content",
+            area: "seo",
+            pages: 2,
+            messageKey: "audit.finding.title_missing",
+            sampleUrls: [],
+          },
+        ],
+      },
+      total: 2,
+      truncated: false,
+      creditsCharged: 4,
+    };
+    await show("ar");
+    expect(screen.getByRole("img", { name: "١٠ / ١٢" })).toBeVisible();
+    expect(screen.getByText("الصفحات المفحوصة").nextElementSibling).toHaveTextContent("١٢");
+    expect(screen.getByText("الأرصدة المستخدمة").nextElementSibling).toHaveTextContent("٤");
+    expect(screen.getAllByText("الصفحات المتأثرة: ٢")).toHaveLength(2);
+  });
   it("failed: shows the reason in words", async () => {
     state.audit = {
       site: site("verified"),
@@ -164,7 +223,7 @@ describe("audit results page states", () => {
       creditsCharged: 4,
     };
     await show();
-    expect(screen.getByText("9000")).toBeTruthy();
+    expect(screen.getByText("9,000")).toBeTruthy();
     expect(screen.getByText("Credits used")).toBeTruthy();
     expect(screen.getByText("4")).toBeTruthy();
     expect(screen.getByText(/Finding details show only part of this audit/)).toBeTruthy();

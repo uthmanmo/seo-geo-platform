@@ -26,13 +26,14 @@ export function SampleAudit({ lang }: { lang: AppLocale }) {
     <div className="flex min-w-0 flex-col gap-6">
       <AuditSummary
         t={t}
+        fmt={String}
         report={report}
         pagesChecked={8}
         total={report.totalFindings}
         extra={null}
       />
-      <SeverityStrip t={t} report={report} />
-      <FixFirst t={t} report={report} />
+      <SeverityStrip t={t} fmt={String} report={report} />
+      <FixFirst t={t} fmt={String} report={report} />
       <p className="m-0 rounded-prism-input border border-prism-border p-3 text-sm text-prism-muted">
         {t("marketing.homeV3.sample.ai")}
       </p>

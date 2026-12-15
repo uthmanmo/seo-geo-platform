@@ -1,10 +1,11 @@
 import { render, screen, within } from "@testing-library/react";
 import { buildAuditReport, FINDING_META, messageKeyFor } from "@seo-geo/core/audit-report";
-import { translate } from "@seo-geo/i18n";
+import { formatNumber, translate } from "@seo-geo/i18n";
 import { describe, expect, it } from "vitest";
 import { AreaCards, AuditSummary, FindingGuide, FixFirst, SeverityStrip } from "./audit-results";
 
 const t = (key: string): string => translate("en", key);
+const fmt = (n: number): string => formatNumber(n, "en", "latn");
 const report = buildAuditReport(
   [
     { url: "https://a.test/1", code: "title_missing" },
@@ -20,6 +21,7 @@ describe("audit results components", () => {
     render(
       <AuditSummary
         t={t}
+        fmt={fmt}
         report={report}
         pagesChecked={5}
         total={4}
@@ -32,20 +34,30 @@ describe("audit results components", () => {
   });
   it("shows verified totals but no ring or affected-page count for partial findings", () => {
     render(
-      <AuditSummary t={t} report={report} pagesChecked={5} total={9000} truncated extra={null} />,
+      <AuditSummary
+        t={t}
+        fmt={fmt}
+        report={report}
+        pagesChecked={5}
+        total={9000}
+        truncated
+        extra={null}
+      />,
     );
     expect(screen.getByText("Audit totals")).toBeVisible();
     expect(screen.getByText("5")).toBeVisible();
-    expect(screen.getByText("9000")).toBeVisible();
+    expect(screen.getByText("9,000")).toBeVisible();
     expect(screen.queryByRole("img")).toBeNull();
     expect(screen.queryByText("Pages with findings")).toBeNull();
   });
   it("never goes below zero if the page count is smaller than the pages with a finding", () => {
-    render(<AuditSummary t={t} report={report} pagesChecked={1} total={4} extra={null} />);
+    render(
+      <AuditSummary t={t} fmt={fmt} report={report} pagesChecked={1} total={4} extra={null} />,
+    );
     expect(screen.getByRole("img", { name: "0 / 1" })).toBeTruthy();
   });
   it("severity strip lists all four levels with the real counts", () => {
-    render(<SeverityStrip t={t} report={report} />);
+    render(<SeverityStrip t={t} fmt={fmt} report={report} />);
     const items = screen.getAllByRole("listitem");
     expect(items).toHaveLength(4);
     const first = items[0];
@@ -53,17 +65,18 @@ describe("audit results components", () => {
     expect(within(first).getByText("2")).toBeTruthy();
   });
   it("area cards: an area with no finding says so, others link to their section", () => {
-    render(<AreaCards t={t} report={report} />);
+    render(<AreaCards t={t} fmt={fmt} report={report} />);
     expect(screen.getAllByText("No problems found")).toHaveLength(3);
     const link = screen.getByRole("link", { name: /Search/ });
     expect(link.getAttribute("href")).toBe("#area-seo");
   });
   it("fix first lists high-severity groups only, and renders nothing without any", () => {
-    const { container, rerender } = render(<FixFirst t={t} report={report} />);
+    const { container, rerender } = render(<FixFirst t={t} fmt={fmt} report={report} />);
     expect(container.querySelectorAll("li")).toHaveLength(1);
     rerender(
       <FixFirst
         t={t}
+        fmt={fmt}
         report={buildAuditReport([{ url: "https://a.test/1", code: "eeat_no_author" }], {
           sampleSize: 1,
         })}
@@ -73,7 +86,7 @@ describe("audit results components", () => {
   });
   it("renders in Arabic without missing keys", () => {
     const ar = (key: string): string => translate("ar", key);
-    render(<SeverityStrip t={ar} report={report} />);
+    render(<SeverityStrip t={ar} fmt={(n) => formatNumber(n, "ar", "arab")} report={report} />);
     expect(screen.getByText("المشكلات حسب الخطورة")).toBeTruthy();
   });
 });
