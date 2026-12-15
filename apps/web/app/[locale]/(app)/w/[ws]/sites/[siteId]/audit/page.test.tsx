@@ -450,6 +450,13 @@ describe("start and cancel controls (P1-05)", () => {
         screen.getByText(/Pages checked: 10 then, 12 now\. Findings: 5 then, 7 now\./),
       ).toBeVisible();
     }
+    const labels = {
+      en: ["Found only in the latest audit", "Found only in the previous audit"],
+      ar: ["مشكلات ظهرت في الفحص الأخير فقط", "مشكلات ظهرت في الفحص السابق فقط"],
+    } as const;
+    for (const label of labels[lang]) {
+      expect(screen.getByText(label)).toBeVisible();
+    }
     for (const [group, findings] of [
       [
         "new",
