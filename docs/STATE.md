@@ -6,6 +6,8 @@ P1-05 audit results: apply the saved digit style to progress and history counts,
 
 P1-05 audit comparison: new and resolved findings use the same localized labels as the report, including HTTP status, fetch failure, and unknown-code fallbacks. No changes to audit data, comparison counts, or release gates.
 
+P1-05 comparison copy: label findings seen in only one of the two audits without claiming a fix or a newly introduced problem. Comparison counts and crawl behavior are unchanged; Arabic wording awaits native review.
+
 Site ownership recheck: offline 90-day and proof-loss signal decisions with a fixture clock, stale and wrong-site result rejection, and temporary failure distinct from missing proof. No scheduler, lookup or status mutation. Next: stage an offline read-only MCP fixture contract; keep real auth and activation separate.
 
 MCP list-sites: unmounted read-only fixture rejects missing scope, cross-workspace requests and mixed-tenant results; no MCP transport, live authentication, provider or deployment. Next: stage offline reporting or evaluation contracts without real customer or provider data.
