@@ -32,6 +32,7 @@ it("rejects foreign artifacts, authority, sites, owners, and verification revisi
     { actorId: "other" },
     { proofRevision: 3 },
     { ownershipVerified: false },
+    { ownershipVerified: "true" },
   ])
     expect(desk.claim({ ...request, ...change })).toBe("denied");
   expect(desk.claim(request)).toBe("admitted");

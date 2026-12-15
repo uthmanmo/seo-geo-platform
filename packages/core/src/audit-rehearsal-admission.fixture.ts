@@ -17,7 +17,7 @@ interface Permit extends Target, Limits {
   notAfter: number;
 }
 interface Request extends Target, Limits {
-  ownershipVerified: boolean;
+  ownershipVerified: unknown;
 }
 const keys = ["buildId", "environmentId", "workspaceId", "siteId", "actorId", "runId"] as const;
 const integerAtLeast = (value: number, minimum: number) =>
