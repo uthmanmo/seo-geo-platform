@@ -203,7 +203,7 @@ export default async function AuditPage({
         <div role="status" className="flex flex-col gap-1">
           <p className="font-medium">{t("audit.page.running")}</p>
           <p className="text-sm text-prism-muted">
-            {t("audit.page.pagesChecked")}: {run.pagesFound}
+            {t("audit.page.pagesChecked")}: {fmt(run.pagesFound)}
           </p>
         </div>
       ) : run.status === "canceled" ? (
@@ -216,6 +216,7 @@ export default async function AuditPage({
         <Section id="report" title={t("audit.page.results")}>
           <AuditSummary
             t={t}
+            fmt={fmt}
             report={report}
             pagesChecked={run.pagesFound}
             total={audit.total}
@@ -225,7 +226,7 @@ export default async function AuditPage({
                 {typeof audit.creditsCharged !== "number" ? null : (
                   <div>
                     <dt className="text-prism-muted">{t("audit.page.creditsUsed")}</dt>
-                    <dd className="m-0 text-lg font-semibold">{audit.creditsCharged}</dd>
+                    <dd className="m-0 text-lg font-semibold">{fmt(audit.creditsCharged)}</dd>
                   </div>
                 )}
                 {run.finishedAt === null ? null : (
@@ -293,9 +294,9 @@ export default async function AuditPage({
             <>
               {audit.truncated ? null : (
                 <>
-                  <SeverityStrip t={t} report={report} />
-                  <FixFirst t={t} report={report} />
-                  <AreaCards t={t} report={report} />
+                  <SeverityStrip t={t} fmt={fmt} report={report} />
+                  <FixFirst t={t} fmt={fmt} report={report} />
+                  <AreaCards t={t} fmt={fmt} report={report} />
                 </>
               )}
               {AREAS.map((area) => {
@@ -324,7 +325,7 @@ export default async function AuditPage({
                             <SeverityBadgeRow t={t} severity={g.severity} />
                             <span>{t(g.messageKey)}</span>
                             <span className="text-prism-muted">
-                              {t("audit.page.pagesAffected")}: {g.pages}
+                              {t("audit.page.pagesAffected")}: {fmt(g.pages)}
                             </span>
                           </div>
                           <FindingGuide t={t} messageKey={g.messageKey} />
@@ -366,7 +367,7 @@ export default async function AuditPage({
                   {r.createdAt.toISOString().slice(0, 16).replace("T", " ")} UTC
                 </bdi>{" "}
                 <span className="text-prism-muted">
-                  {t("audit.page.history.pages")}: {r.pagesFound}
+                  {t("audit.page.history.pages")}: {fmt(r.pagesFound)}
                 </span>
               </li>
             ))}
