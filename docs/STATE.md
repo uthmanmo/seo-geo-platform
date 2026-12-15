@@ -4,6 +4,8 @@ Status: T1.T6 trial emails CI is green (PR #32). T1.T8 trial funnel events are m
 
 P1-05 audit results: apply the saved digit style to progress and history counts, report totals, the health ring and finding counts. Display only; stored counts, audit and credit behavior, and release gates are unchanged.
 
+P1-05 audit comparison: new and resolved findings use the same localized labels as the report, including HTTP status, fetch failure, and unknown-code fallbacks. No changes to audit data, comparison counts, or release gates.
+
 Site ownership recheck: offline 90-day and proof-loss signal decisions with a fixture clock, stale and wrong-site result rejection, and temporary failure distinct from missing proof. No scheduler, lookup or status mutation. Next: stage an offline read-only MCP fixture contract; keep real auth and activation separate.
 
 MCP list-sites: unmounted read-only fixture rejects missing scope, cross-workspace requests and mixed-tenant results; no MCP transport, live authentication, provider or deployment. Next: stage offline reporting or evaluation contracts without real customer or provider data.

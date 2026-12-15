@@ -1,4 +1,5 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
+import { translate } from "@seo-geo/i18n";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import AuditPage from "./page";
 
@@ -397,7 +398,7 @@ describe("start and cancel controls (P1-05)", () => {
     await show();
     expect(screen.queryByRole("button", { name: /weekly audit/i })).toBeNull();
   });
-  it("what changed: shows new and resolved problem types with counts", async () => {
+  it.each(["en", "ar"] as const)("what changed labels in %s", async (lang) => {
     state.audit = {
       site: site("verified"),
       run: run("completed"),
@@ -430,17 +431,57 @@ describe("start and cancel controls (P1-05)", () => {
         pagesAfter: 12,
         totalBefore: 5,
         totalAfter: 7,
-        newCodes: [{ code: "title_missing", pages: 2 }],
-        resolvedCodes: [{ code: "canonical_missing", pages: 1 }],
+        newCodes: [
+          { code: "title_missing", pages: 2 },
+          { code: "http_status_404", pages: 3 },
+        ],
+        resolvedCodes: [
+          { code: "canonical_missing", pages: 1 },
+          { code: "fetch_timeout", pages: 4 },
+          { code: "future_check", pages: 5 },
+        ],
       },
     };
-    await show();
-    expect(screen.getByText("What changed since the previous audit")).toBeTruthy();
-    expect(
-      screen.getByText(/Pages checked: 10 then, 12 now\. Findings: 5 then, 7 now\./),
-    ).toBeTruthy();
-    expect(screen.getByText("New problem types")).toBeTruthy();
-    expect(screen.getByText("Resolved problem types")).toBeTruthy();
+    await show(lang);
+    const t = (key: string) => translate(lang, key);
+    expect(screen.getByRole("heading", { name: t("audit.page.diff.title") })).toBeVisible();
+    if (lang === "en") {
+      expect(
+        screen.getByText(/Pages checked: 10 then, 12 now\. Findings: 5 then, 7 now\./),
+      ).toBeVisible();
+    }
+    for (const [group, findings] of [
+      [
+        "new",
+        [
+          ["title_missing", 2],
+          ["http_status", 3],
+        ],
+      ],
+      [
+        "resolved",
+        [
+          ["canonical_missing", 1],
+          ["fetch_failed", 4],
+          ["unknown", 5],
+        ],
+      ],
+    ] as const) {
+      const groupList = screen.getByText(t(`audit.page.diff.${group}`)).nextElementSibling;
+      if (!(groupList instanceof HTMLElement)) throw new Error("missing findings list");
+      const items = within(groupList).getAllByRole("listitem");
+      expect(items).toHaveLength(findings.length);
+      for (const [key, pages] of findings) {
+        const label = t(`audit.finding.${key}`);
+        expect(
+          items.some(
+            (item) =>
+              item.textContent.includes(label) &&
+              item.textContent.endsWith(`${t("audit.page.pagesAffected")}: ${String(pages)}`),
+          ),
+        ).toBe(true);
+      }
+    }
   });
   it("what changed: hidden when there is no previous completed run", async () => {
     state.audit = {
