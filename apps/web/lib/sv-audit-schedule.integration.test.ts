@@ -127,7 +127,15 @@ describe("listDueWeeklyAuditSites", () => {
 
 describe("createScheduledAuditRun", () => {
   it("creates a queued run with no actor, marks the site, and replays within the week", async () => {
-    const at = new Date("2026-12-10T10:00:00Z");
+    // The due selector uses the database clock. Anchor both fixture times to its current
+    // UTC day so a week boundary cannot separate the mark and its replay.
+    const {
+      rows: [clock],
+    } = await pool.query<{ day: Date }>("select date_trunc('day', now(), 'UTC') as day");
+    if (!clock) throw new Error("missing database clock in audit fixture");
+    const at = clock.day;
+    const replayAt = new Date(at.getTime() + 1_000);
+    expect(weeklyAuditKey(ids.site, replayAt)).toBe(weeklyAuditKey(ids.site, at));
     const first = await withSystemWorkspace(pool, ids.ws, (c) =>
       createScheduledAuditRun(c, { workspaceId: ids.ws, siteId: ids.site, at }),
     );
@@ -167,13 +175,13 @@ describe("createScheduledAuditRun", () => {
       createScheduledAuditRun(c, {
         workspaceId: ids.ws,
         siteId: ids.site,
-        at: new Date("2026-12-12T10:00:00Z"),
+        at: replayAt,
       }),
     );
     expect(replay.created).toBe(false);
     expect(replay.runId).toBe(first.runId);
 
-    // The site is marked, so it is no longer due this week.
+    // The recent mark is inside the due selector's six-day window.
     const due = await listDueWeeklyAuditSites(pool, 100);
     expect(due.map((d) => d.siteId)).not.toContain(ids.site);
   });
