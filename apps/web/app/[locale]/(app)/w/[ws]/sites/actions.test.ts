@@ -53,6 +53,16 @@ function check(id = verificationId) {
   return runCheckAction("en", "demo", siteId, form);
 }
 
+function setPending(method: "meta_tag" | "html_file"): void {
+  boundary.getVerification.mockResolvedValue({
+    siteId,
+    status: "pending",
+    method,
+    token,
+    expiresAt: new Date(Date.now() + 60_000),
+  });
+}
+
 beforeEach(() => {
   vi.resetAllMocks();
   boundary.withinLimit.mockResolvedValue(true);
@@ -65,13 +75,7 @@ beforeEach(() => {
       run: (client: typeof boundary.client) => Promise<unknown>,
     ) => run(boundary.client),
   );
-  boundary.getVerification.mockResolvedValue({
-    siteId,
-    status: "pending",
-    method: "meta_tag",
-    token,
-    expiresAt: new Date(Date.now() + 60_000),
-  });
+  setPending("meta_tag");
   boundary.getSite.mockResolvedValue({ domain });
   boundary.recordVerification.mockImplementation(
     (_client: unknown, data: { outcome: { ok: boolean } }) =>
@@ -126,5 +130,35 @@ describe("Check action for the meta-tag ownership method", () => {
     expect(boundary.safeFetch).not.toHaveBeenCalled();
     expect(boundary.resolveTxt).not.toHaveBeenCalled();
     expect(boundary.recordVerification).not.toHaveBeenCalled();
+  });
+});
+
+describe("Check action for the file ownership method", () => {
+  it.each([
+    { name: "a missing file", status: 404, body: "", code: "not_found" },
+    { name: "a wrong proof", status: 200, body: "rasad-site-verification=wrong", code: "mismatch" },
+    {
+      name: "the exact proof",
+      status: 200,
+      body: `rasad-site-verification=${token}\n`,
+      code: null,
+    },
+  ])("records the outcome and redirects for $name", async ({ status, body, code }) => {
+    setPending("html_file");
+    const url = `https://${domain}/.well-known/rasad-site-verification.txt`;
+    boundary.safeFetch.mockResolvedValue({ status, url, body: Buffer.from(body) });
+    const query = code === null ? "result=verified" : `result=failed&code=${code}`;
+    await expect(check()).rejects.toThrow(`REDIRECT ${page}?${query}`);
+
+    expect(boundary.safeFetch).toHaveBeenCalledExactlyOnceWith(url, {
+      maxBytes: 512 * 1024,
+      timeoutMs: 10_000,
+    });
+    expect(boundary.resolveTxt).not.toHaveBeenCalled();
+    expect(boundary.recordVerification).toHaveBeenCalledExactlyOnceWith(boundary.client, {
+      verificationId,
+      now: expect.any(Date) as unknown,
+      outcome: code === null ? { ok: true } : { ok: false, code },
+    });
   });
 });

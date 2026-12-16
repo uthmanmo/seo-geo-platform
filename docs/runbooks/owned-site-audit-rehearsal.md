@@ -14,6 +14,8 @@ The meta-tag variant (`AUDIT_PROOF_METHOD=meta_tag node --import tsx scripts/e2e
 
 A separate in-process test invokes the real Check server action, site service and verifier. It supplies synthetic HTML at the HTTP boundary and substitutes session, rate-limit and persistence boundaries. It checks rejection of missing and incorrect tags, acceptance of the exact tag, the result passed to persistence, the redirect, and that a finalized challenge is not checked again. No browser, database, DNS or external HTTP is used by the action test. This does not test browser form submission, rendering, live transport or database policies.
 
+The same action suite covers the uploaded-file method: the verifier requests the exact proof URL, refuses a missing file or nonmatching contents, and accepts the matching contents. It checks the outcome passed to persistence and the redirect using synthetic responses. No browser click or hosted verification-file request is exercised.
+
 ## Confirm before any live attempt
 
 - **Owner decision:** approve one exact site the owner controls, one private environment and exact candidate build, and one bounded manual run. Decide the window and agree on who stops it if there is a problem. Approval of the first-release scope alone does not approve any of these actions.
