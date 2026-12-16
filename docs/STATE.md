@@ -62,6 +62,8 @@ Combined Schema and sitemap journey: local test-only regression now uses the act
 
 ADR-011 restore drill: validate an authenticated encrypted round trip of a genuine custom-format PostgreSQL dump of synthetic rows before restoring into a separate CI database. Production storage, owner keys and restore are unchanged.
 
+ADR-011 offline restore review: a synthetic candidate is withheld if independent erasure evidence is missing, incomplete, stale or out of scope, or if the candidate contains a record covered by that evidence. A matching candidate can only be handed to review. No source of authority, persistence, restore, erasure or release change.
+
 ADR-011 offline retention review: a synthetic inventory exercises the configured 14-day cutoff and withholds candidates on incomplete, ambiguous or wrong-scope evidence. No storage list, deletion path, policy activation or job.
 
 WO-X08 win-back suppression: synthetic render review requires one matching current opt-in. Missing, stale, ambiguous or opted-out evidence renders nothing. No route, suppression store, mail delivery, or provider setup.
