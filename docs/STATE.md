@@ -8,6 +8,8 @@ First release, verified-site audit: the local audit proof now also rehearses the
 
 Site ownership: the in-process meta-tag test invokes the real Check action and verifier against synthetic HTML and fake persistence, asserting three proof outcomes and no HTTP read or persistence write for finalized challenges. No browser click, network or database is exercised by that test.
 
+Site ownership: the same in-process Check-action suite now covers verification by uploaded file. It asserts the exact proof URL and the missing, wrong and matching proof outcomes sent to persistence and shown via redirect. No browser click, HTTP request, database or runtime change.
+
 Weekly audit integration test: anchor the mark and same-week replay to the database UTC day so the not-due assertion does not expire. No scheduling, database migration, flag or runtime change.
 
 P1-05 audit results: apply the saved digit style to progress and history counts, report totals, the health ring and finding counts. Display only; stored counts, audit and credit behavior, and release gates are unchanged.
