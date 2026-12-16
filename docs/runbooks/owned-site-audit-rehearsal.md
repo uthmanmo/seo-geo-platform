@@ -12,6 +12,8 @@ The newer test-only `bash scripts/e2e-audit-browser-check.sh` runs after `pnpm b
 
 The meta-tag variant (`AUDIT_PROOF_METHOD=meta_tag node --import tsx scripts/e2e-audit-proof.ts`, after `pnpm build`) drives the same browser challenge form with `meta_tag` selected and checks the displayed instruction against the stored challenge, then verifies through the injected verifier: a homepage without the tag is refused as `not_found`, a tag with different content as `mismatch`, and the exact tag served from a scratch fixture file verifies the site. No outbound HTTP or DNS; the crawler still uses its test fixture. This says nothing about a public website, a hosted app, or the browser file-check route.
 
+A separate in-process test invokes the real Check server action, site service and verifier. It supplies synthetic HTML at the HTTP boundary and substitutes session, rate-limit and persistence boundaries. It checks rejection of missing and incorrect tags, acceptance of the exact tag, the result passed to persistence, the redirect, and that a finalized challenge is not checked again. No browser, database, DNS or external HTTP is used by the action test. This does not test browser form submission, rendering, live transport or database policies.
+
 ## Confirm before any live attempt
 
 - **Owner decision:** approve one exact site the owner controls, one private environment and exact candidate build, and one bounded manual run. Decide the window and agree on who stops it if there is a problem. Approval of the first-release scope alone does not approve any of these actions.

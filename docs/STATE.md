@@ -4,6 +4,8 @@ Status: T1.T6 trial emails CI is green (PR #32). T1.T8 trial funnel events are m
 
 First release, verified-site audit: the local audit proof now also rehearses the meta-tag ownership method. The browser challenge form is driven with `meta_tag` selected, then the injected verifier refuses a homepage without the tag (`not_found`) and a tag with different content (`mismatch`), and verifies the exact tag served from a scratch fixture file. No network, runtime or policy change; the `dns_txt` and `html_file` variants still pass unchanged.
 
+Site ownership: the in-process meta-tag test invokes the real Check action and verifier against synthetic HTML and fake persistence, asserting three proof outcomes and no HTTP read or persistence write for finalized challenges. No browser click, network or database is exercised by that test.
+
 P1-05 audit results: apply the saved digit style to progress and history counts, report totals, the health ring and finding counts. Display only; stored counts, audit and credit behavior, and release gates are unchanged.
 
 P1-05 audit comparison: new and resolved findings use the same localized labels as the report, including HTTP status, fetch failure, and unknown-code fallbacks. No changes to audit data, comparison counts, or release gates.
