@@ -1,7 +1,7 @@
 // TEST-ONLY, LOCAL-ONLY end-to-end audit proof. Throwaway PostgreSQL, the BUILT web app, a real
 // worker process-in-test with the crawl switch turned on ONLY through the test hook (the shipped
 // constant stays false), and a fixture site served by an injected fetcher: no network request is
-// made. It verifies a pending site through a synthetic TXT or file challenge, presses the real start
+// made. It verifies a pending site through a synthetic TXT, file or meta-tag challenge, presses the real start
 // button, runs one real dispatch pass, and asserts the completed results and test credits. Run after the web build, from the repo root:
 //   node --import tsx scripts/e2e-audit-proof.ts      Output: /tmp/rasad-scratch/e2e-audit-proof-*/screenshots/<SHOT_PREFIX>-*.png
 import { spawn } from "node:child_process";
@@ -18,6 +18,7 @@ import {
   createVerifier,
   describeChallenge,
   FILE_PATH,
+  META_NAME,
 } from "../packages/core/src/site-verification.ts";
 import {
   listQueuedRunsForDispatch,
@@ -46,7 +47,8 @@ const mailDir = join(runDir, "mail");
 const outDir = join(runDir, "screenshots");
 const prefix = process.env.SHOT_PREFIX ?? "shot";
 const method = process.env.AUDIT_PROOF_METHOD ?? "dns_txt";
-if (method !== "dns_txt" && method !== "html_file") throw new Error("Invalid AUDIT_PROOF_METHOD");
+if (method !== "dns_txt" && method !== "html_file" && method !== "meta_tag")
+  throw new Error("Invalid AUDIT_PROOF_METHOD");
 const browserDnsDir = process.env.AUDIT_PROOF_BROWSER_DNS_DIR;
 if (browserDnsDir !== undefined) {
   if (
@@ -486,22 +488,37 @@ try {
   } else {
     const now = new Date();
     const proofFile = join(fixtureDir, FILE_PATH);
+    const metaHome = join(fixtureDir, "meta-home.html");
     let serveIncorrectFile = false;
+    let metaServed: "absent" | "wrong" | "exact" = "exact";
     const verify = createVerifier({
       fetchUrl: async (url) => {
-        if (method !== "html_file" || url !== `https://${domain}${FILE_PATH}`)
-          throw new Error("unexpected fixture URL");
-        try {
-          const body = await readFile(proofFile);
+        if (method === "html_file" && url === `https://${domain}${FILE_PATH}`) {
+          try {
+            const body = await readFile(proofFile);
+            return {
+              status: 200,
+              body: serveIncorrectFile ? Buffer.from("not the proof") : body,
+              url,
+            };
+          } catch (error) {
+            if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+            return { status: 404, body: Buffer.alloc(0), url };
+          }
+        }
+        if (method === "meta_tag" && url === `https://${domain}/`) {
+          if (metaServed === "exact") return { status: 200, body: await readFile(metaHome), url };
+          const tag =
+            metaServed === "wrong" ? `<meta name="${META_NAME}" content="not-the-token">` : "";
           return {
             status: 200,
-            body: serveIncorrectFile ? Buffer.from("not the proof") : body,
+            body: Buffer.from(
+              `<html><head><title>Example Shop</title>${tag}</head><body></body></html>`,
+            ),
             url,
           };
-        } catch (error) {
-          if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
-          return { status: 404, body: Buffer.alloc(0), url };
         }
+        throw new Error("unexpected fixture URL");
       },
       resolveTxt: (name) =>
         Promise.resolve(
@@ -521,6 +538,24 @@ try {
       if (mismatch.ok || mismatch.code !== "mismatch")
         throw new Error("wrong proof file was not refused");
       serveIncorrectFile = false;
+      await auditStart(true);
+    }
+    if (method === "meta_tag") {
+      metaServed = "absent";
+      const absent = await checkProof();
+      if (absent.ok || absent.code !== "not_found")
+        throw new Error("page without the meta tag was not refused");
+      await mkdir(fixtureDir, { recursive: true });
+      await writeFile(
+        metaHome,
+        `<html><head><meta name="${META_NAME}" content="${challenge.token}"></head><body><h1>Shop</h1></body></html>\n`,
+        { flag: "wx" },
+      );
+      metaServed = "wrong";
+      const mismatch = await checkProof();
+      if (mismatch.ok || mismatch.code !== "mismatch")
+        throw new Error("wrong meta tag content was not refused");
+      metaServed = "exact";
       await auditStart(true);
     }
     const outcome = await checkProof();
