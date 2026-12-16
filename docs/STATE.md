@@ -10,6 +10,8 @@ Site ownership: the in-process meta-tag test invokes the real Check action and v
 
 Site ownership: the same in-process Check-action suite now covers verification by uploaded file. It asserts the exact proof URL and the missing, wrong and matching proof outcomes sent to persistence and shown via redirect. No browser click, HTTP request, database or runtime change.
 
+Synthetic staging: the existing built-app loopback check now asserts the production signup page shows the closed message, no signup form and a login link in English and Arabic. The flag is set only on the local test child; no new service, database, writes to product data, external request or artifact is added.
+
 Weekly audit integration test: anchor the mark and same-week replay to the database UTC day so the not-due assertion does not expire. No scheduling, database migration, flag or runtime change.
 
 P1-05 audit results: apply the saved digit style to progress and history counts, report totals, the health ring and finding counts. Display only; stored counts, audit and credit behavior, and release gates are unchanged.
