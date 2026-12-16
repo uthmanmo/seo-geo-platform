@@ -1,15 +1,15 @@
 # Arabic review sheet
 
-For the native-speaker review. Arabic copy is still marked as needing review (`ARABIC_NEEDS_NATIVE_REVIEW` is `true` and a test keeps it so). Nothing here has been reviewed by a native speaker yet.
+For the native-speaker review. Arabic copy is still marked as needing review (`ARABIC_NEEDS_NATIVE_REVIEW` is `true` and a test keeps it so). Rows the owner approved are marked `ok` with the date and message source in their notes. On 2026-12-16 he approved the 190 rows still marked `pending owner review` in one batch; that was a batch approval, not a line-by-line proofread. The flag stays `true` until the review is complete.
 
 ## The sheet: `arabic-review.csv`
 
-Open it in Excel, Numbers or Google Sheets (UTF-8, it opens correctly). 740 rows, one per string.
+Open it in Excel, Numbers or Google Sheets (UTF-8, it opens correctly). 1,244 rows, one per string.
 
 | Column           | Meaning                                                                                                                                                                         |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | id               | Row number.                                                                                                                                                                     |
-| source           | `catalog` (689 interface strings), `email` (47 email template strings), `code` (hardcoded in code).                                                                             |
+| source           | `catalog` (1,179 interface strings), `email` (59 email template strings), `code` (hardcoded in code), `legal` (draft legal pages).                                              |
 | key              | The name of the string in the code. Do not change it.                                                                                                                           |
 | english          | The English text, next to the Arabic.                                                                                                                                           |
 | arabic_now       | The Arabic text today.                                                                                                                                                          |
