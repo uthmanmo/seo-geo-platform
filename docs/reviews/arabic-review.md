@@ -1,6 +1,6 @@
 # Arabic review sheet
 
-For the native-speaker review. Arabic copy is still marked as needing review (`ARABIC_NEEDS_NATIVE_REVIEW` is `true` and a test keeps it so). Rows the owner approved are marked `ok` with the date and message source in their notes. On 2026-12-16 he approved the 190 rows still marked `pending owner review` in one batch; that was a batch approval, not a line-by-line proofread. The flag stays `true` until the review is complete.
+For the native-speaker review. Arabic copy is still marked as needing review (`ARABIC_NEEDS_NATIVE_REVIEW` is `true` and a test keeps it so). Rows the owner approved are marked `ok` with the approval recorded in their notes. On 2026-12-16 he approved the 190 rows still marked `pending owner review` in one batch; that was a batch approval, not a line-by-line proofread. The flag stays `true` until the review is complete.
 
 ## The sheet: `arabic-review.csv`
 
