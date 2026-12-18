@@ -4,14 +4,14 @@
 
 Source baseline: `main` `87d2f0f16dff32033facc65186811ffc3bbeb428`. This is the reviewed code state, not an environment or release report.
 
-| Area | Built | Still open |
-| --- | --- | --- |
-| Admin Workspaces | Verified staff can read name, slug and role for their own existing memberships only. | Fleet view, privileged controls, and visual sign-off. |
-| Admin Jobs | Existing aggregate-count page reads with the same verified staff session checked by the page. The database also checks staff. | Fine-grained roles, retry/cancel and visual sign-off. |
-| Admin Flags | Tested offline read policy for five allowlisted code defaults. | Heading-only page. Trusted role lookup and staff MFA gate first; no deployed status, editor or targeting. |
-| Admin Users / Audit | Users shell with an unwired action control; Audit heading only. Staff membership changes have database audit rows. | Account actions, cross-customer access and an audit explorer. |
-| First verified-site audit | The code and synthetic checks cover the narrow ownership-to-audit path; the crawler is still off in source. | Hosting, private rehearsal, owned-target run and release are separate gates. See [first-audit evidence](runbooks/first-audit-evidence.md). |
-| Arabic review | Batch of 190 approved entries recorded; catalog still opts into native review. | Three new Workspaces entries await review; batch approval is not a visual or line-by-line sign-off. |
+| Area                      | Built                                                                                                                         | Still open                                                                                                                                 |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Admin Workspaces          | Verified staff can read name, slug and role for their own existing memberships only.                                          | Fleet view, privileged controls, and visual sign-off.                                                                                      |
+| Admin Jobs                | Existing aggregate-count page reads with the same verified staff session checked by the page. The database also checks staff. | Fine-grained roles, retry/cancel and visual sign-off.                                                                                      |
+| Admin Flags               | Tested offline read policy for five allowlisted code defaults.                                                                | Heading-only page. Trusted role lookup and staff MFA gate first; no deployed status, editor or targeting.                                  |
+| Admin Users / Audit       | Users shell with an unwired action control; Audit heading only. Staff membership changes have database audit rows.            | Account actions, cross-customer access and an audit explorer.                                                                              |
+| First verified-site audit | The code and synthetic checks cover the narrow ownership-to-audit path; the crawler is still off in source.                   | Hosting, private rehearsal, owned-target run and release are separate gates. See [first-audit evidence](runbooks/first-audit-evidence.md). |
+| Arabic review             | Batch of 190 approved entries recorded; catalog still opts into native review.                                                | Three new Workspaces entries await review; batch approval is not a visual or line-by-line sign-off.                                        |
 
 Next: continue implementation in dependency order. Do not mount new privileged admin reads before the trusted role/MFA boundary, start hosting/rehearsal from a code-only approval, or treat a synthetic result as release evidence. See the [staff access runbook](runbooks/staff-access.md).
 
