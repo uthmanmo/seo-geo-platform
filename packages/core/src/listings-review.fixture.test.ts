@@ -22,15 +22,23 @@ describe("local review management", () => {
       ...site,
       source: "manual_fixture",
       providerVerified: false,
-      contact: "mismatch",
+      contact: "unchecked",
       hours: "unchecked",
+      checkedAt: null,
       draft: null,
     });
-    expect(desk.check(staff, { contact: "matches", hours: "mismatch" })).toMatchObject({
+    expect(
+      desk.check(staff, {
+        contact: "matches",
+        hours: "mismatch",
+        checkedAt: "2024-02-29T09:00:00.000Z",
+      }),
+    ).toMatchObject({
       source: "manual_fixture",
       providerVerified: false,
       contact: "matches",
       hours: "mismatch",
+      checkedAt: "2024-02-29T09:00:00.000Z",
     });
   });
 
@@ -69,4 +77,31 @@ it("does not treat the same revision number from another location or desk as the
   expect(recreatedDesk.markReviewed(reviewer, first.reviewTarget)).toBeNull();
   expect(secondDesk.inspect(reviewer)?.draft?.status).toBe("draft");
   expect(secondDesk.markReviewed(reviewer, second.reviewTarget)?.status).toBe("reviewed");
+});
+
+it("keeps the latest exact manual observation rather than an older or invalid update", () => {
+  const desk = createLocalListingsReviewFixture(site);
+  const updated = {
+    contact: "matches",
+    hours: "unchecked",
+    checkedAt: "2024-02-29T10:00:00.000Z",
+  } as const;
+  expect(desk.check(staff, updated)).toMatchObject(updated);
+  for (const checkedAt of [
+    "2024-02-29T09:59:00.000Z",
+    updated.checkedAt,
+    "2024-02-30T11:30:00.000Z",
+    "2024-02-29",
+  ]) {
+    expect(desk.check(observer, { ...updated, contact: "mismatch", checkedAt })).toBeNull();
+  }
+  const current = desk.inspect(staff);
+  expect(current).toMatchObject({ ...updated, providerVerified: false });
+  expect(
+    desk.check(
+      { ...observer, assignments: [] },
+      { ...updated, checkedAt: "2024-02-29T12:00:00.000Z" },
+    ),
+  ).toBeNull();
+  expect(desk.inspect(staff)).toEqual(current);
 });

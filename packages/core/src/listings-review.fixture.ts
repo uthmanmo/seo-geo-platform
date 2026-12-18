@@ -11,6 +11,16 @@ interface FixtureActor {
 }
 
 type Check = "unchecked" | "matches" | "mismatch";
+function validCheck(value: string): value is Check {
+  return value === "unchecked" || value === "matches" || value === "mismatch";
+}
+
+function canonicalCheckTime(value: string) {
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(value)) return false;
+  const time = Date.parse(value);
+  return Number.isFinite(time) && new Date(time).toISOString() === value;
+}
+
 const samples = {
   thanks: "Thank you for taking the time to leave a review.",
   acknowledge: "Thank you for the feedback. We appreciate you bringing this to our attention.",
@@ -27,7 +37,8 @@ interface Draft {
 /** In-memory fictional desk only. Actors are supplied by tests, never authenticated here. */
 export function createLocalListingsReviewFixture(location: LocationScope) {
   const { workspaceId, siteId, locationId } = location;
-  let contact: Check = "mismatch";
+  let contact: Check = "unchecked";
+  let checkedAt: string | null = null;
   let hours: Check = "unchecked";
   let draft: Draft | null = null;
   const allowed = (actor: FixtureActor) =>
@@ -49,16 +60,25 @@ export function createLocalListingsReviewFixture(location: LocationScope) {
           providerVerified: false as const,
           contact,
           hours,
+          checkedAt,
           draft: draft === null ? null : { ...draft },
         }
       : null;
 
   return {
     inspect,
-    check(actor: FixtureActor, observations: { contact: Check; hours: Check }) {
-      if (!allowed(actor)) return null;
+    check(actor: FixtureActor, observations: { contact: Check; hours: Check; checkedAt: string }) {
+      if (
+        !allowed(actor) ||
+        !validCheck(observations.contact) ||
+        !validCheck(observations.hours) ||
+        !canonicalCheckTime(observations.checkedAt) ||
+        (checkedAt !== null && observations.checkedAt <= checkedAt)
+      )
+        return null;
       contact = observations.contact;
       hours = observations.hours;
+      checkedAt = observations.checkedAt;
       return inspect(actor);
     },
     writeDraft(actor: FixtureActor, sample: keyof typeof samples) {
