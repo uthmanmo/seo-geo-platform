@@ -45,6 +45,22 @@ describe("offline AR/EN audit report preview", () => {
     });
   });
 
+  it("keeps malformed boundaries distinct from an absent saved audit", () => {
+    for (const value of [
+      undefined,
+      "fixture string",
+      { ...complete, finishedAt: complete.finishedAt.toISOString() },
+      { ...complete, detailsTruncated: "false" },
+      { finishedAt: complete.finishedAt, pagesChecked: 7, totalFindings: 11 },
+    ]) {
+      expect(buildAuditReportPreview("en", value)).toEqual({
+        locale: "en",
+        direction: "ltr",
+        coverage: "invalid_snapshot",
+      });
+    }
+  });
+
   it.each<Partial<AuditReportSnapshot>>([
     { pagesChecked: -1 },
     { totalFindings: 2.5 },

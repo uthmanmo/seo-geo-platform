@@ -21,6 +21,8 @@ Historical header (retained for reference, not the current task pointer):
 
 > Status: T1.T6 trial emails CI is green (PR #32). T1.T8 trial funnel events are merged (PR #33). All of PR #22 to #33 are merged. T0.3 (database package) is merged (PR #35, `main` `8dd1d83f302e812d41c1d61a24669179b098c636`). ADR-004 and ADR-005 are accepted on branch `docs/adr-004-005-accept` (docs PR). Next: T0.4.
 
+Audit report groundwork: the offline preview model now rejects malformed saved snapshots, including absent coverage evidence and wrong date/count types, without filling missing values or throwing on a non-Date input. Explicit no-data and valid zero remain separate. No layout, export, customer data or new access path.
+
 M6 listing checklist: fictional locations start unchecked, and a manual observation records an exact checked time. Older, replayed, malformed or unassigned observations do not replace the current check. This is not provider verification; draft reply handling and no-send boundaries are unchanged.
 
 M6 backlink intake: the offline CSV fixture keeps query order and exact paths, normalizes host and Unicode encoding, and drops fragments. Inputs that require a path rewrite or contain invalid escapes are reported as rejected rather than silently moved inside the verified property. No fetch, disavow draft change, upload, provider or release.
