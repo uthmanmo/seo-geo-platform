@@ -59,8 +59,8 @@ export interface GoogleCoverageFact {
   /** Trusted sync state for this exact connection. */
   sync: "idle" | "importing" | "unavailable" | "stale";
   timezone?: string;
-  /** Identity the stored rows were written under. A property or revision switch starts a new lineage. */
-  observed?: { property: string; revision: number };
+  /** Provenance of the stored rows, including the report's aggregation boundary. */
+  observed?: { property: string; revision: number; reportShape: string };
   days: readonly GoogleDayFact[];
 }
 
@@ -184,7 +184,7 @@ function googleCoverage(
     connection: { property: string; revision: number } | null;
     sync: string;
     timezone?: string;
-    observed?: { property: string; revision: number };
+    observed?: { property: string; revision: number; reportShape: string };
     days: readonly GoogleDayFact[];
   } = fact;
   if (
@@ -213,11 +213,13 @@ function googleCoverage(
     property,
     revision,
   ]);
-  // A property or revision switch is a new lineage: never splice stored rows onto it.
+  // Never splice a different property, revision or report shape into this lineage.
   if (
     (f.days.length > 0 && f.observed === undefined) ||
     (f.observed !== undefined &&
-      (f.observed.property !== property || f.observed.revision !== revision))
+      (f.observed.property !== property ||
+        f.observed.revision !== revision ||
+        f.observed.reportShape !== shape))
   )
     return null;
   if (f.sync === "unavailable")

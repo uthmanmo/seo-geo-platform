@@ -101,6 +101,7 @@ it("covers only the active tenant's own audit and GA4 lineage for the same windo
       });
       if (!connection) throw new Error("expected a seeded connection");
       expect(connection).toMatchObject({ property: "properties/123" });
+      const ga4Filter = { kind: "ga4_exact_organic_host", value: "history.test" } as const;
       await expect(
         writeGoogleSnapshotFixture(db, {
           status: "candidate",
@@ -109,7 +110,7 @@ it("covers only the active tenant's own audit and GA4 lineage for the same windo
           provider: "ga4",
           revision: connection.revision,
           property: connection.property,
-          filter: { kind: "ga4_exact_organic_host", value: "history.test" },
+          filter: ga4Filter,
           timezone: "Asia/Riyadh",
           rows: [
             { day: "2024-02-28", quality: "complete", sessions: 0, keyEvents: 0 },
@@ -175,7 +176,8 @@ it("covers only the active tenant's own audit and GA4 lineage for the same windo
             ...(google.status === "available" && stored !== null
               ? {
                   timezone: google.timezone,
-                  observed: stored,
+                  // The synthetic writer above pins the only report shape used in this test.
+                  observed: { ...stored, reportShape: ga4Filter.kind },
                   days: google.rows.map((row) => ({
                     day: row.day,
                     quality: google.quality,

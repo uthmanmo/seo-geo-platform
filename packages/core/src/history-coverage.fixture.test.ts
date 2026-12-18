@@ -4,6 +4,8 @@ import { historyCoverageFixture as coverage } from "./history-coverage.fixture.t
 const scope = { workspaceId: "workspace-one", siteId: "site-one" };
 const window = { from: "2024-02-28", through: "2024-03-01" };
 const connection = { property: "properties/123", revision: 1 };
+const ga4Observed = { ...connection, reportShape: "ga4_exact_organic_host" };
+const gscObserved = { ...connection, reportShape: "gsc_origin_page_prefix" };
 
 const auditFact = (snapshots: readonly { day: string; snapshotId: string }[]) => ({
   kind: "audit" as const,
@@ -18,7 +20,7 @@ const ga4Fact = (overrides: Record<string, unknown>) => ({
   connection,
   sync: "idle" as const,
   timezone: "America/Los_Angeles",
-  observed: connection,
+  observed: ga4Observed,
   days: [],
   ...overrides,
 });
@@ -250,14 +252,14 @@ it("refuses to splice a different property or revision into the current lineage"
     coverage({
       scope,
       window,
-      google: ga4Fact({ days, observed: { property: "properties/999", revision: 1 } }),
+      google: ga4Fact({ days, observed: { ...ga4Observed, property: "properties/999" } }),
     }),
   ).toBeNull();
   expect(
     coverage({
       scope,
       window,
-      google: ga4Fact({ days, observed: { property: "properties/123", revision: 2 } }),
+      google: ga4Fact({ days, observed: { ...ga4Observed, revision: 2 } }),
     }),
   ).toBeNull();
   expect(
@@ -304,7 +306,7 @@ it("accepts a source timezone at the UTC boundary and keeps sources separate", (
     scope,
     window,
     audit: auditFact([{ day: "2024-02-29", snapshotId: "snapshot-a" }]),
-    google: ga4Fact({ kind: "gsc", days, timezone: "Pacific/Kiritimati" }),
+    google: ga4Fact({ kind: "gsc", observed: gscObserved, days, timezone: "Pacific/Kiritimati" }),
   });
   expect(result?.google).toMatchObject({
     status: "ready",
@@ -329,5 +331,21 @@ it("rejects unlabeled rows and treats all-partial rows as gaps", () => {
     status: "partial",
     observedDays: 0,
     missingDays: ["2024-02-28", "2024-02-29", "2024-03-01"],
+  });
+});
+
+it("requires the stored report shape, not just its source name and property", () => {
+  const days = [{ day: "2024-02-29", quality: "complete" as const, value: 3 }];
+  for (const observed of [
+    connection,
+    gscObserved,
+    { ...ga4Observed, reportShape: "ga4_all_traffic" },
+  ]) {
+    expect(coverage({ scope, window, google: ga4Fact({ days, observed }) })).toBeNull();
+  }
+  expect(coverage({ scope, window, google: ga4Fact({ days }) })?.google).toMatchObject({
+    status: "partial",
+    observedDays: 1,
+    earliestDay: "2024-02-29",
   });
 });
