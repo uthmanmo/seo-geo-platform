@@ -44,7 +44,7 @@ it("resolves static HTML, deduplicates anchors, separates unresolved reasons and
     zeroObservedInbound: [a.url, c.url],
     unresolved: [
       { state: "excluded_target" },
-      { state: "missing_target" },
+      { state: "unknown_crawl_coverage" },
       { state: "unknown_target" },
     ],
   });
@@ -86,5 +86,31 @@ it("rejects a cross-tenant snapshot or ambiguous duplicate page", () => {
   expect(build({ ...input, workspaceId: "other" })).toEqual({ status: "invalid_fixture" });
   expect(build({ ...input, snapshot: { ...input.snapshot, pages: [a, a] } })).toEqual({
     status: "invalid_fixture",
+  });
+});
+
+it("calls a target missing only in a complete snapshot, independent of input order", () => {
+  const source = page("/source", "رابط", '<a href="/not-listed">رابط</a>');
+  const target = `${origin}/not-listed`;
+  const run = (pages: typeof input.snapshot.pages, complete = true) =>
+    build({ ...input, snapshot: { ...input.snapshot, pages, complete } });
+  expect(run([source])).toMatchObject({
+    status: "analyzed",
+    coverage: "snapshot_complete",
+    unresolved: [{ from: source.url, to: target, state: "missing_target" }],
+  });
+  const missingHtml = page("/without-html", "عنوان");
+  expect(run([source, missingHtml])).toMatchObject({
+    status: "analyzed",
+    coverage: "partial",
+    unresolved: [{ from: source.url, to: target, state: "unknown_crawl_coverage" }],
+  });
+  expect(run([missingHtml, source])).toEqual(run([source, missingHtml]));
+  expect(run([source], false)).toMatchObject({
+    unresolved: [{ to: target, state: "unknown_crawl_coverage" }],
+  });
+  const untrustedBase = { ...b, baseUrl: "https://outside.test/" };
+  expect(run([source, untrustedBase])).toMatchObject({
+    unresolved: [{ to: target, state: "unknown_crawl_coverage" }],
   });
 });
