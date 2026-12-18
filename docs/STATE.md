@@ -21,6 +21,8 @@ Historical header (retained for reference, not the current task pointer):
 
 > Status: T1.T6 trial emails CI is green (PR #32). T1.T8 trial funnel events are merged (PR #33). All of PR #22 to #33 are merged. T0.3 (database package) is merged (PR #35, `main` `8dd1d83f302e812d41c1d61a24669179b098c636`). ADR-004 and ADR-005 are accepted on branch `docs/adr-004-005-accept` (docs PR). Next: T0.4.
 
+WO-X10 worker logging: the runtime queue error listener writes one fixed local event without inspecting or logging the error payload. The listener still absorbs a log-sink failure. No queue configuration, job payload, retry, install or monitoring change.
+
 WO-X10 readiness logging: the existing readiness endpoint keeps its no-store 200/503 bodies and timeout. Local logs now carry only `probe_failed` or `probe_timeout`, not a driver error object or message. Request correlation is still an unmounted fixture; no host, monitor, alert or provider was connected.
 
 WO-X16 Arabic review tooling: the opt-in, read-only integrity report identifies malformed CSV records and repeated IDs or catalog keys without printing copy or notes. Four synthetic tests pass. The existing sheet has one malformed record and one duplicate ID group; no verdict, string, locale or native-review flag was changed. See [the review sheet guide](reviews/arabic-review.md).
