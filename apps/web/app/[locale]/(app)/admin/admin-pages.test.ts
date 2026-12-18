@@ -4,6 +4,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const staff = { value: false };
 vi.mock("../../../../lib/staff", () => ({
   currentUserIsStaff: () => Promise.resolve(staff.value),
+  getStaffSession: () =>
+    Promise.resolve(staff.value ? { userId: "u1", emailVerified: true } : null),
+}));
+vi.mock("../../../../lib/tenancy-service", () => ({
+  getWorkspaceService: () => ({ listWorkspaces: () => Promise.resolve([]) }),
 }));
 vi.mock("../../../../lib/job-overview", () => ({
   loadJobOverview: () => Promise.resolve({ kind: "unavailable" }),
