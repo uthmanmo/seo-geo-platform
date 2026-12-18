@@ -21,6 +21,8 @@ Historical header (retained for reference, not the current task pointer):
 
 > Status: T1.T6 trial emails CI is green (PR #32). T1.T8 trial funnel events are merged (PR #33). All of PR #22 to #33 are merged. T0.3 (database package) is merged (PR #35, `main` `8dd1d83f302e812d41c1d61a24669179b098c636`). ADR-004 and ADR-005 are accepted on branch `docs/adr-004-005-accept` (docs PR). Next: T0.4.
 
+Looker audit export groundwork: a v1 data dictionary now records the tested CSV fields, snapshot grain, null-versus-zero semantics, and manual import duplication warning. It describes the existing offline contract, not a live export or Google connection. See [CSV v1](product/specs/looker-audit-csv-v1.md).
+
 Tracked SEO share of voice groundwork: the offline trend comparison requires identical cohort IDs, revisions, normalized keyword definitions and observed keyword subsets, plus chronological dates and defined shares. Equal coverage counts are insufficient when observed keywords differ. No ranking source, curve, threshold, UI or release change.
 
 Keyword Cannibalization groundwork: the offline detector now requires both query windows to match the same independently selected workspace and site, even if the windows agree on a host and cohort. Mismatches return no trace. This is not a membership check or permission grant; no ingestion, persistence, dashboard, threshold change or release.

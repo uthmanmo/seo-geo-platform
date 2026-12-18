@@ -13,6 +13,8 @@ Let an authorized workspace member download a clean, versioned CSV for manual im
 - Export bounded ranges, authorize and stream without persistent staging where practical. Apply standard CSV escaping and spreadsheet formula-injection protection for every string field. Use a fixed header and safe filename. Never embed the site's user-provided title in a header. Include a data dictionary and versioned changelog alongside documentation. Breaking changes require a new schema version, not a silent column change.
 - Guide: in Looker Studio, choose Upload CSV files and map dates, dimensions and metrics. Upload appends rather than replaces. Use a new dataset for overlapping snapshots or upload only non-overlapping windows. Provide a stable grain description so users can check for duplicates. Google-branded connector deployment, BigQuery, Sheets publishing and scheduled outbound exports are a later decision.
 
+The [audit CSV v1 data dictionary](looker-audit-csv-v1.md) describes the offline serializer, field order, row grain, null handling and version policy. No import or connector is verified.
+
 ## Acceptance and release gates
 
 - Golden synthetic CSV compares field names, row order, quoting, null vs zero, date, timezone and quality flags. Test Arabic UTF-8 values where supported, formula injection, out-of-range dates, invalid source, stale auth, cross-tenant export and empty export. Export itself should never contact a provider.
