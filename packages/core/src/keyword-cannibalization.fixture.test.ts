@@ -1,8 +1,10 @@
 import { expect, it } from "vitest";
-import { detectCannibalizationFixture as detect } from "./keyword-cannibalization.fixture.ts";
+import { detectCannibalizationFixture as detectInScope } from "./keyword-cannibalization.fixture.ts";
 
-type Window = Parameters<typeof detect>[0];
+type Window = Parameters<typeof detectInScope>[1];
+const scope = { workspaceId: "fixture-workspace", siteId: "fixture-site" };
 const cohort = {
+  ...scope,
   lineage: "a/s/gsc/r1",
   host: "example.test",
   query: "العزل الحراري",
@@ -33,6 +35,8 @@ function window(first: number, last: number, a: number, b: number): Window {
 const now = window(15, 28, 4, 2);
 const before = window(1, 14, 2, 4);
 const unknown = { status: "insufficient_evidence" };
+const detect = (recent: Window, prior: Window, config: Parameters<typeof detectInScope>[3]) =>
+  detectInScope(scope, recent, prior, config);
 
 it("flags a strong switch for an exact Arabic query and preserves the actual source URLs", () => {
   expect(detect(now, before, rule)).toMatchObject({
@@ -95,4 +99,14 @@ it("does not merge variants, sites, devices, disjoint timing or off-host URLs", 
       rule,
     ),
   ).toEqual(unknown);
+});
+
+it("does not let same-host windows establish the selected workspace or site", () => {
+  for (const wrong of [{ workspaceId: "other" }, { siteId: "other" }]) {
+    const other = { ...cohort, ...wrong };
+    expect(detect({ ...now, cohort: other }, { ...before, cohort: other }, rule)).toEqual(unknown);
+    expect(detect(now, { ...before, cohort: other }, rule)).toEqual(unknown);
+    expect(detectInScope(other, now, before, rule)).toEqual(unknown);
+  }
+  expect(detectInScope({ ...scope, siteId: "" }, now, before, rule)).toEqual(unknown);
 });

@@ -1,6 +1,10 @@
 import { firstPartyHistoryWindows, type HistoryPeriod } from "./first-party-history.ts";
 
-interface Cohort {
+interface SiteScope {
+  workspaceId: string;
+  siteId: string;
+}
+interface Cohort extends SiteScope {
   lineage: string;
   host: string;
   query: string;
@@ -93,13 +97,24 @@ function aggregate(window: QueryWindow, rule: Rule) {
   return { total, pages, leader: leader.page };
 }
 
-/** Fixture only, one exact query and cohort. No fetching, automatic actions or SEO diagnosis. */
-export function detectCannibalizationFixture(current: QueryWindow, prior: QueryWindow, rule: Rule) {
+/** Offline only. The selected scope must come from the caller's trusted context, not from the rows. */
+export function detectCannibalizationFixture(
+  selectedSite: SiteScope,
+  current: QueryWindow,
+  prior: QueryWindow,
+  rule: Rule,
+) {
   const insufficient = { status: "insufficient_evidence" } as const;
   const a = current.cohort;
   const b = prior.cohort;
   const windows = firstPartyHistoryWindows(current.period);
   if (
+    !selectedSite.workspaceId ||
+    !selectedSite.siteId ||
+    a.workspaceId !== selectedSite.workspaceId ||
+    b.workspaceId !== selectedSite.workspaceId ||
+    a.siteId !== selectedSite.siteId ||
+    b.siteId !== selectedSite.siteId ||
     windows?.length !== 14 ||
     windows.prior.from !== prior.period.from ||
     windows.prior.through !== prior.period.through ||
