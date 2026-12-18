@@ -8,10 +8,10 @@ import {
   type TestCluster,
   type TestDatabase,
 } from "@seo-geo/db/test-db";
-import { diffLastCompletedRuns } from "@seo-geo/db/sites";
+import { diffCompletedRun } from "@seo-geo/db/sites";
 import { withMember } from "@seo-geo/tenancy";
 
-// US-1.4 slice B: the what-changed diff compares the two newest completed runs per code.
+// US-1.4: the comparison is anchored to the run the customer sees.
 
 let cluster: TestCluster;
 let db: TestDatabase;
@@ -21,8 +21,8 @@ const ids = { owner: randomUUID(), ws: randomUUID(), site: randomUUID() };
 async function completedRun(
   daysAgo: number,
   findings: readonly (readonly [string, string])[],
-): Promise<void> {
-  await withClient(db.admin, async (c) => {
+): Promise<string> {
+  return withClient(db.admin, async (c) => {
     const run = await c.query<{ id: string }>(
       `insert into sv_audit_runs (workspace_id, site_id, created_at)
        values ($1, $2, now() - make_interval(days => $3)) returning id`,
@@ -44,11 +44,12 @@ async function completedRun(
       `update sv_audit_runs set status = 'completed', pages_found = $2, finished_at = now() - make_interval(days => $3) + interval '2 minutes' where id = $1`,
       [runId, findings.length, daysAgo],
     );
+    return runId;
   });
 }
 
-const diff = () =>
-  withMember(pool, ids.owner, ids.ws, "viewer", (c) => diffLastCompletedRuns(c, ids.ws, ids.site));
+const diff = (runId: string, siteId = ids.site) =>
+  withMember(pool, ids.owner, ids.ws, "viewer", (c) => diffCompletedRun(c, ids.ws, siteId, runId));
 
 beforeAll(async () => {
   cluster = await startTestCluster();
@@ -76,49 +77,50 @@ afterAll(async () => {
   await cluster.stop();
 });
 
-describe("diffLastCompletedRuns", () => {
-  it("is null before two completed runs exist", async () => {
-    expect(await diff()).toBeNull();
-    await completedRun(1, [["https://diff.example.test/", "title_missing"]]);
-    expect(await diff()).toBeNull();
-  });
-
-  it("compares the two newest completed runs per code with distinct page counts", async () => {
-    // Older run: title_missing on /+a, noindex on /b, viewport_missing on /d.
-    await completedRun(8, [
+describe("diffCompletedRun", () => {
+  it("compares the displayed completed run even when a newer result exists", async () => {
+    expect(await diff(randomUUID())).toBeNull();
+    const previous = await completedRun(8, [
       ["https://diff.example.test/", "title_missing"],
       ["https://diff.example.test/a", "title_missing"],
       ["https://diff.example.test/b", "noindex"],
-      ["https://diff.example.test/d", "viewport_missing"],
     ]);
-    // Newer run (overwrites the first one as the newest): title_missing only on /, h1_missing new.
-    await withClient(db.admin, (c) =>
-      c.query(
-        "delete from sv_audit_findings where code = 'title_missing' and created_at > now() - interval '2 days'",
-      ),
-    );
-    const d = await diff();
-    expect(d).not.toBeNull();
-    if (d === null) return;
-    // Newest has no findings left (the only finding was deleted above): everything is resolved.
-    expect(d.totalAfter).toBe(0);
-    expect(d.totalBefore).toBe(4);
-    expect(d.newCodes).toEqual([]);
-    const codes = d.resolvedCodes.map((r) => r.code).sort();
-    expect(codes).toEqual(["noindex", "title_missing", "viewport_missing"]);
-    const title = d.resolvedCodes.find((r) => r.code === "title_missing");
-    expect(title?.pages).toBe(2); // two distinct pages in the older run
+    expect(await diff(previous)).toBeNull();
+    const displayed = await completedRun(2, [["https://diff.example.test/", "h1_missing"]]);
+    const newer = await completedRun(1, [["https://diff.example.test/", "viewport_missing"]]);
+    expect(await diff(displayed)).toMatchObject({
+      previousRunId: previous,
+      totalBefore: 3,
+      totalAfter: 1,
+      newCodes: [{ code: "h1_missing", pages: 1 }],
+      resolvedCodes: [
+        { code: "noindex", pages: 1 },
+        { code: "title_missing", pages: 2 },
+      ],
+    });
+    expect(await diff(newer)).toMatchObject({
+      previousRunId: displayed,
+      newCodes: [{ code: "viewport_missing", pages: 1 }],
+    });
+    const empty = await completedRun(0, []);
+    expect(await diff(empty)).toMatchObject({
+      previousRunId: newer,
+      totalAfter: 0,
+      newCodes: [],
+      resolvedCodes: [{ code: "viewport_missing", pages: 1 }],
+    });
+    expect(await diff(displayed, randomUUID())).toBeNull();
   });
 
-  it("ignores runs that are not completed", async () => {
-    await withClient(db.admin, async (c) => {
-      const run = await c.query<{ id: string }>(
+  it("does not use a queued run as the report anchor", async () => {
+    const run = await withClient(db.admin, (c) =>
+      c.query<{ id: string }>(
         "insert into sv_audit_runs (workspace_id, site_id, status) values ($1,$2,'queued') returning id",
         [ids.ws, ids.site],
-      );
-      expect(run.rows[0]?.id).toBeTruthy();
-    });
-    const d = await diff();
-    expect(d).not.toBeNull(); // still the same two completed runs
+      ),
+    );
+    const id = run.rows[0]?.id;
+    if (!id) throw new Error("Expected a fictional queued run");
+    expect(await diff(id)).toBeNull();
   });
 });
