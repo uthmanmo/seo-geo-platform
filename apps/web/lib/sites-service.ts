@@ -185,12 +185,13 @@ const verifier = createVerifier({
 });
 
 /**
- * Reads the pending challenge, checks the user's own site over the network, then records the
+ * Reads the selected site's pending challenge, checks that site, then records the
  * outcome. The read and the record are two short transactions: a slow site never holds one open.
  */
 export async function runSiteCheck(
   userId: string,
   workspaceId: string,
+  siteId: string,
   verificationId: string,
   pool: pg.Pool = getPool(),
 ): Promise<CheckResult> {
@@ -198,9 +199,11 @@ export async function runSiteCheck(
   try {
     pending = await withMember(pool, userId, workspaceId, "admin", async (client) => {
       const verification = await getVerification(client, workspaceId, verificationId);
-      if (verification?.status !== "pending") return null;
-      const site = await getSite(client, workspaceId, verification.siteId);
-      return site === null ? null : { domain: site.domain, verification };
+      if (verification?.status !== "pending" || verification.siteId !== siteId) return null;
+      const site = await getSite(client, workspaceId, siteId);
+      return site === null || site.status === "archived"
+        ? null
+        : { domain: site.domain, verification };
     });
   } catch (error) {
     if (error instanceof TenantError) return { ok: false, error: "forbidden" };

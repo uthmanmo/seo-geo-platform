@@ -87,7 +87,7 @@ export async function runCheckAction(
   if (!(await withinLimit(RULES.siteCheck, context.userId))) {
     redirect(`${page}?error=rateLimited`);
   }
-  const result = await runSiteCheck(context.userId, context.workspaceId, id);
+  const result = await runSiteCheck(context.userId, context.workspaceId, siteId, id);
   if (!result.ok) {
     redirect(`${page}?error=${result.error === "not_found" ? "generic" : result.error}`);
   }

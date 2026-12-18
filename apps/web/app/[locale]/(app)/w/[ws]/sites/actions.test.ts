@@ -76,7 +76,7 @@ beforeEach(() => {
     ) => run(boundary.client),
   );
   setPending("meta_tag");
-  boundary.getSite.mockResolvedValue({ domain });
+  boundary.getSite.mockResolvedValue({ domain, status: "pending" });
   boundary.recordVerification.mockImplementation(
     (_client: unknown, data: { outcome: { ok: boolean } }) =>
       Promise.resolve(data.outcome.ok ? "verified" : "failed"),
@@ -122,6 +122,20 @@ describe("Check action for the meta-tag ownership method", () => {
       now: expect.any(Date) as unknown,
       outcome: code === null ? { ok: true } : { ok: false, code },
     });
+  });
+
+  it("only checks a pending challenge scoped to the displayed active site", async () => {
+    boundary.getVerification.mockResolvedValueOnce({
+      status: "pending",
+      siteId: "different-fixture-site",
+    });
+    await expect(check()).rejects.toThrow(`REDIRECT ${page}?error=generic`);
+    expect(boundary.getSite).not.toHaveBeenCalled();
+    boundary.getSite.mockResolvedValueOnce({ domain, status: "archived" });
+    await expect(check()).rejects.toThrow(`REDIRECT ${page}?error=generic`);
+    expect(boundary.safeFetch).not.toHaveBeenCalled();
+    expect(boundary.resolveTxt).not.toHaveBeenCalled();
+    expect(boundary.recordVerification).not.toHaveBeenCalled();
   });
 
   it("does not recheck or change a finalized challenge", async () => {
