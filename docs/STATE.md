@@ -21,6 +21,8 @@ Historical header (retained for reference, not the current task pointer):
 
 > Status: T1.T6 trial emails CI is green (PR #32). T1.T8 trial funnel events are merged (PR #33). All of PR #22 to #33 are merged. T0.3 (database package) is merged (PR #35, `main` `8dd1d83f302e812d41c1d61a24669179b098c636`). ADR-004 and ADR-005 are accepted on branch `docs/adr-004-005-accept` (docs PR). Next: T0.4.
 
+Internal linking URL handling: the static fixture accepts only same-origin HTTPS web URLs with valid percent escapes. Object URLs do not count as a base or destination even when they report the same origin. Relative HTTPS links still resolve against the recorded page or base, and fragments do not create additional edges. No crawler, provider or page behavior changed.
+
 Internal linking groundwork: an absent link target is labeled missing only in a complete static snapshot. If source material or coverage is incomplete, it is labeled unknown crawl coverage; known excluded targets and known targets of unknown eligibility stay separate. No crawler, page or CMS write changed.
 
 Content decline groundwork: the offline fixture can add same-calendar prior-year context only when exact scope, source lineage, timezone and complete equal-length evidence agree. Leap-day mismatch or missing data omits the comparison. The adjacent-window signal is unchanged; no new threshold, cause claim, data connection, alert or release.
