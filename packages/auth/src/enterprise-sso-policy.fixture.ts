@@ -33,6 +33,8 @@ interface ConsumedState extends Binding {
 
 /** Offline policy illustration. Does not verify a token, consume state, link accounts or issue sessions. */
 export function enterpriseSsoFixtureDecision(input: {
+  /** Fixture scope from the selected workspace at entry, independent of returned records. */
+  expectedWorkspaceId: string;
   state: ConsumedState | null;
   startBinding: string;
   now: number;
@@ -41,15 +43,23 @@ export function enterpriseSsoFixtureDecision(input: {
   link: IdentityLink | null;
   member: ActiveMember | null;
 }) {
-  const { state, config, identity, link, member, startBinding, now } = input;
+  const { expectedWorkspaceId, state, config, identity, link, member, startBinding, now } = input;
   const denied = { status: "denied" } as const;
-  if (!state || !config?.enabledInFixture || !identity || !link?.active || !member?.active)
+  if (
+    !state ||
+    config?.enabledInFixture !== true ||
+    !identity ||
+    link?.active !== true ||
+    member?.active !== true ||
+    typeof member.stepUpRequired !== "boolean"
+  )
     return denied;
   if (
     !startBinding ||
     !state.nonce ||
     !identity.subject ||
-    !config.workspaceId ||
+    !expectedWorkspaceId ||
+    config.workspaceId !== expectedWorkspaceId ||
     !config.issuer ||
     !config.clientId ||
     !member.userId ||
