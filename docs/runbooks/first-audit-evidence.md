@@ -16,4 +16,6 @@ Snapshot: 2026-12-15. This records evidence for the [private rehearsal checklist
 1. **Private synthetic preview:** record candidate commit and environment, capture positive owner access and authenticated hosting-layer denial to a signed-out viewer, then verify readiness and the signed-in path there with synthetic data. Record each check separately; leave anything not observed as `UNVERIFIED`. Keep crawler, live mail and external providers off.
 2. **Separately approved real rehearsal:** record the exact controlled target, approved ownership method and limits, one-run authority, and the stop control and operator. Verify the runtime one-site gate before dispatch. Keep one record of ownership outcome, dispatch count, result, credits and stop evidence. Do not record proof tokens, credentials or private URLs in this repository.
 
+The [offline checklist fixture](../../packages/core/src/first-audit-preview-evidence.fixture.ts) tests private-preview evidence completeness with fictional inputs only. It cannot authenticate a receipt or measure a host. A complete fixture is ready for human review only; it cannot satisfy the separate real owned-site rehearsal or release gates.
+
 A green CI run, local boot, a sample result, or an in-memory admission cannot substitute for the evidence above. No launch date or approval is implied.
