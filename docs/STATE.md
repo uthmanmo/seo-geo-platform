@@ -2,6 +2,8 @@
 
 Status: T1.T6 trial emails CI is green (PR #32). T1.T8 trial funnel events are merged (PR #33). All of PR #22 to #33 are merged. T0.3 (database package) is merged (PR #35, `main` `8dd1d83f302e812d41c1d61a24669179b098c636`). ADR-004 and ADR-005 are accepted on branch `docs/adr-004-005-accept` (docs PR). Next: T0.4.
 
+Admin Workspaces: staff with a verified session can read the name, slug and role of workspaces they already belong to. Reuses tenant-scoped reads with no new grants or account actions. Fleet-wide admin and all workspace controls are still open. Three new Arabic strings await review. See [security review](security-reviews/admin-workspaces-member-overview.md).
+
 Arabic review: the owner approved the 190 catalog strings still marked `pending owner review` in one batch on 2026-12-16. Their verdicts are `ok` with the batch provenance in the notes; the Arabic text itself is unchanged. Batch approval, not a line-by-line proofread, so `ARABIC_NEEDS_NATIVE_REVIEW` stays `true` and the review sheet tracks the remaining state.
 
 First release, verified-site audit: the local audit proof now also rehearses the meta-tag ownership method. The browser challenge form is driven with `meta_tag` selected, then the injected verifier refuses a homepage without the tag (`not_found`) and a tag with different content (`mismatch`), and verifies the exact tag served from a scratch fixture file. No network, runtime or policy change; the `dns_txt` and `html_file` variants still pass unchanged.

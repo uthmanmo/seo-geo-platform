@@ -29,6 +29,9 @@
     "unlock": "Unlock account"
   },
   "workspaces": {
-    "title": "Workspaces"
+    "empty": "You do not belong to any workspaces.",
+    "scope": "Shows only workspaces you belong to.",
+    "title": "Workspaces",
+    "unavailable": "The workspace list is unavailable."
   }
 }

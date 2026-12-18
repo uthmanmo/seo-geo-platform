@@ -1,0 +1,7 @@
+# Staff Workspaces: membership-scoped overview
+
+This adds a read-only page, not organization-wide support access. The server resolves one authenticated session and checks verified email and current staff membership before reading. The same session identity goes to the existing WorkspaceService list method. That method runs under existing PostgreSQL tenant policies and restricts the query to the caller's memberships; no new grants, migrations, database read method, user-supplied actor, or write path are added. The page is dynamic and does not cache workspace results across requests.
+
+Only workspace name, slug and membership role are displayed. No customer contacts, plan, balance, MRR, invoices or other-account data are selected for this screen. An unavailable list displays fixed copy without error details and is distinct from an empty list. Names and slugs render as text. The test uses fictional data and verifies the staff check, call ordering, session identity, no controls and the failure path; the existing tenancy integration suite tests the real membership-scoped query with separate workspaces. This is a code self-review, not a separate security assessment or hosted visual approval.
+
+Fleet-wide support access, workspace suspension, transfer, plan changes, internal notes and customer billing remain outside this slice. No runtime flag, provider, account, deployment or data change.
