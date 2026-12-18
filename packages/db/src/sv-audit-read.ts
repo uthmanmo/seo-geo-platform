@@ -28,7 +28,7 @@ export async function latestRun(
   const r = await db.query(
     `select id, status, pages_found, failure_code, created_at, started_at, finished_at
        from sv_audit_runs where site_id = $1 and workspace_id = $2
-      order by created_at desc limit 1`,
+      order by created_at desc, id desc limit 1`,
     [siteId, workspaceId],
   );
   const row = r.rows[0];
@@ -71,7 +71,7 @@ export async function recentRuns(
   const r = await db.query(
     `select id, status, pages_found, failure_code, created_at, started_at, finished_at
        from sv_audit_runs where site_id = $1 and workspace_id = $2
-      order by created_at desc limit $3`,
+      order by created_at desc, id desc limit $3`,
     [siteId, workspaceId, n],
   );
   return r.rows.map((row) => toRun(row));

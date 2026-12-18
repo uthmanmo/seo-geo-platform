@@ -4,7 +4,7 @@
 import { resolveTxt } from "node:dns/promises";
 import type pg from "pg";
 import { readWorkspacePlan, type WorkspacePlan } from "@seo-geo/credits";
-import { diffLastCompletedRuns, type RunDiff } from "@seo-geo/db/sites";
+import { diffCompletedRun, type RunDiff } from "@seo-geo/db/sites";
 import { safeFetch } from "@seo-geo/core/net";
 import {
   createVerifier,
@@ -19,7 +19,6 @@ import {
   DomainTakenError,
   getSite,
   getVerification,
-  latestRun,
   recentRuns,
   latestVerification,
   listSites,
@@ -257,7 +256,7 @@ export interface SiteAudit {
   creditsCharged: number | null;
   /** The workspace plan (drives the audit page cap shown before a start). */
   plan: WorkspacePlan;
-  /** US-1.4: what changed between the two newest completed runs; null when run is not completed. */
+  /** US-1.4: what changed from the preceding completed run to the displayed run. */
   diff: RunDiff | null;
 }
 
@@ -271,8 +270,8 @@ export async function getSiteAudit(
   return withMember(getPool(), userId, workspaceId, "viewer", async (client) => {
     const site = await getSite(client, workspaceId, siteId);
     if (site === null) return null;
-    const run = await latestRun(client, workspaceId, siteId);
     const runs = await recentRuns(client, workspaceId, siteId, RECENT_RUNS);
+    const run = runs[0] ?? null;
     if (run?.status !== "completed") {
       return {
         site,
@@ -296,7 +295,7 @@ export async function getSiteAudit(
       truncated: found.total > found.rows.length,
       creditsCharged: await runCreditsCharged(client, workspaceId, run.id),
       plan,
-      diff: await diffLastCompletedRuns(client, workspaceId, siteId),
+      diff: await diffCompletedRun(client, workspaceId, siteId, run.id),
     };
   });
 }
