@@ -113,3 +113,23 @@ it("does not silently drop rows or accept over-limit input", () => {
   expect(intake(scope, scope, bytes(csv))).toEqual({ status: "over_limit" });
   expect(intake(scope, scope, new Uint8Array(200001))).toEqual({ status: "over_limit" });
 });
+
+it("normalizes the host and drops fragments without rewriting imported paths or queries", () => {
+  const rows = [
+    "source_url,target_url",
+    `https://REFERRER.test/path?a=1&b=2#mark,${root}entry`,
+    `https://referrer.test/path?b=2&a=1,${root}entry`,
+    `https://referrer.test/folder/../path?a=1&b=2,${root}entry`,
+    `https://referrer.test/path,https://example.test/other/../blog/entry`,
+    `https://referrer.test/path?q=%,${root}entry`,
+    `https://مرجع.test/دليل,${root}دليل`,
+  ];
+  const r = intake(scope, scope, bytes(rows.join("\n")));
+  expect(r).toMatchObject({ status: "review_only", duplicates: 0, rejectedDataRows: [3, 4, 5] });
+  if (r.status !== "review_only") throw new Error(r.status);
+  expect(r.evidence.map(({ source, target }) => [source, target])).toEqual([
+    ["https://referrer.test/path?a=1&b=2", `${root}entry`],
+    ["https://referrer.test/path?b=2&a=1", `${root}entry`],
+    [new URL("https://مرجع.test/دليل").href, new URL(`${root}دليل`).href],
+  ]);
+});
