@@ -24,6 +24,10 @@ Scope: `packages/core/src/log.ts`, `apps/web/lib/{health,logger}.ts`, `/api/heal
 - No Sentry and no uptime monitor yet. Both need an external account or an outbound connection, so they wait for the user's decision (T0.13 part 2).
 - `/api/readyz` is public and cheap; it has no rate limit. It reveals only up or down.
 
+## WO-X10 worker queue error logging
+
+The runtime worker still emits a local `queue error` event, but the listener does not send the error object, message, name or driver metadata to the logger. Synthetic tests assert that connection details are not logged and that a failing sink cannot take down the listener. Queue installation, retry policy, worker startup and external monitoring are unchanged.
+
 ## WO-X10 offline correlation fixture
 
 A test-only readiness probe generates a fresh server-side UUID and adds it to the no-store response header. For failures, a fixed 503 and one local structured log share that ID. The fixture accepts no request, caller ID, header or ambient log fields, and never passes the probe error to the logger. Tests exercise a synthetic error that a credential-shape filter would not catch, plus distinct IDs and no failure log on success. The request ID and correlation behavior are not mounted on the actual health routes. The DB timeout policy is unchanged. Before mounting any correlation, verify proxy/header handling and route contracts; choose the monitor and alert owner separately. No tracking provider or alert is connected.

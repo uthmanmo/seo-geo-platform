@@ -11,10 +11,11 @@ describe("bossErrorListener", () => {
     const line = JSON.parse(lines[0] ?? "{}") as { level: string; msg: string; error: unknown };
     expect(line.level).toBe("error");
     expect(line.msg).toBe("queue error");
-    expect(JSON.stringify(line.error)).toContain("connection lost");
+    expect(line).not.toHaveProperty("error");
+    expect(lines[0]).not.toContain("connection lost");
   });
 
-  it("redacts a connection string and a bearer token inside the error message", () => {
+  it("does not pass details from queue errors to the logger", () => {
     const lines: string[] = [];
     const listener = bossErrorListener(createLogger({ sink: (l) => lines.push(l) }));
     listener(
@@ -25,6 +26,8 @@ describe("bossErrorListener", () => {
     const text = lines.join("");
     expect(text).not.toContain("s3cr3tpass");
     expect(text).not.toContain("abcdef123456789");
+    expect(text).not.toContain("db.internal");
+    expect(text).not.toContain("connect failed");
   });
 
   it("never throws, even when the log sink throws or the value is odd", () => {
