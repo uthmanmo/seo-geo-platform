@@ -26,7 +26,14 @@ const xml = (text: string) =>
   );
 
 function exactUrl(raw: string, host: string) {
-  if (!raw.startsWith(`https://${host}/`) || raw.length >= 2048 || /\s/.test(raw)) return null;
+  // A URL parser can preserve a bare percent. Accept only complete hex escapes in the input.
+  if (
+    !raw.startsWith(`https://${host}/`) ||
+    raw.length >= 2048 ||
+    /\s/.test(raw) ||
+    /%(?![0-9a-f]{2})/i.test(raw)
+  )
+    return null;
   try {
     const u = new URL(raw);
     if (

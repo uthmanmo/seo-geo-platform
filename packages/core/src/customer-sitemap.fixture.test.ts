@@ -97,3 +97,46 @@ it("does not let a reviewed import override known noindex evidence", () => {
     preview: { total: 0, excluded: { non_indexable: 2 } },
   });
 });
+
+it("keeps valid percent escapes exactly and excludes malformed ones in paths and queries", () => {
+  const valid = `${root}alpha%2fb?q=%25&x=%2B`;
+  const r = build({
+    verifiedHost,
+    candidates: [
+      imported(valid, true),
+      ...[`${root}end%`, `${root}%a?q=2`, `${root}search?q=%q1`].map((url) => imported(url, true)),
+    ],
+  });
+  expect(r).toMatchObject({
+    status: "ready",
+    preview: { total: 1, excluded: { invalid_url: 3 }, items: [{ url: valid }] },
+  });
+  if (r.status !== "ready") throw new Error(r.status);
+  expect(r.xml).toContain("alpha%2fb?q=%25&amp;x=%2B");
+});
+
+it("enforces the loc character bound without normalizing or shortening a URL", () => {
+  const inside = root + "a".repeat(2047 - root.length);
+  const outside = inside + "b";
+  expect(
+    build({ verifiedHost, candidates: [imported(inside, true), imported(outside, true)] }),
+  ).toMatchObject({
+    status: "ready",
+    preview: { total: 1, excluded: { invalid_url: 1 }, items: [{ url: inside }] },
+  });
+});
+
+it("keeps the full allowed row count but withholds XML over the post-escaping byte limit", () => {
+  const bounded = Array.from({ length: 1000 }, (_, i) =>
+    imported(`${root}path-${String(i)}`, true),
+  );
+  expect(build({ verifiedHost, candidates: bounded })).toMatchObject({
+    status: "ready",
+    preview: { total: 1000 },
+  });
+  const expensive = Array.from({ length: 1000 }, (_, i) =>
+    imported(`${root}path-${String(i)}?q=${"&".repeat(600)}`, true),
+  );
+  expect(expensive.reduce((n, candidate) => n + candidate.url.length, 0)).toBeLessThan(2_000_000);
+  expect(build({ verifiedHost, candidates: expensive })).toEqual({ status: "over_limit" });
+});

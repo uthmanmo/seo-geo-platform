@@ -21,6 +21,8 @@ Historical header (retained for reference, not the current task pointer):
 
 > Status: T1.T6 trial emails CI is green (PR #32). T1.T8 trial funnel events are merged (PR #33). All of PR #22 to #33 are merged. T0.3 (database package) is merged (PR #35, `main` `8dd1d83f302e812d41c1d61a24669179b098c636`). ADR-004 and ADR-005 are accepted on branch `docs/adr-004-005-accept` (docs PR). Next: T0.4.
 
+Customer sitemap groundwork: the local generator excludes malformed percent escapes and preserves valid escapes as entered. Tests cover the 2,048-character `<loc>` exclusion, the 1,000-row fixture cap, and refusal rather than truncation when escaped XML exceeds the byte cap. No UI, provider, audit-backed input or submission change.
+
 WO-X19 support/incident handoff: the support runbook now leads with email-only support on business days, no fixed SLA and no configured address. It distinguishes session or ownership troubleshooting, audit/ledger state and incident escalation. Draft response windows are retained as historical only. No staffed drill, host, inbox or external notice was set up.
 
 First-audit evidence: a test-only private-preview checklist requires distinct hosting access and denial receipts, plus application readiness and signed-in receipts, all for one build and environment. This is a synthetic completeness check, not a hosted result or approval. Real rehearsal and go-live gates remain separate.
