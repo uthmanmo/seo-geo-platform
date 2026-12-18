@@ -22,6 +22,23 @@ function webUrl(raw: string) {
     return null;
   }
 }
+function importedUrl(raw: string) {
+  const normalized = webUrl(raw);
+  if (!normalized) return null;
+  const suffix = /^https?:\/\/[^/?#]+([^#]*)/i.exec(raw)?.[1];
+  if (suffix === undefined || /%(?![0-9a-f]{2})/i.test(suffix)) return null;
+  try {
+    const pathAndQuery = suffix.startsWith("/") ? suffix : `/${suffix}`;
+    const encoded = pathAndQuery.replace(/[^\p{ASCII}]/gu, (character) =>
+      encodeURIComponent(character),
+    );
+    // Host normalization and dropping fragments are allowed; path/query rewrites are not.
+    return normalized.slice(new URL(normalized).origin.length) === encoded ? normalized : null;
+  } catch {
+    return null;
+  }
+}
+
 function propertyScope(property: string) {
   const normalized = webUrl(property);
   if (
@@ -88,8 +105,8 @@ export function importBacklinksFixture(scope: Scope, verified: Scope | null, byt
     let duplicates = 0;
     for (const [i, row] of rows.entries()) {
       const [rawSource = "", rawTarget = "", rawDate = "", rawLabel = ""] = row;
-      const source = webUrl(rawSource);
-      const target = webUrl(rawTarget);
+      const source = importedUrl(rawSource);
+      const target = importedUrl(rawTarget);
       const observedOn = rawDate ? observationDate(rawDate) : null;
       const label = rawLabel || null;
       if (
