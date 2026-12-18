@@ -8,6 +8,7 @@ const binding = {
   clientId: "client-fixture",
 };
 const input = {
+  expectedWorkspaceId: binding.workspaceId,
   state: {
     ...binding,
     nonce: "nonce-fixture",
@@ -77,4 +78,26 @@ it("never substitutes email or IdP membership for a workspace-scoped link and lo
     { member: { ...input.member, userId: "other" } },
   ])
     expect(check({ ...input, ...patch })).toEqual(denied);
+});
+
+it("requires independent selected-workspace scope even when all returned records agree", () => {
+  const other = "other-fixture-workspace";
+  expect(check({ ...input, expectedWorkspaceId: other })).toEqual(denied);
+  expect(check({ ...input, expectedWorkspaceId: "" })).toEqual(denied);
+  expect(
+    check({
+      ...input,
+      state: { ...input.state, workspaceId: other },
+      config: { ...input.config, workspaceId: other },
+      link: { ...input.link, workspaceId: other },
+      member: { ...input.member, workspaceId: other },
+    }),
+  ).toEqual(denied);
+});
+
+it("does not infer active access or missing step-up evidence from malformed fixture records", () => {
+  const patch = { ...input, member: { ...input.member, stepUpRequired: undefined } };
+  expect(check(patch as unknown as Parameters<typeof check>[0])).toEqual(denied);
+  const wrongFlag = { ...input, config: { ...input.config, enabledInFixture: "true" } };
+  expect(check(wrongFlag as unknown as Parameters<typeof check>[0])).toEqual(denied);
 });
