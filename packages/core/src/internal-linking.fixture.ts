@@ -12,10 +12,11 @@ interface Page {
 }
 const keyOrder = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 function urlOnOrigin(value: string, origin: string, base?: string) {
-  if (!value || value.length > 2048) return null;
+  if (!value || value.length > 2048 || /%(?![0-9a-f]{2})/i.test(value)) return null;
   try {
     const url = new URL(value, base);
-    if (url.origin !== origin || url.username || url.password) return null;
+    if (url.protocol !== "https:" || url.origin !== origin || url.username || url.password)
+      return null;
     url.hash = "";
     return url.href.length <= 2048 ? url.href : null;
   } catch {

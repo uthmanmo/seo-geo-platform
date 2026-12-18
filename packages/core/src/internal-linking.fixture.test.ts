@@ -114,3 +114,38 @@ it("calls a target missing only in a complete snapshot, independent of input ord
     unresolved: [{ to: target, state: "unknown_crawl_coverage" }],
   });
 });
+
+it("keeps only HTTPS anchors with exact origin and valid escapes", () => {
+  const source = {
+    ...page(
+      "/nested/source",
+      "دليل",
+      `<a href="next%20page#section">page</a>
+      <a href="blob:${origin}/local-file">preview</a>
+      <a href="tel:000">call</a>
+      <a href="/malformed%q1">malformed</a>`,
+    ),
+    baseUrl: `${origin}/manual/`,
+  };
+  const target = page("/manual/next%20page", "التالي", "");
+  const run = (rows: Parameters<typeof build>[0]["snapshot"]["pages"]) =>
+    build({ ...input, snapshot: { ...input.snapshot, pages: rows } });
+  expect(run([source, target])).toMatchObject({
+    status: "analyzed",
+    coverage: "snapshot_complete",
+    graph: [
+      { url: target.url, incoming: [source.url] },
+      { url: source.url, incoming: [] },
+    ],
+    unresolved: [],
+  });
+  expect(run([{ ...source, baseUrl: `blob:${origin}/manual/` }, target])).toMatchObject({
+    status: "analyzed",
+    coverage: "partial",
+    graph: [
+      { url: target.url, incoming: [] },
+      { url: source.url, incoming: [] },
+    ],
+    unresolved: [],
+  });
+});
