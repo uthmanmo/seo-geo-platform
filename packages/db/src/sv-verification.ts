@@ -48,8 +48,8 @@ export type Recorded = "verified" | "failed" | "expired" | "domain_already_verif
 
 /**
  * Records one check result. A verification that is not pending is final and is refused.
- * On success the site becomes verified, unless another workspace already verified the same domain
- * (a database rule): then the check is recorded as failed with domain_already_verified.
+ * Success marks a pending site verified, or advances the accepted proof timestamp on an already
+ * verified site. If another workspace verified the domain, the check records domain_already_verified.
  */
 export async function recordVerification(
   db: Queryable,
@@ -85,12 +85,12 @@ export async function recordVerification(
   try {
     const site = await db.query(
       `update sv_sites set status = 'verified', verified_at = $2
-        where id = $1 and status = 'pending'`,
+        where id = $1 and (status = 'pending' or (status = 'verified' and verified_at < $2))`,
       [row.site_id, now],
     );
     if (site.rowCount === 0) {
       await db.query("rollback to savepoint sv_verify");
-      throw new Error("site is not pending or not allowed to be verified");
+      throw new Error("site cannot accept this verification");
     }
     const v = await db.query(
       `update sv_site_verifications set status = 'verified', checked_at = $2, verified_at = $2
