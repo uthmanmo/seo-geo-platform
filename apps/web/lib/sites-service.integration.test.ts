@@ -59,19 +59,19 @@ afterAll(async () => {
 
 describe("runSiteCheck refusals (no network)", () => {
   it("a viewer is refused", async () => {
-    expect(await runSiteCheck(ids.viewer, ids.ws, ids.ver, pool)).toEqual({
+    expect(await runSiteCheck(ids.viewer, ids.ws, ids.site, ids.ver, pool)).toEqual({
       ok: false,
       error: "forbidden",
     });
   });
   it("a stranger to the workspace is refused", async () => {
-    expect(await runSiteCheck(randomUUID(), ids.ws, ids.ver, pool)).toEqual({
+    expect(await runSiteCheck(randomUUID(), ids.ws, ids.site, ids.ver, pool)).toEqual({
       ok: false,
       error: "forbidden",
     });
   });
   it("an unknown verification id is not found", async () => {
-    expect(await runSiteCheck(ids.owner, ids.ws, randomUUID(), pool)).toEqual({
+    expect(await runSiteCheck(ids.owner, ids.ws, ids.site, randomUUID(), pool)).toEqual({
       ok: false,
       error: "not_found",
     });
@@ -88,7 +88,7 @@ describe("runSiteCheck refusals (no network)", () => {
         [other, ids.owner],
       );
     });
-    expect(await runSiteCheck(ids.owner, other, ids.ver, pool)).toEqual({
+    expect(await runSiteCheck(ids.owner, other, ids.site, ids.ver, pool)).toEqual({
       ok: false,
       error: "not_found",
     });
