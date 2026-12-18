@@ -75,3 +75,49 @@ it("refuses changed lineage, segments and unauthorized or cross-tenant rows", ()
   ])
     expect(check({ ...input, ...patch })).toEqual({ status: "unavailable" });
 });
+
+it("adds complete same-calendar prior-year context without changing the primary signal", () => {
+  const previousYear = fixture(["2023-03-01", "2023-03-02", "2023-03-03"], [5, 5, 5]);
+  expect(check({ ...input, previousYear })).toMatchObject({
+    status: "observed_decline",
+    cause: "not_assessed",
+    trace: {
+      change: { absoluteClicks: -15 },
+      yearOverYear: {
+        period: previousYear.period,
+        change: { absoluteClicks: 0, relativeClicks: 0 },
+      },
+    },
+  });
+  expect(
+    check({
+      ...input,
+      previousYear: fixture(["2023-03-01", "2023-03-02", "2023-03-03"], [0, 0, 0]),
+    }),
+  ).toMatchObject({
+    trace: { yearOverYear: { change: { absoluteClicks: 15, relativeClicks: null } } },
+  });
+});
+
+it("withholds seasonal context when date, scope, timezone or coverage does not match", () => {
+  const previousYear = fixture(["2023-03-01", "2023-03-02", "2023-03-03"], [5, 5, 5]);
+  for (const invalid of [
+    { ...previousYear, scope: { ...scope, workspaceId: "other" } },
+    { ...previousYear, lineage: "changed" },
+    { ...previousYear, timezone: "UTC" },
+    { ...previousYear, rows: previousYear.rows.slice(1) },
+    fixture(["2023-03-02", "2023-03-03", "2023-03-04"], [5, 5, 5]),
+  ]) {
+    expect(check({ ...input, previousYear: invalid })).toEqual(check(input));
+  }
+});
+
+it("does not shift a leap-day comparison or silently compare unequal seasonal windows", () => {
+  const current = fixture(["2024-02-28", "2024-02-29", "2024-03-01"], [5, 5, 5]);
+  const prior = fixture(["2024-02-25", "2024-02-26", "2024-02-27"], [10, 10, 10]);
+  const previousYear = fixture(["2023-02-28", "2023-03-01"], [5, 5]);
+  const leapInput = { ...input, current, prior };
+  const primary = check(leapInput);
+  expect(primary).toMatchObject({ status: "observed_decline" });
+  expect(check({ ...leapInput, previousYear })).toEqual(primary);
+});

@@ -72,12 +72,8 @@ function summarizeSearch(window: SearchWindow, expectedDays: number) {
   return { clicks, impressions, ctr: impressions === 0 ? null : clicks / impressions };
 }
 
-/** No comparisons across partial coverage, property switches or timezone changes. */
-export function compareFirstPartySearchWindows(current: SearchWindow, prior: SearchWindow) {
-  const windows = firstPartyHistoryWindows(current.period);
+function compareMatchedWindows(current: SearchWindow, prior: SearchWindow, length: number) {
   if (
-    prior.period.from !== windows?.prior.from ||
-    prior.period.through !== windows.prior.through ||
     !current.lineage ||
     current.lineage !== prior.lineage ||
     !current.timezone ||
@@ -89,8 +85,8 @@ export function compareFirstPartySearchWindows(current: SearchWindow, prior: Sea
   } catch {
     return null;
   }
-  const now = summarizeSearch(current, windows.length);
-  const before = summarizeSearch(prior, windows.length);
+  const now = summarizeSearch(current, length);
+  const before = summarizeSearch(prior, length);
   if (!now || !before) return null;
   const absoluteClicks = now.clicks - before.clicks;
   return {
@@ -99,4 +95,34 @@ export function compareFirstPartySearchWindows(current: SearchWindow, prior: Sea
     absoluteClicks,
     relativeClicks: before.clicks === 0 ? null : absoluteClicks / before.clicks,
   };
+}
+
+/** No comparisons across partial coverage, property switches or timezone changes. */
+export function compareFirstPartySearchWindows(current: SearchWindow, prior: SearchWindow) {
+  const windows = firstPartyHistoryWindows(current.period);
+  if (!windows) return null;
+  if (prior.period.from !== windows.prior.from || prior.period.through !== windows.prior.through)
+    return null;
+  return compareMatchedWindows(current, prior, windows.length);
+}
+
+function yearEarlier(day: string) {
+  const year = Number(day.slice(0, 4)) - 1;
+  return `${String(year).padStart(4, "0")}${day.slice(4)}`;
+}
+
+/** Compare the same calendar dates, with no shifted or shortened leap-day windows. */
+export function compareFirstPartySearchYearOverYear(
+  current: SearchWindow,
+  previousYear: SearchWindow,
+) {
+  const length = dayIndex(current.period.through) - dayIndex(current.period.from) + 1;
+  if (!Number.isInteger(length) || length < 1 || length > MAX_HISTORY_WINDOW_DAYS) return null;
+  if (
+    previousYear.period.from !== yearEarlier(current.period.from) ||
+    previousYear.period.through !== yearEarlier(current.period.through) ||
+    dayIndex(previousYear.period.through) - dayIndex(previousYear.period.from) + 1 !== length
+  )
+    return null;
+  return compareMatchedWindows(current, previousYear, length);
 }

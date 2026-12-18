@@ -1,4 +1,7 @@
-import { compareFirstPartySearchWindows } from "./first-party-history.ts";
+import {
+  compareFirstPartySearchWindows,
+  compareFirstPartySearchYearOverYear,
+} from "./first-party-history.ts";
 
 type Window = Parameters<typeof compareFirstPartySearchWindows>[0];
 interface Scope {
@@ -29,6 +32,7 @@ export function contentDeclineFixture(input: {
   allowedFixtureRead: boolean;
   current: Observation;
   prior: Observation;
+  previousYear?: Observation;
   thresholds: Thresholds;
 }) {
   const denied = { status: "unavailable" } as const;
@@ -68,6 +72,11 @@ export function contentDeclineFixture(input: {
   const decliningDays = rows(current).filter(
     (row, i) => (row.clicks ?? 0) < (last[i]?.clicks ?? 0),
   ).length;
+  const previousYear = input.previousYear;
+  const seasonal =
+    previousYear && same(previousYear) && previousYear.disposition === "canonical"
+      ? compareFirstPartySearchYearOverYear(current, previousYear)
+      : null;
   const trace = {
     page: scope.page,
     lineage: scope.lineage,
@@ -79,6 +88,9 @@ export function contentDeclineFixture(input: {
     daysObserved: current.rows.length,
     decliningDays,
     change: result,
+    ...(seasonal && previousYear
+      ? { yearOverYear: { period: previousYear.period, change: seasonal } }
+      : {}),
   };
   const reaches = (recent: number, baseline: number, basisPoints: number) =>
     baseline > recent &&
