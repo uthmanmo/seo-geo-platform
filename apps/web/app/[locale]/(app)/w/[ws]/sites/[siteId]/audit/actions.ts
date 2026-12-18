@@ -52,7 +52,7 @@ export async function cancelAuditAction(
   if (!isUuid(siteId) || typeof runId !== "string" || !isUuid(runId)) {
     redirect(`${page}?error=invalid`);
   }
-  const result = await cancelAudit(context.userId, context.workspaceId, runId);
+  const result = await cancelAudit(context.userId, context.workspaceId, siteId, runId);
   if (!result.ok)
     redirect(`${page}?error=${result.error === "not_found" ? "invalid" : result.error}`);
   redirect(

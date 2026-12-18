@@ -8,7 +8,10 @@ export type CancelOutcome = "canceled" | "cancel_requested" | "finished" | "not_
 /** Owner or admin of the current workspace. Others: the database raises 42501. */
 export async function requestRunCancel(db: Queryable, runId: string): Promise<CancelOutcome> {
   const r = await db.query("select sv_audit_run_cancel($1) as outcome", [runId]);
-  const outcome = String(r.rows[0]?.outcome);
+  return cancelOutcome(r.rows[0]?.outcome);
+}
+
+function cancelOutcome(outcome: unknown): CancelOutcome {
   if (
     outcome === "canceled" ||
     outcome === "cancel_requested" ||
@@ -17,6 +20,21 @@ export async function requestRunCancel(db: Queryable, runId: string): Promise<Ca
   )
     return outcome;
   throw new Error("unexpected cancel outcome");
+}
+
+/** Cancel only a run belonging to this exact site and workspace, under the existing role check. */
+export async function requestSiteRunCancel(
+  db: Queryable,
+  scope: { workspaceId: string; siteId: string; runId: string },
+): Promise<CancelOutcome> {
+  const { workspaceId, siteId, runId } = scope;
+  const result = await db.query(
+    `select public.sv_audit_run_cancel(id) as outcome from public.sv_audit_runs
+      where id = $1 and workspace_id = $2 and site_id = $3`,
+    [runId, workspaceId, siteId],
+  );
+  if (result.rows[0] === undefined) return "not_found";
+  return cancelOutcome(result.rows[0].outcome);
 }
 
 export interface ReapedRun {

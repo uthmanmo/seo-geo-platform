@@ -5,6 +5,7 @@ import {
   isCancelRequested,
   reapStaleRuns,
   requestRunCancel,
+  requestSiteRunCancel,
 } from "./sv-audit-cancel.js";
 import { createDbAuditSink } from "./sv-audit-sink.js";
 import {
@@ -144,6 +145,27 @@ afterAll(async () => {
 });
 
 describe("cancel", () => {
+  it("cancels only the run selected for the exact displayed site", async () => {
+    const displayedRun = await newRun();
+    const displayedSite = sites.at(-1);
+    const unrelatedRun = await newRun();
+    if (!displayedSite) throw new Error("Expected a fictional site");
+    const cancel = (runId: string) =>
+      as(OWNER, (c) =>
+        requestSiteRunCancel(c, {
+          workspaceId: ids.wsA,
+          siteId: displayedSite,
+          runId,
+        }),
+      );
+    expect(await cancel(unrelatedRun)).toBe("not_found");
+    expect(await row(unrelatedRun)).toMatchObject({ status: "queued", cancel_requested_at: null });
+    expect(await auditCount("audit.run_canceled", unrelatedRun)).toBe(0);
+    expect(await cancel(displayedRun)).toBe("canceled");
+    expect(await row(displayedRun)).toMatchObject({ status: "canceled" });
+    expect(await auditCount("audit.run_canceled", displayedRun)).toBe(1);
+  });
+
   it("owner and admin cancel a queued run at once, with one audit row", async () => {
     const a = await newRun();
     expect(await as(OWNER, (c) => requestRunCancel(c, a))).toBe("canceled");

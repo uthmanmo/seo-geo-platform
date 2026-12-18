@@ -31,7 +31,7 @@ export {
   SiteNotVerifiedError,
   type CreatedRun,
 } from "./sv-audit-run.ts";
-export { requestRunCancel, type CancelOutcome } from "./sv-audit-cancel.ts";
+export { requestRunCancel, requestSiteRunCancel, type CancelOutcome } from "./sv-audit-cancel.ts";
 export { diffCompletedRun, type DiffCode, type RunDiff } from "./sv-audit-diff.ts";
 export {
   createScheduledAuditRun,

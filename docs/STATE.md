@@ -21,6 +21,8 @@ Historical header (retained for reference, not the current task pointer):
 
 > Status: T1.T6 trial emails CI is green (PR #32). T1.T8 trial funnel events are merged (PR #33). All of PR #22 to #33 are merged. T0.3 (database package) is merged (PR #35, `main` `8dd1d83f302e812d41c1d61a24669179b098c636`). ADR-004 and ADR-005 are accepted on branch `docs/adr-004-005-accept` (docs PR). Next: T0.4.
 
+P1 audit cancellation: the existing Cancel Audit control now binds the run to the exact site shown and the active workspace before invoking the existing owner/admin cancellation function. A mismatched scope changes no run. No new action, migration, role, visual design or activation.
+
 P1 audit results: the existing result and recent runs now use one ordered read. “What changed” compares the exact displayed completed audit to its preceding completed audit, even if another run completes before the comparison query. Same page, findings, credits and permissions; no new design, runtime flag or deployment.
 
 Audit report groundwork: the offline preview model now rejects malformed saved snapshots, including absent coverage evidence and wrong date/count types, without filling missing values or throwing on a non-Date input. Explicit no-data and valid zero remain separate. No layout, export, customer data or new access path.

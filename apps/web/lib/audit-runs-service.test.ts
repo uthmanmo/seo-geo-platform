@@ -112,22 +112,26 @@ describe("cancelAudit", () => {
   });
 
   it("returns the database outcome for owner or admin", async () => {
-    expect(await cancelAudit(U, W, RUN, withOutcome("canceled"))).toEqual({
+    expect(await cancelAudit(U, W, SITE, RUN, withOutcome("canceled"))).toEqual({
       ok: true,
       outcome: "canceled",
     });
-    expect(await cancelAudit(U, W, RUN, withOutcome("cancel_requested"))).toEqual({
+    expect(await cancelAudit(U, W, SITE, RUN, withOutcome("cancel_requested"))).toEqual({
       ok: true,
       outcome: "cancel_requested",
     });
-    expect(await cancelAudit(U, W, RUN, withOutcome("finished"))).toEqual({
+    expect(await cancelAudit(U, W, SITE, RUN, withOutcome("finished"))).toEqual({
       ok: true,
       outcome: "finished",
     });
   });
 
-  it("answers not_found for a run that is not in the workspace, with no detail", async () => {
-    expect(await cancelAudit(U, W, RUN, withOutcome("not_found"))).toEqual({
+  it("answers not_found when no run matches the selected site and workspace", async () => {
+    const noMatch: StartAuditDeps = {
+      exec: (_userId, _workspaceId, work) =>
+        work({ query: () => Promise.resolve({ rows: [] }) } as never),
+    };
+    expect(await cancelAudit(U, W, SITE, RUN, noMatch)).toEqual({
       ok: false,
       error: "not_found",
     });
@@ -135,7 +139,7 @@ describe("cancelAudit", () => {
 
   it("rejects a bad id before touching the database", async () => {
     let called = false;
-    const r = await cancelAudit(U, W, "not-a-uuid", {
+    const r = await cancelAudit(U, W, SITE, "not-a-uuid", {
       exec: () => {
         called = true;
         return Promise.reject(new Error("must not run"));
@@ -148,7 +152,7 @@ describe("cancelAudit", () => {
   it("maps a refusal to forbidden and any other error to generic, never the message", async () => {
     expect(mapCancelError(new TenantError("forbidden"))).toBe("forbidden");
     expect(mapCancelError({ code: "42501" })).toBe("forbidden");
-    const r = await cancelAudit(U, W, RUN, {
+    const r = await cancelAudit(U, W, SITE, RUN, {
       exec: () => Promise.reject(new Error("postgres://user:secret@host")),
     });
     expect(r).toEqual({ ok: false, error: "generic" });

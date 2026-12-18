@@ -77,7 +77,7 @@ describe("startAuditAction", () => {
 });
 
 describe("cancelAuditAction", () => {
-  it("cancels the run of the form and says what happened", async () => {
+  it("passes the route site and selected run together and reports the result", async () => {
     state.cancel = { ok: true, outcome: "cancel_requested" };
     expect(
       await target(() => cancelAuditAction("en", "acme", SITE, form({ runId: RUN }))),
@@ -86,7 +86,7 @@ describe("cancelAuditAction", () => {
     expect(
       await target(() => cancelAuditAction("en", "acme", SITE, form({ runId: RUN }))),
     ).toContain("notice=cancelFinished");
-    expect(calls[0]).toEqual(["cancel", "u1", "w1", RUN]);
+    expect(calls[0]).toEqual(["cancel", "u1", "w1", SITE, RUN]);
   });
   it("refuses a missing or bad run id without calling the service", async () => {
     expect(await target(() => cancelAuditAction("en", "acme", SITE, form({})))).toContain(
