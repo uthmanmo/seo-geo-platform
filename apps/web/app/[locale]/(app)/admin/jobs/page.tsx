@@ -2,10 +2,9 @@ import { translate } from "@seo-geo/i18n";
 import { notFound } from "next/navigation";
 import { AdminFrame } from "../../../../../components/admin-frame";
 import { JobsTable } from "../../../../../components/jobs-table";
-import { currentUserIsStaff } from "../../../../../lib/staff";
+import { getStaffSession } from "../../../../../lib/staff";
 import { loadJobOverview } from "../../../../../lib/job-overview";
 import { resolveLocale } from "../../../../../lib/locale";
-import { getSession } from "../../../../../lib/session";
 
 export const dynamic = "force-dynamic";
 
@@ -16,10 +15,10 @@ export default async function AdminJobsPage({
 }): Promise<React.ReactNode> {
   const { locale } = await params;
   const resolved = resolveLocale(locale);
-  if (resolved === null || !(await currentUserIsStaff())) notFound();
-  const lang = resolved.lang;
-  const session = await getSession();
+  if (resolved === null) notFound();
+  const session = await getStaffSession();
   if (session === null) notFound();
+  const lang = resolved.lang;
   const overview = await loadJobOverview(session.userId);
   return (
     <AdminFrame locale={locale} staff>

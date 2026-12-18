@@ -20,6 +20,10 @@ Author: the build agent, self-review (not an independent audit). Status: UNVERIF
 | Counts wrong                           | one queued job shows `queued: 1`                                                |
 | Catalog drift                          | schema test lists the new definer function and migration                        |
 
+## Staff-session binding follow-up
+
+The page now takes the one session returned by `getStaffSession()` and uses its user ID for `loadJobOverview`. No second session lookup in the page. Synthetic page tests assert the exact checked identity reaches the read and that no query occurs without a verified staff session. The database independently repeats the staff check as before; this does not add access or change the result shape.
+
 ## Not covered
 
 - Staff roles (read-only vs change) and MFA or a short session for staff are not built: owner decisions on roles and MFA method are open.
