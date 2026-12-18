@@ -1,6 +1,25 @@
 # Project state
 
-Status: T1.T6 trial emails CI is green (PR #32). T1.T8 trial funnel events are merged (PR #33). All of PR #22 to #33 are merged. T0.3 (database package) is merged (PR #35, `main` `8dd1d83f302e812d41c1d61a24669179b098c636`). ADR-004 and ADR-005 are accepted on branch `docs/adr-004-005-accept` (docs PR). Next: T0.4.
+## Current handoff, 2026-12-18
+
+Source baseline: `main` `87d2f0f16dff32033facc65186811ffc3bbeb428`. This is the reviewed code state, not an environment or release report.
+
+| Area                      | Built                                                                                                                         | Still open                                                                                                                                 |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Admin Workspaces          | Verified staff can read name, slug and role for their own existing memberships only.                                          | Fleet view, privileged controls, and visual sign-off.                                                                                      |
+| Admin Jobs                | Existing aggregate-count page reads with the same verified staff session checked by the page. The database also checks staff. | Fine-grained roles, retry/cancel and visual sign-off.                                                                                      |
+| Admin Flags               | Tested offline read policy for five allowlisted code defaults.                                                                | Heading-only page. Trusted role lookup and staff MFA gate first; no deployed status, editor or targeting.                                  |
+| Admin Users / Audit       | Users shell with an unwired action control; Audit heading only. Staff membership changes have database audit rows.            | Account actions, cross-customer access and an audit explorer.                                                                              |
+| First verified-site audit | The code and synthetic checks cover the narrow ownership-to-audit path; the crawler is still off in source.                   | Hosting, private rehearsal, owned-target run and release are separate gates. See [first-audit evidence](runbooks/first-audit-evidence.md). |
+| Arabic review             | Batch of 190 approved entries recorded; catalog still opts into native review.                                                | Three new Workspaces entries await review; batch approval is not a visual or line-by-line sign-off.                                        |
+
+Next: continue implementation in dependency order. Do not mount new privileged admin reads before the trusted role/MFA boundary, start hosting/rehearsal from a code-only approval, or treat a synthetic result as release evidence. See the [staff access runbook](runbooks/staff-access.md).
+
+## Prior engineering notes
+
+Historical header (retained for reference, not the current task pointer):
+
+> Status: T1.T6 trial emails CI is green (PR #32). T1.T8 trial funnel events are merged (PR #33). All of PR #22 to #33 are merged. T0.3 (database package) is merged (PR #35, `main` `8dd1d83f302e812d41c1d61a24669179b098c636`). ADR-004 and ADR-005 are accepted on branch `docs/adr-004-005-accept` (docs PR). Next: T0.4.
 
 Admin Jobs: the existing aggregate-count read now uses the same verified session that passed the staff check, with no second page session lookup. The database repeats its existing check. No new data, permissions, UI controls or migration. Flags remains an offline read policy until a trusted role source and staff MFA are settled.
 
