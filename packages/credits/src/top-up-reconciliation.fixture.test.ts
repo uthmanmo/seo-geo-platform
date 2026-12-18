@@ -69,3 +69,19 @@ it("retry evidence yields the same economic key and never passes payment metadat
   expect(reconcile(order, { ...paid, eventId: "second-delivery" })).toEqual(a);
   expect(reconcile(order, { ...paid, economicId: "other-transaction" })).not.toEqual(a);
 });
+
+it("binds non-paid events to the same order before classifying them", () => {
+  for (const state of ["pending", "failed", "disputed"] as const) {
+    expect(reconcile(order, { ...paid, state, workspaceId: "other" })).toEqual({
+      status: "support_needed",
+    });
+    expect(reconcile(order, { ...paid, state, totalMinor: order.totalMinor + 1 })).toEqual({
+      status: "support_needed",
+    });
+  }
+});
+
+it("never proposes fulfillment for an unknown runtime state", () => {
+  const event = { ...paid, state: "unrecognized" } as unknown as Parameters<typeof reconcile>[1];
+  expect(reconcile(order, event)).toEqual({ status: "support_needed" });
+});

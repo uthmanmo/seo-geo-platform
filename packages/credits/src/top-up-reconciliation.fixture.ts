@@ -61,10 +61,8 @@ export function reconcileTopUpFixture(
   order: Readonly<Order>,
   event: Readonly<VerifiedEvent> | null,
 ) {
-  if (event === null || event.state === "pending") return { status: "pending" } as const;
+  if (event === null) return { status: "pending" } as const;
   const support = { status: "support_needed" } as const;
-  if (event.state === "disputed") return support;
-  if (event.state === "failed") return { status: "denied" } as const;
   if (
     !canStageTopUpFixture(order, { confirmedBillingRole: true, confirmedTerms: true }) ||
     ![
@@ -75,12 +73,9 @@ export function reconcileTopUpFixture(
       order.provider,
       order.processorAccount,
       event.eventId,
-      event.economicId,
     ].every((id) => key.test(id)) ||
     !Number.isSafeInteger(order.expiresAt) ||
-    !Number.isSafeInteger(event.paidAt) ||
-    event.paidAt <= 0 ||
-    event.paidAt >= order.expiresAt ||
+    order.expiresAt <= 0 ||
     order.provider !== event.provider ||
     order.processorAccount !== event.processorAccount ||
     order.workspaceId !== event.workspaceId ||
@@ -91,6 +86,23 @@ export function reconcileTopUpFixture(
     order.totalMinor !== event.totalMinor ||
     order.taxMinor !== event.taxMinor ||
     order.currency !== event.currency
+  )
+    return support;
+  if (event.state !== "paid") {
+    switch (event.state) {
+      case "pending":
+        return { status: "pending" } as const;
+      case "failed":
+        return { status: "denied" } as const;
+      default:
+        return support;
+    }
+  }
+  if (
+    !key.test(event.economicId) ||
+    !Number.isSafeInteger(event.paidAt) ||
+    event.paidAt <= 0 ||
+    event.paidAt >= order.expiresAt
   )
     return support;
   // Scope to the merchant account and economic transaction, not a retried delivery ID.
