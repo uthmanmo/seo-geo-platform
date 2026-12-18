@@ -27,6 +27,9 @@
     "unlock": null
   },
   "workspaces": {
-    "title": null
+    "empty": null,
+    "scope": null,
+    "title": null,
+    "unavailable": null
   }
 }

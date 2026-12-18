@@ -1,5 +1,5 @@
 import { getPool } from "./db-pool";
-import { getSession } from "./session";
+import { getSession, type AppSession } from "./session";
 
 export type StaffQuery = (userId: string) => Promise<boolean>;
 
@@ -28,7 +28,13 @@ async function queryAuthIsStaff(userId: string): Promise<boolean> {
   return result.rows[0]?.staff === true;
 }
 
+/** Keep the staff check and subsequent read bound to the same server-resolved session. */
+export async function getStaffSession(): Promise<AppSession | null> {
+  const session = await getSession();
+  return (await resolveStaff(session, queryAuthIsStaff)) ? session : null;
+}
+
 /** True only for the signed-in user of this request when the database says they are staff. */
 export async function currentUserIsStaff(): Promise<boolean> {
-  return resolveStaff(await getSession(), queryAuthIsStaff);
+  return (await getStaffSession()) !== null;
 }
