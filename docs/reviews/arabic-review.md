@@ -4,12 +4,20 @@ For the native-speaker review. Arabic copy is still marked as needing review (`A
 
 ## The sheet: `arabic-review.csv`
 
-Open it in Excel, Numbers or Google Sheets (UTF-8, it opens correctly). 1,244 rows, one per string.
+Open the UTF-8 sheet in Excel, Numbers or Google Sheets. Run this read-only preflight from the repo root before relying on its counts:
+
+```sh
+python3 -B scripts/arabic_review_report.py
+```
+
+It reports record counts, verdict counts and the starting CSV line numbers of malformed rows, duplicate IDs and repeated catalog keys. A repeated catalog key may be another version of the same text; both rows are counted and neither is chosen as authoritative. Malformed rows are counted in `records_seen` but left out of verdict and source totals. Exit `1` means the report found malformed rows, duplicate IDs or an incomplete parse; exit `2` means the sheet could not be read. The report does not copy row text or notes, write to the sheet, approve translations or gate CI.
+
+On the 2026-12-18 source baseline, the report finds a malformed record starting on line 747, a duplicate ID on lines 1053 and 1054, and three blank verdicts among well-formed rows. Do not infer a verdict for the malformed record. This is an integrity check, not a translation or catalog coverage audit.
 
 | Column           | Meaning                                                                                                                                                                         |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | id               | Row number.                                                                                                                                                                     |
-| source           | `catalog` (1,179 interface strings), `email` (59 email template strings), `code` (hardcoded in code), `legal` (draft legal pages).                                              |
+| source           | `catalog` (interface strings), `email` (email template strings), `code` (hardcoded in code), `legal` (draft legal pages).                                                       |
 | key              | The name of the string in the code. Do not change it.                                                                                                                           |
 | english          | The English text, next to the Arabic.                                                                                                                                           |
 | arabic_now       | The Arabic text today.                                                                                                                                                          |

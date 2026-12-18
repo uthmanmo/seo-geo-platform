@@ -21,6 +21,8 @@ Historical header (retained for reference, not the current task pointer):
 
 > Status: T1.T6 trial emails CI is green (PR #32). T1.T8 trial funnel events are merged (PR #33). All of PR #22 to #33 are merged. T0.3 (database package) is merged (PR #35, `main` `8dd1d83f302e812d41c1d61a24669179b098c636`). ADR-004 and ADR-005 are accepted on branch `docs/adr-004-005-accept` (docs PR). Next: T0.4.
 
+WO-X16 Arabic review tooling: the opt-in, read-only integrity report identifies malformed CSV records and repeated IDs or catalog keys without printing copy or notes. Four synthetic tests pass. The existing sheet has one malformed record and one duplicate ID group; no verdict, string, locale or native-review flag was changed. See [the review sheet guide](reviews/arabic-review.md).
+
 Admin Jobs: the existing aggregate-count read now uses the same verified session that passed the staff check, with no second page session lookup. The database repeats its existing check. No new data, permissions, UI controls or migration. Flags remains an offline read policy until a trusted role source and staff MFA are settled.
 
 Admin Flags: an unmounted read contract returns only five explicitly reviewed code defaults to a verified session with a matching assignment for Super-Admin, Ops Admin, Analyst or Security Officer. Tested with synthetic assignments. The existing staff membership check does not prove any fine-grained role, so the page remains a shell until a trusted role lookup and its tests are added. No deployed-state report, targeting, mutation or flag change. See [security review](security-reviews/admin-flag-defaults.md).
