@@ -1246,3 +1246,7 @@
 1246,catalog,admin.workspaces.empty,You do not belong to any workspaces.,أنت لست عضوًا في أي مساحة عمل.,staff workspaces overview,,,pending owner review
 1247,catalog,admin.workspaces.scope,Shows only workspaces you belong to.,تعرض هذه الصفحة مساحات العمل التي تنتمي إليها فقط.,staff workspaces overview,,,pending owner review
 1248,catalog,admin.workspaces.unavailable,The workspace list is unavailable.,قائمة مساحات العمل غير متاحة.,staff workspaces overview,,,pending owner review
+1249,catalog,audit.page.cost.listedLimitAndCharge,Last recorded audit charge: {n} credits. Listed plan limit: {cap} pages.,آخر خصم مسجّل للفحص: {n} من الرصيد. الحد المذكور للخطة: {cap} صفحة.,"existing audit start page, credit preview",,,pending owner review
+1250,catalog,audit.page.cost.listedLimitOnly,Listed plan limit: {cap} pages. No recorded charge to show.,الحد المذكور للخطة: {cap} صفحة. لا يوجد خصم مسجّل لعرضه.,"existing audit start page, credit preview",,,pending owner review
+1251,catalog,audit.page.cost.reserveAtRun,"Credits are reserved when the audit runs. Only analyzed pages are charged, at 1 credit per page. Failed or canceled audits are free.",يُحجز الرصيد عند تشغيل الفحص. يُخصم رصيد واحد لكل صفحة تم تحليلها فقط. لا يُخصم شيء عند فشل الفحص أو إلغائه.,"existing audit start page, credit preview",,,pending owner review
+1252,catalog,audit.page.cost.balanceBelowListedLimit,Your balance is below {cap} credits. It may not cover the reservation.,رصيدك أقل من {cap}. قد لا يكفي للحجز.,"existing audit start page, credit preview",,,pending owner review

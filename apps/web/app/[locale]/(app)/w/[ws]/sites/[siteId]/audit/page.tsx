@@ -75,8 +75,8 @@ export default async function AuditPage({
   }
   if (audit === null) notFound();
   const { site, run, runs, report } = audit;
-  // US-1.1 cost preview: the plan's page cap is the credit reservation (1 credit per analyzed
-  // page). A failed balance read hides the balance line rather than showing a wrong number.
+  // The plan limit shown here is not a confirmed worker reservation. A failed balance read
+  // hides the balance line rather than showing a wrong number.
   const cap = DEFAULT_AUDIT_PAGE_LIMITS[audit.plan];
   const digits = await readNumbering();
   const fmt = (n: number): string => formatNumber(n, lang, digits);
@@ -87,6 +87,8 @@ export default async function AuditPage({
   } catch {
     balance = null;
   }
+  const charged = audit.creditsCharged;
+  const knownCharge = typeof charged === "number" && Number.isSafeInteger(charged) && charged >= 0;
   const canWrite = hasRole(workspace.role, "admin");
   const active = run?.status === "queued" || run?.status === "running";
   const canStart = canWrite && site.status === "verified" && !active;
@@ -110,15 +112,13 @@ export default async function AuditPage({
         {canWrite && site.status === "verified" && !active ? (
           <div className="flex flex-col gap-1 text-sm">
             <p className="m-0 text-prism-fg">
-              {audit.creditsCharged !== null
-                ? translateRaw(lang, "audit.page.cost.estimateKnown")
-                    .replace("{n}", fmt(audit.creditsCharged))
+              {knownCharge
+                ? translateRaw(lang, "audit.page.cost.listedLimitAndCharge")
+                    .replace("{n}", fmt(charged))
                     .replace("{cap}", fmt(cap))
-                : translateRaw(lang, "audit.page.cost.estimateUnknown").replace("{cap}", fmt(cap))}
+                : translateRaw(lang, "audit.page.cost.listedLimitOnly").replace("{cap}", fmt(cap))}
             </p>
-            <p className="m-0 text-prism-muted">
-              {translateRaw(lang, "audit.page.cost.credits").replace("{cap}", fmt(cap))}
-            </p>
+            <p className="m-0 text-prism-muted">{t("audit.page.cost.reserveAtRun")}</p>
             {balance === null ? null : (
               <p className="m-0 text-prism-muted">
                 {translateRaw(lang, "audit.page.cost.balance").replace("{balance}", fmt(balance))}
@@ -126,7 +126,10 @@ export default async function AuditPage({
             )}
             {balance !== null && balance < cap ? (
               <p className="m-0 text-prism-warn">
-                {translateRaw(lang, "audit.page.cost.lowBalance").replace("{cap}", fmt(cap))}
+                {translateRaw(lang, "audit.page.cost.balanceBelowListedLimit").replace(
+                  "{cap}",
+                  fmt(cap),
+                )}
               </p>
             ) : null}
           </div>

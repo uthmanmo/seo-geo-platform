@@ -138,7 +138,13 @@
     "areaClean": null,
     "guideToggle": null,
     "why": null,
-    "fix": null
+    "fix": null,
+    "cost": {
+      "listedLimitAndCharge": null,
+      "listedLimitOnly": null,
+      "reserveAtRun": null,
+      "balanceBelowListedLimit": null
+    }
   },
   "area": {
     "seo": null,
