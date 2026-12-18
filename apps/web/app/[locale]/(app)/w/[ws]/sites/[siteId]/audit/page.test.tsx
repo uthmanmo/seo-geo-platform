@@ -301,12 +301,14 @@ describe("start and cancel controls (P1-05)", () => {
       creditsCharged: null,
     };
     await show();
-    expect(screen.getByText("Estimated pages: up to 100 (first audit of this site).")).toBeTruthy();
-    expect(screen.getByText(/up to 100 are reserved, 1 per analyzed page/)).toBeTruthy();
+    expect(
+      screen.getByText("Listed plan limit: 100 pages. No recorded charge to show."),
+    ).toBeTruthy();
+    expect(screen.getByText(/Credits are reserved when the audit runs/)).toBeTruthy();
     expect(screen.getByText("Current balance: 250 credits.")).toBeTruthy();
-    expect(document.body.textContent).not.toMatch(/below the 100-credit reservation/);
+    expect(document.body.textContent).not.toMatch(/below 100 credits/);
   });
-  it("cost preview: reuses the last audit's size and warns on a low balance", async () => {
+  it("cost preview: separates the last recorded charge and a low balance from the plan limit", async () => {
     state.role = "admin";
     state.balance = 5;
     state.audit = {
@@ -320,11 +322,30 @@ describe("start and cancel controls (P1-05)", () => {
     };
     await show();
     expect(
-      screen.getByText(
-        /Estimated pages: about 12 \(from the last audit\), up to your plan's 100 cap\./,
-      ),
+      screen.getByText(/Last recorded audit charge: 12 credits\. Listed plan limit: 100 pages\./),
     ).toBeTruthy();
-    expect(screen.getByText(/below the 100-credit reservation/)).toBeTruthy();
+    expect(screen.getByText(/below 100 credits/)).toBeTruthy();
+    expect(screen.getByText(/may not cover the reservation/)).toBeTruthy();
+    expect(document.body.textContent).not.toContain("fail at once");
+  });
+  it("does not describe a failed latest run with no charge as a first audit", async () => {
+    state.role = "admin";
+    const failed = run("failed", { failureCode: "insufficient_credits" });
+    state.audit = {
+      site: site("verified"),
+      run: failed,
+      runs: [failed],
+      report: null,
+      total: 0,
+      truncated: false,
+      creditsCharged: null,
+    };
+    await show();
+    expect(
+      screen.getByText("Listed plan limit: 100 pages. No recorded charge to show."),
+    ).toBeTruthy();
+    expect(document.body.textContent).not.toContain("first audit of this site");
+    expect(screen.getByRole("button", { name: "Start an audit" })).toBeEnabled();
   });
   it("cost preview: hides the balance when the read fails, never blocks the start", async () => {
     state.role = "admin";
@@ -352,7 +373,7 @@ describe("start and cancel controls (P1-05)", () => {
       truncated: false,
     };
     await show("ar");
-    expect(document.body.textContent).toContain("حتى 100");
+    expect(document.body.textContent).toContain("الحد المذكور للخطة: 100");
     expect(document.body.textContent).toContain("الرصيد الحالي: 250");
   });
   it("weekly schedule: an admin sees the toggle on a verified site, off by default", async () => {

@@ -146,7 +146,11 @@
       "estimateUnknown": null,
       "credits": null,
       "balance": null,
-      "lowBalance": null
+      "lowBalance": null,
+      "listedLimitAndCharge": null,
+      "listedLimitOnly": null,
+      "reserveAtRun": null,
+      "balanceBelowListedLimit": null
     },
     "schedule": {
       "on": null,

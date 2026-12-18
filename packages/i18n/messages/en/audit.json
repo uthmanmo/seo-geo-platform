@@ -146,7 +146,11 @@
       "estimateUnknown": "Estimated pages: up to {cap} (first audit of this site).",
       "credits": "Credits: up to {cap} are reserved, 1 per analyzed page. Only analyzed pages are charged; a failed or canceled audit is free.",
       "balance": "Current balance: {balance} credits.",
-      "lowBalance": "Your balance is below the {cap}-credit reservation. Starting now would fail at once and charge nothing."
+      "lowBalance": "Your balance is below the {cap}-credit reservation. Starting now would fail at once and charge nothing.",
+      "listedLimitAndCharge": "Last recorded audit charge: {n} credits. Listed plan limit: {cap} pages.",
+      "listedLimitOnly": "Listed plan limit: {cap} pages. No recorded charge to show.",
+      "reserveAtRun": "Credits are reserved when the audit runs. Only analyzed pages are charged, at 1 credit per page. Failed or canceled audits are free.",
+      "balanceBelowListedLimit": "Your balance is below {cap} credits. It may not cover the reservation."
     },
     "schedule": {
       "on": "Weekly audit: on. A new audit starts by itself each week.",

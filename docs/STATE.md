@@ -21,6 +21,8 @@ Historical header (retained for reference, not the current task pointer):
 
 > Status: T1.T6 trial emails CI is green (PR #32). T1.T8 trial funnel events are merged (PR #33). All of PR #22 to #33 are merged. T0.3 (database package) is merged (PR #35, `main` `8dd1d83f302e812d41c1d61a24669179b098c636`). ADR-004 and ADR-005 are accepted on branch `docs/adr-004-005-accept` (docs PR). Next: T0.4.
 
+P1 audit start: the existing preview separates the listed plan page limit, last recorded charge and current balance. It no longer quotes the worker reservation or promises an instant low-balance failure. The worker checks credits when it runs. Stored-plan and worker-cap alignment still needs an agreed free/paid policy; no credit, queue or plan rules were changed. Four new Arabic strings await review, with approved prior strings retained.
+
 Site ownership: the existing Check action binds a pending challenge to the exact displayed site and active workspace. Mismatched selections and archived sites are refused before any proof lookup or persistence. Existing matching DNS/file/meta-tag checks and result display do not change. No live proof check or deployment.
 
 P1 audit cancellation: the existing Cancel Audit control now binds the run to the exact site shown and the active workspace before invoking the existing owner/admin cancellation function. A mismatched scope changes no run. No new action, migration, role, visual design or activation.
