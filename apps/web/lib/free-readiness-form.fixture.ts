@@ -24,7 +24,16 @@ export async function submitReadinessFormFixture({
     const normalized = normalizeToolUrl(url);
     if (normalized === null) return { ok: false, reason: "invalid_url" };
     const result = await check(normalized);
-    if (!result.ok) return result;
+    if (!result.ok) {
+      const reason = result.reason;
+      return {
+        ok: false,
+        reason:
+          reason === "invalid_url" || reason === "rate_limited" || reason === "busy"
+            ? reason
+            : "unavailable",
+      };
+    }
     if (
       !Number.isSafeInteger(result.findingCount) ||
       result.findingCount < 0 ||
