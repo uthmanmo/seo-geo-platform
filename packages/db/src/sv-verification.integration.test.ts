@@ -300,24 +300,21 @@ describe("offline accepted-proof snapshot", () => {
       run(A, (q) => isAcceptedProofSnapshotCurrentFixture(q, scope, proof));
     expect(await current(observed)).toBe(true);
     const newer = new Date(NOW.getTime() + 60_000);
-    const successor = await withClient(db.admin, async (c) => {
-      // Seed an already accepted successor in the isolated database. No live recheck or write path.
-      await c.query("begin");
-      const { rows } = await c.query<{ id: string }>(
-        "insert into sv_site_verifications (workspace_id,site_id,method,token,status,expires_at,verified_at) values ($1,$2,'dns_txt',$3,'verified',$4,$5) returning id",
-        [ids.wsA, siteId, token(), first.expiresAt, newer],
-      );
-      await c.query("update sv_sites set verified_at=$1 where id=$2 and workspace_id=$3", [
-        newer,
-        siteId,
-        ids.wsA,
-      ]);
-      await c.query("commit");
-      return rows[0]?.id;
-    });
+    const successor = await start(A, siteId);
+    await expect(
+      run(A, (q) =>
+        recordVerification(q, { verificationId: successor.id, outcome: { ok: true }, now: newer }),
+      ),
+    ).resolves.toBe("verified");
+    const sameTime = await start(A, siteId);
+    await expect(
+      run(A, (q) =>
+        recordVerification(q, { verificationId: sameTime.id, outcome: { ok: true }, now: newer }),
+      ),
+    ).rejects.toThrow("site cannot accept this verification");
     expect(await current(observed)).toBe(false);
     expect(await current({ ...observed, verifiedAt: newer })).toBe(false);
-    expect(await read()).toEqual({ verificationId: successor, verifiedAt: newer });
+    expect(await read()).toEqual({ verificationId: successor.id, verifiedAt: newer });
     expect(await state(siteId)).toEqual({ status: "verified", verified_at: newer });
   });
 

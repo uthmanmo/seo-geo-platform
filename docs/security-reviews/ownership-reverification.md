@@ -1,0 +1,5 @@
+# Existing Verify Again flow
+
+A verified site already offers a new manual challenge. Recording a successful proof now allows that existing verified site to advance its proof timestamp, provided the recording time strictly increases. The site update and challenge update are under the same transaction/savepoint. The accepted-proof reader matches their timestamps and refuses ambiguity, so advancing one without the other would not work. Equal or older recording time is refused. No new workspace, domain, role, subscription or background recheck is created.
+
+Existing owner/admin and tenant checks, pending challenge requirement, archived refusal and the cross-workspace verified-domain constraint remain. An incorrect proof does not change the site's accepted-proof timestamp or status. The isolated PostgreSQL regression uses the actual recording path for a new challenge and checks that it replaces the proof pointer, while a second record at the same time does not. The action's HTTP/DNS behavior is unchanged and no live lookup was run.
