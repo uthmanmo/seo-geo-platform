@@ -13,7 +13,7 @@ export function healthz(): Response {
 
 /**
  * Readiness: the process can reach its database. Any failure or a ping slower than the timeout is
- * 503 with a fixed body. The reason goes to the (redacted) log, never to the caller.
+ * 503 with a fixed body. Only a fixed outcome code goes to the log, never the probe error.
  */
 export async function readyz(
   ping: () => Promise<void>,
@@ -22,17 +22,21 @@ export async function readyz(
 ): Promise<Response> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
-    await Promise.race([
-      ping(),
-      new Promise<never>((_resolve, reject) => {
+    const outcome = await Promise.race([
+      Promise.resolve()
+        .then(ping)
+        .then(
+          () => "ready" as const,
+          () => "probe_failed" as const,
+        ),
+      new Promise<"probe_timeout">((resolve) => {
         timer = setTimeout(() => {
-          reject(new Error("database ping timed out"));
+          resolve("probe_timeout");
         }, timeoutMs);
       }),
     ]);
-    return json(200, { status: "ready" });
-  } catch (error) {
-    log.error("readiness check failed", { error });
+    if (outcome === "ready") return json(200, { status: "ready" });
+    log.error("readiness check failed", { reason: outcome });
     return json(503, { status: "unavailable" });
   } finally {
     if (timer !== undefined) clearTimeout(timer);

@@ -25,7 +25,7 @@ describe("readyz", () => {
     expect(await res.json()).toEqual({ status: "ready" });
   });
 
-  it("is 503 when the database is down, with a fixed body and a redacted log", async () => {
+  it("is 503 when the database is down, with a fixed body and a reason code", async () => {
     const { lines, log } = logs();
     const res = await readyz(
       () => Promise.reject(new Error("connect failed postgres://app:s3cr3t@db:5432/x")),
@@ -38,13 +38,20 @@ describe("readyz", () => {
     expect(text).not.toMatch(/postgres|s3cr3t|connect/);
     expect(lines).toHaveLength(1);
     expect(lines[0]).not.toContain("s3cr3t");
-    expect(lines[0]).toContain("readiness check failed");
+    expect(JSON.parse(lines[0] ?? "{}")).toMatchObject({
+      msg: "readiness check failed",
+      reason: "probe_failed",
+    });
+    expect(JSON.parse(lines[0] ?? "{}")).not.toHaveProperty("error");
   });
 
   it("is 503 when the database does not answer in time", async () => {
-    const { log } = logs();
+    const { lines, log } = logs();
     const res = await readyz(() => new Promise<void>(() => undefined), log, 20);
     expect(res.status).toBe(503);
+    expect(await res.json()).toEqual({ status: "unavailable" });
+    expect(lines).toHaveLength(1);
+    expect(JSON.parse(lines[0] ?? "{}")).toMatchObject({ reason: "probe_timeout" });
   });
 
   it("is 503 against a real pool whose database refuses the connection", async () => {
