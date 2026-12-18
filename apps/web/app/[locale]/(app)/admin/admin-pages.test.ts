@@ -11,11 +11,11 @@ vi.mock("../../../../lib/tenancy-service", () => ({
   getWorkspaceService: () => ({ listWorkspaces: () => Promise.resolve([]) }),
 }));
 vi.mock("../../../../lib/job-overview", () => ({
-  loadJobOverview: () => Promise.resolve({ kind: "unavailable" }),
+  loadJobOverview: vi.fn(() => Promise.resolve({ kind: "unavailable" })),
 }));
 vi.mock("../../../../lib/session", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../../../lib/session")>()),
-  getSession: () => Promise.resolve({ userId: "u1", emailVerified: true }),
+  getSession: vi.fn(() => Promise.resolve({ userId: "u1", emailVerified: true })),
 }));
 vi.mock("next/navigation", () => ({
   notFound: () => {
@@ -25,6 +25,8 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
 }));
 
+import { loadJobOverview } from "../../../../lib/job-overview";
+import { getSession } from "../../../../lib/session";
 import AdminHome from "./page";
 import AdminAudit from "./audit/page";
 import AdminFlags from "./flags/page";
@@ -50,6 +52,7 @@ const props = {
 describe("admin pages need a real staff user", () => {
   beforeEach(() => {
     staff.value = false;
+    vi.clearAllMocks();
   });
 
   it.each(Object.entries(pages))(
@@ -66,6 +69,18 @@ describe("admin pages need a real staff user", () => {
     const tree = await (Page as (p: typeof props) => Promise<React.ReactElement>)(props);
     const { container } = render(tree);
     expect(container.querySelector("main, nav")).not.toBeNull();
+  });
+
+  it("uses the bound staff identity for the Jobs read with no second session lookup", async () => {
+    staff.value = true;
+    await AdminJobs(props);
+    expect(loadJobOverview).toHaveBeenCalledExactlyOnceWith("u1");
+    expect(getSession).not.toHaveBeenCalled();
+  });
+
+  it("does not read job counts without a verified staff session", async () => {
+    await expect(AdminJobs(props)).rejects.toThrow("NEXT_NOT_FOUND");
+    expect(loadJobOverview).not.toHaveBeenCalled();
   });
 
   it("an unknown locale is not found even for staff", async () => {
