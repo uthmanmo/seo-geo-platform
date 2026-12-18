@@ -10,6 +10,8 @@ Rankdar advertises generating sitemap XML, checking it and giving submission ste
 - Serialize valid UTF-8 XML with standard namespace, escaping and stable ordering. Deduplicate canonical URLs. Output at most the lower of product caps and protocol limits (50,000 URLs or 50 MB uncompressed per sitemap). V1 reports over-limit and asks for a smaller set rather than pretending it exported all pages; sitemap indexes are a later extension. Include `lastmod` only from a trusted content-modification source, not crawl date or current time. Preview lists total, excluded-by-reason and sources.
 - Keep download tenant-bound with safe headers. If allowing import of existing XML, use bounded parse with DTD/entity loading disabled; current location-only parser is suitable for candidate reading, not proof of conformance. Report failed or partial parsing without dropping entries silently.
 
+Local generator verification: [RFC 3986](https://www.rfc-editor.org/rfc/rfc3986.html) defines a percent escape as `%` followed by two hex digits. The fixture excludes malformed escapes rather than rewriting URLs. The [Sitemaps protocol](https://www.sitemaps.org/protocol.html) requires each `<loc>` to be shorter than 2,048 characters. Tests exercise this boundary and the fixture's lower 1,000-row and 2,000,000-byte caps, with the byte check on the escaped XML. An over-limit result contains no partial XML. This does not mount the form or add an audit evidence reader.
+
 ## Submission boundary and acceptance
 
 - Initial flow guides the user to host the sitemap on their site and submit it in verified Search Console. A submitted sitemap is a hint, not a guarantee of crawling, indexing or ranking.
