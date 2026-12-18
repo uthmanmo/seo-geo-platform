@@ -21,6 +21,8 @@ Historical header (retained for reference, not the current task pointer):
 
 > Status: T1.T6 trial emails CI is green (PR #32). T1.T8 trial funnel events are merged (PR #33). All of PR #22 to #33 are merged. T0.3 (database package) is merged (PR #35, `main` `8dd1d83f302e812d41c1d61a24669179b098c636`). ADR-004 and ADR-005 are accepted on branch `docs/adr-004-005-accept` (docs PR). Next: T0.4.
 
+Credit top-up groundwork: the offline fixture binds all verified event states to the exact synthetic order before classification, and only an exact paid state with valid economic evidence can yield a candidate. Unknown states stay unfulfilled. No checkout, processor, account, price, balance, credit expiry or release changed.
+
 First-party history groundwork: the offline coverage fixture requires stored rows to name their actual report shape as well as property and revision. A mismatched or missing shape cannot be inferred from the provider name. Source day and gap semantics are unchanged. No import, provider, customer data, retention policy or release.
 
 Free readiness form groundwork: the unmounted fixture now projects failures onto fixed outcome codes instead of returning checker data. Unexpected failure codes map to unavailable, with no extra diagnostics. No URL policy, result score, route, provider, data storage or release changed.
