@@ -23,17 +23,17 @@ set role app_owner;
 delete from staff_members where user_id = (select id from users where email = 'person@example.com');
 ```
 
-This is a deliberate change to data. Do it by hand and write down why. Disabling the user (`users.is_disabled`) also removes staff access at once, without touching this table.
+This is a deliberate change to data. If approved, do it by hand and write down why. Disabling the user (`users.is_disabled`) also removes staff access at once, without touching this table.
 
 ## Check
 
 As `app_user`: `select auth_is_staff('<user id>')` returns true or false. It answers for one id and returns no list.
 
-## Not built yet
+## Current page and permission limits
 
-- No admin screen edits staff. There is no audit row for a grant or a removal, so write it in your own log (G2 in `docs/reviews/full-project-inventory.md`).
-- No second factor for staff and no short staff session yet (owner decision 17 in the inventory).
-- The admin screens other than `/admin/jobs` still show fixture data.
+- No admin screen edits staff. Migration 0020 audits changes to staff membership; this is not an operator-facing audit explorer or an audit of every staff read.
+- Staff membership is a boolean gate, not a fine-grained role assignment. The staff MFA and short-session gates are not built. Do not infer a role from membership or mount new privileged reads on that basis.
+- `/admin/jobs` reads aggregate counts only. `/admin/workspaces` reads only memberships of the verified staff user. `/admin/flags` remains a heading and does not serve the offline defaults contract. `/admin/users` has no wired account action; `/admin/audit` has no log explorer.
 
 ## Audit trail (G2)
 
