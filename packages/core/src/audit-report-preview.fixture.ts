@@ -24,19 +24,34 @@ export type AuditReportPreview = PreviewBase &
       }
   );
 
-const count = (value: number): boolean => Number.isSafeInteger(value) && value >= 0;
+const count = (value: unknown): value is number =>
+  typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
 
 /** A pure, unmounted model for a preview of an already authorized completed audit. */
 export function buildAuditReportPreview(
   locale: ReportLocale,
-  snapshot: AuditReportSnapshot | null,
+  snapshot: unknown,
 ): AuditReportPreview {
   const base: PreviewBase = { locale, direction: locale === "ar" ? "rtl" : "ltr" };
   if (snapshot === null) return { ...base, coverage: "no_data" };
+  const invalid = { ...base, coverage: "invalid_snapshot" } as const;
+  if (
+    typeof snapshot !== "object" ||
+    !("pagesChecked" in snapshot) ||
+    !("totalFindings" in snapshot) ||
+    !("detailsTruncated" in snapshot) ||
+    !("finishedAt" in snapshot)
+  )
+    return invalid;
   const { pagesChecked, totalFindings, detailsTruncated, finishedAt } = snapshot;
-  if (!count(pagesChecked) || !count(totalFindings) || !Number.isFinite(finishedAt.getTime())) {
-    return { ...base, coverage: "invalid_snapshot" };
-  }
+  if (
+    !count(pagesChecked) ||
+    !count(totalFindings) ||
+    typeof detailsTruncated !== "boolean" ||
+    !(finishedAt instanceof Date) ||
+    !Number.isFinite(finishedAt.getTime())
+  )
+    return invalid;
   return {
     ...base,
     coverage: detailsTruncated ? "partial_details" : "complete",
