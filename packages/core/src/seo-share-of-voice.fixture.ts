@@ -67,6 +67,7 @@ export function shareOfVoiceFixture(cohort: Cohort, snapshot: Snapshot) {
     return invalid;
   const labels = new Set<string>();
   const weights = new Map<string, number>();
+  const normalizedKeywords = new Map<string, string>();
   for (const k of keywords) {
     const key = k.label.normalize("NFC").trim().replace(/\s+/g, " ").toLowerCase();
     if (
@@ -80,6 +81,7 @@ export function shareOfVoiceFixture(cohort: Cohort, snapshot: Snapshot) {
       return invalid;
     labels.add(key);
     weights.set(k.id, k.weight);
+    normalizedKeywords.set(k.id, key);
   }
   const scores = new Map<string, number>(hosts.map((host) => [host, 0]));
   const seen = new Set<string>();
@@ -123,7 +125,9 @@ export function shareOfVoiceFixture(cohort: Cohort, snapshot: Snapshot) {
           cohort.sourceVersion,
           cohort.curveVersion,
           [...hosts].sort(),
-          [...weights].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)),
+          [...weights]
+            .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+            .map(([id, weight]) => [id, normalizedKeywords.get(id), weight]),
           weightMode,
           curve,
           cohort.minimumCoverageBps,
@@ -159,4 +163,32 @@ export function shareOfVoiceFixture(cohort: Cohort, snapshot: Snapshot) {
       share: denominator === 0 ? null : numerator / denominator,
     })),
   } as const;
+}
+
+type ModelResult = ReturnType<typeof shareOfVoiceFixture>;
+
+/** Compare modeled shares only when both fixture results use the exact same observed cohort. */
+export function compareShareOfVoiceFixtures(recent: ModelResult, prior: ModelResult) {
+  const incompatible = { status: "not_comparable" } as const;
+  if (recent.status !== "calculated" || prior.status !== "calculated") return incompatible;
+  const now = recent.trace;
+  const before = prior.trace;
+  if (
+    now.day <= before.day ||
+    now.cohortId !== before.cohortId ||
+    now.revision !== before.revision ||
+    now.cohortFingerprint !== before.cohortFingerprint ||
+    recent.denominator === 0 ||
+    prior.denominator === 0 ||
+    now.includedKeywordIds.length !== before.includedKeywordIds.length ||
+    !now.includedKeywordIds.every((id, i) => id === before.includedKeywordIds[i])
+  )
+    return incompatible;
+  const changes = [];
+  for (const current of recent.domains) {
+    const previous = prior.domains.find(({ host }) => host === current.host);
+    if (current.share === null || previous?.share == null) return incompatible;
+    changes.push({ host: current.host, shareChange: current.share - previous.share });
+  }
+  return { status: "compared", from: before.day, through: now.day, changes } as const;
 }

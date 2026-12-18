@@ -1,5 +1,8 @@
 import { expect, it } from "vitest";
-import { shareOfVoiceFixture as calculate } from "./seo-share-of-voice.fixture.ts";
+import {
+  compareShareOfVoiceFixtures as compare,
+  shareOfVoiceFixture as calculate,
+} from "./seo-share-of-voice.fixture.ts";
 
 const cohort = {
   id: "fixture",
@@ -108,4 +111,40 @@ it("keeps changed comparison sets separate even if a fixture mislabels its revis
   const different = calculate({ ...cohort, hosts: [...cohort.hosts, "other.test"] }, snapshot);
   if (base.status !== "calculated" || different.status !== "calculated") throw new Error("fixture");
   expect(different.trace.cohortFingerprint).not.toBe(base.trace.cohortFingerprint);
+});
+
+it("compares only same tracked keywords and configuration with defined shares", () => {
+  const priorSnapshot = { ...snapshot, day: "2024-02-28" };
+  const prior = calculate(cohort, priorSnapshot);
+  const recent = calculate(cohort, snapshot);
+  expect(compare(recent, prior)).toEqual({
+    status: "compared",
+    from: "2024-02-28",
+    through: "2024-02-29",
+    changes: [
+      { host: "a.test", shareChange: 0 },
+      { host: "b.test", shareChange: 0 },
+    ],
+  });
+  const otherKeywords = calculate(cohort, {
+    ...priorSnapshot,
+    observations: [
+      { keywordId: "two", status: "observed", results: snapshot.observations[0].results },
+    ],
+  });
+  const relabeled = calculate(
+    {
+      ...cohort,
+      keywords: [{ ...cohort.keywords[0], label: "different query" }, cohort.keywords[1]],
+    },
+    priorSnapshot,
+  );
+  const changedHost = calculate({ ...cohort, hosts: [...cohort.hosts, "c.test"] }, priorSnapshot);
+  const withoutRanks = calculate(cohort, {
+    ...priorSnapshot,
+    observations: [{ keywordId: "one", status: "observed", results: [] }],
+  });
+  for (const incompatible of [recent, otherKeywords, relabeled, changedHost, withoutRanks]) {
+    expect(compare(recent, incompatible)).toEqual({ status: "not_comparable" });
+  }
 });
