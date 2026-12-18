@@ -86,7 +86,11 @@ export function analyzeInternalLinksFixture(input: {
   const inbound = new Map<string, Set<string>>();
   const unresolved = new Map<
     string,
-    { from: string; to: string; state: "excluded_target" | "missing_target" | "unknown_target" }
+    {
+      from: string;
+      to: string;
+      state: "excluded_target" | "absent_from_snapshot" | "unknown_target";
+    }
   >();
   const outgoing = new Set<string>();
   const readable = new Set<string>();
@@ -111,7 +115,7 @@ export function analyzeInternalLinksFixture(input: {
           const target = pages.get(to);
           const state =
             target === undefined
-              ? "missing_target"
+              ? "absent_from_snapshot"
               : target.disposition === "excluded"
                 ? "excluded_target"
                 : "unknown_target";
@@ -169,9 +173,18 @@ export function analyzeInternalLinksFixture(input: {
     coverage: coverageComplete ? "snapshot_complete" : "partial",
     graph,
     zeroObservedInbound: graph.filter((row) => !row.incoming.length).map((row) => row.url),
-    unresolved: [...unresolved.values()].sort(
-      (a, b) => keyOrder(a.from, b.from) || keyOrder(a.to, b.to),
-    ),
+    unresolved: [...unresolved.values()]
+      .map(({ from, to, state }) => ({
+        from,
+        to,
+        state:
+          state === "absent_from_snapshot"
+            ? coverageComplete
+              ? ("missing_target" as const)
+              : ("unknown_crawl_coverage" as const)
+            : state,
+      }))
+      .sort((a, b) => keyOrder(a.from, b.from) || keyOrder(a.to, b.to)),
     suggestions: suggestions.slice(0, 100),
     suggestionsTruncated: suggestions.length > 100,
   } as const;
