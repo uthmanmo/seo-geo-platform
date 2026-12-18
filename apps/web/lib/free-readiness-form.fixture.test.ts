@@ -40,6 +40,22 @@ describe("offline one-page readiness form submission", () => {
     },
   );
 
+  it("returns only the fixed failure shape, even when a checker has extra diagnostic fields", async () => {
+    const check = () =>
+      Promise.resolve({ ok: false as const, reason: "busy" as const, diagnostic: "fixture-only" });
+    expect(await submitReadinessFormFixture(input(check))).toEqual({ ok: false, reason: "busy" });
+  });
+
+  it("maps an unexpected checker reason to the generic unavailable outcome", async () => {
+    type CheckerResult = Awaited<ReturnType<ReadinessFormFixtureInput["check"]>>;
+    const check = () =>
+      Promise.resolve({ ok: false, reason: "fixture-detail" } as unknown as CheckerResult);
+    expect(await submitReadinessFormFixture(input(check))).toEqual({
+      ok: false,
+      reason: "unavailable",
+    });
+  });
+
   it("keeps a measured empty result distinct from a provider error", async () => {
     expect(
       await submitReadinessFormFixture(
