@@ -80,3 +80,49 @@ it("reports duplicate only from exact page/type evidence and separates Google el
     build({ ...base, facts: article, existing: { page, types: ["Organization"] } }),
   ).toMatchObject({ status: "ready", warning: null });
 });
+
+it("serializes Arabic path URLs while preserving the Arabic breadcrumb label", () => {
+  const arabicPage = `${root}دليل`;
+  const encodedPage = `${root}%D8%AF%D9%84%D9%8A%D9%84`;
+  const result = build({
+    ...base,
+    page: arabicPage,
+    facts: {
+      ...breadcrumbs,
+      items: [
+        { label: "الرئيسية", url: root },
+        { label: "دليل", url: encodedPage },
+      ],
+    },
+    existing: { page: encodedPage, types: ["BreadcrumbList"] },
+  });
+  if (result.status !== "ready") throw new Error(result.status);
+  expect(result.warning).toBe("existing_type_observed");
+  expect(JSON.parse(result.json)).toMatchObject({
+    itemListElement: [{ item: root }, { name: "دليل", item: encodedPage }],
+  });
+  expect(
+    build({
+      ...base,
+      page: arabicPage,
+      facts: {
+        ...breadcrumbs,
+        items: [
+          { label: "First", url: arabicPage },
+          { label: "Second", url: encodedPage },
+        ],
+      },
+    }),
+  ).toEqual(invalid);
+});
+
+it("keeps exact same-host path rules and refuses malformed escapes or oversized encoded URLs", () => {
+  for (const url of [
+    `${root}bad%q1`,
+    `${root}a/../دليل`,
+    `${root}دليل#part`,
+    `${root}${"د".repeat(400)}`,
+  ]) {
+    expect(build({ ...base, facts: { ...org, url } })).toEqual(invalid);
+  }
+});

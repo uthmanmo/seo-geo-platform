@@ -28,15 +28,19 @@ const help = {
 } as const;
 
 function localUrl(raw: string, host: string) {
-  if (raw.length > 2048 || !raw.startsWith(`https://${host}/`)) return null;
+  if (raw.length > 2048 || !raw.startsWith(`https://${host}/`) || /%(?![0-9a-f]{2})/i.test(raw))
+    return null;
   try {
     const address = new URL(raw);
+    // Serialize Unicode once, but refuse transport normalization of an ASCII path or query.
+    const encoded = raw.replace(/[^\p{ASCII}]/gu, (character) => encodeURIComponent(character));
     return address.hostname === host &&
       !address.username &&
       !address.password &&
       !address.port &&
       !address.hash &&
-      address.href === raw
+      address.href.length <= 2048 &&
+      address.href === encoded
       ? address.href
       : null;
   } catch {
@@ -55,11 +59,9 @@ export function buildSchemaFixture(input: {
   if (!input.matchesVisibleContent) return { status: "confirmation_required" } as const;
   const invalid = { status: "invalid_facts" } as const;
   const { verifiedHost, page } = input;
-  if (
-    !/^[a-z0-9](?:[a-z0-9.-]{0,251}[a-z0-9])?$/.test(verifiedHost) ||
-    !localUrl(page, verifiedHost)
-  )
-    return invalid;
+  if (!/^[a-z0-9](?:[a-z0-9.-]{0,251}[a-z0-9])?$/.test(verifiedHost)) return invalid;
+  const serializedPage = localUrl(page, verifiedHost);
+  if (!serializedPage) return invalid;
   const result = presets.safeParse(input.facts);
   if (!result.success) return invalid;
   const facts = result.data;
@@ -96,7 +98,7 @@ export function buildSchemaFixture(input: {
           item,
         });
       }
-      if (itemListElement.at(-1)?.item !== page) return invalid;
+      if (itemListElement.at(-1)?.item !== serializedPage) return invalid;
       details = { itemListElement };
       break;
     }
@@ -105,7 +107,10 @@ export function buildSchemaFixture(input: {
     .replaceAll("<", "\\u003c")
     .replaceAll(">", "\\u003e")
     .replaceAll("&", "\\u0026");
-  const duplicate = input.existing?.page === page && input.existing.types.includes(facts.kind);
+  const duplicate =
+    input.existing !== undefined &&
+    localUrl(input.existing.page, verifiedHost) === serializedPage &&
+    input.existing.types.includes(facts.kind);
   return {
     status: "ready",
     ruleVersion: "fixture-v1",
