@@ -3,10 +3,16 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import MembersPage from "./members/page";
 import TodayPage from "./today/page";
 
-const state: { role: string; slugs: string[]; ledgerCalls: string[] } = {
+const state: {
+  role: string;
+  slugs: string[];
+  ledgerCalls: string[];
+  sites: { id: string; domain: string; status: string }[];
+} = {
   role: "viewer",
   slugs: ["acme"],
   ledgerCalls: [],
+  sites: [],
 };
 
 vi.mock("next/navigation", () => ({
@@ -29,7 +35,7 @@ vi.mock("../../../../../lib/settings-data", () => ({
   readNumbering: () => Promise.resolve("latn"),
 }));
 vi.mock("../../../../../lib/sites-service", () => ({
-  listWorkspaceSites: () => Promise.resolve([]),
+  listWorkspaceSites: () => Promise.resolve(state.sites),
 }));
 vi.mock("next/link", () => ({
   default: ({ href, children }: { href: string; children: React.ReactNode }) => (
@@ -51,6 +57,7 @@ describe("workspace pages use the real role", () => {
     state.role = "viewer";
     state.slugs = ["acme"];
     state.ledgerCalls = [];
+    state.sites = [];
   });
 
   it("a viewer gets no call to action even when the URL asks for owner", async () => {
@@ -75,6 +82,25 @@ describe("workspace pages use the real role", () => {
     expect(
       screen.getAllByRole("link").some((l) => l.getAttribute("href") === "/en/w/acme/sites"),
     ).toBe(true);
+  });
+
+  it("points an admin to the existing verification page when no site is verified", async () => {
+    state.role = "admin";
+    state.sites = [
+      { id: "old-site", domain: "old.example.test", status: "archived" },
+      { id: "pending-site", domain: "pending.example.test", status: "pending" },
+    ];
+    render(await TodayPage({ params: Promise.resolve({ locale: "en", ws: "acme" }) }));
+    expect(screen.getByRole("link", { name: "Verify ownership" })).toHaveAttribute(
+      "href",
+      "/en/w/acme/sites/pending-site",
+    );
+  });
+
+  it("does not offer verification to a viewer", async () => {
+    state.sites = [{ id: "pending-site", domain: "pending.example.test", status: "pending" }];
+    render(await TodayPage({ params: Promise.resolve({ locale: "en", ws: "acme" }) }));
+    expect(screen.queryByRole("link", { name: "Verify ownership" })).not.toBeInTheDocument();
   });
 
   it("members page returns 404 for a workspace the user does not belong to", async () => {
