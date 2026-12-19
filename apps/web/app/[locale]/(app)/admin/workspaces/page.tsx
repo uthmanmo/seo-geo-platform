@@ -1,4 +1,5 @@
 import { translate } from "@seo-geo/i18n";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AdminFrame } from "../../../../../components/admin-frame";
 import { getStaffSession } from "../../../../../lib/staff";
@@ -45,7 +46,13 @@ export default async function AdminWorkspacesPage({
                 {rows.map((row) => (
                   <tr key={row.id}>
                     <th scope="row" dir="auto">
-                      {row.name}
+                      {/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(row.slug) ? (
+                        <Link href={`/${resolved.lang}/w/${row.slug}/today`} prefetch={false}>
+                          {row.name}
+                        </Link>
+                      ) : (
+                        row.name
+                      )}
                     </th>
                     <td dir="ltr">{row.slug}</td>
                     <td>{t(`roles.${row.role === "member" ? "editor" : row.role}`)}</td>
