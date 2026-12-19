@@ -45,6 +45,7 @@ export function failureKey(value: unknown): string | null {
 }
 
 const RUN_FAILURES = [
+  "insufficient_credits",
   "site_not_verified",
   "bad_domain",
   "robots_unreachable",
@@ -56,6 +57,8 @@ const RUN_FAILURES = [
 
 /** Message key for a run's failure code; unknown codes get the generic text. */
 export function runFailureKey(code: string | null): string {
+  // The worker reaper and runner use different codes for the same customer-facing outcome.
+  if (code === "timed_out") return "audit.page.failure.time_limit";
   const found = RUN_FAILURES.find((c) => c === code);
   return `audit.page.failure.${found ?? "unknown"}`;
 }

@@ -184,6 +184,33 @@ describe("audit results page states", () => {
     expect(screen.getByText("الأرصدة المستخدمة").nextElementSibling).toHaveTextContent("٤");
     expect(screen.getAllByText("الصفحات المتأثرة: ٢")).toHaveLength(2);
   });
+  it.each([
+    [
+      "insufficient_credits",
+      "en",
+      "There were not enough credits to start this audit. No pages were checked, and no credits were charged.",
+    ],
+    [
+      "insufficient_credits",
+      "ar",
+      "لم يكفِ الرصيد لبدء هذا التدقيق. لم تُفحص أي صفحات ولم يُخصم شيء من الرصيد.",
+    ],
+    ["timed_out", "en", "The audit reached its time limit before it finished."],
+  ])("failed: explains stored reason %s in %s", async (failureCode, locale, message) => {
+    const failed = run("failed", { failureCode, pagesFound: 0 });
+    state.audit = {
+      site: site("verified"),
+      run: failed,
+      runs: [failed],
+      report: null,
+      total: 0,
+      truncated: false,
+      creditsCharged: null,
+    };
+    await show(locale);
+    expect(screen.getByText(message)).toBeVisible();
+  });
+
   it("failed: shows the reason in words", async () => {
     state.audit = {
       site: site("verified"),

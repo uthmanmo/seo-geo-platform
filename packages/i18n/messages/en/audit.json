@@ -84,7 +84,8 @@
       "runner_error": "Something went wrong inside the audit. Try again later.",
       "unknown": "The audit stopped before it finished.",
       "rate_limited": "The site asked us to slow down and kept refusing, so we stopped the audit.",
-      "time_limit": "The audit reached its time limit before it finished."
+      "time_limit": "The audit reached its time limit before it finished.",
+      "insufficient_credits": "There were not enough credits to start this audit. No pages were checked, and no credits were charged."
     },
     "pagesChecked": "Pages checked",
     "creditsUsed": "Credits used",

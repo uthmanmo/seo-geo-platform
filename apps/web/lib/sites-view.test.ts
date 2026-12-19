@@ -20,6 +20,8 @@ describe("sites view helpers", () => {
   });
   it("maps run failure codes, unknown ones to the generic text", () => {
     expect(runFailureKey("robots_unreachable")).toBe("audit.page.failure.robots_unreachable");
+    expect(runFailureKey("insufficient_credits")).toBe("audit.page.failure.insufficient_credits");
+    expect(runFailureKey("timed_out")).toBe(runFailureKey("time_limit"));
     expect(runFailureKey("whatever")).toBe("audit.page.failure.unknown");
     expect(runFailureKey(null)).toBe("audit.page.failure.unknown");
   });
