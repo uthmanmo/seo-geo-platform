@@ -46,7 +46,7 @@ it("does not query tenant data when staff is denied or cannot be verified", asyn
   expect(boundary.list).not.toHaveBeenCalled();
 });
 
-it("queries only the trusted session identity and renders a read-only table", async () => {
+it("queries only the trusted session identity and opens their normal workspace dashboard", async () => {
   boundary.list.mockResolvedValue([
     { id: "fixture-a", slug: "fictional", name: "Fictional workspace", role: "member" },
   ]);
@@ -57,7 +57,25 @@ it("queries only the trusted session identity and renders a read-only table", as
   expect(boundary.list).toHaveBeenCalledExactlyOnceWith(staff.userId);
   expect(view.getByRole("rowheader", { name: "Fictional workspace" })).toBeVisible();
   expect(view.getByRole("cell", { name: "Editor" })).toBeVisible();
+  expect(view.getByRole("link", { name: "Fictional workspace" })).toHaveAttribute(
+    "href",
+    "/en/w/fictional/today",
+  );
   expect(view.queryByRole("button")).not.toBeInTheDocument();
+});
+
+it("uses the active locale and only links eligible stored slugs", async () => {
+  boundary.list.mockResolvedValue([
+    { id: "fixture-a", slug: "fictional-shop", name: "المتجر", role: "viewer" },
+    { id: "fixture-b", slug: "not-a-route/", name: "مساحة قديمة", role: "owner" },
+  ]);
+  const view = render(await page("ar"));
+  expect(view.getByRole("link", { name: "المتجر" })).toHaveAttribute(
+    "href",
+    "/ar/w/fictional-shop/today",
+  );
+  expect(view.getByRole("rowheader", { name: "مساحة قديمة" })).toBeVisible();
+  expect(view.queryByRole("link", { name: "مساحة قديمة" })).not.toBeInTheDocument();
 });
 
 it("distinguishes an empty list from unavailable data in Arabic, without printing errors", async () => {
