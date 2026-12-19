@@ -84,7 +84,8 @@
       "runner_error": null,
       "unknown": null,
       "rate_limited": null,
-      "time_limit": null
+      "time_limit": null,
+      "insufficient_credits": null
     },
     "pagesChecked": null,
     "creditsUsed": null,
