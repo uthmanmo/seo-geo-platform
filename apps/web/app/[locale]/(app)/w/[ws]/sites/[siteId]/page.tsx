@@ -6,8 +6,7 @@ import { notFound } from "next/navigation";
 import { resolveLocale } from "../../../../../../../lib/locale";
 import { getWorkspaceSite } from "../../../../../../../lib/sites-service";
 import {
-  failureKey,
-  parseResult,
+  siteVerificationNotice,
   siteErrorKey,
   statusKey,
 } from "../../../../../../../lib/sites-view";
@@ -35,8 +34,6 @@ export default async function SiteDetailPage({
   const canWrite = hasRole(workspace.role, "admin");
   const query = await searchParams;
   const errorKey = siteErrorKey(query?.error);
-  const result = parseResult(query?.result);
-  const failure = failureKey(query?.code);
   let detail;
   try {
     detail = await getWorkspaceSite(workspace.userId, workspace.workspaceId, siteId);
@@ -52,6 +49,7 @@ export default async function SiteDetailPage({
   }
   if (detail === null) notFound();
   const { site, verification } = detail;
+  const notice = siteVerificationNotice(site.status, verification, query?.result);
   const live =
     verification !== null &&
     verification.status === "pending" &&
@@ -91,15 +89,15 @@ export default async function SiteDetailPage({
           {t(errorKey)}
         </p>
       )}
-      {result === null ? null : (
+      {notice === null ? null : (
         <p
-          role={result === "verified" ? "status" : "alert"}
+          role={notice.result === "verified" ? "status" : "alert"}
           className={
-            result === "verified" ? "text-sm text-prism-accent" : "text-sm text-prism-danger"
+            notice.result === "verified" ? "text-sm text-prism-accent" : "text-sm text-prism-danger"
           }
         >
-          {t(`sites.verify.result.${result}`)}
-          {failure === null ? null : <> {t(failure)}</>}
+          {t(`sites.verify.result.${notice.result}`)}
+          {notice.failure === null ? null : <> {t(notice.failure)}</>}
         </p>
       )}
       {archived ? null : (
