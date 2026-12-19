@@ -127,6 +127,24 @@ describe("audit results page states", () => {
     await show();
     expect(document.body.textContent).not.toMatch(/%/);
   });
+  it("keeps refresh on this audit and announces an immediately canceled run", async () => {
+    const canceled = run("canceled", { pagesFound: 0 });
+    state.audit = {
+      site: site("verified"),
+      run: canceled,
+      runs: [canceled],
+      report: null,
+      total: 0,
+      truncated: false,
+    };
+    await show();
+    expect(screen.getByRole("link", { name: "Refresh" })).toHaveAttribute(
+      "href",
+      `/en/w/acme/sites/${SITE}/audit`,
+    );
+    expect(screen.getByRole("status")).toHaveTextContent("This audit was canceled.");
+    expect(screen.queryByText(/Cancel requested/)).not.toBeInTheDocument();
+  });
   it("omits a zero placeholder while waiting for the first progress checkpoint", async () => {
     const current = run("running", { pagesFound: 0 });
     state.audit = {
