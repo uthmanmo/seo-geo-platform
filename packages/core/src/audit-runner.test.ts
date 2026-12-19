@@ -127,6 +127,37 @@ describe("runAudit against the local fixture site", () => {
     expect(hits.filter((h) => h.startsWith("/file.pdf"))).toHaveLength(1); // fetched once, not audited
     expect(codesFor(sink, "/file.pdf")).toEqual([]);
   });
+  it("records bounded progress for handled page attempts without affecting the result", async () => {
+    const sink = new MemorySink();
+    const attempts: string[] = [];
+    const checkpoints: [number, number][] = [];
+    const links = Array.from({ length: 11 }, (_, i) => `<a href="/p${String(i)}">x</a>`).join("");
+    const out = await runAudit({
+      ...base(),
+      origin: "https://progress.example.test",
+      fetchPage: (url) => {
+        const path = new URL(url).pathname;
+        if (path !== "/robots.txt") attempts.push(path);
+        const body =
+          path === "/robots.txt" ? "User-agent: *\n" : page("Fixture", path === "/" ? links : "");
+        return Promise.resolve({ url, status: 200, contentType: "text/html", body });
+      },
+      sink: Object.assign(sink, {
+        progress: (count: number) => {
+          checkpoints.push([count, attempts.length]);
+          return count === 1
+            ? Promise.reject(new Error("fictional write fault"))
+            : Promise.resolve();
+        },
+      }),
+    });
+    expect(checkpoints).toEqual([
+      [1, 1],
+      [10, 10],
+    ]);
+    expect(out).toMatchObject({ status: "completed", pages: 12, analyzedPages: 12 });
+    expect(sink.result).toEqual({ status: "completed", pagesFound: 12 });
+  });
   it("does not fetch the same URL twice and ends on a link loop", async () => {
     hits.length = 0;
     await runAudit({ ...base(), fetchPage: localFetcher, sink: new MemorySink() });

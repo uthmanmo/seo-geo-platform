@@ -21,6 +21,8 @@ Historical header (retained for reference, not the current task pointer):
 
 > Status: T1.T6 trial emails CI is green (PR #32). T1.T8 trial funnel events are merged (PR #33). All of PR #22 to #33 are merged. T0.3 (database package) is merged (PR #35, `main` `8dd1d83f302e812d41c1d61a24669179b098c636`). ADR-004 and ADR-005 are accepted on branch `docs/adr-004-005-accept` (docs PR). Next: T0.4.
 
+P1 manual audit progress: the existing worker records page check attempts after the first page and then every ten, while a run is still open and before the next attempt. The existing results page can show these persisted counts on refresh, without a percent or a zero placeholder. Failed checkpoint writes do not change the crawl outcome or accounting; final totals are unchanged. No migration, crawl activation or live run.
+
 Site ownership re-verification: the existing Verify Again flow can accept a fresh challenge on a verified site. The site and challenge proof timestamps advance together, so the accepted proof remains unambiguous; reusing a timestamp cannot replace it. Pending first verification and archived refusal still apply. No periodic check, live proof lookup or release.
 
 P1 audit start: the existing preview separates the listed plan page limit, last recorded charge and current balance. It no longer quotes the worker reservation or promises an instant low-balance failure. The worker checks credits when it runs. Stored-plan and worker-cap alignment still needs an agreed free/paid policy; no credit, queue or plan rules were changed. Four new Arabic strings await review, with approved prior strings retained.

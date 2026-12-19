@@ -54,6 +54,8 @@ export interface FindingRecord {
 export interface AuditSink {
   start(): Promise<void>;
   add(findings: FindingRecord[]): Promise<void>;
+  /** Optional, best-effort display count. Never used to calculate charges. */
+  progress?(pagesChecked: number): Promise<void>;
   finish(result: {
     status: "completed" | "failed" | "canceled";
     pagesFound: number;
@@ -398,6 +400,15 @@ export async function runAudit(o: RunnerOptions): Promise<RunSummary> {
     // 2. Breadth-first crawl.
     for (let item = frontier.next(); item !== undefined; item = frontier.next()) {
       if ((await o.shouldStop?.()) === true) return await finish("canceled");
+      // Publish completed attempts before the next attempt, not before the page has been checked.
+      // The final result always stores the exact total. Progress is only display telemetry.
+      if (!timeUp() && (pages === 1 || (pages > 0 && pages % 10 === 0))) {
+        try {
+          await o.sink.progress?.(pages);
+        } catch {
+          // An unavailable progress write must not change the outcome or the credits charged.
+        }
+      }
       if (timeUp()) {
         await emit([{ url: item.url, source: "html", code: "crawl_time_limit" }]);
         return await finish("failed", "time_limit");

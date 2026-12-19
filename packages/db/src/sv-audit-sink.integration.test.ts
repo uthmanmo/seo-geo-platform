@@ -84,7 +84,19 @@ describe("createDbAuditSink", () => {
   it("runs a full life: start, many findings (chunked), finish", async () => {
     await asJob(async (c) => {
       const sink = createDbAuditSink(c, { workspaceId: ids.ws, runId: ids.run });
+      await sink.progress(90); // Queued runs do not take checkpoints.
+      const count = async () =>
+        (
+          await c.query<{ pages_found: number }>(
+            "select pages_found from sv_audit_runs where id=$1",
+            [ids.run],
+          )
+        ).rows[0]?.pages_found;
+      expect(await count()).toBe(0);
       await sink.start();
+      await sink.progress(10);
+      await sink.progress(1); // A stale checkpoint cannot move the counter backwards.
+      expect(await count()).toBe(10);
       const many = Array.from({ length: 450 }, (_, i) => ({
         url: `https://a.example.test/p${String(i)}`,
         source: "html" as const,
@@ -94,6 +106,7 @@ describe("createDbAuditSink", () => {
       await sink.add(many);
       await sink.add([]);
       await sink.finish({ status: "completed", pagesFound: 450 });
+      await sink.progress(451); // A finished run is unchanged.
     });
     const r = await asJob((c) =>
       c.query<{

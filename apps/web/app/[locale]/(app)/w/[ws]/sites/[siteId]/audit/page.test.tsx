@@ -127,6 +127,21 @@ describe("audit results page states", () => {
     await show();
     expect(document.body.textContent).not.toMatch(/%/);
   });
+  it("omits a zero placeholder while waiting for the first progress checkpoint", async () => {
+    const current = run("running", { pagesFound: 0 });
+    state.audit = {
+      site: site("verified"),
+      run: current,
+      runs: [current, run("completed", { id: "prior", pagesFound: 7 })],
+      report: null,
+      total: 0,
+      truncated: false,
+    };
+    await show();
+    expect(screen.getByRole("status")).toHaveTextContent("The audit is running");
+    expect(screen.getByRole("status")).not.toHaveTextContent("Pages checked");
+    expect(screen.getByRole("list").textContent).not.toMatch(/: 0\b/);
+  });
   it.each([
     { digits: "latn", current: "1,234", previous: "567" },
     { digits: "arab", current: "١٬٢٣٤", previous: "٥٦٧" },
