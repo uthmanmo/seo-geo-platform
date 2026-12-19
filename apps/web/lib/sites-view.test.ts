@@ -1,7 +1,14 @@
 import { FINDING_META, messageKeyFor } from "@seo-geo/core/audit-report";
 import { translate } from "@seo-geo/i18n";
 import { describe, expect, it } from "vitest";
-import { runFailureKey, failureKey, parseResult, siteErrorKey, statusKey } from "./sites-view";
+import {
+  runFailureKey,
+  failureKey,
+  parseResult,
+  siteErrorKey,
+  siteVerificationNotice,
+  statusKey,
+} from "./sites-view";
 
 describe("sites view helpers", () => {
   it("maps only known error values", () => {
@@ -45,5 +52,52 @@ describe("sites view helpers", () => {
         expect(text.length).toBeGreaterThan(1);
       }
     }
+  });
+});
+
+describe("siteVerificationNotice", () => {
+  const checkedAt = new Date("2026-12-18T00:00:00Z");
+  const success = { status: "verified", failureCode: null, checkedAt } as const;
+  it("only confirms a persisted current success on a verified site", () => {
+    expect(siteVerificationNotice("verified", success, "verified")).toEqual({
+      result: "verified",
+      failure: null,
+    });
+    expect(siteVerificationNotice("archived", success, "verified")).toBeNull();
+    expect(siteVerificationNotice("pending", success, "verified")).toBeNull();
+    expect(
+      siteVerificationNotice(
+        "verified",
+        { ...success, status: "pending", checkedAt: null },
+        "verified",
+      ),
+    ).toBeNull();
+    expect(siteVerificationNotice("verified", null, "verified")).toBeNull();
+  });
+  it("uses the reason from the latest stored check and distinguishes a domain in use", () => {
+    expect(
+      siteVerificationNotice(
+        "verified",
+        { status: "failed", failureCode: "mismatch", checkedAt },
+        "failed",
+      ),
+    ).toEqual({ result: "failed", failure: "sites.verify.failure.mismatch" });
+    const claimed = {
+      status: "failed",
+      failureCode: "domain_already_verified",
+      checkedAt,
+    } as const;
+    expect(siteVerificationNotice("pending", claimed, "failed")).toBeNull();
+    expect(siteVerificationNotice("pending", claimed, "domain_already_verified")).toEqual({
+      result: "domain_already_verified",
+      failure: null,
+    });
+    expect(
+      siteVerificationNotice(
+        "pending",
+        { status: "expired", failureCode: "expired", checkedAt },
+        "expired",
+      ),
+    ).toEqual({ result: "expired", failure: "sites.verify.failure.expired" });
   });
 });
