@@ -54,7 +54,11 @@ export default async function TodayPage({
   const steps = todaySteps(facts);
   const done = steps.filter((s) => s.done).length;
   // Viewers and members cannot add sites or invite people, so they get no call to action.
-  const action = hasRole(workspace.role, "admin") ? nextAction(facts) : null;
+  const action = hasRole(workspace.role, "admin")
+    ? nextAction({ ...facts, hasVerifiedSite: sites.some((site) => site.status === "verified") })
+    : null;
+  const pendingSite =
+    action === "verifySite" ? sites.find((site) => site.status === "pending") : undefined;
   const credits = await readBalanceLabel(
     workspace.workspaceId,
     lang,
@@ -65,15 +69,25 @@ export default async function TodayPage({
     .replace("{done}", String(done))
     .replace("{total}", String(steps.length));
   const base = `/${lang}/w/${ws}`;
+  const next =
+    action === "addSite"
+      ? { href: `${base}/sites`, label: "sites.addForm.submit", detail: "today.nba.addSite" }
+      : action === "invite"
+        ? { href: `${base}/members`, label: "members.title", detail: "today.nba.invite" }
+        : pendingSite
+          ? {
+              href: `${base}/sites/${pendingSite.id}`,
+              label: "sites.verify.title",
+              detail: "audit.page.needsVerification",
+            }
+          : null;
   return (
     <PageFrame title={t("nav.today")}>
-      {action === null ? null : (
+      {next === null ? null : (
         <Section id="nba" title={t("today.nba.title")}>
-          <p className="m-0 text-prism-fg">{t(`today.nba.${action}`)}</p>
+          <p className="m-0 text-prism-fg">{t(next.detail)}</p>
           <Button asChild className="self-start no-underline">
-            <Link href={action === "addSite" ? `${base}/sites` : `${base}/members`}>
-              {action === "addSite" ? t("sites.addForm.submit") : t("members.title")}
-            </Link>
+            <Link href={next.href}>{t(next.label)}</Link>
           </Button>
         </Section>
       )}

@@ -5,7 +5,7 @@ export interface TodayFacts {
 }
 
 export type TodayStepKey = "account" | "verify" | "workspace" | "site" | "invite";
-export type TodayAction = "addSite" | "invite" | null;
+export type TodayAction = "addSite" | "verifySite" | "invite" | null;
 
 export interface TodayStep {
   key: TodayStepKey;
@@ -28,8 +28,9 @@ export function todaySteps(facts: TodayFacts): TodayStep[] {
 }
 
 /** The first undone step that has a next-best-action message. */
-export function nextAction(facts: TodayFacts): TodayAction {
+export function nextAction(facts: TodayFacts & { hasVerifiedSite: boolean }): TodayAction {
   if (facts.siteCount === 0) return "addSite";
+  if (!facts.hasVerifiedSite) return "verifySite";
   if (facts.memberCount <= 1) return "invite";
   return null;
 }
