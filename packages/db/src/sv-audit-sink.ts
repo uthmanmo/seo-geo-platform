@@ -14,6 +14,7 @@ export interface SinkFinding {
 export interface DbAuditSink {
   start(): Promise<void>;
   add(findings: SinkFinding[]): Promise<void>;
+  progress(pagesChecked: number): Promise<void>;
   finish(result: {
     status: "completed" | "failed" | "canceled";
     pagesFound: number;
@@ -53,6 +54,14 @@ export function createDbAuditSink(
           params,
         );
       }
+    },
+    async progress(pagesChecked) {
+      if (!Number.isSafeInteger(pagesChecked) || pagesChecked < 1) return;
+      await db.query(
+        `update sv_audit_runs set pages_found = $3
+          where id = $1 and workspace_id = $2 and status = 'running' and pages_found < $3`,
+        [input.runId, input.workspaceId, pagesChecked],
+      );
     },
     async finish(result) {
       await db.query(

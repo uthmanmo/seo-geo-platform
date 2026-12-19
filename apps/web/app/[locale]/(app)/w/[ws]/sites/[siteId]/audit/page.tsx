@@ -205,9 +205,11 @@ export default async function AuditPage({
       ) : run.status === "running" ? (
         <div role="status" className="flex flex-col gap-1">
           <p className="font-medium">{t("audit.page.running")}</p>
-          <p className="text-sm text-prism-muted">
-            {t("audit.page.pagesChecked")}: {fmt(run.pagesFound)}
-          </p>
+          {run.pagesFound > 0 ? (
+            <p className="text-sm text-prism-muted">
+              {t("audit.page.pagesChecked")}: {fmt(run.pagesFound)}
+            </p>
+          ) : null}
         </div>
       ) : run.status === "canceled" ? (
         <p className="text-sm text-prism-muted">{t("audit.page.canceled")}</p>
@@ -369,9 +371,11 @@ export default async function AuditPage({
                 <bdi dir="ltr">
                   {r.createdAt.toISOString().slice(0, 16).replace("T", " ")} UTC
                 </bdi>{" "}
-                <span className="text-prism-muted">
-                  {t("audit.page.history.pages")}: {fmt(r.pagesFound)}
-                </span>
+                {(r.status === "running" || r.status === "queued") && r.pagesFound === 0 ? null : (
+                  <span className="text-prism-muted">
+                    {t("audit.page.history.pages")}: {fmt(r.pagesFound)}
+                  </span>
+                )}
               </li>
             ))}
           </ul>
