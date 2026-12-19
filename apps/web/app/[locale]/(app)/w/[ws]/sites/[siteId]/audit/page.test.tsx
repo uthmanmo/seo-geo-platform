@@ -104,6 +104,39 @@ describe("audit results page states", () => {
     await show();
     expect(screen.getByText(/Verify ownership of this site first/)).toBeTruthy();
   });
+  it("shows archive guidance rather than offering verification or another audit", async () => {
+    state.role = "admin";
+    state.audit = {
+      site: site("archived"),
+      run: null,
+      runs: [],
+      report: null,
+      total: 0,
+      truncated: false,
+    };
+    await show();
+    expect(
+      screen.getByText(/An archived site stays in your history and cannot be restored/),
+    ).toBeVisible();
+    expect(screen.queryByText(/Verify ownership of this site first/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Start an audit" })).not.toBeInTheDocument();
+  });
+
+  it("still lets an administrator cancel an audit that was running when the site was archived", async () => {
+    state.role = "admin";
+    const active = run("running");
+    state.audit = {
+      site: site("archived"),
+      run: active,
+      runs: [active],
+      report: null,
+      total: 0,
+      truncated: false,
+    };
+    await show();
+    expect(screen.getByRole("button", { name: "Cancel audit" })).toBeEnabled();
+    expect(screen.queryByRole("button", { name: "Start an audit" })).not.toBeInTheDocument();
+  });
   it("queued and running show plain status, no percentage", async () => {
     state.audit = {
       site: site("verified"),
