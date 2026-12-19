@@ -90,6 +90,7 @@ export default async function AuditPage({
   const charged = audit.creditsCharged;
   const knownCharge = typeof charged === "number" && Number.isSafeInteger(charged) && charged >= 0;
   const canWrite = hasRole(workspace.role, "admin");
+  const archived = site.status === "archived";
   const active = run?.status === "queued" || run?.status === "running";
   const canStart = canWrite && site.status === "verified" && !active;
   const pagePath = `/${lang}/w/${ws}/sites/${site.id}/audit`;
@@ -134,7 +135,9 @@ export default async function AuditPage({
             ) : null}
           </div>
         ) : null}
-        {canWrite ? (
+        {archived ? (
+          <p className="text-sm text-prism-muted">{t("sites.detail.archiveNote")}</p>
+        ) : canWrite ? (
           <form
             action={startAuditAction.bind(null, lang, ws, site.id)}
             className="flex flex-col gap-3"
@@ -191,7 +194,7 @@ export default async function AuditPage({
         <Section id="empty" title={t("audit.page.empty.title")}>
           <p className="text-sm text-prism-muted">
             {t(
-              site.status === "verified" ? "audit.page.empty.body" : "audit.page.needsVerification",
+              site.status === "pending" ? "audit.page.needsVerification" : "audit.page.empty.body",
             )}
           </p>
         </Section>
