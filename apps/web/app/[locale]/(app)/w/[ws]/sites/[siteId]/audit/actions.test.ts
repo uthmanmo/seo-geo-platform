@@ -88,6 +88,13 @@ describe("cancelAuditAction", () => {
     ).toContain("notice=cancelFinished");
     expect(calls[0]).toEqual(["cancel", "u1", "w1", SITE, RUN]);
   });
+  it("returns to the audit status after immediate cancellation, without a pending notice", async () => {
+    state.cancel = { ok: true, outcome: "canceled" };
+    expect(await target(() => cancelAuditAction("en", "acme", SITE, form({ runId: RUN })))).toBe(
+      `/en/w/acme/sites/${SITE}/audit`,
+    );
+    expect(calls).toEqual([["cancel", "u1", "w1", SITE, RUN]]);
+  });
   it("refuses a missing or bad run id without calling the service", async () => {
     expect(await target(() => cancelAuditAction("en", "acme", SITE, form({})))).toContain(
       "error=invalid",

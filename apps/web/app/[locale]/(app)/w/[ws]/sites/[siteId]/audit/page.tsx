@@ -181,12 +181,10 @@ export default async function AuditPage({
           </form>
         ) : null}
         <p>
-          <Link
-            href={pagePath}
-            className="text-sm text-prism-muted no-underline hover:text-prism-fg"
-          >
+          {/* A document navigation discards the client router cache for this status read. */}
+          <a href={pagePath} className="text-sm text-prism-muted no-underline hover:text-prism-fg">
             {t("audit.page.refresh")}
-          </Link>
+          </a>
         </p>
       </Section>
       {run === null ? (
@@ -212,7 +210,9 @@ export default async function AuditPage({
           ) : null}
         </div>
       ) : run.status === "canceled" ? (
-        <p className="text-sm text-prism-muted">{t("audit.page.canceled")}</p>
+        <p role="status" className="text-sm text-prism-muted">
+          {t("audit.page.canceled")}
+        </p>
       ) : run.status === "failed" ? (
         <Section id="failed" title={t("audit.page.failed.title")}>
           <Notice tone="error">{t(runFailureKey(run.failureCode))}</Notice>
