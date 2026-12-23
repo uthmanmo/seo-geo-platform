@@ -3,6 +3,9 @@
     "title": "Audit log"
   },
   "flags": {
+    "codeDefaultsOnly": "Code defaults only. This page does not show live flag values.",
+    "defaultOn": "On by default",
+    "defaultOff": "Off by default",
     "title": "Feature flags"
   },
   "jobs": {

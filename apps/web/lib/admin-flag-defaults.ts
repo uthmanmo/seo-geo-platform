@@ -19,15 +19,23 @@ const displayFlags = [
 type VerifiedSession = Readonly<{ userId: string; emailVerified: boolean }>;
 type RoleLookup = (userId: string) => Promise<Readonly<{ userId: string; role: unknown }> | null>;
 
-/** Unmounted until the lookup can be backed by a trusted server-side role assignment. */
-export async function readAdminFlagDefaults(session: VerifiedSession | null, lookup: RoleLookup) {
+type FlagDefaults = Readonly<{
+  source: "code_defaults";
+  flags: readonly Readonly<{ name: (typeof displayFlags)[number]; defaultEnabled: boolean }>[];
+}>;
+
+/** The lookup must be backed by the same verified server session. */
+export async function readAdminFlagDefaults(
+  session: VerifiedSession | null,
+  lookup: RoleLookup,
+): Promise<FlagDefaults | null> {
   if (session?.emailVerified !== true) return null;
   const userId = session.userId;
   try {
     const assignment = await lookup(userId);
     if (assignment?.userId !== userId || !readRoles.has(assignment.role)) return null;
     return {
-      source: "code_defaults" as const,
+      source: "code_defaults",
       flags: displayFlags.map((name) => ({ name, defaultEnabled: flags[name] })),
     };
   } catch {

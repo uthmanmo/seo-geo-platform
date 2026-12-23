@@ -3,6 +3,9 @@
     "title": null
   },
   "flags": {
+    "codeDefaultsOnly": null,
+    "defaultOn": null,
+    "defaultOff": null,
     "title": null
   },
   "jobs": {

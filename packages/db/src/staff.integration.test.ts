@@ -120,3 +120,82 @@ describe("staff_members is closed to app_user", () => {
     expect(r.rows[0]).toEqual({ on: true, forced: true });
   });
 });
+
+describe("Flags role lookup", () => {
+  const tokens = {
+    exact: randomUUID(),
+    noProof: randomUUID(),
+    expired: randomUUID(),
+    revoked: randomUUID(),
+    disabled: randomUUID(),
+    unverified: randomUUID(),
+  };
+  const roleFor = (userId: string, tokenHash: string) =>
+    withClient(db.user, async (c) => {
+      const r = await c.query<{ role: string | null }>(
+        "select auth_staff_flag_read_role($1, $2) as role",
+        [userId, tokenHash],
+      );
+      return r.rows[0]?.role;
+    });
+
+  beforeAll(async () => {
+    await withClient(db.admin, async (c) => {
+      await c.query("update staff_members set staff_role = 'ops_admin' where user_id in ($1, $2)", [
+        ids.disabled,
+        ids.unverified,
+      ]);
+      for (const id of [ids.staff, ids.disabled, ids.unverified]) {
+        await c.query(
+          "insert into user_mfa (user_id, secret_enc, enabled_at) values ($1, 'unused synthetic fixture', now())",
+          [id],
+        );
+      }
+      for (const [userId, token, proof, expires, revoke] of [
+        [ids.staff, tokens.exact, true, true, false],
+        [ids.staff, tokens.noProof, false, true, false],
+        [ids.staff, tokens.expired, true, false, false],
+        [ids.staff, tokens.revoked, true, true, true],
+        [ids.disabled, tokens.disabled, true, true, false],
+        [ids.unverified, tokens.unverified, true, true, false],
+      ] as const) {
+        await c.query(
+          `insert into sessions (user_id, token_hash, totp_enrollment_at, expires_at, revoked_at)
+           select user_id, $2, case when $3 then enabled_at end,
+             case when $4 then now() + interval '1 hour' else now() - interval '1 minute' end,
+             case when $5 then now() end from user_mfa where user_id = $1`,
+          [userId, token, proof, expires, revoke],
+        );
+      }
+    });
+  });
+
+  it("keeps membership without a role dark and checks each exact session after assignment", async () => {
+    expect(await roleFor(ids.staff, tokens.exact)).toBeNull();
+    await withClient(db.admin, (c) =>
+      c.query("update staff_members set staff_role = 'ops_admin' where user_id = $1", [ids.staff]),
+    );
+    expect(await roleFor(ids.staff, tokens.exact)).toBe("ops_admin");
+    for (const token of [tokens.noProof, tokens.expired, tokens.revoked, randomUUID()]) {
+      expect(await roleFor(ids.staff, token)).toBeNull();
+    }
+    expect(await roleFor(ids.plain, tokens.exact)).toBeNull();
+    expect(await roleFor(ids.staff, tokens.disabled)).toBeNull();
+    expect(await roleFor(ids.disabled, tokens.disabled)).toBeNull();
+    expect(await roleFor(ids.unverified, tokens.unverified)).toBeNull();
+    await withClient(db.admin, (c) =>
+      c.query("update user_mfa set removed_at = now() where user_id = $1", [ids.staff]),
+    );
+    expect(await roleFor(ids.staff, tokens.exact)).toBeNull();
+  });
+
+  it("disallows a role write from the runtime login and rejects unknown role values", async () => {
+    const write = "update staff_members set staff_role = $2 where user_id = $1";
+    expect(await withClient(db.user, (c) => code(c.query(write, [ids.staff, "analyst"])))).toBe(
+      "42501",
+    );
+    expect(
+      await withClient(db.admin, (c) => code(c.query(write, [ids.staff, "unsupported"]))),
+    ).toBe("23514");
+  });
+});
