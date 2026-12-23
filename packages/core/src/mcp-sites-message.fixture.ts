@@ -1,3 +1,9 @@
+import {
+  listMcpFixtureAuditIssues,
+  maxFixtureIssues,
+  validFixtureIssueArguments,
+  type McpAuditIssuesFixtureInput,
+} from "./mcp-audit-issues.fixture.js";
 import { listMcpFixtureSites, type McpSitesFixtureInput } from "./mcp-sites.fixture.js";
 
 const tool = {
@@ -10,6 +16,20 @@ const tool = {
   },
 };
 
+const auditTool = {
+  name: "rasad_list_audit_issues",
+  description: "List counted issues from the latest stored audit for a site.",
+  inputSchema: {
+    type: "object",
+    properties: {
+      site_id: { type: "string", minLength: 1, maxLength: 128 },
+      limit: { type: "integer", minimum: 1, maximum: maxFixtureIssues },
+    },
+    required: ["site_id"],
+    additionalProperties: false,
+  },
+};
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
@@ -17,7 +37,8 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 /** Unmounted operation-stage example. No parser, session negotiation, HTTP, or real authorization. */
 export async function replyToSitesFixtureMessage(
   message: unknown,
-  server: Pick<McpSitesFixtureInput, "context" | "readSites">,
+  server: Pick<McpSitesFixtureInput, "context" | "readSites"> &
+    Partial<Pick<McpAuditIssuesFixtureInput, "readLatest">>,
 ) {
   const id = isRecord(message) ? message.id : undefined;
   const requestId = typeof id === "string" || Number.isSafeInteger(id) ? id : null;
@@ -33,12 +54,38 @@ export async function replyToSitesFixtureMessage(
   const params = message.params;
   if (message.method === "tools/list") {
     return params === undefined || (isRecord(params) && Object.keys(params).length === 0)
-      ? result({ tools: [tool] })
+      ? result({ tools: server.readLatest === undefined ? [tool] : [tool, auditTool] })
       : error(-32602, "Invalid params");
   }
   if (message.method !== "tools/call") return error(-32601, "Method not available");
-  if (!isRecord(params) || params.name !== tool.name) return error(-32602, "Tool unavailable");
+  if (!isRecord(params)) return error(-32602, "Tool unavailable");
   const args = params.arguments === undefined ? {} : params.arguments;
+  if (params.name === auditTool.name && server.readLatest !== undefined) {
+    if (!isRecord(args) || Object.keys(args).some((key) => key !== "site_id" && key !== "limit")) {
+      return error(-32602, "Invalid params");
+    }
+    const { site_id: siteId, limit = maxFixtureIssues } = args;
+    if (typeof limit !== "number" || !validFixtureIssueArguments(siteId, limit)) {
+      return error(-32602, "Invalid params");
+    }
+    const report = await listMcpFixtureAuditIssues({
+      context: server.context,
+      siteId,
+      limit,
+      readLatest: server.readLatest,
+    });
+    if (report.status === "forbidden" || report.status === "unavailable") {
+      return result({
+        isError: true,
+        content: [{ type: "text", text: "Audit issues unavailable" }],
+      });
+    }
+    return result({
+      structuredContent: report,
+      content: [{ type: "text", text: JSON.stringify(report) }],
+    });
+  }
+  if (params.name !== tool.name) return error(-32602, "Tool unavailable");
   if (!isRecord(args) || Object.keys(args).some((key) => key !== "workspace_id")) {
     return error(-32602, "Invalid params");
   }
