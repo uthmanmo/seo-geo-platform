@@ -2,7 +2,7 @@
 
 ## Current handoff, 2026-12-23
 
-Code baseline before this change: `main` at `ffd0b68fc027080ad6d22fb5c27446183ef92af9` (through #445). See the [implementation inventory and remaining work-order map](reviews/implementation-inventory-2026-12-23.md) for what works, what's offline only and what needs a separate decision. The first-release audit view now shows the latest run only until paid entitlement is available, and readiness failures have local reference IDs. No release or deployment from these changes.
+Code baseline before this change: `main` at `d468f697b74cc7de4d0b74d4555235ea7bacd7d5` (through #446). See the [implementation inventory and remaining work-order map](reviews/implementation-inventory-2026-12-23.md) for what works, what's offline only and what needs a separate decision. The first-release audit view now shows the latest run only until paid entitlement is available, and readiness failures have local reference IDs. No release or deployment from these changes.
 
 Next: continue approved, working code in dependency order. Keep staff role assignments/MFA, design approval, the controlled-domain rehearsal, paid entitlement, legal signup and external activation separate. A synthetic browser pass does not authorize a real rehearsal.
 
@@ -11,6 +11,8 @@ Admin Flags now uses an owner-only nullable staff role and requires current TOTP
 P4 mock report builder: the existing synthetic audit preview now accepts a strict ordered selection of its two saved metrics. It retains the observation timestamp and partial notice, rejects unknown or repeated sections, and never replaces missing data with zero. No customer editor, storage, export, branding, paid access, provider or delivery.
 
 Citation-linked recommendations: the offline rule now accepts a mapped page only on the audited hostname or one of its subdomains. Outside and lookalike hostnames cannot produce site recommendations, even if fixture findings match. The gap remains unmapped; ranking and source coverage are unchanged. No provider, storage, live data or UI was added.
+
+MCP/API mock: the operation fixture can now list bounded issue counts for the latest audit via an injected, synthetic reader. Reads require `audit:read` and an exact site/workspace match; output has no sampled URL, run history, score, or private errors, and no-data is distinct from zero issues. No authenticated or network listener, API key, customer data, storage, plan change or deployment. [Security review](security-reviews/mcp-read-only-sites-fixture.md#optional-offline-latest-audit-issues-tool).
 
 ## Prior engineering notes
 
