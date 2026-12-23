@@ -37,8 +37,12 @@ it("rehearses readiness loss and recovery without treating an available process 
   expect(unavailable.status).toBe(503);
   expect(await unavailable.json()).toEqual({ status: "unavailable" });
   expect(incidentLogs).toHaveLength(1);
+  expect(unavailable.headers.get("x-request-id")).toBeTruthy();
+  expect(JSON.parse(incidentLogs[0] ?? "{}")).toMatchObject({
+    request_id: unavailable.headers.get("x-request-id"),
+  });
 
-  // This separate unmounted probe illustrates a future local triage reference, not a route feature.
+  // The older fixture used a body field; the shipped endpoint preserves its existing body.
   const correlated = await correlatedReadinessFixture(ping, (line) => correlationLogs.push(line));
   expect(correlated.status).toBe(503);
   const incidentRef = correlated.headers.get("x-request-id");

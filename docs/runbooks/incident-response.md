@@ -55,17 +55,17 @@
 
 The older severity windows above are examples, not commitments. For a report at the first-release boundary, record the candidate build, time, observed status and scope without copying private URLs, headers, tokens, customer identifiers or raw driver errors. Transfer account-specific follow-up via the [support runbook](support.md); do not send a notice, perform a rollback, trigger a job or restore from a backup without the separate approval and a verified target.
 
-Liveness can remain healthy during a database outage. Readiness keeps a fixed public 503; its local event distinguishes `probe_failed` from `probe_timeout` without exposing the driver error. The worker's local queue error event likewise omits the raw error. Neither event proves the cause or sends an alert. A proxy, host-level outage and database timeout are separate checks.
+Liveness can remain healthy during a database outage. Readiness keeps a fixed public 503; its local event distinguishes `probe_failed` from `probe_timeout` without exposing the driver error. The worker's local queue error event likewise omits the raw error. Copy `X-Request-Id` from the readiness 503 and search the local web log for the exact `request_id`. The header contains no database details. A missing log match may mean the local sink is unavailable. Neither event proves the cause or sends an alert. A proxy, host-level outage and database timeout are separate checks.
 
 ## Local tabletop (WO-X19, synthetic only)
 
 Run `pnpm --filter @seo-geo/web exec vitest run lib/readiness-tabletop.test.ts`. This exercises health helpers directly; it does not start the Next.js server, use a database, or send an alert. Use the sequence as a rehearsal aid, not as approval of the incident plan above.
 
-| Stage                        | Verified signal                                                                                  | Interpretation                                                                                |
-| ---------------------------- | ------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
-| Baseline                     | Liveness 200, readiness 200                                                                      | Both checks pass.                                                                             |
-| Fixture database outage      | Liveness stays 200 without pinging; readiness returns a fixed, no-store 503 and logs one failure | A live process may still be unavailable to serve DB-dependent requests.                       |
-| Separate correlation fixture | 503 and local log share one server-generated reference; the probe error is omitted               | A local triage reference is possible but is not a feature of the existing readiness endpoint. |
-| Fixture recovery             | Liveness 200, readiness 200; no new failures logged                                              | The simulated check recovers. No rollout, restart or restore was used.                        |
+| Stage                        | Verified signal                                                                                  | Interpretation                                                                         |
+| ---------------------------- | ------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
+| Baseline                     | Liveness 200, readiness 200                                                                      | Both checks pass.                                                                      |
+| Fixture database outage      | Liveness stays 200 without pinging; readiness returns a fixed, no-store 503 and logs one failure | A live process may still be unavailable to serve DB-dependent requests.                |
+| Separate correlation fixture | 503 and local log share one server-generated reference; the probe error is omitted               | The runtime now returns its reference as a header, with its prior JSON body unchanged. |
+| Fixture recovery             | Liveness 200, readiness 200; no new failures logged                                              | The simulated check recovers. No rollout, restart or restore was used.                 |
 
 Still open: approved staging drill and stop/rollback criteria, who receives alerts, support channel and status page, and evidence that those routes work. This does not set a response time, promise an SLA, or authorize a staging outage.
