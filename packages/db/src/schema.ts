@@ -248,6 +248,7 @@ export const staffMembers = pgTable("staff_members", {
     .references(() => users.id, { onDelete: "restrict" }),
   grantedAt: timestamp("granted_at", { withTimezone: true }).notNull().defaultNow(),
   note: text("note").notNull(),
+  staffRole: text("staff_role"),
 });
 
 export const svSites = pgTable(

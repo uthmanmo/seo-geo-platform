@@ -1,7 +1,22 @@
 import { render } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const staff = { value: false };
+const staff = { value: false, flagsAllowed: false };
+vi.mock("../../../../lib/admin-flag-defaults-server", () => ({
+  loadAdminFlagDefaults: vi.fn(() =>
+    Promise.resolve(
+      staff.flagsAllowed
+        ? {
+            source: "code_defaults",
+            flags: [
+              { name: "geo", defaultEnabled: true },
+              { name: "reports", defaultEnabled: false },
+            ],
+          }
+        : null,
+    ),
+  ),
+}));
 vi.mock("../../../../lib/staff", () => ({
   currentUserIsStaff: () => Promise.resolve(staff.value),
   getStaffSession: () =>
@@ -25,6 +40,7 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
 }));
 
+import { loadAdminFlagDefaults } from "../../../../lib/admin-flag-defaults-server";
 import { loadJobOverview } from "../../../../lib/job-overview";
 import { getSession } from "../../../../lib/session";
 import AdminHome from "./page";
@@ -52,6 +68,7 @@ const props = {
 describe("admin pages need a real staff user", () => {
   beforeEach(() => {
     staff.value = false;
+    staff.flagsAllowed = false;
     vi.clearAllMocks();
   });
 
@@ -66,9 +83,25 @@ describe("admin pages need a real staff user", () => {
 
   it.each(Object.entries(pages))("%s renders for a staff user", async (_name, Page) => {
     staff.value = true;
+    staff.flagsAllowed = true;
     const tree = await (Page as (p: typeof props) => Promise<React.ReactElement>)(props);
     const { container } = render(tree);
     expect(container.querySelector("main, nav")).not.toBeNull();
+  });
+
+  it("denies the Flags read for staff without a confirmed role and session proof", async () => {
+    staff.value = true;
+    await expect(AdminFlags(props)).rejects.toThrow("NEXT_NOT_FOUND");
+    expect(loadAdminFlagDefaults).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows clearly labeled defaults and no flag controls", async () => {
+    staff.flagsAllowed = true;
+    const { container, getByText } = render(await AdminFlags(props));
+    expect(getByText("Code defaults only. This page does not show live flag values.")).toBeTruthy();
+    expect(getByText("On by default")).toBeTruthy();
+    expect(getByText("Off by default")).toBeTruthy();
+    expect(container.querySelector("form, input, select, button, [role=switch]")).toBeNull();
   });
 
   it("uses the bound staff identity for the Jobs read with no second session lookup", async () => {
