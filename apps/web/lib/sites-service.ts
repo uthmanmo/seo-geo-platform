@@ -1,3 +1,5 @@
+import { firstPartyHistoryAccess } from "@seo-geo/core/first-party-history-access";
+import { configuredAuditEntitlement } from "./audit-history-entitlement";
 // Z3.2: the web app's site service. Every function goes through withMember, so the database
 // policies decide (read: any member; write: owner or admin). The ownership check is the only
 // network call: it fetches the user's OWN site, and only when the user presses "check now".
@@ -272,11 +274,16 @@ export async function getSiteAudit(
   return withMember(getPool(), userId, workspaceId, "viewer", async (client) => {
     const site = await getSite(client, workspaceId, siteId);
     if (site === null) return null;
-    // A stored plan is not proof of a paid subscription. No authoritative source is wired yet.
-    const { runs, run, comparison } = await selectAuditRuns(client, workspaceId, siteId, {
-      audit: "latest_only",
-      advancedComparisons: false,
-    });
+    // The successful viewer transaction is membership evidence; the plan above is for display only.
+    const member = { userId, workspaceId };
+    const paid = configuredAuditEntitlement(
+      process.env.AUDIT_HISTORY_ENTITLEMENTS,
+      workspaceId,
+      new Date(),
+    );
+    const access = firstPartyHistoryAccess(member, member, paid);
+    if (access === null) return null;
+    const { runs, run, comparison } = await selectAuditRuns(client, workspaceId, siteId, access);
     if (run?.status !== "completed") {
       return {
         site,

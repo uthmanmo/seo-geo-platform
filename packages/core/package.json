@@ -26,7 +26,8 @@
     "./free-tool": "./src/free-tool.ts",
     "./schema-preview": "./src/schema-builder.fixture.ts",
     "./customer-sitemap": "./src/customer-sitemap.fixture.ts",
-    "./history-coverage": "./src/history-coverage.fixture.ts"
+    "./history-coverage": "./src/history-coverage.fixture.ts",
+    "./first-party-history-access": "./src/first-party-history-access.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",
