@@ -1,9 +1,11 @@
+import { randomUUID } from "node:crypto";
 import type { Logger } from "@seo-geo/core";
 
 const NO_STORE = { "Cache-Control": "no-store", "Content-Type": "application/json" } as const;
 
-function json(status: number, body: Record<string, string>): Response {
-  return new Response(JSON.stringify(body), { status, headers: NO_STORE });
+function json(status: number, body: Record<string, string>, requestId?: string): Response {
+  const headers = requestId === undefined ? NO_STORE : { ...NO_STORE, "X-Request-Id": requestId };
+  return new Response(JSON.stringify(body), { status, headers });
 }
 
 /** Liveness: the process answers. It never touches the database, so a slow DB cannot restart the app. */
@@ -13,7 +15,8 @@ export function healthz(): Response {
 
 /**
  * Readiness: the process can reach its database. Any failure or a ping slower than the timeout is
- * 503 with a fixed body. Only a fixed outcome code goes to the log, never the probe error.
+ * 503 with a fixed body and a server-generated reference header. The local log gets the same
+ * reference and a fixed outcome code, never the probe error.
  */
 export async function readyz(
   ping: () => Promise<void>,
@@ -36,8 +39,13 @@ export async function readyz(
       }),
     ]);
     if (outcome === "ready") return json(200, { status: "ready" });
-    log.error("readiness check failed", { reason: outcome });
-    return json(503, { status: "unavailable" });
+    const requestId = randomUUID();
+    try {
+      log.error("readiness check failed", { reason: outcome, request_id: requestId });
+    } catch {
+      // Loss of the local log sink cannot change the readiness response.
+    }
+    return json(503, { status: "unavailable" }, requestId);
   } finally {
     if (timer !== undefined) clearTimeout(timer);
   }

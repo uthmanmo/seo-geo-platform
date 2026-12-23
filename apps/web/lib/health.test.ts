@@ -22,6 +22,7 @@ describe("readyz", () => {
     const { log } = logs();
     const res = await readyz(() => Promise.resolve(), log);
     expect(res.status).toBe(200);
+    expect(res.headers.has("x-request-id")).toBe(false);
     expect(await res.json()).toEqual({ status: "ready" });
   });
 
@@ -41,6 +42,7 @@ describe("readyz", () => {
     expect(JSON.parse(lines[0] ?? "{}")).toMatchObject({
       msg: "readiness check failed",
       reason: "probe_failed",
+      request_id: res.headers.get("x-request-id"),
     });
     expect(JSON.parse(lines[0] ?? "{}")).not.toHaveProperty("error");
   });
@@ -51,7 +53,37 @@ describe("readyz", () => {
     expect(res.status).toBe(503);
     expect(await res.json()).toEqual({ status: "unavailable" });
     expect(lines).toHaveLength(1);
-    expect(JSON.parse(lines[0] ?? "{}")).toMatchObject({ reason: "probe_timeout" });
+    expect(res.headers.get("x-request-id")).toMatch(/^[a-f0-9-]{36}$/);
+    expect(JSON.parse(lines[0] ?? "{}")).toMatchObject({
+      reason: "probe_timeout",
+      request_id: res.headers.get("x-request-id"),
+    });
+  });
+
+  it("issues a distinct reference for each concurrent failure", async () => {
+    const { lines, log } = logs();
+    const reject = () => Promise.reject(new Error("synthetic unavailable"));
+    const replies = await Promise.all([readyz(reject, log), readyz(reject, log)]);
+    const ids = replies.map((reply) => reply.headers.get("x-request-id"));
+    expect(ids[0]).toMatch(/^[a-f0-9-]{36}$/);
+    expect(ids[1]).toMatch(/^[a-f0-9-]{36}$/);
+    expect(new Set(ids).size).toBe(2);
+    expect(lines).toHaveLength(2);
+    expect(
+      lines.map((line) => (JSON.parse(line) as { request_id: string }).request_id).sort(),
+    ).toEqual(ids.sort());
+  });
+
+  it("preserves the 503 response when the local log sink is not writable", async () => {
+    const log = createLogger({
+      sink: () => {
+        throw new Error("synthetic sink failure");
+      },
+    });
+    const res = await readyz(() => Promise.reject(new Error("synthetic unavailable")), log);
+    expect(res.status).toBe(503);
+    expect(res.headers.get("x-request-id")).toBeTruthy();
+    expect(await res.json()).toEqual({ status: "unavailable" });
   });
 
   it("is 503 against a real pool whose database refuses the connection", async () => {
