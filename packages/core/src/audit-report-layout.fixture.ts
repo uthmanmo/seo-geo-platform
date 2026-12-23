@@ -12,6 +12,7 @@ const copy = {
     date: "وقت رصد النتائج",
     no_data: "لا توجد بيانات تدقيق للعرض.",
     invalid_snapshot: "بيانات التدقيق غير صالحة للعرض.",
+    invalidTemplate: "اختر أقسام التقرير المعروفة دون تكرار.",
     partial_details: "الإجماليات معروضة، لكن تفاصيل النتائج غير كاملة.",
   },
   en: {
@@ -21,23 +22,52 @@ const copy = {
     date: "Observed at",
     no_data: "No audit data to show.",
     invalid_snapshot: "This audit snapshot is invalid.",
+    invalidTemplate: "Choose known report sections without repeating them.",
     partial_details: "Totals are shown, but finding details are incomplete.",
   },
 };
+
+const defaultSections = ["pages", "findings"] as const;
+type ReportSection = (typeof defaultSections)[number];
+
+function selectedSections(input: unknown): ReportSection[] | null {
+  if (!Array.isArray(input) || input.length === 0 || input.length > defaultSections.length) {
+    return null;
+  }
+  const sections: ReportSection[] = [];
+  for (const section of input as unknown[]) {
+    if ((section !== "pages" && section !== "findings") || sections.includes(section)) {
+      return null;
+    }
+    sections.push(section);
+  }
+  return sections;
+}
 
 /** A local visual fixture from typed synthetic input. No route, export or user-authored strings. */
 export function renderAuditReportLayoutFixture(
   locale: "ar" | "en",
   snapshot: AuditReportSnapshot | null,
+  templateSections: unknown = defaultSections,
 ) {
+  const sections = selectedSections(templateSections);
   const report = buildAuditReportPreview(locale, snapshot);
   const t = copy[locale];
   let main: string;
-  if (report.coverage === "complete" || report.coverage === "partial_details") {
+  if (sections === null) {
+    main = `<p role="note">${t.invalidTemplate}</p>`;
+  } else if (report.coverage === "complete" || report.coverage === "partial_details") {
     const iso = report.observedAt;
+    const values: Record<ReportSection, number> = {
+      pages: report.pagesChecked,
+      findings: report.totalFindings,
+    };
+    const rows = sections.map(
+      (section) =>
+        `<div><dt>${t[section]}</dt><dd><bdi dir="ltr">${String(values[section])}</bdi></dd></div>`,
+    );
     main = `${report.coverage === "partial_details" ? `<p role="note">${t.partial_details}</p>` : ""}<dl>
-      <div><dt>${t.pages}</dt><dd><bdi dir="ltr">${String(report.pagesChecked)}</bdi></dd></div>
-      <div><dt>${t.findings}</dt><dd><bdi dir="ltr">${String(report.totalFindings)}</bdi></dd></div>
+      ${rows.join("\n      ")}
       <div><dt>${t.date}</dt><dd><bdi dir="ltr"><time datetime="${iso}">${iso}</time></bdi></dd></div>
     </dl>`;
   } else {
