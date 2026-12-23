@@ -9,6 +9,13 @@ describe("resolveStaff", () => {
     expect(await resolveStaff(verified, query)).toBe(true);
     expect(query).toHaveBeenCalledWith("u1");
   });
+  it("requires actual same-session TOTP proof when configured", async () => {
+    const query = vi.fn().mockResolvedValue(true);
+    expect(await resolveStaff(verified, query, true)).toBe(false);
+    expect(query).not.toHaveBeenCalled();
+    expect(await resolveStaff({ ...verified, totpVerified: true }, query, true)).toBe(true);
+    expect(query).toHaveBeenCalledExactlyOnceWith("u1");
+  });
   it("is not staff when the database says false", async () => {
     expect(await resolveStaff(verified, () => Promise.resolve(false))).toBe(false);
   });

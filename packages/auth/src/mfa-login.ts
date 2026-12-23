@@ -13,7 +13,15 @@ export interface LoginMfa {
   /** Whether this user must pass a second factor before a session starts. */
   required(userId: string): Promise<boolean>;
   /** Check a second-factor code. Same contract as MfaService.verify (ok plus its own lockout). */
-  verify(userId: string, code: unknown): Promise<{ ok: boolean }>;
+  verify(userId: string, code: unknown): Promise<{ ok: boolean; method?: "totp" | "recovery" }>;
+}
+
+export interface PendingSessionInput {
+  userId: string;
+  tokenHash: string;
+  userAgent: string | null;
+  ipHash: string | null;
+  expiresAt: Date;
 }
 
 /** Single-use pending-login tokens, keyed by hash like sessions. */
@@ -23,6 +31,8 @@ export interface MfaPendingStore {
   peek(token: string): Promise<{ userId: string } | null>;
   /** Spends the token. True for exactly one caller. */
   consume(token: string): Promise<boolean>;
+  /** Trust boundary: called only after the app accepts TOTP for the pending user. */
+  startTotpSession?(token: string, input: PendingSessionInput): Promise<string | null>;
 }
 
 const hash = (token: string): string => createHash("sha256").update(token).digest("hex");
@@ -58,9 +68,6 @@ export class InMemoryMfaPendingStore implements MfaPendingStore {
 export function mfaGateFromService(mfa: MfaService): LoginMfa {
   return {
     required: async (userId) => (await mfa.status(userId)).enabled,
-    verify: async (userId, code) => {
-      const r = await mfa.verify(userId, code);
-      return { ok: r.ok };
-    },
+    verify: (userId, code) => mfa.verify(userId, code),
   };
 }

@@ -1,0 +1,5 @@
+# Staff MFA: TOTP proof on the signed-in session
+
+The existing TOTP service checks the factor. After it accepts TOTP, the trusted auth service consumes the exact, current PostgreSQL pending login and mints a new marked session in one transaction. The marking operation is part of new session issuance, not a general update to an existing session. The pending login is bound to its user, single use and expiring. The app database principal remains a trusted server principal for authentication; it is not exposed to clients.
+
+The regular password, OAuth and recovery-code paths do not mark staff TOTP proof. Existing sessions begin unmarked. Staff checks read only proof for the validated cookie's live session and still verify staff membership. Disabled MFA, re-enrollment and revoked sessions cannot contribute current proof. `STAFF_REQUIRE_MFA=true` requires proof for the existing staff routes; no environment setting or person is changed by this code. Roles and assignments are separate. No new authenticator, factor primitive, token format, grant or deployment.
