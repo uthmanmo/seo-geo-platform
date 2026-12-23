@@ -1,0 +1,5 @@
+# Configured audit-history entitlement
+
+The server can read an optional `AUDIT_HISTORY_ENTITLEMENTS` JSON array. Each exact record declares a workspace UUID, a `basic`, `pro` or `agency` paid tier, and a future `expiresAt` in UTC, to second precision. No records are set here. This is a trusted operator entitlement input, not evidence of a payment, a subscription provider feed, or authorization to configure a real workspace. Do not fill it until access is separately approved and verified. Removal or expiration withholds history.
+
+The existing tenant-member transaction and site lookup still run first. Client parameters, displayed workspace plan and credits cannot grant history. Missing, invalid, oversized, duplicate or expired values fail back to latest-only without logging configuration. Basic can see the existing five-run view; Pro/Agency can also see an anchored comparison. Full history navigation and CSV export remain unmounted. No ledger changes, grant, billing change, deployment or provider call.

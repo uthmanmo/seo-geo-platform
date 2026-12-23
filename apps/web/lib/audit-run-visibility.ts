@@ -1,9 +1,10 @@
 import { diffCompletedRun, latestRun, recentRuns } from "@seo-geo/db/sites";
 
 type RunReader = Parameters<typeof latestRun>[0];
-type AuditAccess =
-  | { audit: "latest_only"; advancedComparisons: false }
-  | { audit: "history"; advancedComparisons: boolean };
+interface AuditAccess {
+  audit: "latest_only" | "history";
+  advancedComparisons: boolean;
+}
 
 /** Called inside verified membership. `access` must come from trusted server-side policy. */
 export async function selectAuditRuns(
