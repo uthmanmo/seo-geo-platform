@@ -4,7 +4,7 @@
 import { resolveTxt } from "node:dns/promises";
 import type pg from "pg";
 import { readWorkspacePlan, type WorkspacePlan } from "@seo-geo/credits";
-import { diffCompletedRun, type RunDiff } from "@seo-geo/db/sites";
+import type { RunDiff } from "@seo-geo/db/sites";
 import { safeFetch } from "@seo-geo/core/net";
 import {
   createVerifier,
@@ -19,7 +19,6 @@ import {
   DomainTakenError,
   getSite,
   getVerification,
-  recentRuns,
   latestVerification,
   listSites,
   recordVerification,
@@ -33,6 +32,7 @@ import {
 import { buildAuditReport, type AuditReport } from "@seo-geo/core/audit-report";
 import { TenantError, withMember } from "@seo-geo/tenancy";
 import { getPool } from "./db-pool";
+import { selectAuditRuns } from "./audit-run-visibility";
 
 /** How long a challenge stays valid. Provisional config: the real number is an open product decision. */
 export const VERIFICATION_TTL_HOURS = 72; // TO VERIFY with the owner
@@ -244,12 +244,11 @@ export async function runSiteCheck(
 /** Findings read for one report. A run past this many is shown from the first ones; totals stay complete. */
 export const FINDINGS_CAP = 5000;
 export const SAMPLE_URLS = 3;
-export const RECENT_RUNS = 5;
 
 export interface SiteAudit {
   site: SiteRow;
   run: AuditRunRow | null;
-  /** The newest runs, newest first (the run above is the first of them). */
+  /** Only runs visible under the server-side access policy, newest first. */
   runs: AuditRunRow[];
   report: AuditReport | null;
   /** Findings in the run, all of them. */
@@ -273,8 +272,11 @@ export async function getSiteAudit(
   return withMember(getPool(), userId, workspaceId, "viewer", async (client) => {
     const site = await getSite(client, workspaceId, siteId);
     if (site === null) return null;
-    const runs = await recentRuns(client, workspaceId, siteId, RECENT_RUNS);
-    const run = runs[0] ?? null;
+    // A stored plan is not proof of a paid subscription. No authoritative source is wired yet.
+    const { runs, run, comparison } = await selectAuditRuns(client, workspaceId, siteId, {
+      audit: "latest_only",
+      advancedComparisons: false,
+    });
     if (run?.status !== "completed") {
       return {
         site,
@@ -298,7 +300,7 @@ export async function getSiteAudit(
       truncated: found.total > found.rows.length,
       creditsCharged: await runCreditsCharged(client, workspaceId, run.id),
       plan,
-      diff: await diffCompletedRun(client, workspaceId, siteId, run.id),
+      diff: await comparison(),
     };
   });
 }

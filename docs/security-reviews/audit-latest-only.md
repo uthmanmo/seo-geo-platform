@@ -1,0 +1,5 @@
+# Audit Results: latest only without paid evidence
+
+The existing workspace/site Audit Results loader checks membership and site scope before reading an audit. It always supplies `latest_only` until the server can prove an active paid entitlement. The plan name used in the credit preview is not an entitlement. The runtime does not query, include or send older runs or comparison results in this mode, including when the latest run is queued. There is no client-selected access switch.
+
+The existing recent-run and anchored comparison readers remain available for future authorized use. Basic history and higher-tier comparisons remain distinct in the non-runtime selection tests. The recent-run helper is not full historical browsing. Tests cover default Basic, Pro and Agency plan labels without active paid evidence, completed and queued latest states, and the scoped paid-reader behavior with fictional records. No route, billing change, subscription source, stored data change, or release activation.
