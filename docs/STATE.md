@@ -2,13 +2,15 @@
 
 ## Current handoff, 2026-12-23
 
-Code baseline before this change: `main` at `cc594c7c231266d5f7cd4ae893b85badb1f5e1a9` (through #444). See the [implementation inventory and remaining work-order map](reviews/implementation-inventory-2026-12-23.md) for what works, what's offline only and what needs a separate decision. The first-release audit view now shows the latest run only until paid entitlement is available, and readiness failures have local reference IDs. No release or deployment from these changes.
+Code baseline before this change: `main` at `ffd0b68fc027080ad6d22fb5c27446183ef92af9` (through #445). See the [implementation inventory and remaining work-order map](reviews/implementation-inventory-2026-12-23.md) for what works, what's offline only and what needs a separate decision. The first-release audit view now shows the latest run only until paid entitlement is available, and readiness failures have local reference IDs. No release or deployment from these changes.
 
 Next: continue approved, working code in dependency order. Keep staff role assignments/MFA, design approval, the controlled-domain rehearsal, paid entitlement, legal signup and external activation separate. A synthetic browser pass does not authorize a real rehearsal.
 
 Admin Flags now uses an owner-only nullable staff role and requires current TOTP proof on the exact session in both app and database. No membership or role was added or backfilled. The page shows five code defaults only, no runtime settings or editor. Other admin pages keep their configured staff MFA behavior. Role assignees, live migration/activation, privilege-aware navigation and Arabic native review remain open. See [security review](security-reviews/staff-flag-read-roles.md).
 
 P4 mock report builder: the existing synthetic audit preview now accepts a strict ordered selection of its two saved metrics. It retains the observation timestamp and partial notice, rejects unknown or repeated sections, and never replaces missing data with zero. No customer editor, storage, export, branding, paid access, provider or delivery.
+
+Citation-linked recommendations: the offline rule now accepts a mapped page only on the audited hostname or one of its subdomains. Outside and lookalike hostnames cannot produce site recommendations, even if fixture findings match. The gap remains unmapped; ranking and source coverage are unchanged. No provider, storage, live data or UI was added.
 
 ## Prior engineering notes
 

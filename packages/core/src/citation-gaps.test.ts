@@ -121,4 +121,33 @@ describe("buildCitationRecommendations", () => {
     // Prompt h has a gap but no mapped page: reported as unmapped, no page is guessed.
     expect(r.unmappedGapPrompts).toEqual(["h"]);
   });
+
+  it("does not turn outside URLs into recommendations for the audited site", () => {
+    const scopes = [
+      ["competitor", "https://competitor.test/guide"],
+      ["suffix-lookalike", "https://example.com.competitor.test/guide"],
+      ["first-party", "https://help.example.com/guide"],
+    ] as const;
+    const result = buildCitationRecommendations({
+      ...base,
+      observations: scopes.map(([promptId, targetUrl]) => ({
+        promptId,
+        targetUrl,
+        engine: "fixture-engine",
+        engineReturnsSources: true,
+        sources: [{ url: "https://cited-source.test/article", kind: "cited" }],
+      })),
+      findings: scopes.map(([, url]) => ({ url, code: "aeo_no_question_headings" })),
+    });
+    expect(result.pagesToFix).toEqual([
+      {
+        url: "help.example.com/guide",
+        link: "mapped_to_prompt",
+        promptIds: ["first-party"],
+        findings: [expect.objectContaining({ code: "aeo_no_question_headings" })],
+      },
+    ]);
+    expect(result.unmappedGapPrompts).toEqual(["competitor", "suffix-lookalike"]);
+    expect(result.prompts.every((prompt) => prompt.state === "gap")).toBe(true);
+  });
 });

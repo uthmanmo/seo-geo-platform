@@ -153,7 +153,7 @@ export function buildCitationRecommendations(input: {
   for (const o of input.observations) {
     if (o.targetUrl === undefined || !gapIds.has(o.promptId)) continue;
     const n = normalizeSourceUrl(o.targetUrl);
-    if (n === null) continue;
+    if (n === null || !isSiteHost(n.host, input.siteHost)) continue;
     const set = pageToPrompts.get(n.url) ?? new Set<string>();
     set.add(o.promptId);
     pageToPrompts.set(n.url, set);

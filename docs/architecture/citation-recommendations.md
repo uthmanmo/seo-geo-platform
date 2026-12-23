@@ -15,7 +15,7 @@ For a prompt a user tracks: which sources did AI engines cite instead of the sit
 - URLs are normalized (host lower-case, no www, tracking params and fragment dropped, trailing slash trimmed). The site's own subdomains count as the site.
 - Per prompt state: `site_cited`, `gap` (sources returned, none from the site), `no_sources`.
 - Beating sources are listed only for `gap` prompts, ranked by how many engines cited them.
-- Pages to fix: only pages explicitly mapped to a gap prompt, with that page's audit findings in the relevant areas. A gap prompt with no mapped page is listed in `unmappedGapPrompts`. The module never guesses which page answers a prompt.
+- Pages to fix: only pages explicitly mapped to a gap prompt, with that page's audit findings in the relevant areas. Mappings outside the audited host and its subdomains are ignored, even if matching finding data was passed. A gap prompt with no mapped page is listed in `unmappedGapPrompts`. The module never guesses which page answers a prompt.
 - `dataState`: `no_citation_data` (no observations), `partial` (some prompt without sources), `complete`.
 
 ## Honesty rules for presentation (when a screen uses this)
