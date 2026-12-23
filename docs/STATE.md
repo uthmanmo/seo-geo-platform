@@ -1,19 +1,10 @@
 # Project state
 
-## Current handoff, 2026-12-18
+## Current handoff, 2026-12-23
 
-Source baseline: `main` `87d2f0f16dff32033facc65186811ffc3bbeb428`. This is the reviewed code state, not an environment or release report.
+Code baseline: `main` at `ce90e9add89d2f2e40cb78368c9e19ce5b10ad4b` (through #439). See the [implementation inventory and remaining work-order map](reviews/implementation-inventory-2026-12-23.md) for what works, what's offline only and what needs a separate decision. The first-release audit view now shows the latest run only until paid entitlement is available, and readiness failures have local reference IDs. No release or deployment from these changes.
 
-| Area                      | Built                                                                                                                         | Still open                                                                                                                                 |
-| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Admin Workspaces          | Verified staff can read name, slug and role for their own existing memberships only.                                          | Fleet view, privileged controls, and visual sign-off.                                                                                      |
-| Admin Jobs                | Existing aggregate-count page reads with the same verified staff session checked by the page. The database also checks staff. | Fine-grained roles, retry/cancel and visual sign-off.                                                                                      |
-| Admin Flags               | Tested offline read policy for five allowlisted code defaults.                                                                | Heading-only page. Trusted role lookup and staff MFA gate first; no deployed status, editor or targeting.                                  |
-| Admin Users / Audit       | Users shell with an unwired action control; Audit heading only. Staff membership changes have database audit rows.            | Account actions, cross-customer access and an audit explorer.                                                                              |
-| First verified-site audit | The code and synthetic checks cover the narrow ownership-to-audit path; the crawler is still off in source.                   | Hosting, private rehearsal, owned-target run and release are separate gates. See [first-audit evidence](runbooks/first-audit-evidence.md). |
-| Arabic review             | Batch of 190 approved entries recorded; catalog still opts into native review.                                                | Three new Workspaces entries await review; batch approval is not a visual or line-by-line sign-off.                                        |
-
-Next: continue implementation in dependency order. Do not mount new privileged admin reads before the trusted role/MFA boundary, start hosting/rehearsal from a code-only approval, or treat a synthetic result as release evidence. See the [staff access runbook](runbooks/staff-access.md).
+Next: continue approved, working code in dependency order. Keep staff role assignments/MFA, design approval, the controlled-domain rehearsal, paid entitlement, legal signup and external activation separate. A synthetic browser pass does not authorize a real rehearsal.
 
 ## Prior engineering notes
 
@@ -267,7 +258,7 @@ M2 GA4 fixture fulfillment: exact request to sanitized decoded rows to revision-
 - T0.10.1–T0.10.6: tokens, RTL shell, 541-key catalogs, Arabic normalization, component kit, CSS/canvas motion. Merged PRs #7, #8, #10–#13.
 - T0.11.1–T0.11.5: app frame, command palette, system pages, mocked auth, display-only workspace screens. Merged PRs #14–#18 (`e1c664b`).
 
-## Current task
+## Historical task log (not the current handoff)
 
 T0.I1: locale middleware. Unprefixed paths redirect with the saved cookie, then Accept-Language, then a geo tie-break. An explicit `/ar` or `/en` prefix is never redirected. Known crawlers are not redirected. The suggestion banner is a later task.
 
@@ -1609,3 +1600,18 @@ Owner "موافق" (wamid.HBgMOTY2NTY3NzY0Njk0FQIAEhgUM0JBQTNENkEyQ0YyOTcwOTcxND
 - Two deploy bugs found and fixed in main: i18n message catalogs missing from the serverless bundle (PR #260 `8bc4bdd`, outputFileTracingRoot + includes) and the include path resolution (PR #261 `4ab1c47b`, globs resolve from `apps/web`). Verified: the [locale] page trace went 0 -> 370 catalog files.
 - Runbook findings folded into `docs/runbooks/vercel-neon-deploy.md`: CLI 68 needs `--environment preview`; the Neon direct host is the pooler host minus `-pooler` (the connection_uri API returns the pooler either way, and the pooler rejects the `options=-c role=app_owner` startup param with 08P01); the Neon admin needs `grant app_owner to neondb_owner` for the first migration run.
 - Flake watch: `apps/worker` audit-worker credit assertion failed once in CI (96 vs 98, timing), passed on re-run and locally. Count 1.
+
+### Previous handoff, 2026-12-18
+
+Source baseline: `main` `87d2f0f16dff32033facc65186811ffc3bbeb428`. This is the reviewed code state, not an environment or release report.
+
+| Area                      | Built                                                                                                                         | Still open                                                                                                                                 |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Admin Workspaces          | Verified staff can read name, slug and role for their own existing memberships only.                                          | Fleet view, privileged controls, and visual sign-off.                                                                                      |
+| Admin Jobs                | Existing aggregate-count page reads with the same verified staff session checked by the page. The database also checks staff. | Fine-grained roles, retry/cancel and visual sign-off.                                                                                      |
+| Admin Flags               | Tested offline read policy for five allowlisted code defaults.                                                                | Heading-only page. Trusted role lookup and staff MFA gate first; no deployed status, editor or targeting.                                  |
+| Admin Users / Audit       | Users shell with an unwired action control; Audit heading only. Staff membership changes have database audit rows.            | Account actions, cross-customer access and an audit explorer.                                                                              |
+| First verified-site audit | The code and synthetic checks cover the narrow ownership-to-audit path; the crawler is still off in source.                   | Hosting, private rehearsal, owned-target run and release are separate gates. See [first-audit evidence](runbooks/first-audit-evidence.md). |
+| Arabic review             | Batch of 190 approved entries recorded; catalog still opts into native review.                                                | Three new Workspaces entries await review; batch approval is not a visual or line-by-line sign-off.                                        |
+
+Next: continue implementation in dependency order. Do not mount new privileged admin reads before the trusted role/MFA boundary, start hosting/rehearsal from a code-only approval, or treat a synthetic result as release evidence. See the [staff access runbook](runbooks/staff-access.md).
