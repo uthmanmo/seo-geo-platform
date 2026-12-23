@@ -12,6 +12,8 @@ Historical header (retained for reference, not the current task pointer):
 
 > Status: T1.T6 trial emails CI is green (PR #32). T1.T8 trial funnel events are merged (PR #33). All of PR #22 to #33 are merged. T0.3 (database package) is merged (PR #35, `main` `8dd1d83f302e812d41c1d61a24669179b098c636`). ADR-004 and ADR-005 are accepted on branch `docs/adr-004-005-accept` (docs PR). Next: T0.4.
 
+Staff MFA mechanism: the normal sign-in flow can record a successful TOTP factor on the exact new session. A server-side staff setting can require that evidence; recovery, password-only and older sessions give no privilege when the setting is on. No enrollment, user/role assignment or runtime setting changed. Fine-grained roles are still separate.
+
 First-release audit entitlement source: an optional server-side expiring workspace record can unlock the existing bounded recent history and higher-tier comparison reads after the membership check. No records are supplied; missing, invalid or expired data keeps latest-only. The stored plan and credits are not permission or payment evidence. Full historical browsing, export and subscription provider integration remain separate.
 
 Site ownership: the existing page explains when an expired challenge must be replaced, even on a return without a result notice. The obsolete proof instructions and Check control stay hidden; users with the normal owner/admin role can start a fresh check. No lifetime, permission, network or deployment change.

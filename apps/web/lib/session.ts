@@ -4,17 +4,24 @@ import { getAuthServer } from "./auth-service";
 export interface AppSession {
   userId: string;
   emailVerified: boolean;
+  totpVerified?: true;
 }
 
 /** Pure part: a missing cookie never reaches the validator, and a validator error means no session. */
 export async function resolveSession(
   cookieValue: string | undefined,
-  validate: (token: string) => Promise<{ userId: string; emailVerified: boolean } | null>,
+  validate: (token: string) => Promise<AppSession | null>,
 ): Promise<AppSession | null> {
   if (cookieValue === undefined || cookieValue === "") return null;
   try {
     const info = await validate(cookieValue);
-    return info === null ? null : { userId: info.userId, emailVerified: info.emailVerified };
+    return info === null
+      ? null
+      : {
+          userId: info.userId,
+          emailVerified: info.emailVerified,
+          ...(info.totpVerified === true ? { totpVerified: true as const } : {}),
+        };
   } catch {
     return null;
   }

@@ -14,12 +14,16 @@ describe("resolveSession", () => {
   it("treats a validator failure as signed out", async () => {
     expect(await resolveSession("t", () => Promise.reject(new Error("db down")))).toBeNull();
   });
-  it("keeps only user id and verified flag", async () => {
+  it("ignores unrelated session metadata", async () => {
     const info = { userId: "u1", emailVerified: true, sessionId: "s1", locale: "ar" };
     expect(await resolveSession("t", () => Promise.resolve(info))).toEqual({
       userId: "u1",
       emailVerified: true,
     });
+  });
+  it("keeps positive TOTP proof from the server session validator", async () => {
+    const info = { userId: "u1", emailVerified: true, totpVerified: true as const };
+    expect(await resolveSession("t", () => Promise.resolve(info))).toEqual(info);
   });
 });
 

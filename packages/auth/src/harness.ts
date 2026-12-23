@@ -10,6 +10,7 @@ import { createAuthConfig, type AuthConfig } from "./config.ts";
 import { createKeyring } from "@seo-geo/core/crypto";
 import { createAuthHandlers } from "./http.ts";
 import { MfaService } from "./mfa.ts";
+import { PgMfaPendingStore } from "./pg-mfa-pending-store.ts";
 import { PgMfaStore } from "./pg-mfa-store.ts";
 import type { AuthMailer, MailTarget } from "./mailer.ts";
 import { LocalListBreachedChecker, createArgon2Hasher, type PasswordHasher } from "./password.ts";
@@ -58,6 +59,7 @@ export async function createHarness(
     mfa?: import("./mfa-login.ts").LoginMfa;
     /** True: build an MfaService on the harness pool and wire the management handlers. */
     mfaService?: boolean;
+    pgMfaPending?: boolean;
   } = {},
 ): Promise<Harness> {
   const db: TestDatabase = await createMigratedDatabase(await getCluster());
@@ -105,6 +107,7 @@ export async function createHarness(
     now: () => clock,
     bot: botChallenge,
     ...(extra.mfa === undefined ? {} : { mfa: extra.mfa }),
+    ...(extra.pgMfaPending === true ? { mfaPending: new PgMfaPendingStore(appPool) } : {}),
   });
   const mfaService =
     extra.mfaService === true

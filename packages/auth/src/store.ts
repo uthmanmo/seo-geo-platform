@@ -13,6 +13,7 @@ export interface UserRecord {
 export interface SessionRecord {
   sessionId: string;
   userId: string;
+  totpVerified?: true;
   expiresAt: Date;
   revokedAt: Date | null;
   lastSeenAt: Date;

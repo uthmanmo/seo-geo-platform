@@ -9,10 +9,11 @@ export type StaffQuery = (userId: string) => Promise<boolean>;
  * Nothing in the URL, a cookie other than the session, or a header can make anyone staff.
  */
 export async function resolveStaff(
-  session: { userId: string; emailVerified: boolean } | null,
+  session: AppSession | null,
   query: StaffQuery,
+  requireTotp = false,
 ): Promise<boolean> {
-  if (!session?.emailVerified) return false;
+  if (!session?.emailVerified || (requireTotp && session.totpVerified !== true)) return false;
   try {
     const answer: unknown = await query(session.userId);
     return answer === true;
@@ -31,7 +32,9 @@ async function queryAuthIsStaff(userId: string): Promise<boolean> {
 /** Keep the staff check and subsequent read bound to the same server-resolved session. */
 export async function getStaffSession(): Promise<AppSession | null> {
   const session = await getSession();
-  return (await resolveStaff(session, queryAuthIsStaff)) ? session : null;
+  return (await resolveStaff(session, queryAuthIsStaff, process.env.STAFF_REQUIRE_MFA === "true"))
+    ? session
+    : null;
 }
 
 /** True only for the signed-in user of this request when the database says they are staff. */

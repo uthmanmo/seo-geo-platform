@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
 import type { Pool } from "pg";
-import type { MfaPendingStore } from "./mfa-login.ts";
+import type { MfaPendingStore, PendingSessionInput } from "./mfa-login.ts";
 
 const hash = (token: string): string => createHash("sha256").update(token).digest("hex");
 
@@ -27,6 +27,14 @@ export class PgMfaPendingStore implements MfaPendingStore {
     );
     const row = r.rows[0];
     return row === undefined ? null : { userId: row.user_id };
+  }
+
+  async startTotpSession(token: string, input: PendingSessionInput): Promise<string | null> {
+    const result = await this.pool.query<{ id: string | null }>(
+      "select auth_start_totp_session($1, $2, $3, $4, $5, $6) as id",
+      [hash(token), input.userId, input.tokenHash, input.userAgent, input.ipHash, input.expiresAt],
+    );
+    return result.rows[0]?.id ?? null;
   }
 
   async consume(token: string): Promise<boolean> {

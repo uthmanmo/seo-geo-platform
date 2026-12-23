@@ -206,3 +206,65 @@ describe("http: login then mfa-verify", () => {
     ).toBe(true);
   });
 });
+
+it("persists proof only for the new PostgreSQL session created after TOTP", async () => {
+  let privateGate: LoginMfa;
+  const local = await createHarness(
+    {},
+    {
+      pgMfaPending: true,
+      mfa: {
+        required: (user) => privateGate.required(user),
+        verify: (user, code) => privateGate.verify(user, code),
+      },
+    },
+  );
+  try {
+    const mfa = new MfaService({
+      store: new PgMfaStore(local.appPool),
+      keyring: createKeyring({ current: randomBytes(32).toString("base64") }),
+      issuer: "Synthetic review",
+      now: () => local.now(),
+    });
+    privateGate = mfaGateFromService(mfa);
+    const email = uniqueEmail("staff-totp-proof");
+    await local.service.signup(signupInput(email));
+    const before = await local.service.login({ email, password: STRONG });
+    if (!before.ok) throw new Error("missing initial session");
+    const start = await mfa.beginEnrollment(before.userId, email);
+    if (!start.ok) throw new Error("missing synthetic enrollment");
+    const key = base32Decode(start.secret);
+    if (!key) throw new Error("missing synthetic factor");
+    const confirm = await mfa.confirmEnrollment(before.userId, hotp(key, totpCounter(local.now())));
+    if (!confirm.ok) throw new Error("could not confirm fixture enrollment");
+    const login = () => local.service.login({ email, password: STRONG });
+    const pending = await login();
+    if (pending.ok || pending.error !== "mfa_required") throw new Error("expected a pending login");
+    const code = hotp(key, totpCounter(local.now()) + 1);
+    const after = await local.service.completeMfaLogin(pending.pendingToken, code);
+    if (!after.ok) throw new Error("could not complete synthetic login");
+    expect(after.sessionId).not.toBe(before.sessionId);
+    expect(await local.service.validateSession(before.token)).not.toHaveProperty("totpVerified");
+    expect(await local.service.validateSession(after.token)).toMatchObject({ totpVerified: true });
+    await expect(local.service.completeMfaLogin(pending.pendingToken, code)).resolves.toEqual({
+      ok: false,
+      error: "invalid",
+    });
+    const recovery = confirm.recoveryCodes[0];
+    const pendingRecovery = await login();
+    if (!recovery || pendingRecovery.ok || pendingRecovery.error !== "mfa_required")
+      throw new Error("expected a recovery fixture");
+    const viaRecovery = await local.service.completeMfaLogin(
+      pendingRecovery.pendingToken,
+      recovery,
+    );
+    if (!viaRecovery.ok) throw new Error("recovery login should still work");
+    expect(await local.service.validateSession(viaRecovery.token)).not.toHaveProperty(
+      "totpVerified",
+    );
+    await local.service.logout(after.token);
+    expect(await local.service.validateSession(after.token)).toBeNull();
+  } finally {
+    await local.close();
+  }
+});

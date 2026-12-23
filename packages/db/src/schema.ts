@@ -68,6 +68,7 @@ export const sessions = pgTable(
     ipHash: text("ip_hash"),
     createdAt: createdAt(),
     lastSeenAt: timestamp("last_seen_at", { withTimezone: true }).notNull().defaultNow(),
+    totpEnrollmentAt: timestamp("totp_enrollment_at", { withTimezone: true }),
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
     revokedAt: timestamp("revoked_at", { withTimezone: true }),
   },

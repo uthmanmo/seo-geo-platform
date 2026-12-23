@@ -5,6 +5,7 @@ import {
   MFA_PENDING_SECONDS,
   type LoginMfa,
   type MfaPendingStore,
+  type PendingSessionInput,
 } from "./mfa-login.ts";
 import type { AuthConfig } from "./config.ts";
 import type { AuthMailer, MailTarget } from "./mailer.ts";
@@ -89,6 +90,7 @@ export interface SessionInfo {
   sessionId: string;
   userId: string;
   emailVerified: boolean;
+  totpVerified?: true;
   locale: Locale;
 }
 
@@ -390,9 +392,16 @@ export class AuthService {
     // user can retype the code without the password. Only a pass spends the token, exactly once.
     const verified = await this.deps.mfa.verify(pending.userId, code);
     if (!verified.ok) return { ok: false, error: "invalid" };
-    if (!(await this.mfaPending.consume(pendingToken))) return { ok: false, error: "invalid" };
     const user = await this.deps.store.findUserById(pending.userId);
     if (user === null || user.isDisabled) return { ok: false, error: "invalid" };
+    const pendingStore = this.mfaPending;
+    const startTotpSession = pendingStore.startTotpSession?.bind(pendingStore);
+    if (verified.method === "totp" && startTotpSession !== undefined) {
+      return this.startSession(user.id, user.emailVerifiedAt !== null, info, (input) =>
+        startTotpSession(pendingToken, input),
+      );
+    }
+    if (!(await pendingStore.consume(pendingToken))) return { ok: false, error: "invalid" };
     return this.startSession(user.id, user.emailVerifiedAt !== null, info);
   }
 
@@ -401,19 +410,22 @@ export class AuthService {
     userId: string,
     emailVerified: boolean,
     info: RequestInfo,
-  ): Promise<LoginResult & { ok: true }> {
+    create: (input: PendingSessionInput) => Promise<string | null> = (input) =>
+      this.deps.store.createSession(input),
+  ): Promise<LoginResult> {
     const token = generateToken();
     const { sessionIdleSeconds, sessionAbsoluteSeconds } = this.deps.config;
     const expiresAt = new Date(
       this.now().getTime() + Math.min(sessionIdleSeconds, sessionAbsoluteSeconds) * 1000,
     );
-    const sessionId = await this.deps.store.createSession({
+    const sessionId = await create({
       userId,
       tokenHash: hashToken(token),
       userAgent: info.userAgent?.slice(0, 300) ?? null,
       ipHash: info.ip === undefined ? null : keyedHash(this.deps.ipHashKey, info.ip),
       expiresAt,
     });
+    if (sessionId === null) return { ok: false, error: "invalid" };
     return { ok: true, token, sessionId, userId, emailVerified, expiresAt };
   }
 
@@ -442,6 +454,7 @@ export class AuthService {
       sessionId: session.sessionId,
       userId: session.userId,
       emailVerified: session.emailVerifiedAt !== null,
+      ...(session.totpVerified === true ? { totpVerified: true as const } : {}),
       locale: session.locale,
     };
   }

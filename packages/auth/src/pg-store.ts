@@ -25,6 +25,7 @@ interface UserRow {
 interface SessionRow {
   session_id: string;
   user_id: string;
+  totp_verified: unknown;
   expires_at: Date;
   revoked_at: Date | null;
   last_seen_at: Date;
@@ -78,12 +79,16 @@ export class PgAuthStore implements AuthStore {
   }
 
   async findSession(tokenHash: string): Promise<SessionRecord | null> {
-    const r = await this.pool.query<SessionRow>("select * from auth_find_session($1)", [tokenHash]);
+    const r = await this.pool.query<SessionRow>(
+      "select s.*, auth_session_has_totp($1) as totp_verified from auth_find_session($1) s",
+      [tokenHash],
+    );
     const row = r.rows[0];
     if (row === undefined) return null;
     return {
       sessionId: row.session_id,
       userId: row.user_id,
+      ...(row.totp_verified === true ? { totpVerified: true as const } : {}),
       expiresAt: row.expires_at,
       revokedAt: row.revoked_at,
       lastSeenAt: row.last_seen_at,
