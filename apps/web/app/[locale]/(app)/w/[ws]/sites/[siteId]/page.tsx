@@ -50,12 +50,13 @@ export default async function SiteDetailPage({
   if (detail === null) notFound();
   const { site, verification } = detail;
   const notice = siteVerificationNotice(site.status, verification, query?.result);
-  const live =
-    verification !== null &&
-    verification.status === "pending" &&
-    verification.expiresAt.getTime() > Date.now()
-      ? verification
-      : null;
+  const pending = verification?.status === "pending" ? verification : null;
+  const pendingExpired = pending !== null && pending.expiresAt.getTime() <= Date.now();
+  const live = pendingExpired ? null : pending;
+  const showExpiry =
+    canWrite &&
+    (pendingExpired || verification?.status === "expired") &&
+    notice?.result !== "expired";
   const challenge =
     live === null
       ? null
@@ -106,6 +107,11 @@ export default async function SiteDetailPage({
           {site.status === "verified" ? null : (
             <p className="text-sm text-prism-muted">{t("sites.verify.intro")}</p>
           )}
+          {showExpiry ? (
+            <p role="status" className="text-sm text-prism-muted">
+              {t("sites.verify.result.expired")}
+            </p>
+          ) : null}
           {challenge !== null && live !== null ? (
             <>
               <p className="font-medium">{t(`sites.verify.method.${challenge.method}`)}</p>

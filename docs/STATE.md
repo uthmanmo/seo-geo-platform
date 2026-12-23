@@ -12,6 +12,8 @@ Historical header (retained for reference, not the current task pointer):
 
 > Status: T1.T6 trial emails CI is green (PR #32). T1.T8 trial funnel events are merged (PR #33). All of PR #22 to #33 are merged. T0.3 (database package) is merged (PR #35, `main` `8dd1d83f302e812d41c1d61a24669179b098c636`). ADR-004 and ADR-005 are accepted on branch `docs/adr-004-005-accept` (docs PR). Next: T0.4.
 
+Site ownership: the existing page explains when an expired challenge must be replaced, even on a return without a result notice. The obsolete proof instructions and Check control stay hidden; users with the normal owner/admin role can start a fresh check. No lifetime, permission, network or deployment change.
+
 WO-X10 readiness correlation: the existing no-store readiness 503 now carries a server-generated `X-Request-Id` matching its local failure log. Same status, body and timeout; no request inputs or raw probe error become part of the reference/log. A failed log sink does not break the 503. No monitor, provider, external alert or release change.
 
 First-release audit visibility: the existing Audit Results service reads only the latest run and does not query its history or comparison until an authoritative paid entitlement can be supplied. Stored workspace plan names are not proof of payment. The paid history/comparison readers and tests remain in code; no histories were deleted, access granted, billing changed or deployment made.

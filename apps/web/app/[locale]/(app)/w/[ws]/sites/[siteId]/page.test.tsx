@@ -1,14 +1,14 @@
 import { render, screen } from "@testing-library/react";
 import { translate } from "@seo-geo/i18n";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import SiteDetailPage from "./page";
 
-const fixture = vi.hoisted(() => ({ getWorkspaceSite: vi.fn() }));
+const fixture = vi.hoisted(() => ({ getWorkspaceSite: vi.fn(), role: "viewer" }));
 vi.mock("../../../../../../../lib/sites-service", () => ({
   getWorkspaceSite: fixture.getWorkspaceSite,
 }));
 vi.mock("../../../../../../../lib/workspace-context", () => ({
-  getWorkspaceContext: () => Promise.resolve({ userId: "u", workspaceId: "w", role: "viewer" }),
+  getWorkspaceContext: () => Promise.resolve({ userId: "u", workspaceId: "w", role: fixture.role }),
 }));
 vi.mock("../actions", () => ({
   archiveSiteAction: vi.fn(),
@@ -56,4 +56,40 @@ describe("stored ownership check notices", () => {
     expect(screen.getByRole("alert")).toHaveTextContent(copy("failure.mismatch"));
     expect(screen.getByRole("alert")).not.toHaveTextContent(copy("failure.dns_failed"));
   });
+});
+
+beforeEach(() => {
+  fixture.role = "viewer";
+});
+
+it.each(["pending", "expired"])(
+  "explains recovery from an expired %s challenge to an admin",
+  async (status) => {
+    fixture.role = "admin";
+    fixture.getWorkspaceSite.mockResolvedValueOnce({
+      site: { id, domain: "site.example.test", status: "pending" },
+      verification: {
+        status,
+        checkedAt,
+        expiresAt: new Date(0),
+        method: "dns_txt",
+        token: "a".repeat(43),
+      },
+    });
+    await show("");
+    expect(screen.getByRole("status")).toHaveTextContent(copy("result.expired"));
+    expect(screen.getByRole("button", { name: copy("start") })).toBeEnabled();
+    expect(screen.queryByRole("button", { name: copy("check") })).not.toBeInTheDocument();
+    expect(screen.queryByText("a".repeat(43))).not.toBeInTheDocument();
+  },
+);
+
+it("does not tell a viewer to start a fresh check they lack permission to make", async () => {
+  fixture.getWorkspaceSite.mockResolvedValueOnce({
+    site: { id, domain: "site.example.test", status: "pending" },
+    verification: { status: "pending", expiresAt: new Date(0) },
+  });
+  await show("");
+  expect(screen.queryByText(copy("result.expired"))).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: copy("start") })).not.toBeInTheDocument();
 });
