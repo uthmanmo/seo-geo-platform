@@ -7,6 +7,7 @@ import { FIELD_CLASS, Input } from "../../../../../../components/ui/input";
 import { MfaSection } from "../../../../../../components/mfa-section";
 import { ProfileForm } from "../../../../../../components/profile-form";
 import { resolveLocale } from "../../../../../../lib/locale";
+import { sessionDeviceLabel } from "../../../../../../lib/session-device-label";
 import { loadSettings } from "../../../../../../lib/settings-data";
 import { getWorkspaceContext } from "../../../../../../lib/workspace-context";
 import { revokeSessionAction, saveProfileAction } from "./actions";
@@ -117,9 +118,9 @@ export default async function SettingsPage({
               className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
             >
               <div className="flex flex-col gap-0.5">
-                <span className="font-medium">
-                  {row.userAgent ?? t("settings.sessions.unknownDevice")}
-                </span>
+                <bdi className="font-medium">
+                  {sessionDeviceLabel(row.userAgent) ?? t("settings.sessions.unknownDevice")}
+                </bdi>
                 <span className="text-sm text-prism-muted">
                   {t("settings.sessions.lastSeen")}:{" "}
                   <time dateTime={row.lastSeenAt.toISOString()}>{when.format(row.lastSeenAt)}</time>

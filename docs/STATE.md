@@ -20,6 +20,8 @@ Admin navigation now hides the Flags link unless the same verified staff role an
 
 The app layout now hands the command palette's empty-state text through unformatted, because the palette fills in the typed query on the client. Before this, the server formatter logged a formatting error on every signed-in render and the screen only worked because the error fallback returned the raw template. A guard test now fails if any literal message key with a placeholder is passed to the formatter. No copy, layout, design or catalog change.
 
+Settings active sessions now show recognizable browser/platform names instead of raw User-Agent headers, with an unknown-device fallback. The exact current-session badge, last-active time and own-session access/revoke rules are unchanged. No location data or new catalog text.
+
 ## Prior engineering notes
 
 Historical header (retained for reference, not the current task pointer):
