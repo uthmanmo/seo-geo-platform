@@ -62,3 +62,28 @@ export async function revokeSessionAction(
   }
   redirect(`/${resolved.lang}/w/${ws}/settings`);
 }
+
+/** Confirmed bulk sign-out of the caller's other sessions. The form supplies no IDs. */
+export async function revokeOtherSessionsAction(
+  locale: string,
+  ws: string,
+  form: FormData,
+): Promise<void> {
+  const resolved = resolveLocale(locale);
+  if (resolved === null) redirect("/ar/login");
+  const target = `/${resolved.lang}/w/${ws}/settings`;
+  const context = await getWorkspaceContext(ws);
+  const token = await readSessionToken();
+  if (token === undefined) redirect(`/${resolved.lang}/login`);
+  if (form.get("confirm") !== "yes") redirect(target);
+  if (!(await withinLimit(RULES.sessionRevoke, context.userId)))
+    redirect(`${target}?error=rateLimited`);
+  let result;
+  try {
+    result = await getAuthServer().service.revokeOtherSessions(token);
+  } catch {
+    redirect(`${target}?error=sessionRevokeFailed`);
+  }
+  if (!result.ok) redirect(`${target}?error=sessionRevokeFailed`);
+  redirect(target);
+}

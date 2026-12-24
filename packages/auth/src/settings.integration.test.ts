@@ -1,6 +1,8 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { STRONG, createHarness, registerVerified, stopCluster, type Harness } from "./harness.ts";
 
+import { hashToken } from "./tokens.ts";
+
 let h: Harness;
 beforeAll(async () => {
   h = await createHarness();
@@ -156,6 +158,118 @@ describe("session list and revoke", () => {
       [r2.sessionId],
     );
     expect(await h.service.listSessions(r1.token)).toHaveLength(1);
+  });
+});
+
+describe("sign out of other sessions", () => {
+  it("keeps the exact caller and other users, updates rather than deletes, and audits only the count", async () => {
+    const email = await registerVerified(h);
+    const older = await h.service.login({ email, password: STRONG });
+    const current = await h.service.login({ email, password: STRONG });
+    const newest = await h.service.login({ email, password: STRONG });
+    const expired = await h.service.login({ email, password: STRONG });
+    if (!older.ok || !current.ok || !newest.ok || !expired.ok) throw new Error("login failed");
+    const other = await loggedIn();
+    await h.admin.query(
+      "update sessions set expires_at = now() - interval '1 minute' where id = $1",
+      [expired.sessionId],
+    );
+    expect(await h.service.revokeOtherSessions(current.token)).toEqual({ ok: true, revoked: 2 });
+    expect(
+      (await h.service.listSessions(current.token))?.map(({ sessionId, current }) => ({
+        sessionId,
+        current,
+      })),
+    ).toEqual([{ sessionId: current.sessionId, current: true }]);
+    expect(await h.service.validateSession(older.token)).toBeNull();
+    expect(await h.service.validateSession(newest.token)).toBeNull();
+    expect(await h.service.validateSession(other.token)).not.toBeNull();
+    const stored = await h.admin.query<{ id: string; revoked: boolean }>(
+      "select id, revoked_at is not null as revoked from sessions where user_id=$1",
+      [current.userId],
+    );
+    expect(new Map(stored.rows.map((r) => [r.id, r.revoked]))).toEqual(
+      new Map([
+        [older.sessionId, true],
+        [current.sessionId, false],
+        [newest.sessionId, true],
+        [expired.sessionId, false],
+      ]),
+    );
+    expect(await h.service.revokeOtherSessions(current.token)).toEqual({ ok: true, revoked: 0 });
+    const audit = await h.admin.query(
+      "select action, workspace_id, target_type, target_id, ip_hash, meta from audit_log where actor_user_id=$1 and action='auth.logout_other_sessions'",
+      [current.userId],
+    );
+    expect(audit.rows).toEqual([
+      {
+        action: "auth.logout_other_sessions",
+        workspace_id: null,
+        target_type: "user",
+        target_id: current.userId,
+        ip_hash: null,
+        meta: { revoked: 2 },
+      },
+    ]);
+  });
+
+  it("serializes competing requests so exactly one live session remains", async () => {
+    const email = await registerVerified(h);
+    const first = await h.service.login({ email, password: STRONG });
+    const second = await h.service.login({ email, password: STRONG });
+    if (!first.ok || !second.ok) throw new Error("login failed");
+    const results = await Promise.all([
+      h.service.revokeOtherSessions(first.token),
+      h.service.revokeOtherSessions(second.token),
+    ]);
+    expect(results).toContainEqual({ ok: true, revoked: 1 });
+    expect(results).toContainEqual({ ok: false });
+    const remaining = await Promise.all([
+      h.service.validateSession(first.token),
+      h.service.validateSession(second.token),
+    ]);
+    expect(remaining.filter((session) => session !== null)).toHaveLength(1);
+  });
+
+  it("rejects a missing, expired or revoked current session without revoking another session", async () => {
+    const email = await registerVerified(h);
+    const expired = await h.service.login({ email, password: STRONG });
+    const revoked = await h.service.login({ email, password: STRONG });
+    const stays = await h.service.login({ email, password: STRONG });
+    if (!expired.ok || !revoked.ok || !stays.ok) throw new Error("login failed");
+    await h.admin.query(
+      "update sessions set expires_at = now() - interval '1 minute' where id = $1",
+      [expired.sessionId],
+    );
+    await h.service.logout(revoked.token);
+    for (const token of ["junk", expired.token, revoked.token])
+      expect(await h.service.revokeOtherSessions(token)).toEqual({ ok: false });
+    for (const tokenHash of [
+      "missing-fixture-hash",
+      hashToken(expired.token),
+      hashToken(revoked.token),
+    ]) {
+      const result = await h.appPool.query("select auth_revoke_other_sessions($1, $2) as result", [
+        stays.userId,
+        tokenHash,
+      ]);
+      expect(result.rows).toEqual([{ result: null }]);
+    }
+    const other = await loggedIn();
+    const mismatch = await h.appPool.query("select auth_revoke_other_sessions($1, $2) as result", [
+      stays.userId,
+      hashToken(other.token),
+    ]);
+    expect(mismatch.rows).toEqual([{ result: null }]);
+    expect(await h.service.validateSession(stays.token)).not.toBeNull();
+    expect(
+      (
+        await h.admin.query(
+          "select 1 from audit_log where actor_user_id=$1 and action='auth.logout_other_sessions'",
+          [stays.userId],
+        )
+      ).rowCount,
+    ).toBe(0);
   });
 });
 

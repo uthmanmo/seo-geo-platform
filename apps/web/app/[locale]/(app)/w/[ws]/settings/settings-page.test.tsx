@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { MfaLabels } from "../../../../../../components/mfa-section";
 import SettingsPage from "./page";
@@ -6,8 +6,8 @@ import SettingsPage from "./page";
 const state: {
   slugs: string[];
   data: unknown;
-  calls: { update: unknown[]; revoke: unknown[] };
-} = { slugs: ["acme"], data: null, calls: { update: [], revoke: [] } };
+  calls: { update: unknown[]; revoke: unknown[]; bulk: unknown[][] };
+} = { slugs: ["acme"], data: null, calls: { update: [], revoke: [], bulk: [] } };
 
 vi.mock("next/navigation", () => ({
   notFound: () => {
@@ -43,6 +43,10 @@ vi.mock("../../../../../../lib/settings-data", () => ({
 vi.mock("../../../../../../lib/auth-service", () => ({
   getAuthServer: () => ({
     service: {
+      revokeOtherSessions: (...args: unknown[]) => {
+        state.calls.bulk.push(args);
+        return Promise.resolve({ ok: true, revoked: 1 });
+      },
       updateProfile: (_t: string, input: unknown) => {
         state.calls.update.push(input);
         return Promise.resolve({ ok: true });
@@ -105,7 +109,7 @@ describe("settings page", () => {
     mfa.enabled = false;
     mfa.labels = [];
     mfa.calls = [];
-    state.calls = { update: [], revoke: [] };
+    state.calls = { update: [], revoke: [], bulk: [] };
   });
 
   it("shows the profile form filled in and a revoke button only for other sessions", async () => {
@@ -135,6 +139,45 @@ describe("settings page", () => {
     },
   );
 
+  it.each([
+    ["en", "Sign out of all other sessions", "Cancel"],
+    ["ar", "الخروج من كل الجلسات الأخرى", "إلغاء"],
+  ])(
+    "shows a dismissible confirmation in %s without contacting the revoke service",
+    async (locale, label, cancel) => {
+      const { container } = render(
+        await SettingsPage({ params: Promise.resolve({ locale, ws: "acme" }) }),
+      );
+      const element = container.querySelector("dialog");
+      if (element === null) throw new Error("Confirmation dialog missing");
+      // This DOM fixture does not implement native dialog methods. Chromium covers them separately.
+      Object.defineProperties(element, {
+        showModal: {
+          value: () => {
+            element.setAttribute("open", "");
+          },
+        },
+        close: {
+          value: () => {
+            element.removeAttribute("open");
+          },
+        },
+      });
+      fireEvent.click(screen.getByRole("button", { name: label }));
+      const dialog = screen.getByRole("dialog", { name: label });
+      expect(within(dialog).getByRole("button", { name: label })).toHaveAttribute("value", "yes");
+      fireEvent.click(within(dialog).getByRole("button", { name: cancel }));
+      expect(screen.queryByRole("dialog")).toBeNull();
+      expect(state.calls.bulk).toEqual([]);
+    },
+  );
+
+  it("does not offer bulk sign-out if only the current session remains", async () => {
+    state.data = { ...data, sessions: data.sessions.slice(0, 1) };
+    render(await SettingsPage({ params: Promise.resolve({ locale: "en", ws: "acme" }) }));
+    expect(screen.queryByRole("button", { name: "Sign out of all other sessions" })).toBeNull();
+  });
+
   it("is a 404 for a workspace the user does not belong to", async () => {
     await expect(
       SettingsPage({ params: Promise.resolve({ locale: "en", ws: "other" }) }),
@@ -159,7 +202,7 @@ describe("settings page", () => {
 describe("settings actions", () => {
   beforeEach(() => {
     state.slugs = ["acme"];
-    state.calls = { update: [], revoke: [] };
+    state.calls = { update: [], revoke: [], bulk: [] };
     limit.ok = true;
     limit.seen = [];
   });
@@ -186,7 +229,7 @@ describe("settings actions", () => {
       "NEXT_NOT_FOUND",
     );
     await expect(revokeSessionAction("en", "other", form)).rejects.toThrow("NEXT_NOT_FOUND");
-    expect(state.calls).toEqual({ update: [], revoke: [] });
+    expect(state.calls).toEqual({ update: [], revoke: [], bulk: [] });
   });
 
   it("revoke passes the session id from the form and returns to the page", async () => {
@@ -197,6 +240,29 @@ describe("settings actions", () => {
       "REDIRECT /en/w/acme/settings",
     );
     expect(state.calls.revoke).toEqual(["s-old"]);
+  });
+
+  it("requires confirmation and membership, shares the revoke rate limit and ignores supplied IDs", async () => {
+    const { revokeOtherSessionsAction } = await import("./actions");
+    const form = new FormData();
+    await expect(revokeOtherSessionsAction("en", "acme", form)).rejects.toThrow(
+      "REDIRECT /en/w/acme/settings",
+    );
+    form.set("confirm", "yes");
+    form.set("userId", "another-user");
+    form.set("sessionId", "not-the-current-session");
+    await expect(revokeOtherSessionsAction("en", "other", form)).rejects.toThrow("NEXT_NOT_FOUND");
+    limit.ok = false;
+    await expect(revokeOtherSessionsAction("en", "acme", form)).rejects.toThrow(
+      "REDIRECT /en/w/acme/settings?error=rateLimited",
+    );
+    expect(state.calls.bulk).toEqual([]);
+    limit.ok = true;
+    await expect(revokeOtherSessionsAction("en", "acme", form)).rejects.toThrow(
+      "REDIRECT /en/w/acme/settings",
+    );
+    expect(state.calls.bulk).toEqual([["tok"]]);
+    expect(limit.seen).toEqual(["session.revoke:u1", "session.revoke:u1"]);
   });
 
   it("over the limit, save changes nothing and says so; revoke goes back with a flag", async () => {
@@ -213,7 +279,7 @@ describe("settings actions", () => {
     await expect(revokeSessionAction("en", "acme", form)).rejects.toThrow(
       "REDIRECT /en/w/acme/settings?error=rateLimited",
     );
-    expect(state.calls).toEqual({ update: [], revoke: [] });
+    expect(state.calls).toEqual({ update: [], revoke: [], bulk: [] });
     expect(limit.seen).toEqual(["profile.save:u1", "session.revoke:u1"]);
   });
 });
