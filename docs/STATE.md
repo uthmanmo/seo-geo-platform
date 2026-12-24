@@ -26,6 +26,8 @@ Settings loads the three recovery-code control labels from their existing flatte
 
 Settings can now sign out the current account's other active sessions after confirmation, keeping the exact validated session. Migration 0049 stamps revocation on existing rows and writes a count-only own-account audit event. No row deletion, new audit reader, external action, role or MFA change. [Security review](security-reviews/own-other-session-revocation.md).
 
+The audit page now reads whether a running audit has a stored cancellation request. Refresh keeps showing its stopping status and no second Cancel button, without changing the worker, charge, paid history or write permissions. A terminal result takes precedence over the old URL notice.
+
 ## Prior engineering notes
 
 Historical header (retained for reference, not the current task pointer):

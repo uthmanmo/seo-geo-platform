@@ -57,6 +57,7 @@ const run = (status: string, extra: object = {}) => ({
   id: "r",
   status,
   pagesFound: 12,
+  cancellationPending: false,
   failureCode: null,
   createdAt: new Date(),
   startedAt: null,
@@ -163,7 +164,7 @@ describe("audit results page states", () => {
     expect(document.body.textContent).not.toMatch(/%/);
   });
   it("keeps refresh on this audit and announces an immediately canceled run", async () => {
-    const canceled = run("canceled", { pagesFound: 0 });
+    const canceled = run("canceled", { pagesFound: 0, cancellationPending: true });
     state.audit = {
       site: site("verified"),
       run: canceled,
@@ -180,6 +181,67 @@ describe("audit results page states", () => {
     expect(screen.getByRole("status")).toHaveTextContent("This audit was canceled.");
     expect(screen.queryByText(/Cancel requested/)).not.toBeInTheDocument();
   });
+  it.each([
+    [
+      "en",
+      "Cancel requested. A running audit stops at its next step.",
+      "Cancel audit",
+      "Start an audit",
+      "Refresh",
+      "Pages checked",
+    ],
+    [
+      "ar",
+      "تم طلب الإلغاء. يتوقف الفحص الجاري عند خطوته التالية.",
+      "إلغاء الفحص",
+      "ابدأ فحصاً",
+      "تحديث",
+      "الصفحات المفحوصة",
+    ],
+  ])(
+    "reports stored cancellation and keeps refresh on a clean URL in %s",
+    async (lang, pending, cancel, start, refresh, pages) => {
+      state.role = "admin";
+      const current = run("running", { cancellationPending: true, pagesFound: 7 });
+      state.audit = {
+        site: site("verified"),
+        run: current,
+        runs: [current],
+        history: { older: null, pastFirstPage: false },
+        report: null,
+        total: 0,
+        truncated: false,
+      };
+      await show(lang);
+      expect(screen.getByRole("status")).toHaveTextContent(pending);
+      expect(screen.getByRole("list")).toHaveTextContent(pending);
+      expect(screen.getByRole("status")).toHaveTextContent(`${pages}: 7`);
+      expect(screen.queryByRole("button", { name: cancel })).not.toBeInTheDocument();
+      expect(screen.getByRole("button", { name: start })).toBeDisabled();
+      expect(screen.getByRole("link", { name: refresh })).toHaveAttribute(
+        "href",
+        `/${lang}/w/acme/sites/${SITE}/audit`,
+      );
+    },
+  );
+
+  it("ignores an old URL notice when a cancellation is not stored", async () => {
+    state.role = "admin";
+    const current = run("running");
+    state.audit = {
+      site: site("verified"),
+      run: current,
+      runs: [current],
+      report: null,
+      total: 0,
+      truncated: false,
+    };
+    await show("en", { notice: "cancelRequested" });
+    expect(screen.getByRole("status")).toHaveTextContent("The audit is running");
+    expect(screen.queryByText(/Cancel requested/)).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Cancel audit" })).toBeEnabled();
+  });
+
   it("omits a zero placeholder while waiting for the first progress checkpoint", async () => {
     const current = run("running", { pagesFound: 0 });
     state.audit = {

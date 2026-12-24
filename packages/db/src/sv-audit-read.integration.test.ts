@@ -106,6 +106,31 @@ describe("audit reads", () => {
     await expect(asWs(ids.ws, (c) => runFindings(c, ids.ws, ids.run2, 0))).rejects.toThrow("limit");
   });
 
+  it("reads a pending cancellation until the run ends, only inside the same workspace", async () => {
+    expect(await asWs(ids.ws, (c) => latestRun(c, ids.ws, ids.site))).toMatchObject({
+      status: "running",
+      cancellationPending: false,
+    });
+    await asWs(ids.ws, (c) => c.query("select sv_audit_run_cancel($1)", [ids.run2]));
+    expect(await asWs(ids.ws, (c) => latestRun(c, ids.ws, ids.site))).toMatchObject({
+      status: "running",
+      cancellationPending: true,
+    });
+    expect(
+      (await asWs(ids.ws, (c) => auditHistoryPage(c, ids.ws, ids.site))).runs[0],
+    ).toMatchObject({ cancellationPending: true });
+    expect(await asWs(ids.ws2, (c) => latestRun(c, ids.ws2, ids.site))).toBeNull();
+    await asJob((c) =>
+      c.query("update sv_audit_runs set status='canceled', finished_at=now() where id=$1", [
+        ids.run2,
+      ]),
+    );
+    expect(await asWs(ids.ws, (c) => latestRun(c, ids.ws, ids.site))).toMatchObject({
+      status: "canceled",
+      cancellationPending: false,
+    });
+  });
+
   it("recent runs: newest first, limited, and never from another workspace", async () => {
     const all = await asWs(ids.ws, (c) => recentRuns(c, ids.ws, ids.site, 5));
     expect(all.map((r) => r.id)).toEqual([ids.run2, ids.run1]);

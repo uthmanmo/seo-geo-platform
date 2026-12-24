@@ -79,9 +79,9 @@ describe("startAuditAction", () => {
 describe("cancelAuditAction", () => {
   it("passes the route site and selected run together and reports the result", async () => {
     state.cancel = { ok: true, outcome: "cancel_requested" };
-    expect(
-      await target(() => cancelAuditAction("en", "acme", SITE, form({ runId: RUN }))),
-    ).toContain("notice=cancelRequested");
+    expect(await target(() => cancelAuditAction("en", "acme", SITE, form({ runId: RUN })))).toBe(
+      `/en/w/acme/sites/${SITE}/audit`,
+    );
     state.cancel = { ok: true, outcome: "finished" };
     expect(
       await target(() => cancelAuditAction("en", "acme", SITE, form({ runId: RUN }))),

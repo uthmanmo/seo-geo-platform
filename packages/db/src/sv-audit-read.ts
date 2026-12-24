@@ -7,6 +7,8 @@ export type RunStatus = "queued" | "running" | "completed" | "failed" | "cancele
 export interface AuditRunRow {
   id: string;
   status: RunStatus;
+  /** The worker is still running, with a stored cancellation request. */
+  cancellationPending: boolean;
   pagesFound: number;
   failureCode: string | null;
   createdAt: Date;
@@ -26,24 +28,14 @@ export async function latestRun(
   siteId: string,
 ): Promise<AuditRunRow | null> {
   const r = await db.query(
-    `select id, status, pages_found, failure_code, created_at, started_at, finished_at
+    `select id, status, pages_found, failure_code, created_at, started_at, finished_at,
+            (status = 'running' and cancel_requested_at is not null) as cancellation_pending
        from sv_audit_runs where site_id = $1 and workspace_id = $2
       order by created_at desc, id desc limit 1`,
     [siteId, workspaceId],
   );
   const row = r.rows[0];
-  if (row === undefined) return null;
-  const created = asDate(row.created_at);
-  if (created === null) throw new Error("a not-null timestamp column came back null");
-  return {
-    id: String(row.id),
-    status: row.status as RunStatus,
-    pagesFound: Number(row.pages_found),
-    failureCode: typeof row.failure_code === "string" ? row.failure_code : null,
-    createdAt: created,
-    startedAt: asDate(row.started_at),
-    finishedAt: asDate(row.finished_at),
-  };
+  return row === undefined ? null : toRun(row);
 }
 
 function toRun(row: Record<string, unknown>): AuditRunRow {
@@ -52,6 +44,7 @@ function toRun(row: Record<string, unknown>): AuditRunRow {
   return {
     id: String(row.id),
     status: row.status as RunStatus,
+    cancellationPending: row.cancellation_pending === true,
     pagesFound: Number(row.pages_found),
     failureCode: typeof row.failure_code === "string" ? row.failure_code : null,
     createdAt: created,
@@ -69,7 +62,8 @@ export async function recentRuns(
 ): Promise<AuditRunRow[]> {
   const n = Math.min(Math.max(Math.trunc(limit), 1), 50);
   const r = await db.query(
-    `select id, status, pages_found, failure_code, created_at, started_at, finished_at
+    `select id, status, pages_found, failure_code, created_at, started_at, finished_at,
+            (status = 'running' and cancel_requested_at is not null) as cancellation_pending
        from sv_audit_runs where site_id = $1 and workspace_id = $2
       order by created_at desc, id desc limit $3`,
     [siteId, workspaceId, n],
@@ -87,7 +81,8 @@ export async function auditHistoryPage(
   before?: string,
 ): Promise<{ runs: AuditRunRow[]; older: string | null }> {
   const r = await db.query(
-    `select id, status, pages_found, failure_code, created_at, started_at, finished_at
+    `select id, status, pages_found, failure_code, created_at, started_at, finished_at,
+            (status = 'running' and cancel_requested_at is not null) as cancellation_pending
        from sv_audit_runs
       where site_id = $1 and workspace_id = $2
         and ($4::uuid is null or (created_at, id) < (
@@ -108,7 +103,8 @@ export async function completedRunById(
   runId: string,
 ): Promise<AuditRunRow | null> {
   const r = await db.query(
-    `select id, status, pages_found, failure_code, created_at, started_at, finished_at
+    `select id, status, pages_found, failure_code, created_at, started_at, finished_at,
+            (status = 'running' and cancel_requested_at is not null) as cancellation_pending
        from sv_audit_runs where id = $3 and site_id = $1 and workspace_id = $2 and status = 'completed'`,
     [siteId, workspaceId, runId],
   );
