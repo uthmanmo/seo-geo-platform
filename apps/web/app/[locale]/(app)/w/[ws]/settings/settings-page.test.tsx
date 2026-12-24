@@ -54,12 +54,14 @@ vi.mock("../../../../../../lib/auth-service", () => ({
   }),
 }));
 
+const rawAgent = "Mozilla/5.0 (X11; Linux x86_64; rv:130.0) Gecko/20100101 Firefox/130.0";
+
 const data = {
   preferences: { displayName: "Sara", locale: "en", numberingSystem: "latn" },
   sessions: [
     {
       sessionId: "s-now",
-      userAgent: "Firefox",
+      userAgent: rawAgent,
       lastSeenAt: new Date("2026-12-04T10:00:00Z"),
       current: true,
     },
@@ -83,7 +85,10 @@ describe("settings page", () => {
     render(await SettingsPage({ params: Promise.resolve({ locale: "en", ws: "acme" }) }));
     expect(screen.getByDisplayValue("Sara")).toBeTruthy();
     expect(screen.getAllByRole("button", { name: "Sign out" })).toHaveLength(1);
-    expect(screen.getByText("This device")).toBeTruthy();
+    const current = screen.getByText("This device").closest("li");
+    expect(current).toHaveTextContent("Firefox · Linux");
+    expect(current).not.toHaveTextContent(rawAgent);
+    expect(current?.querySelector("form")).toBeNull();
     expect(screen.getByText("Unknown device")).toBeTruthy();
   });
 
@@ -103,6 +108,8 @@ describe("settings page", () => {
   it("renders Arabic with Arabic copy", async () => {
     render(await SettingsPage({ params: Promise.resolve({ locale: "ar", ws: "acme" }) }));
     expect(screen.getAllByText("آخر نشاط", { exact: false }).length).toBeGreaterThan(0);
+    expect(screen.getByText("Firefox · Linux").tagName).toBe("BDI");
+    expect(screen.getByText("جهاز غير معروف")).toBeInTheDocument();
   });
 });
 
