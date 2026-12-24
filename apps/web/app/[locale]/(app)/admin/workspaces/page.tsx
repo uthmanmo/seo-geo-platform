@@ -2,6 +2,7 @@ import { translate } from "@seo-geo/i18n";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AdminFrame } from "../../../../../components/admin-frame";
+import { canReadAdminFlagDefaults } from "../../../../../lib/admin-flag-defaults-server";
 import { getStaffSession } from "../../../../../lib/staff";
 import { resolveLocale } from "../../../../../lib/locale";
 import { getWorkspaceService } from "../../../../../lib/tenancy-service";
@@ -24,7 +25,7 @@ export default async function AdminWorkspacesPage({
     .then(() => getWorkspaceService().listWorkspaces(session.userId))
     .catch(() => null);
   return (
-    <AdminFrame locale={locale} staff>
+    <AdminFrame locale={locale} staff showFlags={await canReadAdminFlagDefaults(session)}>
       <section aria-labelledby="staff-workspaces-title">
         <h1 id="staff-workspaces-title">{t("admin.workspaces.title")}</h1>
         <p>{t("admin.workspaces.scope")}</p>

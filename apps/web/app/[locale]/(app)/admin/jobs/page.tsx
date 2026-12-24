@@ -2,6 +2,7 @@ import { translate } from "@seo-geo/i18n";
 import { notFound } from "next/navigation";
 import { AdminFrame } from "../../../../../components/admin-frame";
 import { JobsTable } from "../../../../../components/jobs-table";
+import { canReadAdminFlagDefaults } from "../../../../../lib/admin-flag-defaults-server";
 import { getStaffSession } from "../../../../../lib/staff";
 import { loadJobOverview } from "../../../../../lib/job-overview";
 import { resolveLocale } from "../../../../../lib/locale";
@@ -21,7 +22,7 @@ export default async function AdminJobsPage({
   const lang = resolved.lang;
   const overview = await loadJobOverview(session.userId);
   return (
-    <AdminFrame locale={locale} staff>
+    <AdminFrame locale={locale} staff showFlags={await canReadAdminFlagDefaults(session)}>
       <div>
         <h1>{translate(lang, "admin.jobs.title")}</h1>
         {overview.kind === "unavailable" ? (

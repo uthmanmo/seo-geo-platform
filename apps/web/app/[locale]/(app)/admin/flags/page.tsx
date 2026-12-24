@@ -17,7 +17,7 @@ export default async function AdminFlagsPage({
   const result = await loadAdminFlagDefaults();
   if (result === null) notFound();
   return (
-    <AdminFrame locale={locale} staff>
+    <AdminFrame locale={locale} staff showFlags>
       <section aria-labelledby="staff-flags-title">
         <h1 id="staff-flags-title">{translate(resolved.lang, "admin.flags.title")}</h1>
         <p>{translate(resolved.lang, "admin.flags.codeDefaultsOnly")}</p>
