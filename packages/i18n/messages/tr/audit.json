@@ -107,6 +107,13 @@
     "results": null,
     "queuedNote": null,
     "history": {
+      "browseTitle": null,
+      "latestReport": null,
+      "savedResult": null,
+      "noOlder": null,
+      "openReport": null,
+      "newest": null,
+      "older": null,
       "title": null,
       "requested": null,
       "pages": null

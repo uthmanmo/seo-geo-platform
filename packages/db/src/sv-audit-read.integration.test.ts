@@ -1,6 +1,13 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { latestRun, recentRuns, runCreditsCharged, runFindings } from "./sv-audit-read.js";
+import {
+  auditHistoryPage,
+  completedRunById,
+  latestRun,
+  recentRuns,
+  runCreditsCharged,
+  runFindings,
+} from "./sv-audit-read.js";
 import {
   createMigratedDatabase,
   inTenant,
@@ -128,5 +135,58 @@ describe("credits charged for a run", () => {
     expect(await asWs(ids.ws, (c) => runCreditsCharged(c, ids.ws, ids.run2))).toBe(4);
     expect(await asWs(ids.ws2, (c) => runCreditsCharged(c, ids.ws2, ids.run2))).toBeNull();
     expect(await asWs(ids.ws, (c) => runCreditsCharged(c, ids.ws, ids.run1))).toBeNull();
+  });
+});
+
+describe("paid-history query boundaries", () => {
+  it("pages timestamps at database precision, binds the anchor, and selects completed runs only", async () => {
+    const old = ids.run1;
+    const six: string[] = [];
+    await withClient(db.admin, async (c) => {
+      for (let i = 0; i < 6; i += 1) {
+        const id = randomUUID();
+        six.push(id);
+        await c.query(
+          "update sv_audit_runs set status='canceled',finished_at=now() where workspace_id=$1 and site_id=$2 and status in ('queued','running')",
+          [ids.ws, ids.site],
+        );
+        await c.query(
+          "insert into sv_audit_runs (id,workspace_id,site_id,created_at) values ($1,$2,$3,$4)",
+          [
+            id,
+            ids.ws,
+            ids.site,
+            i === 0 ? "2026-02-01T00:00:00.000001Z" : "2026-02-01T00:00:00.000002Z",
+          ],
+        );
+        await c.query("update sv_audit_runs set status='running',started_at=now() where id=$1", [
+          id,
+        ]);
+        await c.query("update sv_audit_runs set status='completed',finished_at=now() where id=$1", [
+          id,
+        ]);
+      }
+    });
+    const selected = six[0];
+    if (selected === undefined) throw new Error("missing fixture run");
+    const get = (before?: string) =>
+      asWs(ids.ws, (c) => auditHistoryPage(c, ids.ws, ids.site, before));
+    const a = await get();
+    const b = await get(a.older ?? undefined);
+    expect(a.runs.map((r) => r.id)).toEqual(six.slice(1).sort().reverse());
+    expect(a.older).toBe(a.runs.at(-1)?.id);
+    expect(b.runs.map((r) => r.id)).toEqual([six[0], ids.run2, old]);
+    expect(b.older).toBeNull();
+    expect(await get(randomUUID())).toEqual({ runs: [], older: null });
+    expect(
+      await asWs(ids.ws2, (c) => auditHistoryPage(c, ids.ws, ids.site, a.older ?? undefined)),
+    ).toEqual({ runs: [], older: null });
+    expect(await asWs(ids.ws, (c) => completedRunById(c, ids.ws, ids.site, old))).toBeNull();
+    expect(
+      await asWs(ids.ws, (c) => completedRunById(c, ids.ws, randomUUID(), selected)),
+    ).toBeNull();
+    expect(
+      await asWs(ids.ws, (c) => completedRunById(c, ids.ws, ids.site, selected)),
+    ).toMatchObject({ id: six[0], status: "completed" });
   });
 });

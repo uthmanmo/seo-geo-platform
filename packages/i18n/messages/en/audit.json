@@ -107,6 +107,13 @@
     "results": "Results",
     "queuedNote": "If audits are not switched on yet, a waiting audit stays waiting.",
     "history": {
+      "browseTitle": "Audit history",
+      "latestReport": "Back to the latest audit",
+      "savedResult": "Saved audit results",
+      "noOlder": "No older saved audits on this page.",
+      "openReport": "View report",
+      "newest": "Newest audits",
+      "older": "Older audits",
       "title": "Recent audits",
       "requested": "Requested",
       "pages": "Pages"

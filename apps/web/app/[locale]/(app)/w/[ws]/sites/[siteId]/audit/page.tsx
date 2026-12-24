@@ -52,7 +52,12 @@ export default async function AuditPage({
   searchParams,
 }: {
   params: Promise<{ locale: string; ws: string; siteId: string }>;
-  searchParams?: Promise<{ error?: string; notice?: string }>;
+  searchParams?: Promise<{
+    error?: string;
+    notice?: string;
+    before?: string | string[];
+    auditRun?: string | string[];
+  }>;
 }): Promise<React.ReactNode> {
   const { locale, ws, siteId } = await params;
   const query = await searchParams;
@@ -65,7 +70,10 @@ export default async function AuditPage({
   const workspace = await getWorkspaceContext(ws);
   let audit;
   try {
-    audit = await getSiteAudit(workspace.userId, workspace.workspaceId, siteId);
+    audit = await getSiteAudit(workspace.userId, workspace.workspaceId, siteId, {
+      before: query?.before,
+      auditRun: query?.auditRun,
+    });
   } catch {
     return (
       <PageFrame title={t("audit.page.title")}>
@@ -74,7 +82,7 @@ export default async function AuditPage({
     );
   }
   if (audit === null) notFound();
-  const { site, run, runs, report } = audit;
+  const { site, run, runs, report, history, historical } = audit;
   // The plan limit shown here is not a confirmed worker reservation. A failed balance read
   // hides the balance line rather than showing a wrong number.
   const cap = DEFAULT_AUDIT_PAGE_LIMITS[audit.plan];
@@ -82,8 +90,8 @@ export default async function AuditPage({
   const fmt = (n: number): string => formatNumber(n, lang, digits);
   let balance: number | null;
   try {
-    const read = await getLedger().balance(workspace.workspaceId);
-    balance = Number.isSafeInteger(read) && read >= 0 ? read : null;
+    const read = historical ? null : await getLedger().balance(workspace.workspaceId);
+    balance = read !== null && Number.isSafeInteger(read) && read >= 0 ? read : null;
   } catch {
     balance = null;
   }
@@ -107,89 +115,107 @@ export default async function AuditPage({
           {site.domain}
         </p>
       </div>
-      {error === undefined ? null : <Notice tone="error">{t(`audit.page.error.${error}`)}</Notice>}
-      {notice === undefined ? null : <Notice tone="ok">{t(`audit.page.notice.${notice}`)}</Notice>}
-      <Section id="start" title={t("audit.page.start")}>
-        {canWrite && site.status === "verified" && !active ? (
-          <div className="flex flex-col gap-1 text-sm">
-            <p className="m-0 text-prism-fg">
-              {knownCharge
-                ? translateRaw(lang, "audit.page.cost.listedLimitAndCharge")
-                    .replace("{n}", fmt(charged))
-                    .replace("{cap}", fmt(cap))
-                : translateRaw(lang, "audit.page.cost.listedLimitOnly").replace("{cap}", fmt(cap))}
-            </p>
-            <p className="m-0 text-prism-muted">{t("audit.page.cost.reserveAtRun")}</p>
-            {balance === null ? null : (
-              <p className="m-0 text-prism-muted">
-                {translateRaw(lang, "audit.page.cost.balance").replace("{balance}", fmt(balance))}
+      {historical || error === undefined ? null : (
+        <Notice tone="error">{t(`audit.page.error.${error}`)}</Notice>
+      )}
+      {historical || notice === undefined ? null : (
+        <Notice tone="ok">{t(`audit.page.notice.${notice}`)}</Notice>
+      )}
+      {historical ? (
+        <p className="text-sm">
+          <Link href={pagePath} prefetch={false}>
+            {t("audit.page.history.latestReport")}
+          </Link>
+        </p>
+      ) : (
+        <Section id="start" title={t("audit.page.start")}>
+          {canWrite && site.status === "verified" && !active ? (
+            <div className="flex flex-col gap-1 text-sm">
+              <p className="m-0 text-prism-fg">
+                {knownCharge
+                  ? translateRaw(lang, "audit.page.cost.listedLimitAndCharge")
+                      .replace("{n}", fmt(charged))
+                      .replace("{cap}", fmt(cap))
+                  : translateRaw(lang, "audit.page.cost.listedLimitOnly").replace(
+                      "{cap}",
+                      fmt(cap),
+                    )}
               </p>
-            )}
-            {balance !== null && balance < cap ? (
-              <p className="m-0 text-prism-warn">
-                {translateRaw(lang, "audit.page.cost.balanceBelowListedLimit").replace(
-                  "{cap}",
-                  fmt(cap),
+              <p className="m-0 text-prism-muted">{t("audit.page.cost.reserveAtRun")}</p>
+              {balance === null ? null : (
+                <p className="m-0 text-prism-muted">
+                  {translateRaw(lang, "audit.page.cost.balance").replace("{balance}", fmt(balance))}
+                </p>
+              )}
+              {balance !== null && balance < cap ? (
+                <p className="m-0 text-prism-warn">
+                  {translateRaw(lang, "audit.page.cost.balanceBelowListedLimit").replace(
+                    "{cap}",
+                    fmt(cap),
+                  )}
+                </p>
+              ) : null}
+            </div>
+          ) : null}
+          {archived ? (
+            <p className="text-sm text-prism-muted">{t("sites.detail.archiveNote")}</p>
+          ) : canWrite ? (
+            <form
+              action={startAuditAction.bind(null, lang, ws, site.id)}
+              className="flex flex-col gap-3"
+            >
+              <input type="hidden" name="key" value={randomUUID()} />
+              <Button type="submit" disabled={!canStart} className="self-start">
+                {t("audit.page.start")}
+              </Button>
+              <p className="text-sm text-prism-muted">
+                {t(
+                  site.status !== "verified"
+                    ? "audit.page.needsVerification"
+                    : "audit.page.startHint",
                 )}
               </p>
-            ) : null}
-          </div>
-        ) : null}
-        {archived ? (
-          <p className="text-sm text-prism-muted">{t("sites.detail.archiveNote")}</p>
-        ) : canWrite ? (
-          <form
-            action={startAuditAction.bind(null, lang, ws, site.id)}
-            className="flex flex-col gap-3"
-          >
-            <input type="hidden" name="key" value={randomUUID()} />
-            <Button type="submit" disabled={!canStart} className="self-start">
-              {t("audit.page.start")}
-            </Button>
-            <p className="text-sm text-prism-muted">
-              {t(
-                site.status !== "verified"
-                  ? "audit.page.needsVerification"
-                  : "audit.page.startHint",
-              )}
-            </p>
-          </form>
-        ) : (
-          <p className="text-sm text-prism-muted">{t("audit.page.viewerHint")}</p>
-        )}
-        {canWrite && site.status === "verified" ? (
-          <form
-            action={setWeeklyAuditAction.bind(null, lang, ws, site.id)}
-            className="flex flex-col gap-1"
-          >
-            <input type="hidden" name="enabled" value={site.weeklyAuditEnabled ? "0" : "1"} />
-            <Button type="submit" variant="secondary" className="self-start">
-              {t(
-                site.weeklyAuditEnabled
-                  ? "audit.page.schedule.turnOff"
-                  : "audit.page.schedule.turnOn",
-              )}
-            </Button>
-            <p className="m-0 text-sm text-prism-muted">
-              {t(site.weeklyAuditEnabled ? "audit.page.schedule.on" : "audit.page.schedule.off")}
-            </p>
-          </form>
-        ) : null}
-        {canWrite && active ? (
-          <form action={cancelAuditAction.bind(null, lang, ws, site.id)}>
-            <input type="hidden" name="runId" value={run.id} />
-            <Button type="submit" variant="secondary">
-              {t("audit.page.cancel")}
-            </Button>
-          </form>
-        ) : null}
-        <p>
-          {/* A document navigation discards the client router cache for this status read. */}
-          <a href={pagePath} className="text-sm text-prism-muted no-underline hover:text-prism-fg">
-            {t("audit.page.refresh")}
-          </a>
-        </p>
-      </Section>
+            </form>
+          ) : (
+            <p className="text-sm text-prism-muted">{t("audit.page.viewerHint")}</p>
+          )}
+          {canWrite && site.status === "verified" ? (
+            <form
+              action={setWeeklyAuditAction.bind(null, lang, ws, site.id)}
+              className="flex flex-col gap-1"
+            >
+              <input type="hidden" name="enabled" value={site.weeklyAuditEnabled ? "0" : "1"} />
+              <Button type="submit" variant="secondary" className="self-start">
+                {t(
+                  site.weeklyAuditEnabled
+                    ? "audit.page.schedule.turnOff"
+                    : "audit.page.schedule.turnOn",
+                )}
+              </Button>
+              <p className="m-0 text-sm text-prism-muted">
+                {t(site.weeklyAuditEnabled ? "audit.page.schedule.on" : "audit.page.schedule.off")}
+              </p>
+            </form>
+          ) : null}
+          {canWrite && active ? (
+            <form action={cancelAuditAction.bind(null, lang, ws, site.id)}>
+              <input type="hidden" name="runId" value={run.id} />
+              <Button type="submit" variant="secondary">
+                {t("audit.page.cancel")}
+              </Button>
+            </form>
+          ) : null}
+          <p>
+            {/* A document navigation discards the client router cache for this status read. */}
+            <a
+              href={pagePath}
+              className="text-sm text-prism-muted no-underline hover:text-prism-fg"
+            >
+              {t("audit.page.refresh")}
+            </a>
+          </p>
+        </Section>
+      )}
       {run === null ? (
         <Section id="empty" title={t("audit.page.empty.title")}>
           <p className="text-sm text-prism-muted">
@@ -221,7 +247,10 @@ export default async function AuditPage({
           <Notice tone="error">{t(runFailureKey(run.failureCode))}</Notice>
         </Section>
       ) : report === null ? null : (
-        <Section id="report" title={t("audit.page.results")}>
+        <Section
+          id="report"
+          title={t(historical ? "audit.page.history.savedResult" : "audit.page.results")}
+        >
           <AuditSummary
             t={t}
             fmt={fmt}
@@ -364,24 +393,55 @@ export default async function AuditPage({
           )}
         </Section>
       )}
-      {runs.length < 2 ? null : (
-        <Section id="audit-history" title={t("audit.page.history.title")}>
-          <ul className="m-0 flex list-none flex-col gap-2 p-0 text-sm">
-            {runs.map((r) => (
-              <li key={r.id} className="flex flex-wrap items-center gap-2">
-                <strong>{t(`audit.page.status.${r.status}`)}</strong>{" "}
-                <span className="text-prism-muted">{t("audit.page.history.requested")}: </span>
-                <bdi dir="ltr">
-                  {r.createdAt.toISOString().slice(0, 16).replace("T", " ")} UTC
-                </bdi>{" "}
-                {(r.status === "running" || r.status === "queued") && r.pagesFound === 0 ? null : (
-                  <span className="text-prism-muted">
-                    {t("audit.page.history.pages")}: {fmt(r.pagesFound)}
-                  </span>
-                )}
-              </li>
-            ))}
-          </ul>
+      {history === null || (runs.length === 0 && !history.pastFirstPage) ? null : (
+        <Section id="audit-history" title={t("audit.page.history.browseTitle")}>
+          {runs.length === 0 ? (
+            <p>{t("audit.page.history.noOlder")}</p>
+          ) : (
+            <ul className="m-0 flex list-none flex-col gap-2 p-0 text-sm">
+              {runs.map((r) => (
+                <li key={r.id} className="flex flex-wrap items-center gap-2">
+                  <strong>{t(`audit.page.status.${r.status}`)}</strong>{" "}
+                  <span className="text-prism-muted">{t("audit.page.history.requested")}: </span>
+                  <bdi dir="ltr">
+                    <time id={`audit-requested-${r.id}`} dateTime={r.createdAt.toISOString()}>
+                      {r.createdAt.toISOString().slice(0, 16).replace("T", " ")} UTC
+                    </time>
+                  </bdi>{" "}
+                  {(r.status === "running" || r.status === "queued") &&
+                  r.pagesFound === 0 ? null : (
+                    <span className="text-prism-muted">
+                      {t("audit.page.history.pages")}: {fmt(r.pagesFound)}
+                    </span>
+                  )}
+                  {r.status === "completed" && !(historical && run?.id === r.id) ? (
+                    <Link
+                      prefetch={false}
+                      aria-describedby={`audit-requested-${r.id}`}
+                      href={`${pagePath}?${new URLSearchParams({ auditRun: r.id, ...(history.before === undefined ? {} : { before: history.before }) })}#report-title`}
+                    >
+                      {t("audit.page.history.openReport")}
+                    </Link>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          )}
+          <div className="flex flex-wrap gap-3 text-sm">
+            {history.pastFirstPage ? (
+              <Link prefetch={false} href={`${pagePath}#audit-history-title`}>
+                {t("audit.page.history.newest")}
+              </Link>
+            ) : null}
+            {history.older === null ? null : (
+              <Link
+                prefetch={false}
+                href={`${pagePath}?${new URLSearchParams({ before: history.older })}#audit-history-title`}
+              >
+                {t("audit.page.history.older")}
+              </Link>
+            )}
+          </div>
         </Section>
       )}
     </PageFrame>

@@ -34,7 +34,7 @@ import {
 import { buildAuditReport, type AuditReport } from "@seo-geo/core/audit-report";
 import { TenantError, withMember } from "@seo-geo/tenancy";
 import { getPool } from "./db-pool";
-import { selectAuditRuns } from "./audit-run-visibility";
+import { selectAuditRuns, type AuditHistoryQuery } from "./audit-run-visibility";
 
 /** How long a challenge stays valid. Provisional config: the real number is an open product decision. */
 export const VERIFICATION_TTL_HOURS = 72; // TO VERIFY with the owner
@@ -250,13 +250,15 @@ export const SAMPLE_URLS = 3;
 export interface SiteAudit {
   site: SiteRow;
   run: AuditRunRow | null;
-  /** Only runs visible under the server-side access policy, newest first. */
+  /** Only this page of runs visible under server-side access policy, newest first. */
   runs: AuditRunRow[];
+  history: { older: string | null; pastFirstPage: boolean; before: string | undefined } | null;
+  historical: boolean;
   report: AuditReport | null;
   /** Findings in the run, all of them. */
   total: number;
   truncated: boolean;
-  /** Credits the ledger charged for the latest run (analyzed pages). Null when no charge is recorded. */
+  /** Credits the ledger charged for the displayed run (analyzed pages). Null when no charge is recorded. */
   creditsCharged: number | null;
   /** The workspace plan (drives the audit page cap shown before a start). */
   plan: WorkspacePlan;
@@ -264,11 +266,12 @@ export interface SiteAudit {
   diff: RunDiff | null;
 }
 
-/** The newest audit of a site with its grouped report (completed runs only). Null: no such site. */
+/** The current or entitled selected completed audit, with a bounded history list when allowed. */
 export async function getSiteAudit(
   userId: string,
   workspaceId: string,
   siteId: string,
+  query?: AuditHistoryQuery,
 ): Promise<SiteAudit | null> {
   const plan = await readWorkspacePlan(getPool(), workspaceId);
   return withMember(getPool(), userId, workspaceId, "viewer", async (client) => {
@@ -283,12 +286,16 @@ export async function getSiteAudit(
     );
     const access = firstPartyHistoryAccess(member, member, paid);
     if (access === null) return null;
-    const { runs, run, comparison } = await selectAuditRuns(client, workspaceId, siteId, access);
+    const selection = await selectAuditRuns(client, workspaceId, siteId, access, query);
+    if (selection === null) return null;
+    const { runs, run, history, historical, comparison } = selection;
     if (run?.status !== "completed") {
       return {
         site,
         run,
         runs,
+        history,
+        historical,
         report: null,
         total: 0,
         truncated: false,
@@ -302,6 +309,8 @@ export async function getSiteAudit(
       site,
       run,
       runs,
+      history,
+      historical,
       report: buildAuditReport(found.rows, { sampleSize: SAMPLE_URLS }),
       total: found.total,
       truncated: found.total > found.rows.length,

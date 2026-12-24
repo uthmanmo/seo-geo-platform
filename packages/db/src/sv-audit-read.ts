@@ -77,6 +77,45 @@ export async function recentRuns(
   return r.rows.map((row) => toRun(row));
 }
 
+const HISTORY_PAGE_SIZE = 5;
+
+/** Cursor uses the exact ordering tuple from a row in the same site/workspace, including SQL timestamp precision. */
+export async function auditHistoryPage(
+  db: Queryable,
+  workspaceId: string,
+  siteId: string,
+  before?: string,
+): Promise<{ runs: AuditRunRow[]; older: string | null }> {
+  const r = await db.query(
+    `select id, status, pages_found, failure_code, created_at, started_at, finished_at
+       from sv_audit_runs
+      where site_id = $1 and workspace_id = $2
+        and ($4::uuid is null or (created_at, id) < (
+          select created_at, id from sv_audit_runs where site_id = $1 and workspace_id = $2 and id = $4
+        ))
+      order by created_at desc, id desc limit $3`,
+    [siteId, workspaceId, HISTORY_PAGE_SIZE + 1, before ?? null],
+  );
+  const runs = r.rows.slice(0, HISTORY_PAGE_SIZE).map(toRun);
+  return { runs, older: r.rows.length > HISTORY_PAGE_SIZE ? (runs.at(-1)?.id ?? null) : null };
+}
+
+/** A report can only be replayed read-only for a completed audit on the exact scoped site. */
+export async function completedRunById(
+  db: Queryable,
+  workspaceId: string,
+  siteId: string,
+  runId: string,
+): Promise<AuditRunRow | null> {
+  const r = await db.query(
+    `select id, status, pages_found, failure_code, created_at, started_at, finished_at
+       from sv_audit_runs where id = $3 and site_id = $1 and workspace_id = $2 and status = 'completed'`,
+    [siteId, workspaceId, runId],
+  );
+  const row = r.rows[0];
+  return row === undefined ? null : toRun(row);
+}
+
 export interface RunFindings {
   rows: { url: string; code: string }[];
   /** All findings of the run, even when `rows` was capped. */

@@ -30,7 +30,9 @@ vi.mock("../../../../../../../../lib/sites-service", () => ({
     state.audit instanceof Error
       ? Promise.reject(state.audit)
       : Promise.resolve(
-          state.audit === null ? null : { diff: null, ...state.audit, plan: "basic" },
+          state.audit === null
+            ? null
+            : { diff: null, history: null, historical: false, ...state.audit, plan: "basic" },
         ),
 }));
 vi.mock("../../../../../../../../lib/credits-service", () => ({
@@ -184,6 +186,7 @@ describe("audit results page states", () => {
       site: site("verified"),
       run: current,
       runs: [current, run("completed", { id: "prior", pagesFound: 7 })],
+      history: { older: null, pastFirstPage: false },
       report: null,
       total: 0,
       truncated: false,
@@ -205,6 +208,7 @@ describe("audit results page states", () => {
         site: site("verified"),
         run: active,
         runs: [active, run("completed", { id: "prior", pagesFound: 567 })],
+        history: { older: null, pastFirstPage: false },
         report: null,
         total: 0,
         truncated: false,
@@ -668,17 +672,51 @@ describe("start and cancel controls (P1-05)", () => {
     await show("en", { error: "bogus" });
     expect(screen.queryByRole("alert")).toBeNull();
   });
-  it("lists recent runs when there is more than one, with real statuses", async () => {
+  it("lists entitled audits and links only completed reports, with a bounded older link", async () => {
     state.audit = {
       ...empty("verified"),
       run: run("failed", { failureCode: "time_limit" }),
       runs: [run("failed", { id: "a" }), run("completed", { id: "b" })],
+      history: { older: "b", pastFirstPage: false },
     };
     await show();
-    expect(screen.getByText("Recent audits")).toBeTruthy();
+    expect(screen.getByText("Audit history")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Older audits" })).toHaveAttribute(
+      "href",
+      expect.stringContaining("?before=b#audit-history-title"),
+    );
+    expect(screen.getByRole("link", { name: "View report" })).toHaveAttribute(
+      "href",
+      expect.stringContaining("?auditRun=b#report-title"),
+    );
     expect(screen.getByText("Did not finish", { selector: "strong" })).toBeTruthy();
     expect(screen.getByText("Finished", { selector: "strong" })).toBeTruthy();
   });
+  it("shows a return link and no write controls when viewing an older report", async () => {
+    state.role = "admin";
+    state.audit = { ...empty("verified"), historical: true, run: run("completed") };
+    await show();
+    expect(screen.getByRole("link", { name: "Back to the latest audit" })).toHaveAttribute(
+      "href",
+      expect.stringMatching(/\/audit$/),
+    );
+    expect(screen.queryByRole("button", { name: "Start an audit" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Cancel audit" })).toBeNull();
+    expect(document.querySelector("form")).toBeNull();
+  });
+
+  it("keeps a recovery link on an empty older page and no link on free history", async () => {
+    state.audit = { ...empty("verified"), history: { older: null, pastFirstPage: true } };
+    await show();
+    expect(screen.getByRole("link", { name: "Newest audits" })).toBeVisible();
+    expect(screen.getByText("No older saved audits on this page.")).toBeVisible();
+    document.body.innerHTML = "";
+    state.audit = { ...empty("verified"), runs: [run("completed")] };
+    await show();
+    expect(screen.queryByText("Audit history")).toBeNull();
+    expect(screen.queryByRole("link", { name: "View report" })).toBeNull();
+  });
+
   it("renders in Arabic with the start button", async () => {
     state.role = "admin";
     state.audit = empty("verified");
