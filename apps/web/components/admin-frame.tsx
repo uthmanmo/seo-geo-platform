@@ -8,11 +8,14 @@ import { resolveLocale } from "../lib/locale";
 export function AdminFrame({
   locale,
   staff,
+  showFlags = false,
   children,
 }: {
   locale: string;
   /** Already decided by the real check on the server (lib/staff.ts). */
   staff: boolean;
+  /** Presentation only. The Flags route always verifies access itself. */
+  showFlags?: boolean;
   children: ReactNode;
 }) {
   if (!staff) notFound();
@@ -23,10 +26,12 @@ export function AdminFrame({
     <div>
       <AdminNav
         label={translate(lang, "nav.admin")}
-        items={ADMIN_SECTIONS.map((section) => ({
-          href: `/${lang}${section.path}`,
-          label: translate(lang, section.labelKey),
-        }))}
+        items={ADMIN_SECTIONS.filter((section) => section.id !== "flags" || showFlags).map(
+          (section) => ({
+            href: `/${lang}${section.path}`,
+            label: translate(lang, section.labelKey),
+          }),
+        )}
       />
       {children}
     </div>

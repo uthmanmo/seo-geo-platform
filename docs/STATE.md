@@ -2,11 +2,11 @@
 
 ## Current handoff, 2026-12-24
 
-Code baseline before this change: `main` at `a6ad7da34101919ce375d6ecc57f3f33cfd0a52c` (through #447). See the [implementation inventory and remaining work-order map](reviews/implementation-inventory-2026-12-23.md) for what works, what's offline only and what needs a separate decision. The first-release audit view now shows the latest run only until paid entitlement is available, and readiness failures have local reference IDs. No release or deployment from these changes.
+Code baseline before this change: `main` at `fb7ca850a15ba106a64b54b98b0e376b24256eb8` (through #448). See the [implementation inventory and remaining work-order map](reviews/implementation-inventory-2026-12-23.md) for what works, what's offline only and what needs a separate decision. The first-release audit view now shows the latest run only until paid entitlement is available, and readiness failures have local reference IDs. No release or deployment from these changes.
 
 Next: continue approved, working code in dependency order. Keep staff role assignments/MFA, design approval, the controlled-domain rehearsal, paid entitlement, legal signup and external activation separate. A synthetic browser pass does not authorize a real rehearsal.
 
-Admin Flags now uses an owner-only nullable staff role and requires current TOTP proof on the exact session in both app and database. No membership or role was added or backfilled. The page shows five code defaults only, no runtime settings or editor. Other admin pages keep their configured staff MFA behavior. Role assignees, live migration/activation, privilege-aware navigation and Arabic native review remain open. See [security review](security-reviews/staff-flag-read-roles.md).
+Admin Flags now uses an owner-only nullable staff role and requires current TOTP proof on the exact session in both app and database. No membership or role was added or backfilled. The page shows five code defaults only, no runtime settings or editor. Other admin pages keep their configured staff MFA behavior. Role assignees, live migration/activation and Arabic native review remain open. See [security review](security-reviews/staff-flag-read-roles.md).
 
 P4 mock report builder: the existing synthetic audit preview now accepts a strict ordered selection of its two saved metrics. It retains the observation timestamp and partial notice, rejects unknown or repeated sections, and never replaces missing data with zero. No customer editor, storage, export, branding, paid access, provider or delivery.
 
@@ -15,6 +15,8 @@ Citation-linked recommendations: the offline rule now accepts a mapped page only
 MCP/API mock: the operation fixture can now list bounded issue counts for the latest audit via an injected, synthetic reader. Reads require `audit:read` and an exact site/workspace match; output has no sampled URL, run history, score, or private errors, and no-data is distinct from zero issues. No authenticated or network listener, API key, customer data, storage, plan change or deployment. [Security review](security-reviews/mcp-read-only-sites-fixture.md#optional-offline-latest-audit-issues-tool).
 
 Paid audit history: after exact workspace membership and a current paid entitlement are checked, the existing audit page browses saved runs in five-row pages and opens selected completed reports read-only. Free stays latest-only, and the existing Pro/Agency comparison stays tied to the current result. No grant, cutoff, purge, export, import or deployment. Seven Arabic strings await review. See [security review](security-reviews/paid-audit-history-pagination.md).
+
+Admin navigation now hides the Flags link unless the same verified staff role and current TOTP session pass the Flags read policy. The Flags route still verifies direct requests independently. Other admin links and access rules are unchanged; no migration, role or MFA setting was added or enabled.
 
 ## Prior engineering notes
 

@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const staff = { value: false, flagsAllowed: false };
 vi.mock("../../../../lib/admin-flag-defaults-server", () => ({
+  canReadAdminFlagDefaults: vi.fn(() => Promise.resolve(staff.flagsAllowed)),
   loadAdminFlagDefaults: vi.fn(() =>
     Promise.resolve(
       staff.flagsAllowed
@@ -40,7 +41,10 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
 }));
 
-import { loadAdminFlagDefaults } from "../../../../lib/admin-flag-defaults-server";
+import {
+  canReadAdminFlagDefaults,
+  loadAdminFlagDefaults,
+} from "../../../../lib/admin-flag-defaults-server";
 import { loadJobOverview } from "../../../../lib/job-overview";
 import { getSession } from "../../../../lib/session";
 import AdminHome from "./page";
@@ -89,6 +93,41 @@ describe("admin pages need a real staff user", () => {
     expect(container.querySelector("main, nav")).not.toBeNull();
   });
 
+  it.each([AdminHome, AdminAudit, AdminJobs, AdminUsers, AdminWorkspaces])(
+    "keeps other menu entries but hides Flags for otherwise-authorized staff",
+    async (Page) => {
+      staff.value = true;
+      const view = render(await Page(props));
+      const links = [...view.getByRole("navigation").querySelectorAll("a")];
+      expect(links.map((link) => link.getAttribute("href"))).toEqual([
+        "/en/admin/users",
+        "/en/admin/workspaces",
+        "/en/admin/jobs",
+        "/en/admin/audit",
+      ]);
+      expect(canReadAdminFlagDefaults).toHaveBeenCalledExactlyOnceWith({
+        userId: "u1",
+        emailVerified: true,
+      });
+    },
+  );
+
+  it.each([
+    ["en", "Feature flags"],
+    ["ar", "مفاتيح الميزات"],
+  ])(
+    "shows the localized Flags link only on a positive server decision (%s)",
+    async (locale, title) => {
+      staff.value = true;
+      staff.flagsAllowed = true;
+      const view = render(await AdminHome({ params: Promise.resolve({ locale }) }));
+      expect(view.getByRole("link", { name: title })).toHaveAttribute(
+        "href",
+        `/${locale}/admin/flags`,
+      );
+    },
+  );
+
   it("denies the Flags read for staff without a confirmed role and session proof", async () => {
     staff.value = true;
     await expect(AdminFlags(props)).rejects.toThrow("NEXT_NOT_FOUND");
@@ -100,6 +139,9 @@ describe("admin pages need a real staff user", () => {
     const { container, getByText } = render(await AdminFlags(props));
     expect(getByText("Code defaults only. This page does not show live flag values.")).toBeTruthy();
     expect(getByText("On by default")).toBeTruthy();
+    expect(container.querySelector('a[href="/en/admin/flags"]')).not.toBeNull();
+    expect(loadAdminFlagDefaults).toHaveBeenCalledTimes(1);
+    expect(canReadAdminFlagDefaults).not.toHaveBeenCalled();
     expect(getByText("Off by default")).toBeTruthy();
     expect(container.querySelector("form, input, select, button, [role=switch]")).toBeNull();
   });
@@ -114,6 +156,7 @@ describe("admin pages need a real staff user", () => {
   it("does not read job counts without a verified staff session", async () => {
     await expect(AdminJobs(props)).rejects.toThrow("NEXT_NOT_FOUND");
     expect(loadJobOverview).not.toHaveBeenCalled();
+    expect(canReadAdminFlagDefaults).not.toHaveBeenCalled();
   });
 
   it("an unknown locale is not found even for staff", async () => {

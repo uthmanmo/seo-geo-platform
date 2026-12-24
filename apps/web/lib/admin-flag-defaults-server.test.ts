@@ -8,9 +8,9 @@ vi.mock("./auth-service", () => ({
 }));
 vi.mock("./db-pool", () => ({ getPool: () => ({ query: mocks.query }) }));
 
-import { loadAdminFlagDefaults } from "./admin-flag-defaults-server";
+import { canReadAdminFlagDefaults, loadAdminFlagDefaults } from "./admin-flag-defaults-server";
 
-const signedIn = { userId: "staff-id", emailVerified: true, totpVerified: true };
+const signedIn = { userId: "staff-id", emailVerified: true, totpVerified: true as const };
 const token = "synthetic-session";
 
 beforeEach(() => {
@@ -49,5 +49,38 @@ describe("staff Flags session binding", () => {
     expect(await loadAdminFlagDefaults()).toBeNull();
     expect(await loadAdminFlagDefaults()).toBeNull();
     expect(await loadAdminFlagDefaults()).toBeNull();
+  });
+});
+
+describe("Flags link authority", () => {
+  it("rechecks the existing staff session against its exact cookie and returns only a boolean", async () => {
+    expect(await canReadAdminFlagDefaults(signedIn)).toBe(true);
+    expect(mocks.validate).not.toHaveBeenCalled();
+    expect(mocks.query).toHaveBeenCalledExactlyOnceWith(
+      "select auth_staff_flag_read_role($1, $2) as role",
+      [signedIn.userId, hashToken(token)],
+    );
+  });
+
+  it.each([
+    { userId: signedIn.userId, emailVerified: true },
+    { ...signedIn, emailVerified: false },
+  ])("does not attempt access checks on a session without verified TOTP", async (session) => {
+    expect(await canReadAdminFlagDefaults(session)).toBe(false);
+    expect(mocks.cookie).not.toHaveBeenCalled();
+    expect(mocks.query).not.toHaveBeenCalled();
+  });
+
+  it("fails closed without a cookie, an exact role or an available database", async () => {
+    mocks.cookie.mockReturnValueOnce(undefined);
+    expect(await canReadAdminFlagDefaults(signedIn)).toBe(false);
+    expect(mocks.query).not.toHaveBeenCalled();
+    mocks.query
+      .mockResolvedValueOnce({ rows: [] })
+      .mockResolvedValueOnce({ rows: [{ role: "unsupported" }] })
+      .mockRejectedValueOnce(new Error("fixture unavailable"));
+    expect(await canReadAdminFlagDefaults(signedIn)).toBe(false);
+    expect(await canReadAdminFlagDefaults(signedIn)).toBe(false);
+    expect(await canReadAdminFlagDefaults(signedIn)).toBe(false);
   });
 });
