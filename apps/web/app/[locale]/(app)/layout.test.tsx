@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { AdminFrame } from "../../../components/admin-frame";
 import type { TrialApiView } from "../../../lib/trial-banner";
@@ -99,5 +99,21 @@ describe("app layout", () => {
 
   it("keeps the staff boundary: a non-staff admin frame still 404s", async () => {
     await expect(renderLayout(false)).rejects.toThrow("NEXT_NOT_FOUND");
+  });
+
+  it("passes the palette empty state through as a template and fills in the typed query", async () => {
+    const errors = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    try {
+      await renderLayout(true);
+      fireEvent.keyDown(window, { key: "k", ctrlKey: true });
+      fireEvent.change(screen.getByRole("combobox"), { target: { value: "zzzz" } });
+      expect(screen.getByText('No results for "zzzz".')).toBeInTheDocument();
+      const formatting = errors.mock.calls.filter((call) =>
+        call.some((arg) => String(arg).includes("FORMATTING_ERROR")),
+      );
+      expect(formatting).toEqual([]);
+    } finally {
+      errors.mockRestore();
+    }
   });
 });
