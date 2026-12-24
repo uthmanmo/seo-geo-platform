@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { translate, type Locale } from "@seo-geo/i18n";
+import { translate, translateRaw, type Locale } from "@seo-geo/i18n";
 import { visibleNav, type NavItem } from "@seo-geo/core/flags";
 import { AppFrame } from "../../../../../packages/ui/patterns/app-frame";
 import { CommandPaletteHost } from "../../../components/command-palette-host";
@@ -119,7 +119,8 @@ export default async function AppLayout({
               granted={["sites.write"]}
               labels={{
                 placeholder: translate(lang, "command.placeholder"),
-                empty: translate(lang, "command.noResults"),
+                // The palette fills {query} on the client, so the template is passed through unformatted.
+                empty: translateRaw(lang, "command.noResults"),
                 shortcutsTitle: translate(lang, "nav.commandPalette"),
                 open: translate(lang, "nav.commandPalette"),
               }}

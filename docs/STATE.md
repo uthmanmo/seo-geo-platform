@@ -18,6 +18,8 @@ Paid audit history: after exact workspace membership and a current paid entitlem
 
 Admin navigation now hides the Flags link unless the same verified staff role and current TOTP session pass the Flags read policy. The Flags route still verifies direct requests independently. Other admin links and access rules are unchanged; no migration, role or MFA setting was added or enabled.
 
+The app layout now hands the command palette's empty-state text through unformatted, because the palette fills in the typed query on the client. Before this, the server formatter logged a formatting error on every signed-in render and the screen only worked because the error fallback returned the raw template. A guard test now fails if any literal message key with a placeholder is passed to the formatter. No copy, layout, design or catalog change.
+
 ## Prior engineering notes
 
 Historical header (retained for reference, not the current task pointer):
