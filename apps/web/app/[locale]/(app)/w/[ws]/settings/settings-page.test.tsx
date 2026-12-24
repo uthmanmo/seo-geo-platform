@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { MfaLabels } from "../../../../../../components/mfa-section";
 import SettingsPage from "./page";
 
 const state: {
@@ -54,6 +55,29 @@ vi.mock("../../../../../../lib/auth-service", () => ({
   }),
 }));
 
+// Pass through to the real component while observing the label for the codes-only stage.
+const mfa = vi.hoisted(() => ({
+  enabled: false,
+  labels: [] as MfaLabels[],
+  calls: [] as string[],
+}));
+vi.mock("../../../../../../components/mfa-section", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../../../../../../components/mfa-section")>();
+  return {
+    MfaSection: ({ labels }: { labels: MfaLabels }) => {
+      mfa.labels.push(labels);
+      return <actual.MfaSection labels={labels} />;
+    },
+  };
+});
+vi.mock("../../../../../../lib/auth-client", () => ({
+  postAuth: (action: string) => {
+    mfa.calls.push(action);
+    if (action !== "mfa-status") throw new Error("The render fixture only permits status reads");
+    return Promise.resolve({ status: 200, enabled: mfa.enabled });
+  },
+}));
+
 const rawAgent = "Mozilla/5.0 (X11; Linux x86_64; rv:130.0) Gecko/20100101 Firefox/130.0";
 
 const data = {
@@ -78,6 +102,9 @@ describe("settings page", () => {
   beforeEach(() => {
     state.slugs = ["acme"];
     state.data = data;
+    mfa.enabled = false;
+    mfa.labels = [];
+    mfa.calls = [];
     state.calls = { update: [], revoke: [] };
   });
 
@@ -91,6 +118,22 @@ describe("settings page", () => {
     expect(current?.querySelector("form")).toBeNull();
     expect(screen.getByText("Unknown device")).toBeTruthy();
   });
+
+  it.each([
+    ["en", "Download codes", "Create new recovery codes", "Your old codes will stop working."],
+    ["ar", "تنزيل الرموز", "إنشاء رموز استرداد جديدة", "ستتوقف الرموز القديمة عن العمل."],
+  ])(
+    "passes the translated recovery labels and renders the enabled controls in %s",
+    async (locale, download, regenerate, warning) => {
+      mfa.enabled = true;
+      render(await SettingsPage({ params: Promise.resolve({ locale, ws: "acme" }) }));
+      expect(await screen.findByRole("button", { name: regenerate })).toBeInTheDocument();
+      expect(screen.getByLabelText(warning)).toBeInTheDocument();
+      expect(mfa.labels[0]?.recoveryDownload).toBe(download);
+      expect(screen.queryByRole("button", { name: download })).not.toBeInTheDocument();
+      expect(mfa.calls).toEqual(["mfa-status"]);
+    },
+  );
 
   it("is a 404 for a workspace the user does not belong to", async () => {
     await expect(
