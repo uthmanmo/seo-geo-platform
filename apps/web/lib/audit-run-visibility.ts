@@ -1,4 +1,5 @@
-import { diffCompletedRun, latestRun, recentRuns } from "@seo-geo/db/sites";
+import { auditHistoryPage, completedRunById, diffCompletedRun, latestRun } from "@seo-geo/db/sites";
+import { isUuid } from "@seo-geo/tenancy";
 
 type RunReader = Parameters<typeof latestRun>[0];
 interface AuditAccess {
@@ -6,23 +7,46 @@ interface AuditAccess {
   advancedComparisons: boolean;
 }
 
-/** Called inside verified membership. `access` must come from trusted server-side policy. */
+export interface AuditHistoryQuery {
+  before?: unknown;
+  auditRun?: unknown;
+}
+
+/** Called inside verified membership. Ignore every history selector until paid access is established. */
 export async function selectAuditRuns(
   db: RunReader,
   workspaceId: string,
   siteId: string,
   access: AuditAccess,
+  query: AuditHistoryQuery = {},
 ) {
-  const history = access.audit === "history";
-  const latest = history ? null : await latestRun(db, workspaceId, siteId);
-  // The existing page's recent list is not a full historical browsing surface.
-  const runs = history ? await recentRuns(db, workspaceId, siteId, 5) : latest ? [latest] : [];
-  const run = runs[0] ?? null;
+  if (access.audit !== "history") {
+    const run = await latestRun(db, workspaceId, siteId);
+    return {
+      run,
+      runs: run ? [run] : [],
+      history: null,
+      historical: false,
+      comparison: () => Promise.resolve(null),
+    };
+  }
+  const { before, auditRun } = query;
+  if ((before !== undefined && !isUuid(before)) || (auditRun !== undefined && !isUuid(auditRun)))
+    return null;
+  const selected =
+    auditRun === undefined ? null : await completedRunById(db, workspaceId, siteId, auditRun);
+  if (auditRun !== undefined && selected === null) return null;
+  const { runs, older } = await auditHistoryPage(db, workspaceId, siteId, before);
+  const run =
+    selected ??
+    (before === undefined ? (runs[0] ?? null) : await latestRun(db, workspaceId, siteId));
   return {
     run,
     runs,
+    history: { older, pastFirstPage: before !== undefined, before },
+    historical: selected !== null,
     comparison: () =>
-      history && access.advancedComparisons && run?.status === "completed"
+      selected === null && access.advancedComparisons && run?.status === "completed"
         ? diffCompletedRun(db, workspaceId, siteId, run.id)
         : Promise.resolve(null),
   };

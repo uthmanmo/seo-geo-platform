@@ -1,8 +1,8 @@
 # Project state
 
-## Current handoff, 2026-12-23
+## Current handoff, 2026-12-24
 
-Code baseline before this change: `main` at `d468f697b74cc7de4d0b74d4555235ea7bacd7d5` (through #446). See the [implementation inventory and remaining work-order map](reviews/implementation-inventory-2026-12-23.md) for what works, what's offline only and what needs a separate decision. The first-release audit view now shows the latest run only until paid entitlement is available, and readiness failures have local reference IDs. No release or deployment from these changes.
+Code baseline before this change: `main` at `a6ad7da34101919ce375d6ecc57f3f33cfd0a52c` (through #447). See the [implementation inventory and remaining work-order map](reviews/implementation-inventory-2026-12-23.md) for what works, what's offline only and what needs a separate decision. The first-release audit view now shows the latest run only until paid entitlement is available, and readiness failures have local reference IDs. No release or deployment from these changes.
 
 Next: continue approved, working code in dependency order. Keep staff role assignments/MFA, design approval, the controlled-domain rehearsal, paid entitlement, legal signup and external activation separate. A synthetic browser pass does not authorize a real rehearsal.
 
@@ -13,6 +13,8 @@ P4 mock report builder: the existing synthetic audit preview now accepts a stric
 Citation-linked recommendations: the offline rule now accepts a mapped page only on the audited hostname or one of its subdomains. Outside and lookalike hostnames cannot produce site recommendations, even if fixture findings match. The gap remains unmapped; ranking and source coverage are unchanged. No provider, storage, live data or UI was added.
 
 MCP/API mock: the operation fixture can now list bounded issue counts for the latest audit via an injected, synthetic reader. Reads require `audit:read` and an exact site/workspace match; output has no sampled URL, run history, score, or private errors, and no-data is distinct from zero issues. No authenticated or network listener, API key, customer data, storage, plan change or deployment. [Security review](security-reviews/mcp-read-only-sites-fixture.md#optional-offline-latest-audit-issues-tool).
+
+Paid audit history: after exact workspace membership and a current paid entitlement are checked, the existing audit page browses saved runs in five-row pages and opens selected completed reports read-only. Free stays latest-only, and the existing Pro/Agency comparison stays tied to the current result. No grant, cutoff, purge, export, import or deployment. Seven Arabic strings await review. See [security review](security-reviews/paid-audit-history-pagination.md).
 
 ## Prior engineering notes
 

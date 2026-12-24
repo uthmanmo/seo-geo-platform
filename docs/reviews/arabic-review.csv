@@ -1254,3 +1254,10 @@
 1254,catalog,admin.flags.codeDefaultsOnly,Code defaults only. This page does not show live flag values.,القيم الافتراضية في الكود فقط. لا تعرض هذه الصفحة قيم الميزات المطبّقة حالياً.,apps/web/app/[locale]/(app)/admin/flags/page.tsx,,,pending owner review
 1255,catalog,admin.flags.defaultOn,On by default,مفعّلة افتراضياً,apps/web/app/[locale]/(app)/admin/flags/page.tsx,,,pending owner review
 1256,catalog,admin.flags.defaultOff,Off by default,غير مفعّلة افتراضياً,apps/web/app/[locale]/(app)/admin/flags/page.tsx,,,pending owner review
+1257,catalog,audit.page.history.browseTitle,Audit history,سجل التدقيق,existing audit page history,,,pending owner review
+1258,catalog,audit.page.history.latestReport,Back to the latest audit,العودة إلى أحدث تدقيق,existing audit page history,,,pending owner review
+1259,catalog,audit.page.history.savedResult,Saved audit results,نتائج التدقيق المحفوظة,existing audit page history,,,pending owner review
+1260,catalog,audit.page.history.noOlder,No older saved audits on this page.,لا توجد عمليات تدقيق أقدم في هذه الصفحة.,existing audit page history,,,pending owner review
+1261,catalog,audit.page.history.openReport,View report,عرض التقرير,existing audit page history,,,pending owner review
+1262,catalog,audit.page.history.newest,Newest audits,أحدث عمليات التدقيق,existing audit page history,,,pending owner review
+1263,catalog,audit.page.history.older,Older audits,عمليات تدقيق أقدم,existing audit page history,,,pending owner review

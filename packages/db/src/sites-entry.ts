@@ -16,6 +16,8 @@ export {
 } from "./sv-sites.ts";
 export { recordVerification, startVerification } from "./sv-verification.ts";
 export {
+  auditHistoryPage,
+  completedRunById,
   latestRun,
   recentRuns,
   runCreditsCharged,
