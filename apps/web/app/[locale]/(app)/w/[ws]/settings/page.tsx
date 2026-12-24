@@ -1,4 +1,4 @@
-import { translate } from "@seo-geo/i18n";
+import { translate, translateRaw } from "@seo-geo/i18n";
 import { notFound } from "next/navigation";
 import { Badge } from "../../../../../../components/ui/badge";
 import { Button } from "../../../../../../components/ui/button";
@@ -86,9 +86,14 @@ export default async function SettingsPage({
             manualKey: t("settings.mfa.manualKey"),
             confirmCode: t("settings.mfa.confirmCode"),
             recovery: t("settings.mfa.recovery"),
-            recoveryDownload: t("settings.mfa.recovery.download"),
-            recoveryRegenerate: t("settings.mfa.recovery.regenerate"),
-            recoveryRegenerateConfirm: t("settings.mfa.recovery.regenerate.confirm"),
+            // These catalog entries use literal dotted keys. next-intl walks nested keys;
+            // translateRaw reads the flattened catalog without changing the approved text.
+            recoveryDownload: translateRaw(lang, "settings.mfa.recovery.download"),
+            recoveryRegenerate: translateRaw(lang, "settings.mfa.recovery.regenerate"),
+            recoveryRegenerateConfirm: translateRaw(
+              lang,
+              "settings.mfa.recovery.regenerate.confirm",
+            ),
             cancel: t("settings.mfa.cancel"),
             errorInvalid: t("settings.mfa.error.invalid"),
             errorLocked: t("settings.mfa.error.locked"),

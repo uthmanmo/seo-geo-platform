@@ -22,6 +22,8 @@ The app layout now hands the command palette's empty-state text through unformat
 
 Settings active sessions now show recognizable browser/platform names instead of raw User-Agent headers, with an unknown-device fallback. The exact current-session badge, last-active time and own-session access/revoke rules are unchanged. No location data or new catalog text.
 
+Settings loads the three recovery-code control labels from their existing flattened catalog entries, so the approved English and Arabic text is used instead of untranslated key names. No catalog text, auth behavior or recovery data changes.
+
 ## Prior engineering notes
 
 Historical header (retained for reference, not the current task pointer):
