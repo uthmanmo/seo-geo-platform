@@ -34,14 +34,7 @@ const ERRORS = [
   "invalid",
   "generic",
 ] as const;
-const NOTICES = [
-  "started",
-  "existing",
-  "cancelRequested",
-  "cancelFinished",
-  "weeklyOn",
-  "weeklyOff",
-] as const;
+const NOTICES = ["started", "existing", "cancelFinished", "weeklyOn", "weeklyOff"] as const;
 
 // P1-05. Owners and admins can start an audit on a verified site and cancel a waiting or running
 // one. Starting only creates the run: nothing is crawled before the crawl switch is on (owner
@@ -99,6 +92,7 @@ export default async function AuditPage({
   const knownCharge = typeof charged === "number" && Number.isSafeInteger(charged) && charged >= 0;
   const canWrite = hasRole(workspace.role, "admin");
   const archived = site.status === "archived";
+  const cancellationPending = run?.status === "running" && run.cancellationPending;
   const active = run?.status === "queued" || run?.status === "running";
   const canStart = canWrite && site.status === "verified" && !active;
   const pagePath = `/${lang}/w/${ws}/sites/${site.id}/audit`;
@@ -197,7 +191,7 @@ export default async function AuditPage({
               </p>
             </form>
           ) : null}
-          {canWrite && active ? (
+          {canWrite && active && !cancellationPending ? (
             <form action={cancelAuditAction.bind(null, lang, ws, site.id)}>
               <input type="hidden" name="runId" value={run.id} />
               <Button type="submit" variant="secondary">
@@ -231,7 +225,9 @@ export default async function AuditPage({
         </div>
       ) : run.status === "running" ? (
         <div role="status" className="flex flex-col gap-1">
-          <p className="font-medium">{t("audit.page.running")}</p>
+          <p className="font-medium">
+            {t(cancellationPending ? "audit.page.notice.cancelRequested" : "audit.page.running")}
+          </p>
           {run.pagesFound > 0 ? (
             <p className="text-sm text-prism-muted">
               {t("audit.page.pagesChecked")}: {fmt(run.pagesFound)}
@@ -401,7 +397,13 @@ export default async function AuditPage({
             <ul className="m-0 flex list-none flex-col gap-2 p-0 text-sm">
               {runs.map((r) => (
                 <li key={r.id} className="flex flex-wrap items-center gap-2">
-                  <strong>{t(`audit.page.status.${r.status}`)}</strong>{" "}
+                  <strong>
+                    {t(
+                      r.cancellationPending
+                        ? "audit.page.notice.cancelRequested"
+                        : `audit.page.status.${r.status}`,
+                    )}
+                  </strong>{" "}
                   <span className="text-prism-muted">{t("audit.page.history.requested")}: </span>
                   <bdi dir="ltr">
                     <time id={`audit-requested-${r.id}`} dateTime={r.createdAt.toISOString()}>

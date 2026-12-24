@@ -55,12 +55,8 @@ export async function cancelAuditAction(
   const result = await cancelAudit(context.userId, context.workspaceId, siteId, runId);
   if (!result.ok)
     redirect(`${page}?error=${result.error === "not_found" ? "invalid" : result.error}`);
-  // A queued run is already canceled. Read that terminal state on return rather than reporting
-  // a cancellation request that is still waiting for a running worker.
-  if (result.outcome === "canceled") redirect(page);
-  redirect(
-    `${page}?notice=${result.outcome === "finished" ? "cancelFinished" : "cancelRequested"}`,
-  );
+  // Read the stored pending or terminal state, even if the worker finished during the redirect.
+  redirect(result.outcome === "finished" ? `${page}?notice=cancelFinished` : page);
 }
 
 /** US-1.4: turns the weekly scheduled audit on or off (owner or admin; checked again inside). */
