@@ -141,6 +141,14 @@ export class PgAuthStore implements AuthStore {
     return r.rows[0]?.n ?? 0;
   }
 
+  async revokeOtherSessions(userId: string, currentTokenHash: string): Promise<number | null> {
+    const result = await this.pool.query<{ n: number | null }>(
+      "select auth_revoke_other_sessions($1, $2) as n",
+      [userId, currentTokenHash],
+    );
+    return result.rows[0]?.n ?? null;
+  }
+
   async recordLoginFailure(userId: string, ipHash: string | null): Promise<void> {
     await this.pool.query("select auth_record_login_failure($1, $2)", [userId, ipHash]);
   }

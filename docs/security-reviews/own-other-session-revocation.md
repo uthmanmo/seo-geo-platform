@@ -1,0 +1,11 @@
+# Settings: sign out of other sessions
+
+Scope: customer Settings, PRD US-0.8 and UI spec §10.9.2. Code review by the author, not an independent or deployed review. The existing separate log-out-everywhere, password reset, MFA and staff paths are unchanged.
+
+- The workspace guard and existing session-revoke rate limit remain in the server action. The user's confirmation supplies no account, role, token or target session IDs. The existing cookie validator identifies a verified account. Next's server-action origin check still applies.
+- Migration 0049 grants only execution to `app_user`, removes public execution, and makes no change to table grants. The database independently binds the supplied token hash to the same verified, enabled user and a live session, then derives the exact excluded ID from that row. Missing, expired, revoked or mismatched proof fails closed. No external mutation or configuration is introduced.
+- Serialize two bulk requests for one account on its user row, and lock/recheck the current session before writing. The single transactional function stamps `revoked_at` only on the account's other active sessions. It does not delete rows, change the excluded row or change another user. Sessions starting later are not stopped. The normal auth check rejects a revoked session on its next validated request.
+- If any sessions changed, the same transaction writes one user-level, null-workspace audit row with the existing user-target shape and the aggregate revocation count. No token, session ID, IP, workspace ID or other payload is added to the audit event. No-op and denial produce no new event. The append-only and reader boundaries are unchanged; no audit UI is added. A failed statement rolls both effects back.
+- The confirmation explains this device stays signed in. Cancel and Escape submit nothing. A database failure is not shown as a success, and on completion Settings rereads the own-session list. This is not a MFA bypass, session-hard-delete, staff action or remote deployment.
+
+Verification: synthetic settings/action tests and migrated PostgreSQL tests check a nonmember, missing confirmation, throttling and untrusted form IDs, other users, expired/revoked/missing caller proof, repeat and competing requests, preserved rows and aggregate audit shape. All test session data is synthetic.

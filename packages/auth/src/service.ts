@@ -517,6 +517,17 @@ export class AuthService {
     return this.deps.store.revokeSessionById(session.userId, sessionId);
   }
 
+  /** End the other active sessions of this verified account, keeping the exact cookie session. */
+  async revokeOtherSessions(
+    token: unknown,
+  ): Promise<{ ok: true; revoked: number } | { ok: false }> {
+    if (!looksLikeToken(token)) return { ok: false };
+    const current = await this.validateSession(token);
+    if (current?.emailVerified !== true) return { ok: false };
+    const revoked = await this.deps.store.revokeOtherSessions(current.userId, hashToken(token));
+    return revoked === null ? { ok: false } : { ok: true, revoked };
+  }
+
   // ---- data export (X05a) -------------------------------------------------------------------
 
   /**

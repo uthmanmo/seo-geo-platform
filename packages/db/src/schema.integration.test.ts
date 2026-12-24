@@ -82,6 +82,7 @@ const AUTH_FUNCTIONS = [
   "auth_mfa_replace_recovery",
   "auth_record_login_failure",
   "auth_revoke_all_sessions",
+  "auth_revoke_other_sessions",
   "auth_revoke_session",
   "auth_revoke_session_by_id",
   "auth_session_has_totp",
@@ -229,6 +230,7 @@ describe("migrations", () => {
       "0046_sv_google_report_revision.sql",
       "0047_auth_session_totp_proof.sql",
       "0048_staff_flag_read_roles.sql",
+      "0049_auth_revoke_other_sessions.sql",
     ]);
     expect(files.some((f) => /down|rollback|revert/i.test(f.name))).toBe(false);
     const again = await withClient(db.admin, (c) => migrate(c));

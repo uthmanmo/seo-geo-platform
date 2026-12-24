@@ -5,19 +5,24 @@ import { Button } from "../../../../../../components/ui/button";
 import { Notice, PageFrame, Section } from "../../../../../../components/ui/card";
 import { FIELD_CLASS, Input } from "../../../../../../components/ui/input";
 import { MfaSection } from "../../../../../../components/mfa-section";
+import { RevokeOtherSessions } from "../../../../../../components/revoke-other-sessions";
 import { ProfileForm } from "../../../../../../components/profile-form";
 import { resolveLocale } from "../../../../../../lib/locale";
 import { sessionDeviceLabel } from "../../../../../../lib/session-device-label";
 import { loadSettings } from "../../../../../../lib/settings-data";
 import { getWorkspaceContext } from "../../../../../../lib/workspace-context";
-import { revokeSessionAction, saveProfileAction } from "./actions";
+import { revokeOtherSessionsAction, revokeSessionAction, saveProfileAction } from "./actions";
 
 export default async function SettingsPage({
   params,
   searchParams,
 }: {
   params: Promise<{ locale: string; ws: string }>;
-  searchParams?: Promise<{ saved?: string; error?: string; exportError?: string }>;
+  searchParams?: Promise<{
+    saved?: string;
+    error?: string;
+    exportError?: string;
+  }>;
 }): Promise<React.ReactNode> {
   const { locale, ws } = await params;
   const resolved = resolveLocale(locale);
@@ -116,6 +121,9 @@ export default async function SettingsPage({
         </form>
       </Section>
       <Section id="sessions" title={t("settings.sessions.title")}>
+        {query.error === "sessionRevokeFailed" ? (
+          <Notice tone="error">{t("settings.profile.error.generic")}</Notice>
+        ) : null}
         <ul className="m-0 flex list-none flex-col divide-y divide-prism-border p-0">
           {data.sessions.map((row) => (
             <li
@@ -144,6 +152,14 @@ export default async function SettingsPage({
             </li>
           ))}
         </ul>
+        {data.sessions.some((row) => row.current) && data.sessions.some((row) => !row.current) ? (
+          <RevokeOtherSessions
+            action={revokeOtherSessionsAction.bind(null, lang, ws)}
+            label={t("settings.sessions.revokeAll")}
+            warning={translateRaw(lang, "settings.sessions.revokeAll.confirm")}
+            cancel={t("common.cancel")}
+          />
+        ) : null}
       </Section>
     </PageFrame>
   );

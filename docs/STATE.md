@@ -24,6 +24,8 @@ Settings active sessions now show recognizable browser/platform names instead of
 
 Settings loads the three recovery-code control labels from their existing flattened catalog entries, so the approved English and Arabic text is used instead of untranslated key names. No catalog text, auth behavior or recovery data changes.
 
+Settings can now sign out the current account's other active sessions after confirmation, keeping the exact validated session. Migration 0049 stamps revocation on existing rows and writes a count-only own-account audit event. No row deletion, new audit reader, external action, role or MFA change. [Security review](security-reviews/own-other-session-revocation.md).
+
 ## Prior engineering notes
 
 Historical header (retained for reference, not the current task pointer):
