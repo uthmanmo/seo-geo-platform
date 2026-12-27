@@ -85,7 +85,7 @@ it("lets an admin rename the site and prefills the current name", async () => {
     verification: null,
   });
   await show("");
-  const field = screen.getByLabelText("Display name (optional)") as HTMLInputElement;
+  const field = screen.getByLabelText<HTMLInputElement>("Display name (optional)");
   expect(field.value).toBe("My shop");
   expect(screen.getByRole("button", { name: "Save" })).toBeTruthy();
 });
@@ -97,7 +97,7 @@ it("leaves the name field empty when the site still carries its domain", async (
     verification: null,
   });
   await show("");
-  expect((screen.getByLabelText("Display name (optional)") as HTMLInputElement).value).toBe("");
+  expect(screen.getByLabelText<HTMLInputElement>("Display name (optional)").value).toBe("");
 });
 
 it("does not offer renaming to a viewer or on an archived site", async () => {
