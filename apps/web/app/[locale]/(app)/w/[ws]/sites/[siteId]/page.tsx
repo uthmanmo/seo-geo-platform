@@ -5,7 +5,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { resolveLocale } from "../../../../../../../lib/locale";
 import { getWorkspaceSite } from "../../../../../../../lib/sites-service";
-import { siteLabel } from "../../../../../../../lib/site-label";
+import { siteTitle } from "../../../../../../../lib/site-label";
 import {
   siteVerificationNotice,
   siteErrorKey,
@@ -63,6 +63,7 @@ export default async function SiteDetailPage({
       ? null
       : describeChallenge(site.domain, live.method as (typeof METHODS)[number], live.token);
   const archived = site.status === "archived";
+  const label = siteTitle(site);
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6 text-prism-fg">
       <Link
@@ -73,9 +74,16 @@ export default async function SiteDetailPage({
       </Link>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <h1 dir="auto" className="text-2xl font-semibold">
-            {siteLabel(site.domain)}
-          </h1>
+          <span className="flex min-w-0 flex-col">
+            <h1 dir="auto" className="text-2xl font-semibold">
+              {label.title}
+            </h1>
+            {label.secondary === null ? null : (
+              <span className="text-sm text-prism-muted" dir="auto">
+                {label.secondary}
+              </span>
+            )}
+          </span>
           <Badge tone={site.status === "verified" ? "accent" : "neutral"} dir="auto">
             {t(statusKey(site.status))}
           </Badge>

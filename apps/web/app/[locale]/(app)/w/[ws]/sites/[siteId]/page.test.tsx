@@ -67,6 +67,16 @@ it("shows an internationalised domain in its Unicode form", async () => {
   expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("مثال.السعودية");
 });
 
+it("titles the site with its display name and keeps the domain under it", async () => {
+  fixture.getWorkspaceSite.mockResolvedValueOnce({
+    site: { id, domain: "example.com", displayName: "My shop", status: "pending" },
+    verification: null,
+  });
+  await show("");
+  expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("My shop");
+  expect(screen.getByText("example.com")).toBeTruthy();
+});
+
 beforeEach(() => {
   fixture.role = "viewer";
 });

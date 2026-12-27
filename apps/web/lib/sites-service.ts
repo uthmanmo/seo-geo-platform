@@ -74,18 +74,40 @@ export async function getWorkspaceSite(
   });
 }
 
+/**
+ * The optional display name the owner typed: trimmed, inner runs of whitespace collapsed, and the
+ * database's 1..120 character rule applied here so a bad name is "invalid" rather than a 23514.
+ * An empty value means "use the domain"; `false` means the value was not a usable name.
+ */
+export function siteDisplayName(value: unknown): string | undefined | false {
+  if (value === undefined || value === null) return undefined;
+  if (typeof value !== "string") return false;
+  const name = value.replace(/\s+/g, " ").trim();
+  if (name === "") return undefined;
+  if (name.length > 120) return false;
+  return name;
+}
+
 export type AddSiteResult = { ok: true; site: SiteRow } | { ok: false; error: SiteError };
 
 export async function addSite(
   userId: string,
   workspaceId: string,
   rawDomain: string,
+  rawName?: unknown,
 ): Promise<AddSiteResult> {
   const domain = normalizeDomain(rawDomain);
   if (domain === null) return { ok: false, error: "invalid" };
+  const displayName = siteDisplayName(rawName);
+  if (displayName === false) return { ok: false, error: "invalid" };
   try {
     const site = await withMember(getPool(), userId, workspaceId, "admin", (client) =>
-      createSite(client, { workspaceId, domain, createdBy: userId }),
+      createSite(client, {
+        workspaceId,
+        domain,
+        createdBy: userId,
+        ...(displayName === undefined ? {} : { displayName }),
+      }),
     );
     return { ok: true, site };
   } catch (error) {

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { resolveLocale } from "../../../../../../lib/locale";
 import { listWorkspaceSites } from "../../../../../../lib/sites-service";
-import { siteLabel } from "../../../../../../lib/site-label";
+import { siteTitle } from "../../../../../../lib/site-label";
 import { siteErrorKey, statusKey } from "../../../../../../lib/sites-view";
 import { getWorkspaceContext } from "../../../../../../lib/workspace-context";
 import { Badge } from "../../../../../../components/ui/badge";
@@ -63,6 +63,10 @@ export default async function SitesPage({
               autoComplete="off"
             />
           </label>
+          <label className={FIELD_CLASS}>
+            {t("sites.addDialog.name")}
+            <Input name="name" type="text" maxLength={120} autoComplete="off" />
+          </label>
           <p className="text-sm text-prism-muted">{t("sites.addForm.hint")}</p>
           <Button type="submit" className="self-start">
             {t("sites.addForm.submit")}
@@ -78,22 +82,32 @@ export default async function SitesPage({
         </section>
       ) : (
         <ul className="m-0 flex list-none flex-col gap-3 p-0">
-          {live.map((site) => (
-            <li key={site.id}>
-              <Link
-                href={`/${lang}/w/${ws}/sites/${site.id}`}
-                dir="ltr"
-                className="flex items-center justify-between gap-3 rounded-prism-card border border-prism-border bg-prism-bg px-5 py-4 text-prism-fg no-underline transition duration-200 ease-prism hover:shadow-prism-card motion-reduce:transition-none"
-              >
-                <span className="font-medium" dir="auto">
-                  {siteLabel(site.domain)}
-                </span>
-                <Badge tone={site.status === "verified" ? "accent" : "neutral"} dir="auto">
-                  {t(statusKey(site.status))}
-                </Badge>
-              </Link>
-            </li>
-          ))}
+          {live.map((site) => {
+            const label = siteTitle(site);
+            return (
+              <li key={site.id}>
+                <Link
+                  href={`/${lang}/w/${ws}/sites/${site.id}`}
+                  dir="ltr"
+                  className="flex items-center justify-between gap-3 rounded-prism-card border border-prism-border bg-prism-bg px-5 py-4 text-prism-fg no-underline transition duration-200 ease-prism hover:shadow-prism-card motion-reduce:transition-none"
+                >
+                  <span className="flex min-w-0 flex-col">
+                    <span className="font-medium" dir="auto">
+                      {label.title}
+                    </span>
+                    {label.secondary === null ? null : (
+                      <span className="text-sm text-prism-muted" dir="auto">
+                        {label.secondary}
+                      </span>
+                    )}
+                  </span>
+                  <Badge tone={site.status === "verified" ? "accent" : "neutral"} dir="auto">
+                    {t(statusKey(site.status))}
+                  </Badge>
+                </Link>
+              </li>
+            );
+          })}
         </ul>
       )}
     </div>

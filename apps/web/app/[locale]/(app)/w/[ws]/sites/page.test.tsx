@@ -45,6 +45,21 @@ describe("sites list", () => {
     expect(screen.getByText("example.com")).toBeTruthy();
   });
 
+  it("shows the name the owner typed above its domain", async () => {
+    fixture.listWorkspaceSites.mockResolvedValueOnce([
+      { id: "s1", domain: "example.com", displayName: "My shop", status: "verified" },
+    ]);
+    await show();
+    expect(screen.getByText("My shop")).toBeTruthy();
+    expect(screen.getByText("example.com")).toBeTruthy();
+  });
+
+  it("offers the optional display name in the add form", async () => {
+    fixture.listWorkspaceSites.mockResolvedValueOnce([]);
+    await show();
+    expect(screen.getByLabelText("الاسم المعروض (اختياري)")).toBeTruthy();
+  });
+
   it("shows the empty state only when the workspace has no site at all", async () => {
     fixture.listWorkspaceSites.mockResolvedValueOnce([]);
     await show();

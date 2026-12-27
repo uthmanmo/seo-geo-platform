@@ -31,6 +31,7 @@ export async function addSiteAction(locale: string, ws: string, form: FormData):
     context.userId,
     context.workspaceId,
     typeof raw === "string" ? raw : "",
+    form.get("name"),
   );
   redirect(result.ok ? `${base}/${result.site.id}` : `${base}?error=${result.error}`);
 }
