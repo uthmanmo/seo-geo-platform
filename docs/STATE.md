@@ -1,8 +1,8 @@
 # Project state
 
-## Current handoff, 2026-12-24
+## Current handoff, 2026-12-27
 
-Code baseline before this change: `main` at `fb7ca850a15ba106a64b54b98b0e376b24256eb8` (through #448). See the [implementation inventory and remaining work-order map](reviews/implementation-inventory-2026-12-23.md) for what works, what's offline only and what needs a separate decision. The first-release audit view now shows the latest run only until paid entitlement is available, and readiness failures have local reference IDs. No release or deployment from these changes.
+Code baseline before this change: `main` at `76b40085eabb2529e61efdb8fcd0645455bf783c` (through #454). See the [implementation inventory and remaining work-order map](reviews/implementation-inventory-2026-12-23.md) for what works, what's offline only and what needs a separate decision. The first-release audit view now shows the latest run only until paid entitlement is available, and readiness failures have local reference IDs. No release or deployment from these changes.
 
 Next: continue approved, working code in dependency order. Keep staff role assignments/MFA, design approval, the controlled-domain rehearsal, paid entitlement, legal signup and external activation separate. A synthetic browser pass does not authorize a real rehearsal.
 
@@ -25,6 +25,8 @@ Settings active sessions now show recognizable browser/platform names instead of
 Settings loads the three recovery-code control labels from their existing flattened catalog entries, so the approved English and Arabic text is used instead of untranslated key names. No catalog text, auth behavior or recovery data changes.
 
 Settings can now sign out the current account's other active sessions after confirmation, keeping the exact validated session. Migration 0049 stamps revocation on existing rows and writes a count-only own-account audit event. No row deletion, new audit reader, external action, role or MFA change. [Security review](security-reviews/own-other-session-revocation.md).
+
+Internationalised site names: a domain typed in Arabic, or any other non-ASCII script, is now accepted when a site is added. The one shared normalizer converts it to its ASCII (punycode) form, which is what the database stores and what the DNS TXT, file and meta checks use, so "مثال.السعودية" is stored as `xn--mgbh0fb.xn--mgberp4a5d4ar` and the challenge text still shows the exact ASCII record. The sites list, the Today list, the site page and the audit page show the Unicode form the owner typed, with automatic direction per label. The site service now re-exports the browser-safe normalizer instead of keeping a second copy, so the two cannot drift; a bare host with a `#fragment` is cut the same way in both. Nothing else changed: no new copy, permission, grant, migration, provider call, live data or deployment, and a non-ASCII host still has to be a plain host with a dot, with userinfo, spaces, IP addresses and single labels rejected. Twelve new test cases, plus a synthetic local run on the built app in Arabic mobile and English desktop. Arabic copy for this area is unchanged and its native review stays open.
 
 The audit page now reads whether a running audit has a stored cancellation request. Refresh keeps showing its stopping status and no second Cancel button, without changing the worker, charge, paid history or write permissions. A terminal result takes precedence over the old URL notice.
 

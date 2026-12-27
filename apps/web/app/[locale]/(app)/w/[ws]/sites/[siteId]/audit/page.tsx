@@ -9,6 +9,7 @@ import { resolveLocale } from "../../../../../../../../lib/locale";
 import { getLedger } from "../../../../../../../../lib/credits-service";
 import { readNumbering } from "../../../../../../../../lib/settings-data";
 import { getSiteAudit } from "../../../../../../../../lib/sites-service";
+import { siteLabel } from "../../../../../../../../lib/site-label";
 import { runFailureKey } from "../../../../../../../../lib/sites-view";
 import { getWorkspaceContext } from "../../../../../../../../lib/workspace-context";
 import { Button } from "../../../../../../../../components/ui/button";
@@ -105,8 +106,8 @@ export default async function AuditPage({
         >
           {t("sites.detail.back")}
         </Link>
-        <p dir="ltr" className="text-sm text-prism-muted">
-          {site.domain}
+        <p dir="auto" className="text-sm text-prism-muted">
+          {siteLabel(site.domain)}
         </p>
       </div>
       {historical || error === undefined ? null : (

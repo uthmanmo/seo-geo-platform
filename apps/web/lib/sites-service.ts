@@ -34,6 +34,7 @@ import {
 import { buildAuditReport, type AuditReport } from "@seo-geo/core/audit-report";
 import { TenantError, withMember } from "@seo-geo/tenancy";
 import { getPool } from "./db-pool";
+import { normalizeDomainInput } from "./domain-input";
 import { selectAuditRuns, type AuditHistoryQuery } from "./audit-run-visibility";
 
 /** How long a challenge stays valid. Provisional config: the real number is an open product decision. */
@@ -41,26 +42,8 @@ export const VERIFICATION_TTL_HOURS = 72; // TO VERIFY with the owner
 
 export type SiteError = "invalid" | "duplicate" | "forbidden" | "generic";
 
-const DOMAIN = /^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/;
-
-/** Takes "https://Example.com/path", "example.com" or "www.example.com." to a bare host, or null. */
-export function normalizeDomain(input: string): string | null {
-  let s = input.trim().toLowerCase();
-  if (s === "" || s.length > 253) return null;
-  if (s.includes("://")) {
-    try {
-      s = new URL(s).hostname;
-    } catch {
-      return null;
-    }
-  } else {
-    s = s.split("/")[0]?.split("?")[0]?.split(":")[0] ?? "";
-  }
-  if (s.endsWith(".")) s = s.slice(0, -1);
-  // Same rule as the database: a last label of digits only means an IP address, never a site.
-  if (/\.[0-9]+$/.test(s)) return null;
-  return DOMAIN.test(s) ? s : null;
-}
+/** The same rule as the browser-safe input normalizer, under the name the server uses. */
+export const normalizeDomain = normalizeDomainInput;
 
 function isCheckViolation(error: unknown): boolean {
   return (

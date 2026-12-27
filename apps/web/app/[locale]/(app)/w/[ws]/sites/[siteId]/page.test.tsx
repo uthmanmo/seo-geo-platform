@@ -58,6 +58,15 @@ describe("stored ownership check notices", () => {
   });
 });
 
+it("shows an internationalised domain in its Unicode form", async () => {
+  fixture.getWorkspaceSite.mockResolvedValueOnce({
+    site: { id, domain: "xn--mgbh0fb.xn--mgberp4a5d4ar", status: "pending" },
+    verification: null,
+  });
+  await show("");
+  expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("مثال.السعودية");
+});
+
 beforeEach(() => {
   fixture.role = "viewer";
 });

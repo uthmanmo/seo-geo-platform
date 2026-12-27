@@ -5,6 +5,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { resolveLocale } from "../../../../../../../lib/locale";
 import { getWorkspaceSite } from "../../../../../../../lib/sites-service";
+import { siteLabel } from "../../../../../../../lib/site-label";
 import {
   siteVerificationNotice,
   siteErrorKey,
@@ -72,8 +73,8 @@ export default async function SiteDetailPage({
       </Link>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <h1 dir="ltr" className="text-2xl font-semibold">
-            {site.domain}
+          <h1 dir="auto" className="text-2xl font-semibold">
+            {siteLabel(site.domain)}
           </h1>
           <Badge tone={site.status === "verified" ? "accent" : "neutral"} dir="auto">
             {t(statusKey(site.status))}

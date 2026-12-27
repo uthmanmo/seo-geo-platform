@@ -7,6 +7,11 @@ describe("normalizeDomain", () => {
     expect(normalizeDomain("  www.example.com. ")).toBe("www.example.com");
     expect(normalizeDomain("example.com:8080/x")).toBe("example.com");
   });
+  it("takes an internationalised host to its ASCII form", () => {
+    expect(normalizeDomain("مثال.السعودية")).toBe("xn--mgbh0fb.xn--mgberp4a5d4ar");
+    expect(normalizeDomain("https://مثال.السعودية")).toBe("xn--mgbh0fb.xn--mgberp4a5d4ar");
+    expect(normalizeDomain("xn--mgbh0fb.xn--mgberp4a5d4ar")).toBe("xn--mgbh0fb.xn--mgberp4a5d4ar");
+  });
   it("refuses anything that is not a domain", () => {
     for (const bad of [
       "",
@@ -16,9 +21,12 @@ describe("normalizeDomain", () => {
       "-x.example.com",
       "https://",
       "x@y.com",
+      "مثال@evil.com",
+      "مثال",
     ]) {
       expect(normalizeDomain(bad)).toBeNull();
     }
     expect(normalizeDomain("a".repeat(300) + ".com")).toBeNull();
+    expect(normalizeDomain("ا".repeat(250) + ".com")).toBeNull();
   });
 });
