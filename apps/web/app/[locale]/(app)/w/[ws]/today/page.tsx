@@ -10,6 +10,7 @@ import { readBalanceLabel } from "../../../../../../lib/credits-balance";
 import { getLedger } from "../../../../../../lib/credits-service";
 import { resolveLocale } from "../../../../../../lib/locale";
 import { listWorkspaceSites } from "../../../../../../lib/sites-service";
+import { siteLabel } from "../../../../../../lib/site-label";
 import { statusKey } from "../../../../../../lib/sites-view";
 import { nextAction, todaySteps, type TodayStepKey } from "../../../../../../lib/today-view";
 import { getWorkspaceService } from "../../../../../../lib/tenancy-service";
@@ -118,7 +119,9 @@ export default async function TodayPage({
                   dir="ltr"
                   className="flex items-center justify-between gap-3 text-prism-fg no-underline hover:underline"
                 >
-                  <span className="font-medium">{site.domain}</span>
+                  <span className="font-medium" dir="auto">
+                    {siteLabel(site.domain)}
+                  </span>
                   <Badge tone={site.status === "verified" ? "accent" : "neutral"} dir="auto">
                     {t(statusKey(site.status))}
                   </Badge>

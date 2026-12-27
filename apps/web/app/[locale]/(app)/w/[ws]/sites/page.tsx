@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { resolveLocale } from "../../../../../../lib/locale";
 import { listWorkspaceSites } from "../../../../../../lib/sites-service";
+import { siteLabel } from "../../../../../../lib/site-label";
 import { siteErrorKey, statusKey } from "../../../../../../lib/sites-view";
 import { getWorkspaceContext } from "../../../../../../lib/workspace-context";
 import { Badge } from "../../../../../../components/ui/badge";
@@ -84,7 +85,9 @@ export default async function SitesPage({
                 dir="ltr"
                 className="flex items-center justify-between gap-3 rounded-prism-card border border-prism-border bg-prism-bg px-5 py-4 text-prism-fg no-underline transition duration-200 ease-prism hover:shadow-prism-card motion-reduce:transition-none"
               >
-                <span className="font-medium">{site.domain}</span>
+                <span className="font-medium" dir="auto">
+                  {siteLabel(site.domain)}
+                </span>
                 <Badge tone={site.status === "verified" ? "accent" : "neutral"} dir="auto">
                   {t(statusKey(site.status))}
                 </Badge>

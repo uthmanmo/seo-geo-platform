@@ -81,6 +81,22 @@ beforeEach(() => {
   state.digits = "latn";
 });
 
+describe("the site this page belongs to", () => {
+  it("shows an internationalised domain in its Unicode form", async () => {
+    state.audit = {
+      site: { ...site("verified"), domain: "xn--mgbh0fb.xn--mgberp4a5d4ar" },
+      run: null,
+      runs: [],
+      report: null,
+      total: 0,
+      truncated: false,
+    };
+    await show("ar");
+    expect(screen.getByText("مثال.السعودية")).toBeTruthy();
+    expect(screen.queryByText("xn--mgbh0fb.xn--mgberp4a5d4ar")).toBeNull();
+  });
+});
+
 describe("audit results page states", () => {
   it("empty (verified): says nothing was checked, no start button", async () => {
     state.audit = {
