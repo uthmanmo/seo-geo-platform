@@ -5,7 +5,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { resolveLocale } from "../../../../../../../lib/locale";
 import { getWorkspaceSite } from "../../../../../../../lib/sites-service";
-import { siteLabel } from "../../../../../../../lib/site-label";
+import { siteTitle } from "../../../../../../../lib/site-label";
 import {
   siteVerificationNotice,
   siteErrorKey,
@@ -14,8 +14,8 @@ import {
 import { getWorkspaceContext } from "../../../../../../../lib/workspace-context";
 import { Badge } from "../../../../../../../components/ui/badge";
 import { Button } from "../../../../../../../components/ui/button";
-import { FIELD_CLASS } from "../../../../../../../components/ui/input";
-import { archiveSiteAction, runCheckAction, startCheckAction } from "../actions";
+import { FIELD_CLASS, Input } from "../../../../../../../components/ui/input";
+import { archiveSiteAction, renameSiteAction, runCheckAction, startCheckAction } from "../actions";
 
 const METHODS = ["dns_txt", "html_file", "meta_tag"] as const;
 
@@ -63,6 +63,7 @@ export default async function SiteDetailPage({
       ? null
       : describeChallenge(site.domain, live.method as (typeof METHODS)[number], live.token);
   const archived = site.status === "archived";
+  const label = siteTitle(site);
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6 text-prism-fg">
       <Link
@@ -73,9 +74,16 @@ export default async function SiteDetailPage({
       </Link>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <h1 dir="auto" className="text-2xl font-semibold">
-            {siteLabel(site.domain)}
-          </h1>
+          <span className="flex min-w-0 flex-col">
+            <h1 dir="auto" className="text-2xl font-semibold">
+              {label.title}
+            </h1>
+            {label.secondary === null ? null : (
+              <span className="text-sm text-prism-muted" dir="auto">
+                {label.secondary}
+              </span>
+            )}
+          </span>
           <Badge tone={site.status === "verified" ? "accent" : "neutral"} dir="auto">
             {t(statusKey(site.status))}
           </Badge>
@@ -86,6 +94,26 @@ export default async function SiteDetailPage({
           </Link>
         </Button>
       </div>
+      {canWrite && !archived ? (
+        <form
+          action={renameSiteAction.bind(null, lang, ws, site.id)}
+          className="flex flex-wrap items-end gap-3"
+        >
+          <label className={`${FIELD_CLASS} flex-1`}>
+            {t("sites.addDialog.name")}
+            <Input
+              name="name"
+              type="text"
+              maxLength={120}
+              autoComplete="off"
+              defaultValue={site.displayName === site.domain ? "" : site.displayName}
+            />
+          </label>
+          <Button type="submit" variant="secondary" size="sm">
+            {t("common.save")}
+          </Button>
+        </form>
+      ) : null}
       {errorKey === null ? null : (
         <p role="alert" className="text-sm text-prism-danger">
           {t(errorKey)}

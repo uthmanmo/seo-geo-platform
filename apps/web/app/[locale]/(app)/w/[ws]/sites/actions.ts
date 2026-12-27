@@ -6,6 +6,7 @@ import { RULES, withinLimit } from "../../../../../../lib/rate-limits";
 import {
   addSite,
   archiveWorkspaceSite,
+  renameWorkspaceSite,
   runSiteCheck,
   startSiteCheck,
 } from "../../../../../../lib/sites-service";
@@ -31,6 +32,7 @@ export async function addSiteAction(locale: string, ws: string, form: FormData):
     context.userId,
     context.workspaceId,
     typeof raw === "string" ? raw : "",
+    form.get("name"),
   );
   redirect(result.ok ? `${base}/${result.site.id}` : `${base}?error=${result.error}`);
 }
@@ -49,6 +51,28 @@ export async function archiveSiteAction(locale: string, ws: string, siteId: stri
     error = (caught as { name?: string }).name === "TenantError" ? "forbidden" : "generic";
   }
   redirect(error === null ? base : `${base}?error=${error}`);
+}
+
+/** Owner or admin: the name the site is shown with. An empty value goes back to the domain. */
+export async function renameSiteAction(
+  locale: string,
+  ws: string,
+  siteId: string,
+  form: FormData,
+): Promise<void> {
+  const { lang, context } = await actor(locale, ws);
+  const page = `/${lang}/w/${ws}/sites/${siteId}`;
+  if (!isUuid(siteId)) redirect(`/${lang}/w/${ws}/sites?error=generic`);
+  if (!(await withinLimit(RULES.siteChange, context.userId))) {
+    redirect(`${page}?error=rateLimited`);
+  }
+  const result = await renameWorkspaceSite(
+    context.userId,
+    context.workspaceId,
+    siteId,
+    form.get("name"),
+  );
+  redirect(result.ok ? page : `${page}?error=${result.error}`);
 }
 
 const METHODS = ["dns_txt", "html_file", "meta_tag"] as const;

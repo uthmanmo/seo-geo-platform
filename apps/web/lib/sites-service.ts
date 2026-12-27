@@ -19,6 +19,7 @@ import {
   archiveSite,
   createSite,
   DomainTakenError,
+  renameSite,
   getSite,
   getVerification,
   latestVerification,
@@ -32,7 +33,7 @@ import {
   type VerificationRow,
 } from "@seo-geo/db/sites";
 import { buildAuditReport, type AuditReport } from "@seo-geo/core/audit-report";
-import { TenantError, withMember } from "@seo-geo/tenancy";
+import { isUuid, TenantError, withMember } from "@seo-geo/tenancy";
 import { getPool } from "./db-pool";
 import { normalizeDomainInput } from "./domain-input";
 import { selectAuditRuns, type AuditHistoryQuery } from "./audit-run-visibility";
@@ -74,22 +75,68 @@ export async function getWorkspaceSite(
   });
 }
 
+/**
+ * The optional display name the owner typed: trimmed, inner runs of whitespace collapsed, and the
+ * database's 1..120 character rule applied here so a bad name is "invalid" rather than a 23514.
+ * An empty value means "use the domain"; `false` means the value was not a usable name.
+ */
+export function siteDisplayName(value: unknown): string | undefined | false {
+  if (value === undefined || value === null) return undefined;
+  if (typeof value !== "string") return false;
+  const name = value.replace(/\s+/g, " ").trim();
+  if (name === "") return undefined;
+  if (name.length > 120) return false;
+  return name;
+}
+
 export type AddSiteResult = { ok: true; site: SiteRow } | { ok: false; error: SiteError };
 
 export async function addSite(
   userId: string,
   workspaceId: string,
   rawDomain: string,
+  rawName?: unknown,
 ): Promise<AddSiteResult> {
   const domain = normalizeDomain(rawDomain);
   if (domain === null) return { ok: false, error: "invalid" };
+  const displayName = siteDisplayName(rawName);
+  if (displayName === false) return { ok: false, error: "invalid" };
   try {
     const site = await withMember(getPool(), userId, workspaceId, "admin", (client) =>
-      createSite(client, { workspaceId, domain, createdBy: userId }),
+      createSite(client, {
+        workspaceId,
+        domain,
+        createdBy: userId,
+        ...(displayName === undefined ? {} : { displayName }),
+      }),
     );
     return { ok: true, site };
   } catch (error) {
     if (error instanceof DomainTakenError) return { ok: false, error: "duplicate" };
+    if (error instanceof TenantError) return { ok: false, error: "forbidden" };
+    if (isCheckViolation(error)) return { ok: false, error: "invalid" };
+    return { ok: false, error: "generic" };
+  }
+}
+
+export type RenameSiteResult = { ok: true } | { ok: false; error: SiteError };
+
+/** Owner or admin: sets the name the site is shown with. An empty value falls back to the domain. */
+export async function renameWorkspaceSite(
+  userId: string,
+  workspaceId: string,
+  siteId: string,
+  rawName: unknown,
+): Promise<RenameSiteResult> {
+  if (!isUuid(siteId)) return { ok: false, error: "invalid" };
+  const displayName = siteDisplayName(rawName);
+  if (displayName === false) return { ok: false, error: "invalid" };
+  try {
+    const changed = await withMember(getPool(), userId, workspaceId, "admin", (client) =>
+      renameSite(client, workspaceId, siteId, displayName ?? null),
+    );
+    return changed ? { ok: true } : { ok: false, error: "invalid" };
+  } catch (error) {
     if (error instanceof TenantError) return { ok: false, error: "forbidden" };
     if (isCheckViolation(error)) return { ok: false, error: "invalid" };
     return { ok: false, error: "generic" };

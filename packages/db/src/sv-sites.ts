@@ -77,19 +77,19 @@ export class DomainTakenError extends Error {
 }
 
 /**
- * Adds a site in status pending. The display name starts as the domain; the screen can rename it
- * later. A unique index makes a live duplicate a 23505, mapped to DomainTakenError; an archived
+ * Adds a site in status pending. The display name is the name the owner typed, or the domain when
+ * they left it empty. A unique index makes a live duplicate a 23505, mapped to DomainTakenError; an archived
  * site with the same domain does not block a new row.
  */
 export async function createSite(
   db: Queryable,
-  input: { workspaceId: string; domain: string; createdBy: string },
+  input: { workspaceId: string; domain: string; createdBy: string; displayName?: string },
 ): Promise<SiteRow> {
   try {
     const r = await db.query(
       `insert into sv_sites (workspace_id, domain, display_name, created_by)
        values ($1, $2, $3, $4) returning ${SITE_COLUMNS}`,
-      [input.workspaceId, input.domain, input.domain, input.createdBy],
+      [input.workspaceId, input.domain, input.displayName ?? input.domain, input.createdBy],
     );
     const row = r.rows[0];
     if (row === undefined) throw new Error("insert returned no row");
@@ -104,6 +104,24 @@ export async function createSite(
     }
     throw error;
   }
+}
+
+/**
+ * Sets the display name of a live site; a null name falls back to the domain. Returns false when the
+ * site does not exist, belongs to another workspace, or is archived (an archived site is read-only).
+ */
+export async function renameSite(
+  db: Queryable,
+  workspaceId: string,
+  siteId: string,
+  displayName: string | null,
+): Promise<boolean> {
+  const r = await db.query(
+    `update sv_sites set display_name = coalesce($3::text, domain)
+     where id = $1 and workspace_id = $2 and status <> 'archived'`,
+    [siteId, workspaceId, displayName],
+  );
+  return (r.rowCount ?? 0) > 0;
 }
 
 /** Archives a live site. Returns false when the site does not exist or is already archived. */

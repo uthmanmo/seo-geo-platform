@@ -5,6 +5,7 @@
 export {
   archiveSite,
   createSite,
+  renameSite,
   DomainTakenError,
   getSite,
   getVerification,
