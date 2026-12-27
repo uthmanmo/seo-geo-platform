@@ -14,8 +14,8 @@ import {
 import { getWorkspaceContext } from "../../../../../../../lib/workspace-context";
 import { Badge } from "../../../../../../../components/ui/badge";
 import { Button } from "../../../../../../../components/ui/button";
-import { FIELD_CLASS } from "../../../../../../../components/ui/input";
-import { archiveSiteAction, runCheckAction, startCheckAction } from "../actions";
+import { FIELD_CLASS, Input } from "../../../../../../../components/ui/input";
+import { archiveSiteAction, renameSiteAction, runCheckAction, startCheckAction } from "../actions";
 
 const METHODS = ["dns_txt", "html_file", "meta_tag"] as const;
 
@@ -94,6 +94,26 @@ export default async function SiteDetailPage({
           </Link>
         </Button>
       </div>
+      {canWrite && !archived ? (
+        <form
+          action={renameSiteAction.bind(null, lang, ws, site.id)}
+          className="flex flex-wrap items-end gap-3"
+        >
+          <label className={`${FIELD_CLASS} flex-1`}>
+            {t("sites.addDialog.name")}
+            <Input
+              name="name"
+              type="text"
+              maxLength={120}
+              autoComplete="off"
+              defaultValue={site.displayName === site.domain ? "" : site.displayName}
+            />
+          </label>
+          <Button type="submit" variant="secondary" size="sm">
+            {t("common.save")}
+          </Button>
+        </form>
+      ) : null}
       {errorKey === null ? null : (
         <p role="alert" className="text-sm text-prism-danger">
           {t(errorKey)}

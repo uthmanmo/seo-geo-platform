@@ -19,6 +19,7 @@ import {
   archiveSite,
   createSite,
   DomainTakenError,
+  renameSite,
   getSite,
   getVerification,
   latestVerification,
@@ -32,7 +33,7 @@ import {
   type VerificationRow,
 } from "@seo-geo/db/sites";
 import { buildAuditReport, type AuditReport } from "@seo-geo/core/audit-report";
-import { TenantError, withMember } from "@seo-geo/tenancy";
+import { isUuid, TenantError, withMember } from "@seo-geo/tenancy";
 import { getPool } from "./db-pool";
 import { normalizeDomainInput } from "./domain-input";
 import { selectAuditRuns, type AuditHistoryQuery } from "./audit-run-visibility";
@@ -112,6 +113,30 @@ export async function addSite(
     return { ok: true, site };
   } catch (error) {
     if (error instanceof DomainTakenError) return { ok: false, error: "duplicate" };
+    if (error instanceof TenantError) return { ok: false, error: "forbidden" };
+    if (isCheckViolation(error)) return { ok: false, error: "invalid" };
+    return { ok: false, error: "generic" };
+  }
+}
+
+export type RenameSiteResult = { ok: true } | { ok: false; error: SiteError };
+
+/** Owner or admin: sets the name the site is shown with. An empty value falls back to the domain. */
+export async function renameWorkspaceSite(
+  userId: string,
+  workspaceId: string,
+  siteId: string,
+  rawName: unknown,
+): Promise<RenameSiteResult> {
+  if (!isUuid(siteId)) return { ok: false, error: "invalid" };
+  const displayName = siteDisplayName(rawName);
+  if (displayName === false) return { ok: false, error: "invalid" };
+  try {
+    const changed = await withMember(getPool(), userId, workspaceId, "admin", (client) =>
+      renameSite(client, workspaceId, siteId, displayName ?? null),
+    );
+    return changed ? { ok: true } : { ok: false, error: "invalid" };
+  } catch (error) {
     if (error instanceof TenantError) return { ok: false, error: "forbidden" };
     if (isCheckViolation(error)) return { ok: false, error: "invalid" };
     return { ok: false, error: "generic" };

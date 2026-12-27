@@ -106,6 +106,24 @@ export async function createSite(
   }
 }
 
+/**
+ * Sets the display name of a live site; a null name falls back to the domain. Returns false when the
+ * site does not exist, belongs to another workspace, or is archived (an archived site is read-only).
+ */
+export async function renameSite(
+  db: Queryable,
+  workspaceId: string,
+  siteId: string,
+  displayName: string | null,
+): Promise<boolean> {
+  const r = await db.query(
+    `update sv_sites set display_name = coalesce($3::text, domain)
+     where id = $1 and workspace_id = $2 and status <> 'archived'`,
+    [siteId, workspaceId, displayName],
+  );
+  return (r.rowCount ?? 0) > 0;
+}
+
 /** Archives a live site. Returns false when the site does not exist or is already archived. */
 export async function archiveSite(
   db: Queryable,

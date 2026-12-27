@@ -12,6 +12,7 @@ vi.mock("../../../../../../../lib/workspace-context", () => ({
 }));
 vi.mock("../actions", () => ({
   archiveSiteAction: vi.fn(),
+  renameSiteAction: vi.fn(),
   runCheckAction: vi.fn(),
   startCheckAction: vi.fn(),
 }));
@@ -75,6 +76,44 @@ it("titles the site with its display name and keeps the domain under it", async 
   await show("");
   expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("My shop");
   expect(screen.getByText("example.com")).toBeTruthy();
+});
+
+it("lets an admin rename the site and prefills the current name", async () => {
+  fixture.role = "admin";
+  fixture.getWorkspaceSite.mockResolvedValueOnce({
+    site: { id, domain: "example.com", displayName: "My shop", status: "verified" },
+    verification: null,
+  });
+  await show("");
+  const field = screen.getByLabelText("Display name (optional)") as HTMLInputElement;
+  expect(field.value).toBe("My shop");
+  expect(screen.getByRole("button", { name: "Save" })).toBeTruthy();
+});
+
+it("leaves the name field empty when the site still carries its domain", async () => {
+  fixture.role = "admin";
+  fixture.getWorkspaceSite.mockResolvedValueOnce({
+    site: { id, domain: "example.com", displayName: "example.com", status: "pending" },
+    verification: null,
+  });
+  await show("");
+  expect((screen.getByLabelText("Display name (optional)") as HTMLInputElement).value).toBe("");
+});
+
+it("does not offer renaming to a viewer or on an archived site", async () => {
+  fixture.getWorkspaceSite.mockResolvedValueOnce({
+    site: { id, domain: "example.com", displayName: "My shop", status: "verified" },
+    verification: null,
+  });
+  await show("");
+  expect(screen.queryByRole("button", { name: "Save" })).toBeNull();
+  fixture.role = "admin";
+  fixture.getWorkspaceSite.mockResolvedValueOnce({
+    site: { id, domain: "example.com", displayName: "My shop", status: "archived" },
+    verification: null,
+  });
+  await show("");
+  expect(screen.queryByRole("button", { name: "Save" })).toBeNull();
 });
 
 beforeEach(() => {
